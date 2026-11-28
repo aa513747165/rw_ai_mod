@@ -178,3 +178,38 @@
 - 系统设计高度自洽：**敌我同规则**（NPC 点数花进真实树）、**成长与威胁联动**（阶位动态封顶）、**视觉/判定同源**（steps 时刻绑定效果）是三大设计支柱。
 - 施放体系完全绕开原版 Ability/verb 自研，代价是要自己维护 JobDriver/gizmo/AI 全链路，换来对波/反应/领域这类需要逐 tick 弹道控制的机制自由。
 - 授权状态：作者 Jelly Creative，未见开源许可证声明——**代码与美术资源不能直接克隆**，机制思想可参考重写（详见 `mmt-mana-fusion-plan.md`）。
+
+---
+
+## 九、性能评估（2026-11-29 源码逐行审查）
+
+**总评：性能意识相当好，无恶性问题，可放心软兼容。** Harmony 补丁仅 9 个且逐类容错挂载（不用 PatchAll）；周期逻辑几乎全部 `IsHashIntervalTick` 错峰门控；AI 思考 1.5s 一次按 pawn hash 散开；反射全部缓存；Vfx 求值核心预编译 + 零分配（track 解析期编译为数组、静态 scratch 复用）；贴图后台解码线程 + 180s 空闲卸载 + 384MB 软上限。静态挂机开销可忽略。真正吃性能的场景全部是玩家主动制造的（法师海对轰、召唤师流、领域对撞、大型粒子特效）。
+
+### 高（仅一项，大特效爆发时）
+
+- **发射器按粒子重复求值父链变换**（`Vfx/Core/VfxEvaluator.cs:427,448,505,521,522`）：粒子循环内每帧对每粒子重新 Eval position/scale/rotation 三 track 并沿父链递归，同帧值完全相同却重复计算；叠加键帧查找为无游标缓存的线性扫描（`VfxTrack.cs:203`），大型爆发每帧数万次扫描步。
+
+### 中（特定玩法场景有感）
+
+| 问题 | 位置 | 触发场景 |
+|---|---|---|
+| 召唤物/精灵索敌：每 20 tick 全图 pawn 扫描 + 逐候选 LOS，FriendNear 二次全扫 | `ManaCast/Summons.cs:445-512` | 10+ 召唤物共存的召唤师流，200+ pawn 地图最可感知 |
+| `timed` 调度表每 tick 全扫 + RemoveAt，大量到期时 O(n²) 搬移 | `ManaCast/SpellRun.cs:1088-1105` | 多 beam/stream/延迟反应并存的大团战 |
+| 弹道对撞 O(F²) 每 tick（有阵营早退） | `ManaCast/SpellClash.cs:66-99` | 双方各 20+ 在飞弹道 |
+| MarketValue StatPart 无缓存；首次读陌生法师价值会同步触发完整 NPC 训练模拟（最多 400 轮树遍历 LINQ） | `Core/MagicStats.cs:128-177` + `Core/CompManaCore.cs:147-155` | 交易界面/财富统计首次读到陌生法师的一次性尖峰 |
+| 领域对撞期间每 tick LINQ 分配；`ManaDomain.Active` 全局静态——任两图各一领域会让**所有地图**每 tick 跑 clash 逻辑 | `ManaCast/DomainClash.cs:81-106` | 双领域对撞（终局稀有） |
+| Gizmo（法力条/灵魂条）无 Repaint 守卫，每个 IMGUI event 跑 Translate+字符串拼接；选中法师时每帧 new 全部 Command_Spell | `UI/Gizmo_ManaBar.cs:45-85` + `Core/CompManaCore.cs:1020-1024` | 常驻选中法师时持续小额 GC |
+| ITab_ManaCore 打开期间每帧数十次 Translate/闭包/TipSignal 分配 + stat 求值 | `UI/ITab_ManaCore.cs:314-412` | 面板打开时 |
+
+### 低（知道即可）
+
+- CompManaCore 挂全部 humanlike，CompTickInterval 每 pawn 每 tick 字典查 + hediff 线性扫（单 pawn 便宜，500 pawn 累加）；袭击 100+ pawn 同帧出生时 StaffArming/MageDressing 等五连扫有出生尖峰（`Core/CompManaCore.cs:1058-1096`）。
+- `MapComponent_ManaCast` 每 tick 两次全 pawn 空扫（ManaCastAI + 喝药逻辑，可合并）；`MapComponent_SpellWorld.Record` 常开全图轨迹记录（为 Rewind 法术服务，不玩也跑，`ManaCast/SpellWorld.cs:378-392`）。
+- `Pawn.CanTakeOrder` getter 补丁（原版高频读）对非人形 pawn 做 hediff 线性扫描（`ManaCast/SummonDraft.cs:65-73`）。
+- Mana Sense 生效期每帧全图 pawn 遍历 + 绘制（`ManaCast/SpellRun.cs:957-979`）；悬浮法术每 tick 一次已缓存 FieldInfo 的反射。
+
+### 对 MMT 的结论
+
+- 常驻开销 = 每 pawn 一个廉价 comp tick + 每 tick 两次全 pawn 空扫 + 几个 StatPart，量级与原版 ThinkTree 杂项相当，**不会成为性能瓶颈**。
+- 沙袋 DPS 测试等 MMT 软兼容场景完全碰不到上述热点。
+- 若将来批量生成 MO 法师 NPC（如公会委托塞敌方法师），需留意 NPC 首次被读 MarketValue 时的训练模拟尖峰与召唤物索敌成本——但那是"上百法师"量级的事。
