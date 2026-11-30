@@ -9,7 +9,7 @@
 
 1. 新建 MMT 自建「魔法面板」入口，并把 MMT 通用历练树放进统一体系统管；
 2. 通用历练树新增「亲和觉醒」节点：消耗天赋点**定向**解锁指定 MO 亲和（绕过 MO 原生权重 RNG）；
-3. 解锁某亲和时，其分岐变异亲和（Divergent，如 Fire 的 FrozenFire/Amaterasu/Ghostfire）**随机一个同时解锁**（不占槽）；
+3. 亲和觉醒节点在该亲和**本体与全部分歧变异中等概率随机觉醒其一**（占一格亲和槽；如「圣光」节点在 圣光/月光/棱光/日耀 中随机一个。2026-12-01 用户改为单解锁，原"本体+随机分歧双解锁（Steal 不占槽）"作废）；
 4. 解锁时若小人不是法师则同时觉醒（`Awaken`），获得 MO 全部魔法功能（法力条/法术 gizmo/魔核阶位体系）；
 5. 亲和槽通过**复用职业凭证物品**（`MMT_ClassToken`）解锁：右键使用消耗凭证 → +1 槽；
 6. **面板路由**：未解锁亲和时打开「魔法面板」= MMT 历练天赋树；解锁（成为法师）后打开 = MO 魔法面板（`Window_Grimoire`，委托打开不克隆）；历练天赋树移入亲和树体系（作为一棵亲和树出现在 MO 树窗口）；屏蔽 MO 原生面板入口（`ITab_ManaCore`）；
@@ -122,7 +122,7 @@ public static bool OpenMagicTree(Pawn pawn, string affinityKey);     // Window_M
 4. **强制 Kind=Single**：先触发 `Kind` getter（MO 懒 roll 写入 `attuneKind` 字段，序列化键 `moAttuneKind` 默认 -1），若结果为 0（Unattuned，此时 0 槽无法 Attune）则 `attuneKindField.SetValue(core, 1)`，再调 `SyncTraits()` 刷新（其内部 memo 比对幂等，重复调安全）；
 5. `CanAttune(key)` 检查（内含 `AttunedCount < AffinitySlots`），失败带原因（「亲和槽已满 X/Y」「已调和该亲和」）；
 6. `Attune(key)` 定向占槽；
-7. **分歧随机**：`DivergentsOf(key)` 非空则 `Rand.TryRandomElement` 取一 → `Steal(variantKey)`（不占槽、入 MO `stolen` 列表，序列化 `moStolen` 读档安全；`Steal` 自身查 `IsAttuned` 幂等）；无分歧则跳过。命中发消息「变异觉醒：{label}」；
+7. **组内随机**（2026-12-01 改）：`[本体] + DivergentsOf(key)` 等概率 `TryRandomElement` 取一 → `Attune(picked)`（分歧亲和同在 `Affinities.All`，可走 `Attune` 占槽、计入 `AttunedCount`，面板路由/槽位口径不受影响）；命中分歧时消息点明所属本体（「月光」（圣光 系分歧变异））；
 8. 主消息 `PositiveEvent` + 音效反馈（MMT 既有先例）。
 
 ---
@@ -442,7 +442,7 @@ label/description 改写为亲和槽调谐用途；`orderedTakeGroup MMT_ClassRi
 | Awaken 后 Kind roll 成 Unattuned（0 槽无法 Attune） | GrantAffinity 先触发 Kind getter 再反射写 attuneKind=1 + SyncTraits 刷新 |
 | 旧档兼容 | 反射写的 attuneKind/extraSlots/stolen 全是 MO 自身序列化字段（moAttuneKind/moExtraSlots/moStolen），读档安全；ROM 移除不保旧档（用户已确认接受） |
 | 洗点不退 MO 亲和 | MO 无安全移除 API，亲和节点洗点仅返点（设计注明） |
-| 分歧重复解锁 | Steal 内部 IsAttuned 检查幂等 |
+| 组内随机命中已持有亲和 | Attune 前 IsAttuned 检查直接拒，天赋点不扣 |
 | 槽位滥用 | Bridge.MaxExtraSlots=3 + comp XML maxExtraSlots 上限双保险 |
 | 点数池 patch 漏路径 | sweep 模式挂在 Begin/GainPoints 出口而非各调用点，任何新增给点路径自动被归池；扣除物化在 Learn 边界，MO 内部判断原样 |
 | 敌我串扰 | 全部 patch 第一行 `Faction.OfPlayer` 检查，NPC 训练直读私有字段不经过被 patch 的 getter |

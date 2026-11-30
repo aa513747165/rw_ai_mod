@@ -560,7 +560,7 @@
       <li>
         <nodeId>G_MO_Fire</nodeId>
         <label>火焰亲和</label>
-        <description>定向调和「火焰」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <description>「火焰」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/explosion</icon>
         <x>5.6</x>
@@ -571,7 +571,7 @@
       <li>
         <nodeId>G_MO_Water</nodeId>
         <label>流水亲和</label>
-        <description>定向调和「流水」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <description>「流水」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/heart</icon>
         <x>-2.4</x>
@@ -582,7 +582,7 @@
       <li>
         <nodeId>G_MO_Earth</nodeId>
         <label>大地亲和</label>
-        <description>定向调和「大地」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <description>「大地」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/shield</icon>
         <x>-6.4</x>
@@ -593,7 +593,7 @@
       <li>
         <nodeId>G_MO_Wind</nodeId>
         <label>疾风亲和</label>
-        <description>定向调和「疾风」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <description>「疾风」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/feather-pointed</icon>
         <x>3.4</x>
@@ -604,7 +604,7 @@
       <li>
         <nodeId>G_MO_Wood</nodeId>
         <label>林木亲和</label>
-        <description>定向调和「林木」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「林木」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/paw</icon>
         <x>-9.6</x>
@@ -615,7 +615,7 @@
       <li>
         <nodeId>G_MO_Lightning</nodeId>
         <label>雷霆亲和</label>
-        <description>定向调和「雷霆」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「雷霆」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/bolt</icon>
         <x>2.6</x>
@@ -626,7 +626,7 @@
       <li>
         <nodeId>G_MO_Cloud</nodeId>
         <label>云雾亲和</label>
-        <description>定向调和「云雾」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「云雾」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/ghost</icon>
         <x>4.6</x>
@@ -637,7 +637,7 @@
       <li>
         <nodeId>G_MO_Explosion</nodeId>
         <label>爆裂亲和</label>
-        <description>定向调和「爆裂」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「爆裂」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/burst</icon>
         <x>8.6</x>
@@ -648,7 +648,7 @@
       <li>
         <nodeId>G_MO_Metal</nodeId>
         <label>金属亲和</label>
-        <description>定向调和「金属」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「金属」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/gavel</icon>
         <x>-7.2</x>
@@ -659,7 +659,7 @@
       <li>
         <nodeId>G_MO_Ice</nodeId>
         <label>寒冰亲和</label>
-        <description>定向调和「寒冰」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「寒冰」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/shield-halved</icon>
         <x>-5.5</x>
@@ -670,7 +670,7 @@
       <li>
         <nodeId>G_MO_Blood</nodeId>
         <label>鲜血亲和</label>
-        <description>定向调和「鲜血」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「鲜血」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/khanda</icon>
         <x>8.2</x>
@@ -681,7 +681,7 @@
       <li>
         <nodeId>G_MO_Light</nodeId>
         <label>圣光亲和</label>
-        <description>定向调和「圣光」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「圣光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/crown</icon>
         <x>-1.8</x>
@@ -692,7 +692,7 @@
       <li>
         <nodeId>G_MO_Dark</nodeId>
         <label>黑暗亲和</label>
-        <description>定向调和「黑暗」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「黑暗」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/chess-knight</icon>
         <x>-0.6</x>
@@ -703,7 +703,7 @@
       <li>
         <nodeId>G_MO_Star</nodeId>
         <label>星辰亲和</label>
-        <description>定向调和「星辰」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「星辰」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/star</icon>
         <x>-0.2</x>
@@ -714,7 +714,7 @@
       <li>
         <nodeId>G_MO_Time</nodeId>
         <label>时光亲和</label>
-        <description>定向调和「时光」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「时光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/medal</icon>
         <x>3.3</x>
@@ -725,7 +725,7 @@
       <li>
         <nodeId>G_MO_Death</nodeId>
         <label>死亡亲和</label>
-        <description>定向调和「死亡」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「死亡」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/skull</icon>
         <x>6.6</x>
@@ -736,7 +736,7 @@
       <li>
         <nodeId>G_MO_AntiMagic</nodeId>
         <label>反魔法亲和</label>
-        <description>定向调和「反魔法」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <description>「反魔法」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
         <x>-4.6</x>

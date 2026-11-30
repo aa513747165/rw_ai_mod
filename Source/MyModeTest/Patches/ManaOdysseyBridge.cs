@@ -390,8 +390,9 @@ namespace MyModeTest
 
         /// <summary>
         /// 定向解锁亲和（天赋树亲和觉醒节点的核心路径，mmt-mo-magic-panel-design.md §二）：
-        /// 非法师先 Awaken（raw-mana 觉醒）→ 强制 Kind=Single（Unattuned 0 槽兜底）→ CanAttune/Attune 占槽
-        /// → 分歧亲和随机一个 Steal（不占槽）。全程只动 MO 自身序列化字段，读档安全。
+        /// 非法师先 Awaken（raw-mana 觉醒）→ 强制 Kind=Single（Unattuned 0 槽兜底）
+        /// → 本体+分歧变异等概率随机一个 → CanAttune/Attune 占槽（分歧亲和同在 Affinities.All，可走 Attune）。
+        /// 全程只动 MO 自身序列化字段，读档安全。
         /// </summary>
         public static bool GrantAffinity(Pawn pawn, string affinityKey, out string failReason)
         {
@@ -451,8 +452,13 @@ namespace MyModeTest
                     attuneKindField.SetValue(core, 1);
                     syncTraitsMethod.Invoke(core, null);
                 }
+                // 随机觉醒其一：本体 + 全部分歧变异等概率取一（2026-12-01 用户确认「正常是这四个随机一个」，
+                // 不再本体+分歧双解锁）。分歧亲和同在 Affinities.All，统一走 Attune 占槽、计入 AttunedCount
+                List<string> candidates = new List<string> { affinityKey };
+                candidates.AddRange(DivergentsOf(affinityKey));
+                string picked = candidates.TryRandomElement(out string p) ? p : affinityKey;
                 // 槽位与重复检查（复用 MO 原生门禁，失败原因翻成中文）
-                if (IsAttuned(pawn, affinityKey))
+                if (IsAttuned(pawn, picked))
                 {
                     failReason = "已调和该亲和";
                     return false;
@@ -462,30 +468,23 @@ namespace MyModeTest
                     failReason = "亲和槽已满（" + AttunedCount(pawn) + "/" + AffinitySlots(pawn) + "），可用职业凭证调谐扩槽";
                     return false;
                 }
-                if (!(canAttuneMethod.Invoke(core, new object[] { affinityKey }) is bool can && can)
-                    || !(attuneMethod.Invoke(core, new object[] { affinityKey }) is bool ok && ok))
+                if (!(canAttuneMethod.Invoke(core, new object[] { picked }) is bool can && can)
+                    || !(attuneMethod.Invoke(core, new object[] { picked }) is bool ok && ok))
                 {
                     // 诊断：拆开 MO CanAttune 的子条件（key/法师/已调和/槽位/kind），日志里留真正原因
-                    Log.Warning("[myModeTest] 调和被拒诊断：" + pawn.LabelShort + " key=" + affinityKey
+                    Log.Warning("[myModeTest] 调和被拒诊断：" + pawn.LabelShort + " key=" + picked
                         + " isMage=" + Get(core, isMageGetter, false)
-                        + " isAttuned=" + IsAttuned(pawn, affinityKey)
+                        + " isAttuned=" + IsAttuned(pawn, picked)
                         + " slots=" + AttunedCount(pawn) + "/" + AffinitySlots(pawn)
                         + " extra=" + ExtraSlots(pawn) + " kind=" + KindRaw(core)
                         + " compId=" + core.GetHashCode());
-                    failReason = "MO 拒绝了调和（" + affinityKey + "）";
+                    failReason = "MO 拒绝了调和（" + picked + "）";
                     return false;
                 }
-                // 分歧变异亲和：随机一个同时解锁（不占槽，入 MO stolen 列表，幂等）
-                List<string> divergents = DivergentsOf(affinityKey);
-                if (divergents.Count > 0 && divergents.TryRandomElement(out string variant))
-                {
-                    if (stealMethod.Invoke(core, new object[] { variant }) is bool stole && stole)
-                    {
-                        Messages.Message(pawn.LabelShort + " 变异觉醒：「" + LabelOf(variant) + "」",
-                            pawn, MessageTypeDefOf.PositiveEvent);
-                    }
-                }
-                Messages.Message(pawn.LabelShort + " 亲和觉醒：「" + LabelOf(affinityKey) + "」",
+                // 命中分歧变异时消息点明所属本体
+                Messages.Message(picked == affinityKey
+                        ? pawn.LabelShort + " 亲和觉醒：「" + LabelOf(picked) + "」"
+                        : pawn.LabelShort + " 亲和觉醒：「" + LabelOf(picked) + "」（" + LabelOf(affinityKey) + " 系分歧变异）",
                     pawn, MessageTypeDefOf.PositiveEvent);
                 return true;
             }
