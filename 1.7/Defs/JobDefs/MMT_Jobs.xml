@@ -114,13 +114,6 @@
     <reportString>正在放出动物（TargetA）。</reportString>
   </JobDef>
 
-  <!-- 职业导师台就职/升阶作业（JobDriver_MMTClassAttune） -->
-  <JobDef>
-    <defName>MMT_AttuneClass</defName>
-    <driverClass>MyModeTest.JobDriver_MMTClassAttune</driverClass>
-    <reportString>正在接受职业启蒙（TargetA）。</reportString>
-  </JobDef>
-
   <!-- 技能引导作业：持续技能（射线等）占用施法者，原地不动面朝目标，永不自然完成；
        移动/下令会替换本作业从而打断引导（第十四步，JobDriver_MMTChannel） -->
   <JobDef>

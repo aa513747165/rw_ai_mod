@@ -6,7 +6,7 @@ from pathlib import Path
 from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, require_files
 
 XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_TrainingDummy.xml"
-CS = "Source/MyModeTest/TrainingDummy.cs"
+CS = "Source/MyModeTest/Raid/TrainingDummy.cs"
 TEX_DIR = "1.7/Textures/Things/Building/Production/MMT_TrainingDummy"
 
 

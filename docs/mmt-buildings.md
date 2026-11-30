@@ -6,7 +6,7 @@
 
 ## 1. MMT 建筑总表
 
-共 101 座建筑（不含抽象基类），按链分组；矿脉类建筑的产量对比见对比文档第 2 节。
+共 98 座建筑（不含抽象基类），按链分组；矿脉类建筑的产量对比见对比文档第 2 节。
 
 ### 深钻井（AdvancedRocks）
 
@@ -76,12 +76,6 @@
 | 手动采石机（`MMT_ChunkDrill`） | (2,2) | 原木×40 + 钢×60 | — | 2500 | Stonecutting | 0 | CompProperties_ChunkDrill |
 | 电动采石机（`MMT_ElectricChunkDrill`） | (2,2) | 钢×100 + 机械组件×2 + 工业零件×2 | 400W | 4000 | 矿粉筛选 | 0 | CompProperties_ChunkDrill |
 | 自动采石机（`MMT_AutoChunkDrill`） | (2,2) | 钢×150 + 机械组件×4 + 工业零件×4 + 电子元件×2 | 800W | 6000 | 自动化矿料处理 | 0 | CompProperties_ModuleSlots、CompProperties_ChunkDrill |
-
-### ClassMentor（ClassMentor）
-
-| 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 职业导师台（`MMT_ClassMentorBench`） | (2,2) | 微芯片集成电路×6 + 钨钴合金×40 + 强化玻璃块×60 | 800W | 6000 | — | 0 | CompProperties_ClassMentor |
 
 ### 煤（Coal）
 
@@ -307,6 +301,12 @@
 | 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 畜牧机器（`MMT_LivestockMachine`） | (2,2) | 钢×120 + 工业零件×8 + 电线×20 + 玻璃块×15 | 800W | 8000 | 畜牧自动化 | 0 | CompProperties_LivestockMachine、CompProperties_ModuleSlots |
+
+### MagicStoneWall（MagicStoneWall）
+
+| 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 魔法石墙（`MMT_MagicStoneWall`） | — | — | — | — | — | 0 |  |
 
 ### 物质（Matter）
 
@@ -562,17 +562,6 @@
 | 实验站（`MMT_LabStation`） | (3,1) | 钢×60 + 玻璃块×20 + 工业零件×6 | 400W | 12000 | 实验站 | 0 |  |
 | 研究终端（`MMT_LabTerminal`） | (1,1) | 钢×25 + 工业零件×3 | 250W | 3000 | 研究终端 | 0 |  |
 
-### RoMSummons（RoMSummons）
-
-| 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 魔法防御塔（`MMT_Bld_SummonPylon`） | — | — | — | — | — | 0 | CompProperties_MMTSummonTurret |
-| 神经炮塔（`MMT_Bld_TechnoTurret`） | — | — | — | — | — | 0 | CompProperties_MMTSummonTurret |
-| 闪电图腾（`MMT_Bld_TotemLightning`） | — | — | — | — | — | 0 | CompProperties_MMTSummonTurret |
-| 大地图腾（`MMT_Bld_TotemEarth`） | — | — | — | — | — | 0 | CompProperties_MMTSummonTurret |
-| 治疗图腾（`MMT_Bld_TotemHealing`） | — | — | — | — | — | 0 | CompProperties_MMTSummonTurret |
-| 魔法地雷（`MMT_Bld_ManaMine`） | — | — | — | — | — | 0 | CompProperties_MMTSummonTurret |
-
 ### 护盾（Shield）
 
 | 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
@@ -606,6 +595,13 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 硫磺矿脉（`MMT_MineableSulfur`） | — | — | — | — | — | 0 | 矿脉（自然生成，产 硫磺） |
 
+### SummonTurret（SummonTurret）
+
+| 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 召唤炮塔（`MMT_SummonTurret`） | — | — | — | — | — | 0 | 炮塔（召唤炮塔枪管）、CompProperties_MMTAoETargetable |
+| 召唤炮塔枪管（`MMT_Gun_SummonTurret`） | — | — | — | — | — | 0 |  |
+
 ### 传送（Teleport）
 
 | 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
@@ -616,7 +612,8 @@
 
 | 建筑 | 尺寸 | 造价 | 功耗 | 建造工作量 | 研究前置 | 配方数 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 沙袋人偶（`MMT_TrainingDummy`） | — | 土堆×40 + 布×20 + 原木×10 | — | 800 | — | 0 |  |
+| 沙袋人偶（`MMT_TrainingDummy`） | — | 土堆×40 + 布×20 + 原木×10 | — | 800 | — | 0 | CompProperties_MMTAoETargetable |
+| 沙袋人偶（敌方）（`MMT_TrainingDummyHostile`） | — | — | — | 0 | — | 0 | CompProperties_MMTAoETargetable、CompProperties_MMTForceHostileFaction |
 
 ### 炮塔（Turrets）
 
@@ -705,7 +702,7 @@
 - `MMT_MakeApparelModImmunity`：淬火油(3) + 钛合金(8) -> 免疫模块×1 ｜ 工作量=4000 ｜ 技能:制作≥8
 - `MMT_MakeApparelModMindWard`：淬火油(4) + 远古合金(10) -> 灵壁模块×1 ｜ 工作量=6000 ｜ 技能:制作≥10
 - `MMT_MakeApparelModRegen`：淬火油(4) + 远古合金(10) -> 再生模块×1 ｜ 工作量=6000 ｜ 技能:制作≥10
-- `MMT_CraftClassToken`：职业凭证碎片(3) -> 职业凭证×1 ｜ 工作量=4000 ｜ 技能:制作≥6
+- `MMT_CraftClassToken`：职业凭证碎片(3) -> 亲和调谐凭证×1 ｜ 工作量=4000 ｜ 技能:制作≥6
 
 ### 武器部件（WeaponParts）
 

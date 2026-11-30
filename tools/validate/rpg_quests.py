@@ -23,13 +23,13 @@ SITES_XML = "1.7/Defs/WorldObjectDefs/MMT_WorldObjects_Exploration.xml"
 ITEMS_XML = "1.7/Defs/ThingDefs_Items/MMT_Items_DungeonLoot.xml"
 RECIPE_XML = "1.7/Defs/RecipeDefs/MMT_Recipes_Dungeon.xml"
 BENCH_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_WeaponEnhance.xml"
-DUNGEON_CS = "Source/MyModeTest/Dungeon.cs"
-EXPLORATION_CS = "Source/MyModeTest/Exploration.cs"
-PROGRESS_CS = "Source/MyModeTest/PawnProgress.cs"
-SETTINGS_CS = "Source/MyModeTest/MMTSettings.cs"
-MOD_CS = "Source/MyModeTest/MyModeTestMod.cs"
+DUNGEON_CS = "Source/MyModeTest/Quests/Dungeon.cs"
+EXPLORATION_CS = "Source/MyModeTest/Quests/Exploration.cs"
+PROGRESS_CS = "Source/MyModeTest/Progression/PawnProgress.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
+MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
 QUEST_XML = "1.7/Defs/QuestScriptDefs/MMT_Quests_RpgChain.xml"
-QUESTCHAIN_CS = "Source/MyModeTest/RpgQuestChain.cs"
+QUESTCHAIN_CS = "Source/MyModeTest/Quests/RpgQuestChain.cs"
 
 DUNGEON_PARTS = ("MMT_SitePart_TrainingGround", "MMT_SitePart_ClassShrine", "MMT_SitePart_BossLair")
 
@@ -256,7 +256,7 @@ def validate_rpg_quests() -> None:
 
     # ---- Boss 召唤器（dev 测试工具） ----
     SUMMONER_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Dungeon.xml"
-    SUMMONER_CS = "Source/MyModeTest/BossSummoner.cs"
+    SUMMONER_CS = "Source/MyModeTest/Quests/BossSummoner.cs"
     require_files([SUMMONER_XML, SUMMONER_CS])
     buildings2 = def_map(parse_xml(SUMMONER_XML))
     if "MMT_BossSummoner" not in buildings2:
@@ -286,7 +286,7 @@ def validate_rpg_quests() -> None:
             fail(f"BossSummoner.cs 缺少: {token}")
 
     # ---- Boss 池（§4.7：原版/Mod 全库扫描 + 白名单，按财富预算选取、可多只） ----
-    BOSSPOOL_CS = "Source/MyModeTest/BossPool.cs"
+    BOSSPOOL_CS = "Source/MyModeTest/Quests/BossPool.cs"
     require_files([BOSSPOOL_CS])
     bosspool_cs = _read(BOSSPOOL_CS)
     for token in ("BossPool", "AutoScanMinCombatPower", "Candidates", "PickBosses",

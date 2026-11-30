@@ -21,7 +21,7 @@ RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_Livestock.xml"
 JOBS_XML = "1.7/Defs/JobDefs/MMT_Jobs.xml"
 MODULES_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_ProcessorModules.xml"
 
-CS_FILE = "Source/MyModeTest/LivestockMachine.cs"
+CS_FILE = "Source/MyModeTest/Production/LivestockMachine.cs"
 
 TEX_DIR = "1.7/Textures/Things/Building/Production/MMT_LivestockMachine"
 TEX_INNER = [f"{TEX_DIR}/MMT_LivestockMachine_Inner_{d}.png" for d in ("south", "north", "east")]

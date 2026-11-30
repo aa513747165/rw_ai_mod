@@ -7,12 +7,12 @@ from pathlib import Path
 
 from validate_mod import fail, require_files
 
-SETTINGS_CS = "Source/MyModeTest/MMTSettings.cs"
-MOD_CS = "Source/MyModeTest/MyModeTestMod.cs"
-PATCHES_CS = "Source/MyModeTest/SettingsPatches.cs"
-BREACH_CS = "Source/MyModeTest/BreachCharge.cs"
-SHIELD_CS = "Source/MyModeTest/ShieldEnhance.cs"
-TELEPORT_CS = "Source/MyModeTest/TeleportPad.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
+MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
+PATCHES_CS = "Source/MyModeTest/Core/SettingsPatches.cs"
+BREACH_CS = "Source/MyModeTest/Raid/BreachCharge.cs"
+SHIELD_CS = "Source/MyModeTest/Rpg/ShieldEnhance.cs"
+TELEPORT_CS = "Source/MyModeTest/Rpg/TeleportPad.cs"
 
 # 设计方案 §1 的完整字段清单（调参 + 事件开关）
 REQUIRED_FIELDS = [

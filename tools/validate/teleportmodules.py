@@ -71,10 +71,10 @@ def validate_teleportmodules() -> None:
                    BENCH_XML, SHIELD_RECIPE_XML,
                    RESEARCH_TP_XML, RESEARCH_CHG_XML,
                    TEX_CHARGE,
-                   "Source/MyModeTest/ModuleSystem.cs",
-                   "Source/MyModeTest/BuildingBattery.cs",
-                   "Source/MyModeTest/ChargingStation.cs",
-                   "Source/MyModeTest/TeleportPad.cs"])
+                   "Source/MyModeTest/Rpg/ModuleSystem.cs",
+                   "Source/MyModeTest/Production/BuildingBattery.cs",
+                   "Source/MyModeTest/Production/ChargingStation.cs",
+                   "Source/MyModeTest/Rpg/TeleportPad.cs"])
     assert_png(TEX_CHARGE)
 
     # ---- 充能效率模块物品：ModuleExtension 配置齐全 ----
@@ -155,19 +155,19 @@ def validate_teleportmodules() -> None:
     assert_equal(child_text(boost, "researchViewY"), research_coord("MMT_ChargeBoost", "y"), "充能增效坐标Y")
 
     # ---- C# 关键实现 ----
-    module_cs = read_text("Source/MyModeTest/ModuleSystem.cs")
+    module_cs = read_text("Source/MyModeTest/Rpg/ModuleSystem.cs")
     for token in ("ChargeRateFactor", "ExtraTeleportCharges"):
         if token not in module_cs:
             fail(f"ModuleSystem.cs 缺少: {token}")
-    battery_cs = read_text("Source/MyModeTest/BuildingBattery.cs")
+    battery_cs = read_text("Source/MyModeTest/Production/BuildingBattery.cs")
     for token in ("EffectiveChargeRateWdPerDay", "ModuleEffectKeys.ChargeRateFactor", "CompModuleSlots"):
         if token not in battery_cs:
             fail(f"BuildingBattery.cs 缺少: {token}")
-    station_cs = read_text("Source/MyModeTest/ChargingStation.cs")
+    station_cs = read_text("Source/MyModeTest/Production/ChargingStation.cs")
     for token in ("EffectiveChargeRateWdPerDay", "ModuleEffectKeys.ChargeRateFactor", "CompModuleSlots"):
         if token not in station_cs:
             fail(f"ChargingStation.cs 缺少: {token}")
-    pad_cs = read_text("Source/MyModeTest/TeleportPad.cs")
+    pad_cs = read_text("Source/MyModeTest/Rpg/TeleportPad.cs")
     for token in ("teleportCharges", "MaxTeleportCharges", "TryConsumeCharge",
                   "ModuleEffectKeys.ExtraTeleportCharges", "CompModuleSlots"):
         if token not in pad_cs:

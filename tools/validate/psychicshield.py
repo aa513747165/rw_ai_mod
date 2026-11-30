@@ -22,7 +22,7 @@ RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_PsychicShield.xml"
 HEDIFF_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_PsychicShield.xml"
 PARTS_BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Parts.xml"
 
-CS_FILE = "Source/MyModeTest/ShieldBeltPsychic.cs"
+CS_FILE = "Source/MyModeTest/Rpg/ShieldBeltPsychic.cs"
 
 TEX_BELT = "1.7/Textures/Things/Item/MMT/Shield/MMT_ShieldBeltJade.png"
 TEX_BUBBLE = "1.7/Textures/Things/Item/MMT/Shield/MMT_ShieldBubblePsychic.png"

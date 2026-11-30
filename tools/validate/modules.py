@@ -53,9 +53,9 @@ def _slot_limits(building_def):
 
 def validate_modules() -> None:
     require_files([MODULES_XML, MESHES_XML, AUTOPROC_XML, DRILL_XML, ENERGY_XML,
-                   "Source/MyModeTest/ModuleSystem.cs",
-                   "Source/MyModeTest/AutoProcessor.cs",
-                   "Source/MyModeTest/ChunkDrill.cs"])
+                   "Source/MyModeTest/Rpg/ModuleSystem.cs",
+                   "Source/MyModeTest/Production/AutoProcessor.cs",
+                   "Source/MyModeTest/Production/ChunkDrill.cs"])
 
     # ---- 模块物品：ModuleExtension 配置齐全 ----
     items = def_map(parse_xml(MODULES_XML))
@@ -115,13 +115,13 @@ def validate_modules() -> None:
                 fail(f"建筑 slotLimits 引用了未知 slotKey: {key}")
 
     # ---- C# 关键实现 ----
-    module_cs = read_text("Source/MyModeTest/ModuleSystem.cs")
+    module_cs = read_text("Source/MyModeTest/Rpg/ModuleSystem.cs")
     for token in ("InstallableSlotItemExtension", "ModuleExtension", "ModuleEffect",
                   "ModuleEffectKeys", "ModuleSlotLimit", "InstalledSlotItem",
                   "SpeedFactor", "ExtraLanes", "YieldBonus"):
         if token not in module_cs:
             fail(f"ModuleSystem.cs 缺少: {token}")
-    auto_cs = read_text("Source/MyModeTest/AutoProcessor.cs")
+    auto_cs = read_text("Source/MyModeTest/Production/AutoProcessor.cs")
     for token in ("GetEffectSum", "AllModuleDefs", "IsModule", "MigrateLegacyCounts",
                   '"overclockInstalled"', '"parallelInstalled"', '"yieldInstalled"',
                   "yieldPerModule", "ModuleEffectKeys.YieldBonus"):
@@ -130,7 +130,7 @@ def validate_modules() -> None:
     for token in ("enum ModuleType", "TypeOf", "OverclockCount", "ParallelCount", "YieldCount"):
         if token in auto_cs:
             fail(f"AutoProcessor.cs 仍残留旧模块体系: {token}")
-    drill_cs = read_text("Source/MyModeTest/ChunkDrill.cs")
+    drill_cs = read_text("Source/MyModeTest/Production/ChunkDrill.cs")
     for token in ("GetEffectSum", "ModuleEffectKeys.SpeedFactor", "ModuleEffectKeys.YieldBonus",
                   "yieldPerModule"):
         if token not in drill_cs:

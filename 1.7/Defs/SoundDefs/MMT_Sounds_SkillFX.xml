@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 从原 RoM 职业音效集迁出的在用音效（RoM 职业逻辑移除后，SkillFX 演示与 FireBoss 仍引用）。
+       音频文件在 1.7/Sounds/RoM（保留资源）。 -->
+  <SoundDef>
+    <defName>MMT_FastReleaseSD</defName>
+    <eventNames />
+    <maxSimultaneous>5</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>True</onCamera>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>RoM/SFX/FastRelease</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>
+          <min>10</min>
+          <max>20</max>
+        </volumeRange>
+        <pitchRange>
+          <min>.7</min>
+          <max>.9</max>
+        </pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>MMT_FireBurn</defName>
+    <eventNames />
+    <maxSimultaneous>10</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>True</onCamera>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>RoM/SFX/FireBurn</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>
+          <min>70</min>
+          <max>90</max>
+        </volumeRange>
+        <pitchRange>
+          <min>.7</min>
+          <max>1</max>
+        </pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>MMT_FireWooshSD</defName>
+    <eventNames />
+    <maxSimultaneous>2</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>True</onCamera>
+        <grains>
+          <li Class="AudioGrain_Folder">
+            <clipFolderPath>RoM/SFX/FireWoosh</clipFolderPath>
+          </li>
+        </grains>
+        <volumeRange>
+          <min>5</min>
+          <max>10</max>
+        </volumeRange>
+        <pitchRange>
+          <min>.6</min>
+          <max>1.1</max>
+        </pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

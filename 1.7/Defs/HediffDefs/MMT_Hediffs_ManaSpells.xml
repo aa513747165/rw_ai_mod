@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- MMT 历练法术增益 Hediff（mmt-mo-magic-panel-design.md §六）：
+       由 MMT_Spell_Gen_* 法术经 MO SpellEffect_Hediff 施加；SpellFx comp 是 MO 的类
+       （视觉跟随特效），故整批带 MayRequire，MO 未安装跳过加载。 -->
+
+  <!-- 魔力淬体：移动与近战短促强化。 -->
+  <HediffDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_SpellBuff_Hone</defName>
+    <label>魔力淬体</label>
+    <description>原初魔力正在冲刷筋骨：行动更迅捷，身手更精准。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>2700</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Body</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statFactors>
+          <MoveSpeed>1.1</MoveSpeed>
+        </statFactors>
+        <statOffsets>
+          <MeleeHitChance>3</MeleeHitChance>
+          <MeleeDodgeChance>3</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 魔力护盾：护甲增益，severity 随法术等级（1-5 档，仿 MO_Mana_Armored）。 -->
+  <HediffDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_SpellBuff_Aegis</defName>
+    <label>魔力护盾</label>
+    <description>原初魔力凝成的护甲覆于体表，在消散前抵挡刀剑、钝击与灼烧。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.75, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>5</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>3600</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="ManaOdyssey.HediffCompProperties_SpellFx">
+        <fx>MO_Mana_Armor</fx>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.15</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.15</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.08</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.21</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.21</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.12</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.27</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.27</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.16</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.33</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.33</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.2</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.39</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.39</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.24</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

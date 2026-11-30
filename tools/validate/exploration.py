@@ -10,8 +10,8 @@ from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, req
 BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Exploration.xml"
 SITES_XML = "1.7/Defs/WorldObjectDefs/MMT_WorldObjects_Exploration.xml"
 RES_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Exploration.xml"
-CS = "Source/MyModeTest/Exploration.cs"
-DUNGEON_CS = "Source/MyModeTest/Dungeon.cs"
+CS = "Source/MyModeTest/Quests/Exploration.cs"
+DUNGEON_CS = "Source/MyModeTest/Quests/Dungeon.cs"
 
 SITES = {
     "MMT_SitePart_RareDeposit": ["MMT_AncientAlloy"],

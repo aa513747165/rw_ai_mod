@@ -9,7 +9,7 @@
 - MMT_HealTurret（小型治疗炮塔，MyModeTest.Building_MMTHealTurret）
   → MMT_HealTurret_Gun（塔顶武器数据）→ MMT_HealBolt（零伤害弹体）→ MMT_HealBoltImpact（零伤害 DamageDef）
 - 研究：MMT_FieldMedicalPack（精密装配台配方前置）→ MMT_HealTurretResearch
-- 运行时：Source/MyModeTest/Medical.cs（verb/弹体/hediff/建筑 + 两条 CompRefuelable 补丁）
+- 运行时：Source/MyModeTest/Production/Medical.cs（verb/弹体/hediff/建筑 + 两条 CompRefuelable 补丁）
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_FieldMedical.xml"
 SOUND_XML = "1.7/Defs/SoundDefs/MMT_Sounds_FieldMedical.xml"
 RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_FieldMedical.xml"
 KEYED_XML = "1.7/Languages/ChineseSimplified/Keyed/MMT_FieldMedical.xml"
-CS_FILE = "Source/MyModeTest/Medical.cs"
+CS_FILE = "Source/MyModeTest/Production/Medical.cs"
 
 TEXTURES = [
     "1.7/Textures/Things/Pawn/Humanlike/Apparel/MMT_Medpack/MMT_Medpack_south.png",

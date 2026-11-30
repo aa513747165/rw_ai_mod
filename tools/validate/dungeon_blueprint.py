@@ -6,9 +6,9 @@ from pathlib import Path
 from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, require_files
 
 XML = "1.7/Defs/DesignationCategoryDefs/MMT_DesignationCategories.xml"
-CS = "Source/MyModeTest/DungeonBlueprint.cs"
-DUNGEON_CS = "Source/MyModeTest/Dungeon.cs"
-SETTINGS_CS = "Source/MyModeTest/MMTSettings.cs"
+CS = "Source/MyModeTest/Quests/DungeonBlueprint.cs"
+DUNGEON_CS = "Source/MyModeTest/Quests/Dungeon.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
 ICON = "1.7/Textures/UI/Designators/MMT_BlueprintSave.png"
 
 

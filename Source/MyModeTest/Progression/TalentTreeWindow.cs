@@ -11,6 +11,8 @@ namespace MyModeTest
     // 布局：左侧树页签 / 中间画布（平移缩放）/ 右侧节点详情 / 底部天赋点；
     // 连线用 Widgets.DrawLine + Cohen–Sutherland 画布裁剪（GL 不吃 GUI.BeginGroup 裁剪，须手工裁）；
     // 节点形状/图标贴图复制自已授权的 Isekai（生成器落盘 1.7/Textures/UI/TalentTree/，缺失时色块兜底）。
+    // 面板路由（mmt-mo-magic-panel-design.md §四）：绘制主体抽为 TalentTreePanel 组件，
+    // Window_TalentTree 与 Window_MagicPanel（魔法面板·未觉醒态）均为其薄壳宿主。
 
     /// <summary>天赋树贴图（ContentFinder 空安全加载，缺图返回 null 走色块兜底）。</summary>
     public static class TalentTextures
@@ -41,11 +43,9 @@ namespace MyModeTest
                     name = "NodeStart";
                     break;
                 case TalentNodeType.Notable:
-                case TalentNodeType.Skill:
                     name = "NodeNotable";
                     break;
                 case TalentNodeType.Keystone:
-                case TalentNodeType.ClassUnlock:
                     name = "NodeKeystone";
                     break;
                 default:
@@ -56,8 +56,11 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>天赋树窗口：左侧页签 + 中间画布 + 右侧详情 + 底部点数。</summary>
-    public class Window_TalentTree : Window
+    /// <summary>
+    /// 天赋树绘制组件（非 Window）：左侧页签 + 中间画布 + 右侧详情 + 底部点数，
+    /// 可嵌入任意 IMGUI 容器（Window_TalentTree / Window_MagicPanel）。
+    /// </summary>
+    public class TalentTreePanel
     {
         private const float GridScale = 70f;
         private const float TabWidth = 150f;
@@ -79,34 +82,24 @@ namespace MyModeTest
         private int chainCachedPoints = -1;
         private List<TalentNodeRecord> chainCache;
 
-        public Window_TalentTree(Pawn pawn)
+        /// <summary>宿主窗口应在下一帧关闭（小人死亡/离场）。</summary>
+        public bool ShouldClose { get; private set; }
+
+        public TalentTreePanel(Pawn pawn)
         {
             this.pawn = pawn;
             comp = CompPawnProgress.Get(pawn);
-            doCloseX = true;
-            closeOnAccept = false;
-            closeOnCancel = true;
-            absorbInputAroundWindow = true;
             currentTree = TalentTreeUtil.GeneralTree ?? TalentTreeUtil.AllTrees.FirstOrDefault();
-        }
-
-        public override Vector2 InitialSize
-        {
-            get { return new Vector2(UI.screenWidth * 0.9f, UI.screenHeight * 0.85f); }
         }
 
         private List<MMT_TalentTreeDef> VisibleTrees()
         {
+            // 当前只有通用历练树；家族树框架保留，待主题重构后恢复页签
             List<MMT_TalentTreeDef> list = new List<MMT_TalentTreeDef>();
             MMT_TalentTreeDef general = TalentTreeUtil.GeneralTree;
             if (general != null)
             {
                 list.Add(general);
-            }
-            MMT_TalentTreeDef family = TalentTreeUtil.FamilyTreeFor(pawn);
-            if (family != null)
-            {
-                list.Add(family);
             }
             return list;
         }
@@ -117,7 +110,7 @@ namespace MyModeTest
                 + new Vector2(node.x, -node.y) * (GridScale * zoom) + pan;
         }
 
-        public override void DoWindowContents(Rect inRect)
+        public void Draw(Rect inRect)
         {
             if (comp == null || currentTree == null)
             {
@@ -126,7 +119,7 @@ namespace MyModeTest
             }
             if (pawn == null || pawn.Dead || !pawn.Spawned)
             {
-                Close();
+                ShouldClose = true;
                 return;
             }
 
@@ -232,10 +225,8 @@ namespace MyModeTest
             {
                 case TalentNodeType.Start:
                 case TalentNodeType.Keystone:
-                case TalentNodeType.ClassUnlock:
                     return 56f;
                 case TalentNodeType.Notable:
-                case TalentNodeType.Skill:
                     return 44f;
                 default:
                     return 32f;
@@ -338,12 +329,17 @@ namespace MyModeTest
             {
                 // 点空白处取消选中
                 Vector2 local = e.mousePosition - rect.position;
-                bool hitNode = currentTree.nodes.Any(n =>
+                bool hitNode = false;
+                foreach (TalentNodeRecord n in currentTree.nodes)
                 {
                     Vector2 c = GridToLocal(n, rect);
                     float r = NodeSize(n.nodeType) * zoom / 2f;
-                    return Mathf.Abs(local.x - c.x) <= r && Mathf.Abs(local.y - c.y) <= r;
-                });
+                    if (Mathf.Abs(local.x - c.x) <= r && Mathf.Abs(local.y - c.y) <= r)
+                    {
+                        hitNode = true;
+                        break;
+                    }
+                }
                 if (!hitNode)
                 {
                     selected = null;
@@ -439,28 +435,12 @@ namespace MyModeTest
             {
                 listing.Label("效果：" + CompPawnProgress.DescribePerk(node.hediff));
             }
-            if (node.abilities != null)
+            if (!string.IsNullOrEmpty(node.moAffinity))
             {
-                foreach (AbilityDef ability in node.abilities)
-                {
-                    if (ability != null)
-                    {
-                        listing.Label("获得技能：" + ability.LabelCap);
-                    }
-                }
-            }
-            if (node.nodeType == TalentNodeType.ClassUnlock && !string.IsNullOrEmpty(node.familyKey))
-            {
-                MMT_TalentTreeDef familyTree = TalentTreeUtil.FamilyTreeOf(node.familyKey);
-                listing.Label("解锁就职资格：" + (familyTree?.LabelCap.ToString() ?? node.familyKey));
-            }
-            if (node.requireTier > 0)
-            {
-                listing.Label("需要职业阶位：" + (node.requireTier == 2 ? "II" : "III") + " 阶");
-            }
-            if (!string.IsNullOrEmpty(node.classBaseName))
-            {
-                listing.Label("限定职业：" + (PawnClassUtil.FindByBaseName(node.classBaseName)?.label ?? node.classBaseName));
+                listing.Label("魔法亲和：" + node.moAffinity
+                    + (ManaOdysseyBridge.Available
+                        ? "（亲和槽 " + ManaOdysseyBridge.AttunedCount(pawn) + "/" + ManaOdysseyBridge.AffinitySlots(pawn) + "）"
+                        : "（需要安装 Mana Odyssey）"));
             }
             listing.Gap(12f);
 
@@ -517,14 +497,15 @@ namespace MyModeTest
 
         private static string NodeTypeText(TalentNodeRecord node)
         {
+            if (!string.IsNullOrEmpty(node.moAffinity))
+            {
+                return "亲和觉醒";
+            }
             switch (node.nodeType)
             {
                 case TalentNodeType.Start: return "起点";
                 case TalentNodeType.Notable: return "重要节点";
                 case TalentNodeType.Keystone: return "基石";
-                case TalentNodeType.ClassUnlock: return "职业解锁";
-                case TalentNodeType.Skill: return "技能";
-                case TalentNodeType.SkillUpgrade: return "技能强化";
                 default: return "天赋节点";
             }
         }
@@ -539,6 +520,35 @@ namespace MyModeTest
                 + "    历练等级：" + comp.level + " / " + CompPawnProgress.MaxLevel
                 + "    右键拖拽平移 · 滚轮缩放 · 双击节点解锁";
             Widgets.Label(left, text);
+        }
+    }
+
+    /// <summary>天赋树窗口（TalentTreePanel 薄壳宿主）。</summary>
+    public class Window_TalentTree : Window
+    {
+        private readonly TalentTreePanel panel;
+
+        public Window_TalentTree(Pawn pawn)
+        {
+            panel = new TalentTreePanel(pawn);
+            doCloseX = true;
+            closeOnAccept = false;
+            closeOnCancel = true;
+            absorbInputAroundWindow = true;
+        }
+
+        public override Vector2 InitialSize
+        {
+            get { return new Vector2(UI.screenWidth * 0.9f, UI.screenHeight * 0.85f); }
+        }
+
+        public override void DoWindowContents(Rect inRect)
+        {
+            panel.Draw(inRect);
+            if (panel.ShouldClose)
+            {
+                Close();
+            }
         }
     }
 }

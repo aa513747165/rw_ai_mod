@@ -30,7 +30,7 @@ TREES_XML = "1.7/Defs/ThinkTreeDefs/MMT_ThinkTrees_FireElemental.xml"
 ABILITIES_XML = "1.7/Defs/AbilityDefs/MMT_Abilities_FireBoss.xml"
 DUNGEONS_XML = "1.7/Defs/WorldObjectDefs/MMT_WorldObjects_RpgDungeons.xml"
 SUMMONER_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Dungeon.xml"
-FIRE_CS = "Source/MyModeTest/FireElemental.cs"
+FIRE_CS = "Source/MyModeTest/Patches/FireElemental.cs"
 TEX_DIR = "1.7/Textures/Things/Pawn/FireElemental"
 
 BOSS_KIND = "MMT_BossFireElementalLord"

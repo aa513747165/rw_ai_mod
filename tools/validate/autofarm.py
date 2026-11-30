@@ -19,7 +19,7 @@ from validate_mod import (
 
 BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_AutoFarm.xml"
 RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_Agriculture.xml"
-CS_FILE = "Source/MyModeTest/AutoFarm.cs"
+CS_FILE = "Source/MyModeTest/Production/AutoFarm.cs"
 
 TEX_EAST = "1.7/Textures/Things/Building/Production/MMT_AutoFarm/MMT_AutoFarm_east.png"
 TEX_NORTH = "1.7/Textures/Things/Building/Production/MMT_AutoFarm/MMT_AutoFarm_north.png"

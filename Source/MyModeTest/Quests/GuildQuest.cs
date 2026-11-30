@@ -498,13 +498,21 @@ namespace MyModeTest
                 }
                 if (crystalCount > 0)
                 {
-                    Thing crystal = ThingMaker.MakeThing(MMT_ClassMentorDefOf.MMT_EnergyCrystal);
-                    crystal.stackCount = crystalCount;
-                    drops.Add(crystal);
+                    ThingDef crystalDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_EnergyCrystal");
+                    if (crystalDef != null)
+                    {
+                        Thing crystal = ThingMaker.MakeThing(crystalDef);
+                        crystal.stackCount = crystalCount;
+                        drops.Add(crystal);
+                    }
                 }
-                for (int i = 0; i < tokenCount; i++)
+                ThingDef tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
+                if (tokenDef != null)
                 {
-                    drops.Add(ThingMaker.MakeThing(MMT_ClassMentorDefOf.MMT_ClassToken));
+                    for (int i = 0; i < tokenCount; i++)
+                    {
+                        drops.Add(ThingMaker.MakeThing(tokenDef));
+                    }
                 }
                 if (drops.Count > 0)
                 {
@@ -733,7 +741,7 @@ namespace MyModeTest
     /// <summary>公会委托 Debug 工具。</summary>
     public static class GuildQuestDebugActions
     {
-        [DebugAction("MMT 职业", "生成公会狩猎委托", allowedGameStates = AllowedGameStates.Playing)]
+        [DebugAction("MMT 历练", "生成公会狩猎委托", allowedGameStates = AllowedGameStates.Playing)]
         private static void ForceGuildQuest()
         {
             GameComponent_GuildQuests.Current?.TryOfferQuest(force: true);

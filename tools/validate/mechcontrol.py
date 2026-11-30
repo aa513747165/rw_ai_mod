@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """机械集控核心链静态验证：MMT_MechControlHub 建筑 + 带宽/控制组模块 + 配方 + 研究（新链，由 tools/validate_new.py 自动发现）。
 
-设计约束（详见 Source/MyModeTest/MechControlHub.cs 头注释与 Def 注释）：
+设计约束（详见 Source/MyModeTest/Raid/MechControlHub.cs 头注释与 Def 注释）：
 - 基础带宽 20，每个带宽模块 +20（最多 4 个 → 上限 100）；基础控制组 1，每个控制组模块 +1（最多 3 个 → 上限 4）；
 - 耗电 500W + 250W × 已插模块数；模块复用通用槽位系统（CompProperties_ModuleSlots + ModuleExtension）；
 - 贴图复制自已授权的 Gestalt Engine（Workshop 3392334612），主机叠层按模块数 Tier0~T4。
@@ -26,7 +26,7 @@ RECIPES_XML = "1.7/Defs/RecipeDefs/MMT_Recipes_MechControl.xml"
 RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_MechControl.xml"
 ELECTRONICS_BENCH_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_ElectricElectronics.xml"
 STATPART_PATCH_XML = "1.7/Patches/MMT_Patch_MechControlStats.xml"
-CS_FILE = "Source/MyModeTest/MechControlHub.cs"
+CS_FILE = "Source/MyModeTest/Raid/MechControlHub.cs"
 
 TEX_DIR = "1.7/Textures/Things/Building/Production/MMT_MechControlHub"
 TEX_BUILDING = TEX_DIR + "/MMT_MechControlHub.png"

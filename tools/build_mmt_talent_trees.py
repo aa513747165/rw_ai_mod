@@ -1,43 +1,59 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""MMT 天赋树生成器（mmt-class-design.md v2）。
+"""MMT 天赋树生成器（mmt-class-design.md v2 → mmt-mo-magic-panel-design.md）。
 
 输入：
-  - tools/data/mmt_talent_tree_mapping.json（唯一人工维护点：通用树布局 + 家族主题配置）
-  - tools/data/mmt_rom_class_mapping.json（职业 family 分组 + 技能清单/stage）
-  - 1.7/Defs/AbilityDefs/MMT_Abilities_RoM_*.xml（技能图标 iconPath，rom 生成器产出）
+  - tools/data/mmt_talent_tree_mapping.json（唯一人工维护点：通用树布局；
+    families 段为家族树主题配置存档，ROM 职业体系移除后暂不生成家族树，主题重构为后续待办）
   - 1.7/Defs/HediffDefs/MMT_Hediffs_PawnProgress.xml（19 个旧 perk 的 label/description）
 
 产出（全部生成物，勿手改）：
-  - 1.7/Defs/TalentDefs/MMT_Talents_General.xml（通用树）
-  - 1.7/Defs/TalentDefs/MMT_Talents_Families.xml（10 棵职业家族树）
+  - 1.7/Defs/TalentDefs/MMT_Talents_General.xml（通用历练树，主数据）
   - 1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml（全部节点被动 Hediff）
+  - 1.7/Defs/MagicTreeDefs/MMT_MagicTree_General.xml（MO 镜像：整棵历练树的
+    ManaOdyssey.MagicTreeDef 版本，affinity=MMTGeneral，带 MayRequire，MO 缺席整批跳过；
+    含映射表 moSpells 段的 4 个法术节点，坐标按 MO_SCALE/MO_Y_OFFSET 换算为树像素系）
   - 1.7/Textures/UI/TalentTree/（Isekai 授权贴图：节点形状/图标/UI 底图/世界图标）
+
+树结构硬约束（生成时校验，mmt-mo-magic-panel-design.md §六）：
+  - 纯树：连线数 = 节点数 - 1 且全连通（MO Open 规则 ≡ MMT 邻接规则的前提）；
+  - 单向攀爬：离 G_Start 远的一端 y 严格更小（y 递减 = MO 树向上）；
+  - moAffinity 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋）。
 
 用法：
   python tools/build_mmt_talent_trees.py          # 落盘
   python tools/build_mmt_talent_trees.py --check  # 只校验不落盘
 """
 import json
-import math
 import os
 import shutil
 import sys
 import xml.etree.ElementTree as ET
-from collections import Counter, OrderedDict
+from collections import OrderedDict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TALENT_JSON = os.path.join(ROOT, "tools/data/mmt_talent_tree_mapping.json")
-ROM_JSON = os.path.join(ROOT, "tools/data/mmt_rom_class_mapping.json")
 PERK_XML = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_PawnProgress.xml")
-ABILITY_DIR = os.path.join(ROOT, "1.7/Defs/AbilityDefs")
 OUT_GENERAL = os.path.join(ROOT, "1.7/Defs/TalentDefs/MMT_Talents_General.xml")
-OUT_FAMILIES = os.path.join(ROOT, "1.7/Defs/TalentDefs/MMT_Talents_Families.xml")
 OUT_HEDIFFS = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml")
+OUT_MIRROR = os.path.join(ROOT, "1.7/Defs/MagicTreeDefs/MMT_MagicTree_General.xml")
+SPELLS_XML = os.path.join(ROOT, "1.7/Defs/SpellDefs/MMT_Spells_General.xml")
+
+# MO 镜像坐标换算：MMT 1 单位 = 100 树像素（rank 1.4 单位 = 140px = MO 一行 tier 高度），
+# G_Start 映射到 core(0,336) 上方 56px 处。
+MO_SCALE = 100.0
+MO_Y_OFFSET = 280.0
 OUT_TEX_DIR = os.path.join(ROOT, "1.7/Textures/UI/TalentTree")
 ISEKAI = r"D:\steamcmd\steamapps\workshop\content\294100\3657580708"
 
 HEADER = "<!-- 生成物：tools/build_mmt_talent_trees.py 由 tools/data/mmt_talent_tree_mapping.json 生成，请勿手改 -->"
+
+# MO 基础亲和白名单（mmt-mo-magic-panel-design.md §一：Primary 4 + Secondary 7 + Primordial 6）
+MO_BASE_AFFINITIES = {
+    "Fire", "Water", "Earth", "Wind",
+    "Wood", "Lightning", "Cloud", "Explosion", "Metal", "Ice", "Blood",
+    "Light", "Dark", "Star", "Time", "Death", "AntiMagic",
+}
 
 # 允许使用的原版 StatDef（防手误；新 stat 先确认 defName 再加）
 STAT_WHITELIST = {
@@ -85,23 +101,6 @@ def parse_perk_hediffs():
     return result
 
 
-def parse_ability_icons():
-    """技能 defName → iconPath（读 rom 生成器产出的技能 XML）。"""
-    icons = {}
-    if not os.path.isdir(ABILITY_DIR):
-        return icons
-    for fn in os.listdir(ABILITY_DIR):
-        if not (fn.startswith("MMT_Abilities_RoM_") and fn.endswith(".xml")):
-            continue
-        tree = ET.parse(os.path.join(ABILITY_DIR, fn))
-        for el in tree.getroot().findall("AbilityDef"):
-            name = el.findtext("defName")
-            icon = el.findtext("iconPath")
-            if name and icon:
-                icons[name] = icon
-    return icons
-
-
 def check_stats(effects, ctx):
     for section in ("statOffsets", "statFactors"):
         for stat in (effects.get(section) or {}):
@@ -144,7 +143,7 @@ def emit_hediff(def_name, label, description, effects, lines):
 
 
 def emit_node(node, lines):
-    """node: dict with keys nodeId/label/description/nodeType/icon/x/y/cost/hediff/abilities/classBaseName/familyKey/requireTier"""
+    """node: dict with keys nodeId/label/description/nodeType/icon/x/y/cost/hediff"""
     lines.append("      <li>")
     lines.append(x("nodeId", node["nodeId"], 8))
     lines.append(x("label", node["label"], 8))
@@ -158,17 +157,8 @@ def emit_node(node, lines):
     lines.append(x("cost", node.get("cost", 1), 8))
     if node.get("hediff"):
         lines.append(x("hediff", node["hediff"], 8))
-    if node.get("abilities"):
-        lines.append("        <abilities>")
-        for ab in node["abilities"]:
-            lines.append(x("li", ab, 10))
-        lines.append("        </abilities>")
-    if node.get("classBaseName"):
-        lines.append(x("classBaseName", node["classBaseName"], 8))
-    if node.get("familyKey"):
-        lines.append(x("familyKey", node["familyKey"], 8))
-    if node.get("requireTier"):
-        lines.append(x("requireTier", node["requireTier"], 8))
+    if node.get("moAffinity"):
+        lines.append(x("moAffinity", node["moAffinity"], 8))
     lines.append("      </li>")
 
 
@@ -179,13 +169,6 @@ def emit_tree(tree_def, lines):
     if tree_def.get("description"):
         lines.append(x("description", tree_def["description"], 4))
     lines.append(x("treeKind", tree_def["treeKind"], 4))
-    if tree_def.get("familyKey"):
-        lines.append(x("familyKey", tree_def["familyKey"], 4))
-    if tree_def.get("memberClasses"):
-        lines.append("    <memberClasses>")
-        for c in tree_def["memberClasses"]:
-            lines.append(x("li", c, 6))
-        lines.append("    </memberClasses>")
     lines.append("    <nodes>")
     for node in tree_def["nodes"]:
         emit_node(node, lines)
@@ -216,8 +199,10 @@ def build_general(mapping, perks):
             "y": float(n["y"]),
             "cost": int(n.get("cost", 1)),
         }
-        if n.get("familyKey"):
-            node["familyKey"] = n["familyKey"]
+        # perk / effects / moAffinity 至多其一
+        exclusive = [k for k in ("perk", "effects", "moAffinity") if n.get(k)]
+        if len(exclusive) > 1:
+            err("%s: perk/effects/moAffinity 至多其一，实际 %s" % (node_id, exclusive))
         if n.get("perk"):
             if n["perk"] not in perks:
                 err("%s: 引用的 perk Hediff %s 不存在" % (node_id, n["perk"]))
@@ -233,15 +218,21 @@ def build_general(mapping, perks):
             node["hediff"] = "MMT_Talent_" + node_id
             hediffs.append((node["hediff"], node["label"], node["description"], n["effects"]))
         else:
-            # 无效果节点（ClassUnlock 等）
             node["label"] = n.get("label", node_id)
             node["description"] = n.get("description", "")
+        if n.get("moAffinity"):
+            if n["moAffinity"] not in MO_BASE_AFFINITIES:
+                err("%s: moAffinity '%s' 不在 MO 基础亲和白名单" % (node_id, n["moAffinity"]))
+            if not node_id.startswith("G_MO_"):
+                err("%s: moAffinity 节点 nodeId 应以 G_MO_ 前缀" % node_id)
+            node["moAffinity"] = n["moAffinity"]
         nodes.append(node)
     # 连接校验
     for conn in g["connections"]:
         a, _, b = conn.partition("~")
         if a not in ids or b not in ids:
             err("通用树连线引用未知节点: " + conn)
+    check_tree_structure(g, ids)
     tree_def = {
         "defName": g["defName"],
         "label": g["label"],
@@ -253,112 +244,100 @@ def build_general(mapping, perks):
     return tree_def, hediffs
 
 
-def build_family_trees(mapping, rom, ability_icons):
-    """家族树：生成器自动铺布局，返回 (tree_defs, hediffs)。"""
-    fam_cfg = mapping["families"]
-    classes = rom["classes"]
-    abilities = rom["abilities"]
-    fam_classes = {key: [c for c, info in classes.items() if info.get("family") == key] for key in fam_cfg}
-    tree_defs = []
-    hediffs = []
-    for key, cfg in fam_cfg.items():
-        members = fam_classes.get(key, [])
-        if not members:
-            err("家族 %s 没有成员职业" % key)
+def check_tree_structure(g, ids):
+    """纯树 + 单向攀爬 + 觉醒叶子的结构硬约束（MO 镜像正确性前提）。"""
+    pos = {n["nodeId"]: (float(n["x"]), float(n["y"])) for n in g["nodes"]}
+    adj = {}
+    for conn in g["connections"]:
+        a, _, b = conn.partition("~")
+        if a in ids and b in ids:
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+    # 纯树：边数 = 节点数-1 且全连通
+    if len(g["connections"]) != len(ids) - 1:
+        err("通用树连线数 %d != 节点数-1 %d（必须为纯树）" % (len(g["connections"]), len(ids) - 1))
+    seen = {"G_Start"}
+    depth = {"G_Start": 0}
+    queue = ["G_Start"]
+    while queue:
+        u = queue.pop(0)
+        for v in adj.get(u, []):
+            if v not in seen:
+                seen.add(v)
+                depth[v] = depth[u] + 1
+                queue.append(v)
+    if len(seen) != len(ids):
+        err("通用树不连通: " + ", ".join(sorted(set(ids) - seen)))
+    # 单向攀爬：离 G_Start 远的一端 y 严格更小
+    child_of = {}
+    for conn in g["connections"]:
+        a, _, b = conn.partition("~")
+        if a not in depth or b not in depth:
             continue
-        nodes = []
-        connections = []
-        hediff_counter = Counter()
+        parent, child = (a, b) if depth[a] < depth[b] else (b, a)
+        child_of[child] = parent
+        if pos[child][1] >= pos[parent][1] - 0.05:
+            err("连线未向上: %s（父 y=%.1f 子 y=%.1f）" % (conn, pos[parent][1], pos[child][1]))
+    # 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋）
+    for n in g["nodes"]:
+        if n.get("moAffinity") and n["nodeId"] in child_of.values():
+            err("觉醒节点不是叶子: " + n["nodeId"])
+    # MO 镜像法术节点：父节点存在、向上、引用已定义的 MMT 法术
+    spell_defs = set()
+    if os.path.isfile(SPELLS_XML):
+        for el in ET.parse(SPELLS_XML).getroot():
+            name = el.findtext("defName")
+            if name:
+                spell_defs.add(name)
+    for s in g.get("moSpells") or []:
+        if s["parent"] not in ids:
+            err("moSpells 父节点未知: " + s["nodeId"])
+        elif float(s["y"]) >= pos[s["parent"]][1] - 0.05:
+            err("moSpells 节点未向上: " + s["nodeId"])
+        if s["spell"] not in spell_defs:
+            err("moSpells 引用未定义的法术: %s -> %s" % (s["nodeId"], s["spell"]))
 
-        def add_hediff_node(node_id, label, description, effects, node_type, px, py, cost, icon, extra=None):
-            check_stats(effects, node_id)
-            hediff_counter[node_id] += 1
-            node = {
-                "nodeId": node_id, "label": label, "description": description,
-                "nodeType": node_type, "icon": icon, "x": round(px, 3), "y": round(py, 3),
-                "cost": cost, "hediff": "MMT_Talent_" + node_id,
-            }
-            if extra:
-                node.update(extra)
-            nodes.append(node)
-            hediffs.append(("MMT_Talent_" + node_id, label, description, effects))
-            return node
 
-        prefix = "F_%s" % key
-        # Start
-        nodes.append({
-            "nodeId": prefix + "_Start", "label": cfg["label"] + "·入门",
-            "description": "踏入职阶之道。", "nodeType": "Start",
-            "icon": cfg["trunk"][0]["icon"], "x": 0, "y": 0, "cost": 0,
-        })
-        # 主干
-        prev = prefix + "_Start"
-        for i, t in enumerate(cfg["trunk"]):
-            tid = "%s_T%d" % (prefix, i + 1)
-            add_hediff_node(tid, t["label"], t["description"], t["effects"], "Minor", 0, 1.6 * (i + 1), 1, t["icon"])
-            connections.append("%s~%s" % (prev, tid))
-            prev = tid
-        ks = cfg["keystone"]
-        add_hediff_node(prefix + "_Key", ks["label"], ks["description"], ks["effects"], "Keystone", 0, 9.6, 3, ks["icon"])
-        connections.append("%s~%s_Key" % (prev, prefix))
+MO_PASSIVE_SIZE = {"Start": "Small", "Minor": "Notable", "Notable": "Notable", "Keystone": "Keystone"}
 
-        # 职业簇：下半圆扇形排布
-        k = len(members)
-        for ci, cls in enumerate(members):
-            angle_deg = 270.0 if k == 1 else 190.0 + 160.0 * ci / (k - 1)
-            theta = math.radians(angle_deg)
-            ux, uy = math.cos(theta), math.sin(theta)
-            cls_info = classes[cls]
-            cls_label = cls_info.get("label", cls)
-            c0 = "%s_%s_0" % (prefix, cls)
-            # 簇起点：职业印记（小被动）
-            add_hediff_node(c0, cls_label + "印记", "就职「%s」的职阶印记。" % cls_label,
-                            {"statFactors": {"PsychicSensitivity": 1.02}}, "Notable",
-                            2.6 * ux, 2.6 * uy, 1, cfg["trunk"][0]["icon"],
-                            extra={"classBaseName": cls})
-            connections.append("%s~%s" % (prefix + "_Start", c0))
-            # 技能链（按映射表 abilities 顺序，requireTier=stage）
-            prev = c0
-            aj = 0
-            for ab_def in cls_info.get("abilities", []):
-                ab = abilities.get(ab_def)
-                if ab is None:
-                    err("%s: 技能 %s 不在 rom 映射表 abilities 中" % (cls, ab_def))
-                    continue
-                stage = int(ab.get("stage", 1))
-                nid = "%s_%s_A%d" % (prefix, cls, aj)
-                nodes.append({
-                    "nodeId": nid, "label": ab.get("label", ab_def),
-                    "description": ab.get("description", ""),
-                    "nodeType": "Skill", "icon": ability_icons.get(ab_def),
-                    "x": round((2.6 + 1.35 * (aj + 1)) * ux, 3), "y": round((2.6 + 1.35 * (aj + 1)) * uy, 3),
-                    "cost": stage, "abilities": [ab_def], "classBaseName": cls, "requireTier": stage,
-                })
-                connections.append("%s~%s" % (prev, nid))
-                prev = nid
-                aj += 1
-            # 强化节点
-            for ui, ukey in enumerate(("upgrade1", "upgrade2")):
-                u = cfg[ukey]
-                nid = "%s_%s_U%d" % (prefix, cls, ui + 1)
-                r = 2.6 + 1.35 * (aj + 1 + ui)
-                add_hediff_node(nid, cls_label + "·" + u["labelSuffix"], u["description"], u["effects"],
-                                "SkillUpgrade", r * ux, r * uy, 2 + ui, cfg["trunk"][0]["icon"],
-                                extra={"classBaseName": cls, "requireTier": ui + 2})
-                connections.append("%s~%s" % (prev, nid))
-                prev = nid
 
-        tree_defs.append({
-            "defName": "MMT_TalentTree_F_%s" % key,
-            "label": cfg["label"],
-            "description": cfg.get("description", ""),
-            "treeKind": "Family",
-            "familyKey": key,
-            "memberClasses": members,
-            "nodes": nodes,
-            "connections": connections,
-        })
-    return tree_defs, hediffs
+def mo_pos(x, y):
+    return "%d,%d" % (round(x * MO_SCALE), round(y * MO_SCALE + MO_Y_OFFSET))
+
+
+def emit_mirror(tree_def, mo_spells, lines):
+    """MO 镜像：整棵历练树以 ManaOdyssey.MagicTreeDef 形式输出（最终设计：一棵树，两种渲染）。
+    状态/扣费/效果全部由 ManaTreeSync 读写 PawnProgress 主数据，镜像只提供 MO 树窗口的结构。"""
+    lines.append('  <ManaOdyssey.MagicTreeDef MayRequire="JellyCreative.AManaOdyssey">')
+    lines.append(x("defName", "MMT_Tree_General", 4))
+    lines.append(x("affinity", "MMTGeneral", 4))
+    lines.append(x("tierHeight", "560", 4))
+    lines.append(x("core", "0,336", 4))
+    lines.append("    <nodes>")
+    for node in tree_def["nodes"]:
+        size = MO_PASSIVE_SIZE.get(node["nodeType"], "Notable")
+        li = "      <li>" + x("id", node["nodeId"], 0) + x("passive", size, 0)
+        li += x("label", node["label"], 0)
+        li += x("pos", mo_pos(node["x"], node["y"]), 0) + "</li>"
+        lines.append(li)
+    for s in mo_spells:
+        li = "      <li>" + x("id", s["nodeId"], 0) + x("spell", s["spell"], 0)
+        li += x("pos", mo_pos(float(s["x"]), float(s["y"])), 0) + "</li>"
+        lines.append(li)
+    lines.append("    </nodes>")
+    lines.append("    <links>")
+    lines.append("      <li>core G_Start</li>")
+    # MO 连线格式 "a b"：低端（y 大）在前；MMT 连线无向，按 y 排序
+    by_id = {n["nodeId"]: n for n in tree_def["nodes"]}
+    for conn in tree_def["connections"]:
+        a, _, b = conn.partition("~")
+        if by_id[a]["y"] < by_id[b]["y"]:
+            a, b = b, a
+        lines.append(x("li", a + " " + b, 6))
+    for s in mo_spells:
+        lines.append(x("li", s["parent"] + " " + s["nodeId"], 6))
+    lines.append("    </links>")
+    lines.append("  </ManaOdyssey.MagicTreeDef>")
 
 
 def copy_isekai_textures(check_only=False):
@@ -419,32 +398,9 @@ def write_file(path, lines, check_only, changed):
 def main():
     check_only = "--check" in sys.argv
     mapping = load_json(TALENT_JSON)
-    rom = load_json(ROM_JSON)
     perks = parse_perk_hediffs()
-    ability_icons = parse_ability_icons()
 
     general_tree, general_hediffs = build_general(mapping, perks)
-    family_trees, family_hediffs = build_family_trees(mapping, rom, ability_icons)
-
-    # 家族解锁节点 ↔ 家族树覆盖校验
-    unlock_families = {n["familyKey"] for n in general_tree["nodes"] if n.get("familyKey")}
-    tree_families = {t["familyKey"] for t in family_trees}
-    for fk in sorted(tree_families - unlock_families):
-        err("家族树 %s 在通用树中没有解锁节点" % fk)
-    for fk in sorted(unlock_families - tree_families):
-        err("通用树解锁节点 %s 没有对应家族树" % fk)
-    # 37 职业技能全覆盖校验
-    covered = set()
-    for t in family_trees:
-        for n in t["nodes"]:
-            for ab in n.get("abilities", []):
-                if ab in covered:
-                    err("技能 %s 被多个节点引用" % ab)
-                covered.add(ab)
-    for cls, info in rom["classes"].items():
-        for ab in info.get("abilities", []):
-            if ab not in covered:
-                err("职业 %s 技能 %s 未被任何家族树节点覆盖" % (cls, ab))
 
     changed = []
     # 通用树 XML
@@ -452,16 +408,10 @@ def main():
     emit_tree(general_tree, lines)
     lines.append("</Defs>")
     write_file(OUT_GENERAL, lines, check_only, changed)
-    # 家族树 XML
-    lines = ['<?xml version="1.0" encoding="utf-8"?>', HEADER, "<Defs>"]
-    for t in family_trees:
-        emit_tree(t, lines)
-    lines.append("</Defs>")
-    write_file(OUT_FAMILIES, lines, check_only, changed)
     # 被动 Hediff XML
     lines = ['<?xml version="1.0" encoding="utf-8"?>', HEADER, "<Defs>"]
     seen = set()
-    for def_name, label, desc, effects in general_hediffs + family_hediffs:
+    for def_name, label, desc, effects in general_hediffs:
         if def_name in seen:
             err("Hediff defName 重复: " + def_name)
             continue
@@ -469,13 +419,17 @@ def main():
         emit_hediff(def_name, label, desc, effects, lines)
     lines.append("</Defs>")
     write_file(OUT_HEDIFFS, lines, check_only, changed)
+    # MO 镜像（整棵历练树的 MagicTreeDef 版本 + moSpells 法术节点）
+    mo_spells = mapping["generalTree"].get("moSpells") or []
+    lines = ['<?xml version="1.0" encoding="utf-8"?>', HEADER, "<Defs>"]
+    emit_mirror(general_tree, mo_spells, lines)
+    lines.append("</Defs>")
+    write_file(OUT_MIRROR, lines, check_only, changed)
     # 贴图
     copied = copy_isekai_textures(check_only)
 
-    total_nodes = len(general_tree["nodes"]) + sum(len(t["nodes"]) for t in family_trees)
-    print("天赋树：通用 %d 节点 + %d 棵家族树 %d 节点 = 共 %d 节点；被动 Hediff %d 个；贴图复制 %d 张"
-          % (len(general_tree["nodes"]), len(family_trees),
-             sum(len(t["nodes"]) for t in family_trees), total_nodes, len(seen), len(copied)))
+    print("天赋树：通用树 %d 节点；被动 Hediff %d 个；贴图复制 %d 张"
+          % (len(general_tree["nodes"]), len(seen), len(copied)))
     if changed:
         print("待更新文件: " + ", ".join(changed))
     if errors:

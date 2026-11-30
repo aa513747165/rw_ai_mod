@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- MMT 历练亲和树法术（mmt-mo-magic-panel-design.md §六，需求 8 路线 A）：
+       MO SpellDef schema（steps=视觉时间轴，cast=施法与结算），效果类全字符串引用 MO 的
+       SpellEffect_*，视觉 fx 复用 MO 原初魔力（Mana）系列，零编译期依赖；
+       全部 def 带 MayRequire，MO 未安装整批跳过加载。
+       路径规划：Valor 斗魂（攻击）/ Temper 锻体（增益）；法术原生支持 MO 5 级强化。 -->
+
+  <!-- 魔力弹：斗魂支入门法术，原初魔力凝成的飞弹。 -->
+  <ManaOdyssey.SpellDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_Spell_Gen_ManaBolt</defName>
+    <label>魔力弹</label>
+    <description>将原初魔力凝成一枚飞弹掷向敌人。历练者觉醒后学会的第一个攻击法术。</description>
+    <affinity>MMTGeneral</affinity>
+    <path>Valor</path>
+    <tier>Novice</tier>
+    <target>Pawn</target>
+    <range>20</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Novice</fx><id>cast</id><stand>true</stand><ahead>0.8</ahead><scale>0.75</scale></li>
+      <li><fx>MO_Mana_Bolt</fx><id>bolt</id><ahead>0.8</ahead><after>cast</after><to>Target</to><flight>0.32</flight></li>
+      <li><fx>MO_Mana_Bolt_Hit</fx><after>bolt</after><at>Target</at></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>1.5</cooldown>
+      <flights>
+        <li><step>bolt</step><speed>30</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>bolt</on><damage>13</damage><armorPenetration>0.2</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- 魔力贯枪：斗魂支高阶法术，贯穿性魔力冲击。 -->
+  <ManaOdyssey.SpellDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_Spell_Gen_ManaLance</defName>
+    <label>魔力贯枪</label>
+    <description>把大量原初魔力压缩成一杆贯枪掷出，贯穿目标的护甲。</description>
+    <affinity>MMTGeneral</affinity>
+    <path>Valor</path>
+    <tier>Expert</tier>
+    <target>Pawn</target>
+    <range>26</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Expert</fx><id>cast</id><stand>true</stand><ahead>0.95</ahead><scale>0.54</scale></li>
+      <li><fx>MO_Mana_Bolt</fx><id>lance</id><ahead>0.95</ahead><after>cast</after><to>Target</to><flight>0.25</flight></li>
+      <li><fx>MO_Mana_Burst</fx><after>lance</after><at>Target</at></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Enemies</who>
+      <cooldown>3</cooldown>
+      <flights>
+        <li><step>lance</step><speed>40</speed></li>
+      </flights>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Strike"><on>lance</on><damage>34</damage><armorPenetration>0.45</armorPenetration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- 魔力淬体：锻体支自我增益，原初魔力冲刷筋骨。 -->
+  <ManaOdyssey.SpellDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_Spell_Gen_Hone</defName>
+    <label>魔力淬体</label>
+    <description>让原初魔力流经四肢百骸，短时间内行动更迅捷、身手更精准。</description>
+    <affinity>MMTGeneral</affinity>
+    <path>Temper</path>
+    <tier>Adept</tier>
+    <target>Self</target>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id><stand>true</stand><scale>0.62</scale></li>
+      <li><fx>MO_Mana_Body</fx><id>body</id><after>cast</after><at>Caster</at><hold>2.5</hold></li>
+    </steps>
+    <cast>
+      <aim>Self</aim>
+      <cooldown>40</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><at>Caster</at><step>body</step><hediff>MMT_SpellBuff_Hone</hediff><duration>45</duration></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+
+  <!-- 魔力护盾：锻体支盟友增益，原初魔力凝成护甲。 -->
+  <ManaOdyssey.SpellDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_Spell_Gen_Aegis</defName>
+    <label>魔力护盾</label>
+    <description>为一名盟友凝出原初魔力的护甲，持续抵挡刀剑与钝击。法术等级越高护甲越厚。</description>
+    <affinity>MMTGeneral</affinity>
+    <path>Temper</path>
+    <tier>Adept</tier>
+    <target>Pawn</target>
+    <range>14</range>
+    <steps>
+      <li><fx>MO_Mana_Cast_Adept</fx><id>cast</id><at>Target</at><follow>true</follow></li>
+      <li><fx>MO_Mana_Armor</fx><id>armor</id><after>cast</after><at>Target</at><follow>true</follow><hold>2.5</hold></li>
+    </steps>
+    <cast>
+      <aim>Thing</aim>
+      <who>Allies</who>
+      <cooldown>45</cooldown>
+      <effects>
+        <li Class="ManaOdyssey.SpellEffect_Hediff"><step>armor</step><hediff>MMT_SpellBuff_Aegis</hediff><duration>60</duration><severityByLevel>true</severityByLevel></li>
+      </effects>
+    </cast>
+  </ManaOdyssey.SpellDef>
+</Defs>

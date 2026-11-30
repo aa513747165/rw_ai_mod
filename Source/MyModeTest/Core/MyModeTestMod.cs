@@ -27,6 +27,16 @@ namespace MyModeTest
             harmony.PatchAll();
             // Mana Odyssey 软兼容（未安装时静默跳过）：MO 伤害法术可对沙袋人偶施放
             ManaOdysseyCompat.TryPatch(harmony);
+            // Mana Odyssey 反射桥（亲和觉醒/面板路由/历练池的共用基础，未安装 MO 时全部停用）
+            ManaOdysseyBridge.TryInit();
+            // 殖民者 RNG 屏蔽 + MO 原生面板入口屏蔽（依赖桥探测）
+            ManaColonistRng.TryPatch(harmony);
+            // 历练亲和树注入 MO 树体系（MMTGeneral）
+            ManaTreeInject.TryPatch(harmony);
+            // 历练树 MO 镜像的状态同步（已学/费用/学习改道读写 PawnProgress 主数据）
+            ManaTreeSync.TryPatch(harmony);
+            // 历练池统一（MO 法术点并入天赋点池）+ 施法经验订阅
+            ManaPointsBridge.TryPatch(harmony);
         }
 
         public override string SettingsCategory()
@@ -76,15 +86,12 @@ namespace MyModeTest
                 s.lootRollChanceFactor, 0f, 3f, 0.6f, "放大非 +0 强化档权重与附魔概率（0 = 全部白板）。");
             list.Gap();
 
-            // —— 历练/职业（RPG 支柱二） ——
-            list.Label("【历练/职业】（小人历练等级、强化点与 RoM 职业体系）");
-            list.CheckboxLabeled("启用历练/职业系统", ref s.pawnProgressEnabled,
-                "关闭后不再获得历练 XP、强化 gizmo/页签隐藏；既有 Hediff 与已选强化保留。");
+            // —— 历练（RPG 支柱二） ——
+            list.Label("【历练】（小人历练等级与天赋树）");
+            list.CheckboxLabeled("启用历练系统", ref s.pawnProgressEnabled,
+                "关闭后不再获得历练 XP、天赋树 gizmo/页签隐藏；既有 Hediff 与已解锁节点保留。");
             list.CheckboxLabeled("XP 飘字（性能项，默认关）", ref s.xpGainMotes,
                 "获得历练 XP 时在小人头顶飘字；命中密集时有视觉/分配开销，低配建议保持关闭。");
-            s.classAuraInterval = Mathf.RoundToInt(list.SliderLabeled(
-                "职业光环脉冲间隔 " + s.classAuraInterval + " tick",
-                s.classAuraInterval, 60f, 1200f, 0.6f, "维持型光环（抚慰之风/指挥官光环等）刷新间隔，调大降载（默认 300）。"));
             list.CheckboxLabeled("品质暴击强化（制作成品 10% 概率品质 +1 档）", ref s.classQualityCritEnabled);
             s.xpMultiplier = list.SliderLabeled(
                 "历练 XP 倍率 ×" + s.xpMultiplier.ToString("F2"),

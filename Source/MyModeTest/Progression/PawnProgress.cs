@@ -9,8 +9,8 @@ using Verse;
 
 namespace MyModeTest
 {
-    // 支柱二·历练/Perk 框架（mmt-rpg-design.md §2.1/§2.2 + mmt-class-design.md §5.3）：
-    // CompPawnProgress 经 XPath 补丁挂到 Human ThingDef，记录历练 XP/等级/perk 点/已选 perk/职业；
+    // 支柱二·历练/Perk 框架（mmt-rpg-design.md §2.1/§2.2）：
+    // CompPawnProgress 经 XPath 补丁挂到 Human ThingDef，记录历练 XP/等级/perk 点/已选 perk；
     // XP 来源三钩子：伤害(Pawn.PostApplyDamage)、击杀(Pawn.Kill)、技能学习(SkillRecord.Learn)；
     // 每级被动走 MMT_PawnProgress Hediff 的 20 个 severity stage（becomeVisible=false 隐藏）；
     // 品质暴击为第 19 个 perk（MMT_Perk_Masterwork，2 点），Harmony postfix 品质生成点。
@@ -25,15 +25,16 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 小人历练成长：XP/等级(1-60)/天赋点/已解锁天赋节点/已选 perk(旧)/职业记录。
+    /// 小人历练成长：XP/等级(1-1000)/天赋点（历练池，与 MO 法术点统一）/已解锁天赋节点/已选 perk(旧)。
     /// 存档字段全部带默认值，旧存档小人补挂 comp 后从 1 级开始。
     /// v2 天赋树：每级 +1 天赋点；perkPoints/perks 为旧字段（迁移后停写，见 TalentTreeUtil.Migrate）。
     /// </summary>
     public class CompPawnProgress : ThingComp
     {
-        public const int MaxLevel = 60;
+        /// <summary>历练等级上限（mmt-mo-magic-panel-design.md §八：60→1000 长线，每级 1 历练点入统一池）。</summary>
+        public const int MaxLevel = 1000;
 
-        /// <summary>总 XP 之外另记当前级进度，升级曲线 N→N+1 需 100×N^1.5。</summary>
+        /// <summary>总 XP 之外另记当前级进度，升级曲线 N→N+1 需 50×N^1.5（1000 级长线节奏重定）。</summary>
         public float xp;
         public int level = 1;
         /// <summary>旧 perk 点（v2 起不再发放，迁移时 1:1 转入 talentPoints）。</summary>
@@ -44,12 +45,8 @@ namespace MyModeTest
         public int talentPoints;
         /// <summary>已解锁天赋节点（"treeDefName:nodeId"）。</summary>
         public List<string> unlockedTalents = new List<string>();
-        /// <summary>已解锁就职资格的职业家族 key（通用树 ClassUnlock 节点写入）。</summary>
-        public List<string> unlockedFamilies = new List<string>();
         /// <summary>旧档迁移完成标记。</summary>
         public bool perkMigrated;
-        /// <summary>已就职职业的 I 阶 Hediff（null=未就职；每人限 1 职业，v1 不做转职）。</summary>
-        public HediffDef classDef;
 
         /// <summary>unlockedTalents 的哈希查询缓存（运行时不存档；懒构建，Clear 类批量变更后需 InvalidateTalentCache）。</summary>
         private HashSet<string> unlockedSet;
@@ -81,7 +78,7 @@ namespace MyModeTest
             return pawn?.TryGetComp<CompPawnProgress>();
         }
 
-        /// <summary>升级 XP 曲线查表（100×N^1.5 预计算；AddXp 高频路径避免 Math.Pow）。</summary>
+        /// <summary>升级 XP 曲线查表（50×N^1.5 预计算；AddXp 高频路径避免 Math.Pow）。</summary>
         private static readonly float[] XpTable = BuildXpTable();
 
         private static float[] BuildXpTable()
@@ -89,7 +86,7 @@ namespace MyModeTest
             float[] table = new float[MaxLevel + 1];
             for (int i = 1; i <= MaxLevel; i++)
             {
-                table[i] = 100f * (float)Math.Pow(i, 1.5);
+                table[i] = 50f * (float)Math.Pow(i, 1.5);
             }
             return table;
         }
@@ -97,7 +94,7 @@ namespace MyModeTest
         /// <summary>N 级升到 N+1 级所需 XP。</summary>
         public static float XpForLevel(int n)
         {
-            return n >= 1 && n <= MaxLevel ? XpTable[n] : 100f * (float)Math.Pow(n, 1.5);
+            return n >= 1 && n <= MaxLevel ? XpTable[n] : 50f * (float)Math.Pow(n, 1.5);
         }
 
         /// <summary>当前级进度 0-1（满级返回 1）。</summary>
@@ -236,7 +233,7 @@ namespace MyModeTest
             return string.Join("，", parts);
         }
 
-        /// <summary>有可用天赋点时给选中小人挂天赋树 gizmo（总开关关闭隐藏）。</summary>
+        /// <summary>魔法面板 gizmo（总开关关闭隐藏）。法师 → MO 图鉴；未觉醒 → MMT 历练天赋树。</summary>
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             Pawn pawn = Pawn;
@@ -244,16 +241,31 @@ namespace MyModeTest
             {
                 yield break;
             }
-            if (talentPoints > 0)
+            yield return new Command_Action
             {
-                yield return new Command_Action
-                {
-                    defaultLabel = "天赋树（可用 " + talentPoints + " 点）",
-                    defaultDesc = "打开天赋树，消耗天赋点解锁节点。",
-                    icon = TexCommand.GatherSpotActive,
-                    action = delegate { Find.WindowStack.Add(new Window_TalentTree(Pawn)); },
-                };
+                defaultLabel = talentPoints > 0 ? "魔法面板（可用 " + talentPoints + " 点）" : "魔法面板",
+                defaultDesc = ManaOdysseyBridge.IsMage(pawn)
+                    ? "打开魔法面板（Mana Odyssey 图鉴与亲和树）。"
+                    : "打开魔法面板：历练天赋树。点亮「亲和觉醒」节点成为法师后，这里将改用 Mana Odyssey 魔法面板。",
+                icon = TexCommand.GatherSpotActive,
+                action = delegate { OpenMagicPanel(pawn); },
+            };
+        }
+
+        /// <summary>魔法面板统一入口（需求 6 路由）：法师委托 MO 图鉴，未觉醒开 MMT 历练天赋树窗口。</summary>
+        public static void OpenMagicPanel(Pawn pawn)
+        {
+            if (pawn == null)
+            {
+                return;
             }
+            // 法师：委托 MO 图鉴，默认选中历练亲和树（MMTGeneral，最终设计「一棵树，两种渲染」）
+            if (ManaOdysseyBridge.Available && ManaOdysseyBridge.IsMage(pawn)
+                && ManaOdysseyBridge.OpenGrimoire(pawn, ManaOdysseyBridge.GeneralTreeKey))
+            {
+                return;
+            }
+            Find.WindowStack.Add(new Window_MagicPanel(pawn));
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -266,6 +278,21 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>冥想经验（mmt-mo-magic-panel-design.md §八）：MO 桥轮询冥想状态，按 rare tick 折算历练 XP（纯历练，与 MO 精炼效率解耦）。</summary>
+        public override void CompTickRare()
+        {
+            base.CompTickRare();
+            if (!MMTSettings.PawnProgressEnabled || !ManaOdysseyBridge.Available)
+            {
+                return;
+            }
+            Pawn pawn = Pawn;
+            if (pawn != null && ManaOdysseyBridge.Meditating(pawn))
+            {
+                AddXp(4f);
+            }
+        }
+
         public override void PostExposeData()
         {
             Scribe_Values.Look(ref xp, "xp");
@@ -274,9 +301,7 @@ namespace MyModeTest
             Scribe_Collections.Look(ref perks, "perks", LookMode.Def);
             Scribe_Values.Look(ref talentPoints, "talentPoints");
             Scribe_Collections.Look(ref unlockedTalents, "unlockedTalents", LookMode.Value);
-            Scribe_Collections.Look(ref unlockedFamilies, "unlockedFamilies", LookMode.Value);
             Scribe_Values.Look(ref perkMigrated, "perkMigrated");
-            Scribe_Defs.Look(ref classDef, "classDef");
             if (perks == null)
             {
                 perks = new List<HediffDef>();
@@ -285,10 +310,6 @@ namespace MyModeTest
             {
                 unlockedTalents = new List<string>();
             }
-            if (unlockedFamilies == null)
-            {
-                unlockedFamilies = new List<string>();
-            }
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 TalentTreeUtil.Migrate(this);
@@ -296,7 +317,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>小人"历练"页签：等级/XP 进度/强化点/已选 perk/职业（mmt-rpg-design.md §2.4）。</summary>
+    /// <summary>小人"历练"页签：等级/XP 进度/天赋点/已解锁节点（mmt-rpg-design.md §2.4）。</summary>
     public class ITab_Pawn_Progress : ITab
     {
         public ITab_Pawn_Progress()
@@ -329,20 +350,11 @@ namespace MyModeTest
             listing.Label("可用天赋点：" + comp.talentPoints);
             listing.Gap(4f);
 
-            Hediff classHediff = PawnClassUtil.CurrentClassHediff(pawn);
-            string classText = classHediff != null ? "职业：" + classHediff.def.LabelCap.ToString() : "职业：未就职（职业导师台）";
-            listing.Label(classText);
-            listing.Gap(4f);
-
             listing.Label("已解锁天赋节点：" + comp.unlockedTalents.Count + " 个");
-            if (comp.unlockedFamilies.Count > 0)
-            {
-                listing.Label("已解锁职业家族：" + comp.unlockedFamilies.Count + " 个");
-            }
             listing.Gap(8f);
-            if (listing.ButtonText("打开天赋树"))
+            if (listing.ButtonText("打开魔法面板"))
             {
-                Find.WindowStack.Add(new Window_TalentTree(pawn));
+                CompPawnProgress.OpenMagicPanel(pawn);
             }
             listing.End();
         }
@@ -369,7 +381,7 @@ namespace MyModeTest
     /// <summary>Dev 模式快速刷历练（mmt-rpg-design.md 调试便利）。</summary>
     public static class ProgressDebugActions
     {
-        [DebugAction("MMT 职业", "历练升 1 级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        [DebugAction("MMT 历练", "历练升 1 级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void LevelUpOnce(Pawn pawn)
         {
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
@@ -383,7 +395,7 @@ namespace MyModeTest
             comp.AddXp(need);
         }
 
-        [DebugAction("MMT 职业", "历练直升满级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        [DebugAction("MMT 历练", "历练直升满级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void LevelToMax(Pawn pawn)
         {
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
@@ -428,21 +440,6 @@ namespace MyModeTest
             if (comp != null)
             {
                 comp.AddXp(dinfo.Amount * 0.1f);
-            }
-            // 死亡骑士阶位被动：近战吸血 1%/2%/3%（mmt-class-design.md §3.32，无法纯 stat 表达，随伤害钩子结算）
-            if (instigator != null && (dinfo.Def.isRanged == false))
-            {
-                Hediff dk = PawnClassUtil.CurrentClassHediff(instigator);
-                if (dk != null && dk.def.defName.StartsWith("MMT_Class_DeathKnight_"))
-                {
-                    float factor = dk.def.defName.EndsWith("_III") ? 0.03f : dk.def.defName.EndsWith("_II") ? 0.02f : 0.01f;
-                    Hediff_Injury worst = instigator.health.hediffSet.hediffs.OfType<Hediff_Injury>()
-                        .Where(h => !h.IsPermanent()).OrderByDescending(h => h.Severity).FirstOrDefault();
-                    if (worst != null)
-                    {
-                        worst.Severity -= dinfo.Amount * factor;
-                    }
-                }
             }
         }
     }
@@ -507,7 +504,7 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 品质暴击（mmt-class-design.md §5.3，perk MMT_Perk_Masterwork）：
+    /// 品质暴击（perk MMT_Perk_Masterwork）：
     /// 制作成品 10% 概率品质 +1 档。1.7 品质生成出口为
     /// QualityUtility.GenerateQualityCreatedByPawn(Pawn, SkillDef, bool consumeInspiration)。
     /// </summary>

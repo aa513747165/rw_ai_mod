@@ -4,7 +4,7 @@
 
 设计要点（对应 1.7/Defs/MemeDefs/MMT_Memes_FreeWill.xml 头注释）：
 - 普通模因（不写 category），归 vanilla Misc 组，可与任意结构模因组合；
-- 职位空缺/职位服装两种心情惩罚由 Source/MyModeTest/FreeWillMemePatch.cs 按 HasMeme 屏蔽；
+- 职位空缺/职位服装两种心情惩罚由 Source/MyModeTest/Patches/FreeWillMemePatch.cs 按 HasMeme 屏蔽；
 - About.xml 必须硬依赖 Ideology DLC（MemeDef 所在 DLC）。
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from validate_mod import (
 )
 
 MEME_XML = "1.7/Defs/MemeDefs/MMT_Memes_FreeWill.xml"
-PATCH_CS = "Source/MyModeTest/FreeWillMemePatch.cs"
+PATCH_CS = "Source/MyModeTest/Patches/FreeWillMemePatch.cs"
 ABOUT_XML = "About/About.xml"
 IDEO_PACKAGE = "Ludeon.RimWorld.Ideology"
 

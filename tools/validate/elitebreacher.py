@@ -19,9 +19,9 @@ from validate_mod import (
 )
 
 KIND_XML = "1.7/Defs/PawnKindDefs/MMT_PawnKinds_EliteBreacher.xml"
-ELITE_CS = "Source/MyModeTest/EliteBreacher.cs"
-BREACH_CS = "Source/MyModeTest/BreachCharge.cs"
-SETTINGS_CS = "Source/MyModeTest/MMTSettings.cs"
+ELITE_CS = "Source/MyModeTest/Raid/EliteBreacher.cs"
+BREACH_CS = "Source/MyModeTest/Raid/BreachCharge.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
 
 
 def validate_elitebreacher() -> None:

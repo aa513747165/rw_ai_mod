@@ -21,7 +21,7 @@ RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_EnergyConvergence.xml"
 BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_EnergyConvergence.xml"
 ELECTRONICS_BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_ElectricElectronics.xml"
 
-CS_FILE = "Source/MyModeTest/EnergyConvergence.cs"
+CS_FILE = "Source/MyModeTest/Production/EnergyConvergence.cs"
 
 TEX_CRYSTAL = "1.7/Textures/Things/Item/Resource/MMT_EnergyCrystal.png"
 # 发电站三朝向贴图：全程用 _base 本体，点火态仅靠能量球/光环特效，无静态点火图

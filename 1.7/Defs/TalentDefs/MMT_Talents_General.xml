@@ -4,7 +4,7 @@
   <MyModeTest.MMT_TalentTreeDef>
     <defName>MMT_TalentTree_General</defName>
     <label>通用天赋</label>
-    <description>历练者的共通修行。五条支路通往不同的成长方向：战斗、灵能、生产、生存、社交。支路末端的「道」之基石将解锁对应职业家族的就职资格。</description>
+    <description>历练者的共通修行。五条支路通往不同的成长方向：战斗、灵能、生产、生存、社交。</description>
     <treeKind>General</treeKind>
     <nodes>
       <li>
@@ -24,8 +24,8 @@
         <description>近战命中 +2。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/hand-fist</icon>
-        <x>2</x>
-        <y>0.3</y>
+        <x>6.8</x>
+        <y>-2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C1</hediff>
       </li>
@@ -35,8 +35,8 @@
         <description>射击精度 ×1.03。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/crosshairs</icon>
-        <x>3.4</x>
-        <y>-0.6</y>
+        <x>6.8</x>
+        <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C2</hediff>
       </li>
@@ -46,8 +46,8 @@
         <description>身经百战：射击精度提升 5%。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/medal</icon>
-        <x>4.8</x>
-        <y>0.4</y>
+        <x>6</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Veteran</hediff>
       </li>
@@ -57,8 +57,8 @@
         <description>近战命中 +5，近战闪避 +3。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/hand-fist</icon>
-        <x>6.2</x>
-        <y>1.4</y>
+        <x>5.4</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Brawler</hediff>
       </li>
@@ -68,8 +68,8 @@
         <description>近战闪避 +2。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/shield</icon>
-        <x>6.2</x>
-        <y>-1.2</y>
+        <x>7.6</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C3</hediff>
       </li>
@@ -79,8 +79,8 @@
         <description>疼痛休克阈值 +0.08。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/shield</icon>
-        <x>7.8</x>
-        <y>0.6</y>
+        <x>6.6</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Tough</hediff>
       </li>
@@ -90,8 +90,8 @@
         <description>移动速度 +0.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/shoe-prints</icon>
-        <x>7.8</x>
-        <y>-1.4</y>
+        <x>7.4</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Fleet</hediff>
       </li>
@@ -101,8 +101,8 @@
         <description>利器护甲 +3%。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/shield-halved</icon>
-        <x>9.4</x>
-        <y>1.6</y>
+        <x>6.6</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C4</hediff>
       </li>
@@ -112,8 +112,8 @@
         <description>伤势愈合速度 ×1.2。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/heart</icon>
-        <x>10.8</x>
-        <y>0.6</y>
+        <x>6.6</x>
+        <y>-9</y>
         <cost>1</cost>
         <hediff>MMT_Perk_FastHeal</hediff>
       </li>
@@ -123,8 +123,8 @@
         <description>近战闪避 +5。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/bullseye</icon>
-        <x>10.8</x>
-        <y>-1.4</y>
+        <x>8.4</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_BattleSense</hediff>
       </li>
@@ -134,43 +134,10 @@
         <description>移动速度 ×1.03。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/person-running</icon>
-        <x>12.2</x>
-        <y>0.2</y>
+        <x>6.6</x>
+        <y>-10.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C5</hediff>
-      </li>
-      <li>
-        <nodeId>G_UnlockBlade</nodeId>
-        <label>剑刃之道</label>
-        <description>领悟近战武道的极致。解锁剑刃家族职业的就职资格：刀锋舞者、角斗士、武僧。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/khanda</icon>
-        <x>13.8</x>
-        <y>1.8</y>
-        <cost>3</cost>
-        <familyKey>blade</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockMarksman</nodeId>
-        <label>神射之道</label>
-        <description>领悟远程狙杀的极致。解锁神射家族职业的就职资格：游侠、狙击手、无面者。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/crosshairs</icon>
-        <x>15.4</x>
-        <y>0.2</y>
-        <cost>3</cost>
-        <familyKey>marksman</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockVanguard</nodeId>
-        <label>先锋之道</label>
-        <description>领悟正面破阵的极致。解锁先锋家族职业的就职资格：死亡骑士、超级士兵、灵能武者。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/shield</icon>
-        <x>13.8</x>
-        <y>-1.6</y>
-        <cost>3</cost>
-        <familyKey>vanguard</familyKey>
       </li>
       <li>
         <nodeId>G_P1</nodeId>
@@ -178,8 +145,8 @@
         <description>灵能敏感度 ×1.04。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-1</x>
-        <y>2</y>
+        <x>1.2</x>
+        <y>-2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P1</hediff>
       </li>
@@ -189,8 +156,8 @@
         <description>灵能熵恢复速度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>1</x>
-        <y>2</y>
+        <x>1.2</x>
+        <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P2</hediff>
       </li>
@@ -200,8 +167,8 @@
         <description>灵能熵上限 +6。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-2.4</x>
-        <y>3.4</y>
+        <x>0.4</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P3</hediff>
       </li>
@@ -211,8 +178,8 @@
         <description>冥想集中获取 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>2.4</x>
-        <y>3.4</y>
+        <x>2</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P4</hediff>
       </li>
@@ -222,8 +189,8 @@
         <description>灵能熵上限 +12。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-1.2</x>
-        <y>4.6</y>
+        <x>0.4</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P5</hediff>
       </li>
@@ -233,8 +200,8 @@
         <description>灵能熵恢复速度 ×1.1。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>1.2</x>
-        <y>4.6</y>
+        <x>2</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P6</hediff>
       </li>
@@ -244,8 +211,8 @@
         <description>灵能敏感度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-3.6</x>
-        <y>5.6</y>
+        <x>-0.2</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P7</hediff>
       </li>
@@ -255,8 +222,8 @@
         <description>灵能熵上限 +8。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>3.6</x>
-        <y>5.6</y>
+        <x>2.5</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P8</hediff>
       </li>
@@ -266,8 +233,8 @@
         <description>灵能熵恢复速度 ×1.1。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-2.4</x>
-        <y>6.8</y>
+        <x>0.9</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P9</hediff>
       </li>
@@ -277,8 +244,8 @@
         <description>冥想集中获取 ×1.1。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>2.4</x>
-        <y>6.8</y>
+        <x>3.3</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P10</hediff>
       </li>
@@ -288,76 +255,10 @@
         <description>灵能熵上限 +16。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/star</icon>
-        <x>0</x>
-        <y>7.6</y>
+        <x>1.2</x>
+        <y>-9</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P11</hediff>
-      </li>
-      <li>
-        <nodeId>G_UnlockNecro</nodeId>
-        <label>死灵之道</label>
-        <description>触碰生死边界的禁忌知识。解锁死灵家族职业的就职资格：死灵法师、血法师、恶魔术士、附身灵。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/skull</icon>
-        <x>-6.5</x>
-        <y>8.6</y>
-        <cost>3</cost>
-        <familyKey>necro</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockElemental</nodeId>
-        <label>元素之道</label>
-        <description>领悟元素之力的本源。解锁元素家族职业的就职资格：火系魔法师、冰系魔法师、雷系魔法师、地占师、气象法师。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/bolt</icon>
-        <x>-4</x>
-        <y>9.4</y>
-        <cost>3</cost>
-        <familyKey>elemental</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockArcane</nodeId>
-        <label>奥秘之道</label>
-        <description>领悟奥术与时空的深层法则。解锁奥秘家族职业的就职资格：奥术法师、附魔师、时空法师、技法师、流浪法师。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/star</icon>
-        <x>-1.3</x>
-        <y>9.8</y>
-        <cost>3</cost>
-        <familyKey>arcane</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockHoly</nodeId>
-        <label>圣光之道</label>
-        <description>领悟守护与治愈的信仰之力。解锁圣光家族职业的就职资格：牧师、圣骑士、光法师。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/heart</icon>
-        <x>1.3</x>
-        <y>9.8</y>
-        <cost>3</cost>
-        <familyKey>holy</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockNature</nodeId>
-        <label>自然之道</label>
-        <description>领悟万物生长的自然之力。解锁自然家族职业的就职资格：德鲁伊、萨满、召唤师、傀儡师。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/feather-pointed</icon>
-        <x>4</x>
-        <y>9.4</y>
-        <cost>3</cost>
-        <familyKey>nature</familyKey>
-      </li>
-      <li>
-        <nodeId>G_UnlockMind</nodeId>
-        <label>心灵之道</label>
-        <description>领悟情感与暗影的心灵之力。解锁心灵家族职业的就职资格：吟游诗人、共情者、暗影。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/ghost</icon>
-        <x>6.5</x>
-        <y>8.6</y>
-        <cost>3</cost>
-        <familyKey>mind</familyKey>
       </li>
       <li>
         <nodeId>G_W1</nodeId>
@@ -365,8 +266,8 @@
         <description>全局工作速度 ×1.03。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-2</x>
-        <y>-0.4</y>
+        <x>-7.2</x>
+        <y>-2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_W1</hediff>
       </li>
@@ -376,8 +277,8 @@
         <description>全局工作速度 ×1.08。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-3.6</x>
-        <y>0.6</y>
+        <x>-8</x>
+        <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Deft</hediff>
       </li>
@@ -387,8 +288,8 @@
         <description>采矿速度 ×1.15，采矿产出 ×1.1。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/dumbbell</icon>
-        <x>-3.6</x>
-        <y>-1.4</y>
+        <x>-6.4</x>
+        <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Miner</hediff>
       </li>
@@ -398,8 +299,8 @@
         <description>普通劳动速度 ×1.03。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-5</x>
-        <y>1.4</y>
+        <x>-8</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_W2</hediff>
       </li>
@@ -409,8 +310,8 @@
         <description>种植速度 ×1.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/paw</icon>
-        <x>-6.4</x>
-        <y>0.4</y>
+        <x>-8.8</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Farmer</hediff>
       </li>
@@ -421,7 +322,7 @@
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/gavel</icon>
         <x>-6.4</x>
-        <y>-1.6</y>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Builder</hediff>
       </li>
@@ -431,8 +332,8 @@
         <description>种植速度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/feather-pointed</icon>
-        <x>-7.8</x>
-        <y>1.6</y>
+        <x>-8.8</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_W3</hediff>
       </li>
@@ -442,8 +343,8 @@
         <description>研究速度 ×1.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-9.2</x>
-        <y>0.6</y>
+        <x>-8</x>
+        <y>-9</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Scholar</hediff>
       </li>
@@ -453,8 +354,8 @@
         <description>烹饪速度 ×1.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/medal</icon>
-        <x>-9.2</x>
-        <y>-1.4</y>
+        <x>-6.6</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Chef</hediff>
       </li>
@@ -464,8 +365,8 @@
         <description>制作成品 10% 概率品质 +1 档（高阶强化，消耗 2 点）。</description>
         <nodeType>Keystone</nodeType>
         <icon>UI/TalentTree/Icons/crown</icon>
-        <x>-10.8</x>
-        <y>0</y>
+        <x>-7.2</x>
+        <y>-10.4</y>
         <cost>2</cost>
         <hediff>MMT_Perk_Masterwork</hediff>
       </li>
@@ -475,8 +376,8 @@
         <description>研究速度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-10.8</x>
-        <y>1.8</y>
+        <x>-8.8</x>
+        <y>-10.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_W4</hediff>
       </li>
@@ -486,7 +387,7 @@
         <description>免疫获取速度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/heart</icon>
-        <x>0.6</x>
+        <x>-4</x>
         <y>-2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_S1</hediff>
@@ -497,7 +398,7 @@
         <description>免疫获得速度 ×1.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/shield</icon>
-        <x>-0.6</x>
+        <x>-4.6</x>
         <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Perk_IronBody</hediff>
@@ -508,7 +409,7 @@
         <description>毒性抗性 +5%。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/shield-halved</icon>
-        <x>1.8</x>
+        <x>-3.4</x>
         <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_S2</hediff>
@@ -519,7 +420,7 @@
         <description>饥饿速度 ×0.85。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/heart</icon>
-        <x>-1.8</x>
+        <x>-4.6</x>
         <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Perk_EfficientGut</hediff>
@@ -530,7 +431,7 @@
         <description>休息效率 ×1.1。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/bed</icon>
-        <x>0.6</x>
+        <x>-3.4</x>
         <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Perk_DeepSleep</hediff>
@@ -541,8 +442,8 @@
         <description>移动速度 ×1.02，疼痛休克阈值 +2%。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/shoe-prints</icon>
-        <x>2.6</x>
-        <y>-5</y>
+        <x>-3</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_S3</hediff>
       </li>
@@ -552,7 +453,7 @@
         <description>心灵敏感度 ×0.85（受心灵影响更小）。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-0.6</x>
+        <x>-4.6</x>
         <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Perk_MindWall</hediff>
@@ -563,8 +464,8 @@
         <description>精神崩溃阈值 -0.04。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/star</icon>
-        <x>1.8</x>
-        <y>-6.4</y>
+        <x>-3</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Perk_GritMind</hediff>
       </li>
@@ -574,8 +475,8 @@
         <description>负重 +20。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/shoe-prints</icon>
-        <x>0.6</x>
-        <y>-7.6</y>
+        <x>-4.6</x>
+        <y>-9</y>
         <cost>1</cost>
         <hediff>MMT_Perk_PackMule</hediff>
       </li>
@@ -585,21 +486,10 @@
         <description>疼痛休克阈值 +3%。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/shield</icon>
-        <x>-1.8</x>
-        <y>-7.8</y>
+        <x>-4.6</x>
+        <y>-7.6</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_S4</hediff>
-      </li>
-      <li>
-        <nodeId>G_UnlockSupport</nodeId>
-        <label>战辅之道</label>
-        <description>领悟支援与统率的艺术。解锁战辅家族职业的就职资格：指挥官、药剂师、战地军医、旅者。</description>
-        <nodeType>ClassUnlock</nodeType>
-        <icon>UI/TalentTree/Icons/chess-rook</icon>
-        <x>0</x>
-        <y>-9.2</y>
-        <cost>3</cost>
-        <familyKey>support</familyKey>
       </li>
       <li>
         <nodeId>G_L1</nodeId>
@@ -607,8 +497,8 @@
         <description>社交影响 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/handshake</icon>
-        <x>-1.6</x>
-        <y>1.6</y>
+        <x>4</x>
+        <y>-2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_L1</hediff>
       </li>
@@ -618,8 +508,8 @@
         <description>贸易价格改善 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/handshake</icon>
-        <x>-3</x>
-        <y>2.6</y>
+        <x>4</x>
+        <y>-3.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_L2</hediff>
       </li>
@@ -629,8 +519,8 @@
         <description>谈判能力 ×1.08。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/trophy</icon>
-        <x>-4.4</x>
-        <y>3.6</y>
+        <x>3.4</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_L3</hediff>
       </li>
@@ -640,8 +530,8 @@
         <description>驯服动物成功率 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/paw</icon>
-        <x>-3.2</x>
-        <y>4.4</y>
+        <x>4.6</x>
+        <y>-4.8</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_L4</hediff>
       </li>
@@ -651,77 +541,277 @@
         <description>逮捕成功率 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-5.4</x>
-        <y>4.8</y>
+        <x>4.6</x>
+        <y>-6.2</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_L5</hediff>
       </li>
+      <li>
+        <nodeId>G_MO0</nodeId>
+        <label>奥术启蒙</label>
+        <description>推开魔法世界的大门。灵能敏感度 ×1.03。解锁后可沿扇形支路定向调和十七种魔法亲和（需安装 Mana Odyssey）。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/star</icon>
+        <x>-1.2</x>
+        <y>-2</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_MO0</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Fire</nodeId>
+        <label>火焰亲和</label>
+        <description>定向调和「火焰」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/explosion</icon>
+        <x>5.6</x>
+        <y>-7.4</y>
+        <cost>2</cost>
+        <moAffinity>Fire</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Water</nodeId>
+        <label>流水亲和</label>
+        <description>定向调和「流水」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-2.4</x>
+        <y>-4.8</y>
+        <cost>2</cost>
+        <moAffinity>Water</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Earth</nodeId>
+        <label>大地亲和</label>
+        <description>定向调和「大地」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-6.4</x>
+        <y>-7.8</y>
+        <cost>2</cost>
+        <moAffinity>Earth</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Wind</nodeId>
+        <label>疾风亲和</label>
+        <description>定向调和「疾风」亲和，觉醒为法师（或占一格亲和槽）。觉醒时若该亲和存在分歧变异，将随机同时觉醒其一（不占槽）。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/feather-pointed</icon>
+        <x>3.4</x>
+        <y>-6.2</y>
+        <cost>2</cost>
+        <moAffinity>Wind</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Wood</nodeId>
+        <label>林木亲和</label>
+        <description>定向调和「林木」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/paw</icon>
+        <x>-9.6</x>
+        <y>-9</y>
+        <cost>3</cost>
+        <moAffinity>Wood</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Lightning</nodeId>
+        <label>雷霆亲和</label>
+        <description>定向调和「雷霆」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/bolt</icon>
+        <x>2.6</x>
+        <y>-5.4</y>
+        <cost>3</cost>
+        <moAffinity>Lightning</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Cloud</nodeId>
+        <label>云雾亲和</label>
+        <description>定向调和「云雾」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/ghost</icon>
+        <x>4.6</x>
+        <y>-7.6</y>
+        <cost>3</cost>
+        <moAffinity>Cloud</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Explosion</nodeId>
+        <label>爆裂亲和</label>
+        <description>定向调和「爆裂」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/burst</icon>
+        <x>8.6</x>
+        <y>-7.8</y>
+        <cost>3</cost>
+        <moAffinity>Explosion</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Metal</nodeId>
+        <label>金属亲和</label>
+        <description>定向调和「金属」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-7.2</x>
+        <y>-11.8</y>
+        <cost>3</cost>
+        <moAffinity>Metal</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Ice</nodeId>
+        <label>寒冰亲和</label>
+        <description>定向调和「寒冰」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>-5.5</x>
+        <y>-7.9</y>
+        <cost>3</cost>
+        <moAffinity>Ice</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Blood</nodeId>
+        <label>鲜血亲和</label>
+        <description>定向调和「鲜血」亲和（中级亲和，稀有度高于基础四系）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/khanda</icon>
+        <x>8.2</x>
+        <y>-9.2</y>
+        <cost>3</cost>
+        <moAffinity>Blood</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Light</nodeId>
+        <label>圣光亲和</label>
+        <description>定向调和「圣光」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/crown</icon>
+        <x>-1.8</x>
+        <y>-3.4</y>
+        <cost>4</cost>
+        <moAffinity>Light</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Dark</nodeId>
+        <label>黑暗亲和</label>
+        <description>定向调和「黑暗」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/chess-knight</icon>
+        <x>-0.6</x>
+        <y>-3.4</y>
+        <cost>4</cost>
+        <moAffinity>Dark</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Star</nodeId>
+        <label>星辰亲和</label>
+        <description>定向调和「星辰」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/star</icon>
+        <x>-0.2</x>
+        <y>-9</y>
+        <cost>4</cost>
+        <moAffinity>Star</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Time</nodeId>
+        <label>时光亲和</label>
+        <description>定向调和「时光」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/medal</icon>
+        <x>3.3</x>
+        <y>-9</y>
+        <cost>4</cost>
+        <moAffinity>Time</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_Death</nodeId>
+        <label>死亡亲和</label>
+        <description>定向调和「死亡」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/skull</icon>
+        <x>6.6</x>
+        <y>-11.8</y>
+        <cost>4</cost>
+        <moAffinity>Death</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_MO_AntiMagic</nodeId>
+        <label>反魔法亲和</label>
+        <description>定向调和「反魔法」亲和（原初亲和，最为稀有）。觉醒时若存在分歧变异将随机同时觉醒其一（不占槽）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>-4.6</x>
+        <y>-10.4</y>
+        <cost>4</cost>
+        <moAffinity>AntiMagic</moAffinity>
+      </li>
     </nodes>
     <connections>
-      <li>G_Start~G_C1</li>
-      <li>G_C1~G_C2</li>
-      <li>G_C1~G_Veteran</li>
-      <li>G_Veteran~G_Brawler</li>
-      <li>G_Veteran~G_C3</li>
-      <li>G_Brawler~G_Tough</li>
-      <li>G_C3~G_Fleet</li>
-      <li>G_Tough~G_C4</li>
-      <li>G_C4~G_FastHeal</li>
-      <li>G_Fleet~G_BattleSense</li>
-      <li>G_FastHeal~G_C5</li>
-      <li>G_BattleSense~G_C5</li>
-      <li>G_C5~G_UnlockMarksman</li>
-      <li>G_FastHeal~G_UnlockBlade</li>
-      <li>G_BattleSense~G_UnlockVanguard</li>
-      <li>G_Start~G_P1</li>
-      <li>G_Start~G_P2</li>
-      <li>G_P1~G_P3</li>
-      <li>G_P2~G_P4</li>
-      <li>G_P3~G_P5</li>
-      <li>G_P4~G_P6</li>
-      <li>G_P5~G_P7</li>
-      <li>G_P6~G_P8</li>
-      <li>G_P5~G_P9</li>
-      <li>G_P6~G_P10</li>
-      <li>G_P9~G_P11</li>
-      <li>G_P10~G_P11</li>
-      <li>G_P7~G_UnlockNecro</li>
-      <li>G_P9~G_UnlockElemental</li>
-      <li>G_P11~G_UnlockArcane</li>
-      <li>G_P11~G_UnlockHoly</li>
-      <li>G_P10~G_UnlockNature</li>
-      <li>G_P8~G_UnlockMind</li>
       <li>G_Start~G_W1</li>
+      <li>G_Start~G_S1</li>
+      <li>G_Start~G_MO0</li>
+      <li>G_Start~G_P1</li>
+      <li>G_Start~G_L1</li>
+      <li>G_Start~G_C1</li>
       <li>G_W1~G_Deft</li>
       <li>G_W1~G_Miner</li>
       <li>G_Deft~G_W2</li>
       <li>G_Miner~G_Builder</li>
       <li>G_W2~G_Farmer</li>
-      <li>G_Farmer~G_W3</li>
       <li>G_Builder~G_Chef</li>
+      <li>G_Farmer~G_W3</li>
       <li>G_W3~G_Scholar</li>
-      <li>G_Scholar~G_Masterwork</li>
-      <li>G_Chef~G_Masterwork</li>
       <li>G_Scholar~G_W4</li>
-      <li>G_Start~G_S1</li>
+      <li>G_Scholar~G_Masterwork</li>
+      <li>G_Chef~G_MO_Earth</li>
+      <li>G_W3~G_MO_Wood</li>
+      <li>G_Masterwork~G_MO_Metal</li>
       <li>G_S1~G_IronBody</li>
       <li>G_S1~G_S2</li>
       <li>G_IronBody~G_EfficientGut</li>
       <li>G_S2~G_DeepSleep</li>
       <li>G_EfficientGut~G_MindWall</li>
-      <li>G_DeepSleep~G_GritMind</li>
-      <li>G_S2~G_S3</li>
-      <li>G_MindWall~G_PackMule</li>
-      <li>G_GritMind~G_PackMule</li>
+      <li>G_DeepSleep~G_S3</li>
       <li>G_MindWall~G_S4</li>
-      <li>G_PackMule~G_UnlockSupport</li>
-      <li>G_S4~G_UnlockSupport</li>
-      <li>G_Start~G_L1</li>
+      <li>G_S3~G_GritMind</li>
+      <li>G_S4~G_PackMule</li>
+      <li>G_S2~G_MO_Water</li>
+      <li>G_MindWall~G_MO_Ice</li>
+      <li>G_PackMule~G_MO_AntiMagic</li>
+      <li>G_MO0~G_MO_Light</li>
+      <li>G_MO0~G_MO_Dark</li>
+      <li>G_P1~G_P2</li>
+      <li>G_P2~G_P3</li>
+      <li>G_P2~G_P4</li>
+      <li>G_P3~G_P5</li>
+      <li>G_P4~G_P6</li>
+      <li>G_P5~G_P7</li>
+      <li>G_P5~G_P9</li>
+      <li>G_P6~G_P8</li>
+      <li>G_P6~G_P10</li>
+      <li>G_P9~G_P11</li>
+      <li>G_P4~G_MO_Lightning</li>
+      <li>G_P7~G_MO_Star</li>
+      <li>G_P10~G_MO_Time</li>
       <li>G_L1~G_L2</li>
       <li>G_L2~G_L3</li>
-      <li>G_L1~G_L4</li>
-      <li>G_L3~G_L5</li>
-      <li>G_L2~G_P3</li>
+      <li>G_L2~G_L4</li>
+      <li>G_L4~G_L5</li>
+      <li>G_L3~G_MO_Wind</li>
+      <li>G_L5~G_MO_Cloud</li>
+      <li>G_C1~G_C2</li>
+      <li>G_C2~G_Veteran</li>
+      <li>G_C2~G_C3</li>
+      <li>G_Veteran~G_Brawler</li>
+      <li>G_Veteran~G_Tough</li>
+      <li>G_C3~G_Fleet</li>
+      <li>G_C3~G_BattleSense</li>
+      <li>G_Tough~G_C4</li>
+      <li>G_C4~G_FastHeal</li>
+      <li>G_FastHeal~G_C5</li>
+      <li>G_Tough~G_MO_Fire</li>
+      <li>G_Fleet~G_MO_Explosion</li>
+      <li>G_BattleSense~G_MO_Blood</li>
+      <li>G_C5~G_MO_Death</li>
     </connections>
   </MyModeTest.MMT_TalentTreeDef>
 </Defs>

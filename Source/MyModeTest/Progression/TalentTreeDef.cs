@@ -9,19 +9,17 @@ namespace MyModeTest
 {
     // 支柱二·天赋树（mmt-class-design.md v2，仿 Isekai PassiveTreeDef）：
     // MMT_TalentTreeDef 由生成器 tools/build_mmt_talent_trees.py 产出（生成物，勿手改）；
-    // 一棵通用树（含旧 19 perk + 家族解锁 Keystone）+ 每职业家族一棵树（技能/强化/被动节点）。
-    // 数据与效果分离：comp 只存 "treeDef:nodeId" 字符串；被动走 Hediff、技能走 pawn.abilities，零聚合缓存。
+    // 当前只生成一棵通用历练树（旧 19 perk 节点化 + 效果节点）；
+    // 家族树框架保留（TalentTreeKind.Family / familyKey），ROM 职业体系移除后暂不生成，主题重构为后续待办。
+    // 数据与效果分离：comp 只存 "treeDef:nodeId" 字符串；被动走 Hediff，零聚合缓存。
 
-    /// <summary>节点类型：Start=树入口（0 费）；ClassUnlock=通用树家族解锁 Keystone；Skill/SkillUpgrade=职业技能/强化。</summary>
+    /// <summary>节点类型：Start=树入口（0 费）；Minor/Notable/Keystone=被动节点。</summary>
     public enum TalentNodeType
     {
         Start,
         Minor,
         Notable,
         Keystone,
-        ClassUnlock,
-        Skill,
-        SkillUpgrade,
     }
 
     public enum TalentTreeKind
@@ -44,14 +42,8 @@ namespace MyModeTest
         public int cost = 1;
         /// <summary>被动载体：解锁即 AddHediff（旧 perk Hediff 复用此字段节点化）。</summary>
         public HediffDef hediff;
-        /// <summary>技能节点授予的技能（直接 pawn.abilities.GainAbility）。</summary>
-        public List<AbilityDef> abilities;
-        /// <summary>Skill/SkillUpgrade：限定职业基底名；ClassUnlock 节点不用此字段。</summary>
-        public string classBaseName;
-        /// <summary>ClassUnlock：点出后解锁的职业家族 key（写入 comp.unlockedFamilies）。</summary>
-        public string familyKey;
-        /// <summary>要求职业阶位（0=不限，2/3=需已升 II/III 阶）。</summary>
-        public int requireTier;
+        /// <summary>MO 亲和觉醒节点：非空时解锁改为定向调和该 MO 亲和（mmt-mo-magic-panel-design.md §三）。</summary>
+        public string moAffinity;
         /// <summary>true=所有相邻节点都解锁后才可点（汇聚节点）。</summary>
         public bool requireAllConnected;
 
@@ -65,10 +57,8 @@ namespace MyModeTest
     public class MMT_TalentTreeDef : Def
     {
         public TalentTreeKind treeKind = TalentTreeKind.General;
-        /// <summary>家族树标识（通用树为空）。</summary>
+        /// <summary>家族树标识（通用树为空；家族树框架保留，待主题重构）。</summary>
         public string familyKey;
-        /// <summary>家族树成员职业基底名（生成器从映射表 classes.family 归纳）。</summary>
-        public List<string> memberClasses = new List<string>();
         public List<TalentNodeRecord> nodes = new List<TalentNodeRecord>();
         /// <summary>无向边，"NodeA~NodeB" 格式。</summary>
         public List<string> connections = new List<string>();
@@ -169,8 +159,8 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 天赋树运行时：解锁门禁/效果施加/链式解锁/就职联动/旧档迁移。
-    /// 状态全部存在 CompPawnProgress（talentPoints/unlockedTalents/unlockedFamilies）。
+    /// 天赋树运行时：解锁门禁/效果施加/链式解锁/旧档迁移。
+    /// 状态全部存在 CompPawnProgress（talentPoints/unlockedTalents）。
     /// </summary>
     public static class TalentTreeUtil
     {
@@ -194,34 +184,6 @@ namespace MyModeTest
             return familyKey == null ? null : AllTrees.FirstOrDefault(t => t.treeKind == TalentTreeKind.Family && t.familyKey == familyKey);
         }
 
-        /// <summary>职业基底名 → 所属家族 key（查家族树 memberClasses，无匹配返回 null）。</summary>
-        public static string FamilyOfClass(string baseName)
-        {
-            if (baseName == null)
-            {
-                return null;
-            }
-            foreach (MMT_TalentTreeDef tree in AllTrees)
-            {
-                if (tree.treeKind == TalentTreeKind.Family && tree.memberClasses.Contains(baseName))
-                {
-                    return tree.familyKey;
-                }
-            }
-            return null;
-        }
-
-        /// <summary>小人可见的家族树（仅自己职业那棵；未就职为 null）。</summary>
-        public static MMT_TalentTreeDef FamilyTreeFor(Pawn pawn)
-        {
-            CompPawnProgress comp = CompPawnProgress.Get(pawn);
-            if (comp?.classDef == null)
-            {
-                return null;
-            }
-            return FamilyTreeOf(FamilyOfClass(PawnClassUtil.BaseNameOf(comp.classDef)));
-        }
-
         public static bool IsUnlocked(CompPawnProgress comp, MMT_TalentTreeDef tree, TalentNodeRecord node)
         {
             if (comp == null || node == null)
@@ -230,12 +192,6 @@ namespace MyModeTest
             }
             // node.key 为 ResolveReferences 预拼接键（零分配）；异常缺失时回退现拼
             return comp.UnlockedSet.Contains(node.key ?? KeyOf(tree, node));
-        }
-
-        /// <summary>该家族是否已解锁就职资格（通用树 ClassUnlock 节点写入）。</summary>
-        public static bool FamilyUnlocked(CompPawnProgress comp, string familyKey)
-        {
-            return comp != null && familyKey != null && comp.unlockedFamilies.Contains(familyKey);
         }
 
         public static TalentNodeState StateOf(CompPawnProgress comp, MMT_TalentTreeDef tree, TalentNodeRecord node)
@@ -262,44 +218,25 @@ namespace MyModeTest
                 failReason = "已解锁";
                 return false;
             }
-            if (tree.treeKind == TalentTreeKind.Family)
+            // MO 亲和觉醒节点门禁：MO 缺席/已调和/槽满时 Locked（仅检查，无副作用）
+            if (!string.IsNullOrEmpty(node.moAffinity))
             {
-                // 家族树仅本职业小人可点
-                string myFamily = comp.classDef != null ? FamilyOfClass(PawnClassUtil.BaseNameOf(comp.classDef)) : null;
-                if (myFamily != tree.familyKey)
+                if (!ManaOdysseyBridge.Available)
                 {
-                    failReason = "非本职业天赋树";
+                    failReason = "需要安装 Mana Odyssey";
                     return false;
                 }
-            }
-            if (node.nodeType == TalentNodeType.ClassUnlock && !string.IsNullOrEmpty(node.familyKey))
-            {
-                // 通用树职业 Keystone 互斥：已就职、或已点选其它家族 Keystone 后，其余职业不可再选（洗点可重选）
-                if (comp.classDef != null)
+                if (ManaOdysseyBridge.IsAttuned(pawn, node.moAffinity))
                 {
-                    failReason = "已就职，无法改选其它职业";
+                    failReason = "已调和该亲和";
                     return false;
                 }
-                if (comp.unlockedFamilies.Count > 0 && !comp.unlockedFamilies.Contains(node.familyKey))
+                if (ManaOdysseyBridge.AttunedCount(pawn) >= ManaOdysseyBridge.AffinitySlots(pawn))
                 {
-                    failReason = "已选择其它职业道路";
+                    failReason = "亲和槽已满（" + ManaOdysseyBridge.AttunedCount(pawn) + "/"
+                        + ManaOdysseyBridge.AffinitySlots(pawn) + "），可用职业凭证调谐扩槽";
                     return false;
                 }
-            }
-            // 职业限定节点（印记 Notable/技能 Skill/强化 SkillUpgrade 均带 classBaseName）：仅对应职业可点
-            if (!string.IsNullOrEmpty(node.classBaseName))
-            {
-                string myClass = comp.classDef != null ? PawnClassUtil.BaseNameOf(comp.classDef) : null;
-                if (myClass != node.classBaseName)
-                {
-                    failReason = "限「" + (PawnClassUtil.FindByBaseName(node.classBaseName)?.label ?? node.classBaseName) + "」";
-                    return false;
-                }
-            }
-            if (node.requireTier > 0 && PawnClassUtil.CurrentTier(pawn) < node.requireTier)
-            {
-                failReason = "需要职业 " + (node.requireTier == 2 ? "II" : "III") + " 阶";
-                return false;
             }
             if (node.nodeType != TalentNodeType.Start)
             {
@@ -335,7 +272,7 @@ namespace MyModeTest
             return true;
         }
 
-        /// <summary>解锁节点：扣点、登记、施加效果（Hediff/技能/家族解锁）。free=true 不扣点（迁移/就职联动）。</summary>
+        /// <summary>解锁节点：扣点、登记、施加效果（Hediff）。free=true 不扣点（迁移/联动）。</summary>
         public static bool Unlock(CompPawnProgress comp, MMT_TalentTreeDef tree, TalentNodeRecord node, bool free = false)
         {
             Pawn pawn = comp?.Pawn;
@@ -345,6 +282,13 @@ namespace MyModeTest
             }
             if (!free && !CanUnlock(comp, tree, node, out _))
             {
+                return false;
+            }
+            // MO 亲和觉醒：扣点/登记前先把 MO 侧调和做完，失败不产生任何脏状态
+            if (!string.IsNullOrEmpty(node.moAffinity)
+                && !ManaOdysseyBridge.GrantAffinity(pawn, node.moAffinity, out string moFail))
+            {
+                Messages.Message("亲和觉醒失败：" + moFail, MessageTypeDefOf.RejectInput, false);
                 return false;
             }
             if (!free)
@@ -358,37 +302,7 @@ namespace MyModeTest
             {
                 pawn.health.AddHediff(node.hediff);
             }
-            if (node.abilities != null && pawn.abilities != null)
-            {
-                foreach (AbilityDef ability in node.abilities)
-                {
-                    if (ability != null && pawn.abilities.GetAbility(ability) == null)
-                    {
-                        pawn.abilities.GainAbility(ability);
-                    }
-                }
-            }
-            if (node.nodeType == TalentNodeType.ClassUnlock && !string.IsNullOrEmpty(node.familyKey)
-                && !comp.unlockedFamilies.Contains(node.familyKey))
-            {
-                comp.unlockedFamilies.Add(node.familyKey);
-                MMT_TalentTreeDef familyTree = FamilyTreeOf(node.familyKey);
-                Messages.Message(pawn.LabelShort + " 领悟了「" + (familyTree?.LabelCap.ToString() ?? node.familyKey)
-                    + "」！现在可以在职业导师台就职该家族职业。", pawn, MessageTypeDefOf.PositiveEvent);
-            }
             return true;
-        }
-
-        /// <summary>就职联动：自动免费解锁本家族树 Start 节点。</summary>
-        public static void OnClassAttuned(Pawn pawn, string baseName)
-        {
-            CompPawnProgress comp = CompPawnProgress.Get(pawn);
-            MMT_TalentTreeDef tree = FamilyTreeOf(FamilyOfClass(baseName));
-            TalentNodeRecord start = tree?.StartNode;
-            if (comp != null && tree != null && start != null)
-            {
-                Unlock(comp, tree, start, free: true);
-            }
         }
 
         /// <summary>Dijkstra 最短路：从任一已解锁节点到目标节点，返回沿途未解锁节点（含目标，按顺序）。</summary>
@@ -514,7 +428,7 @@ namespace MyModeTest
                 pawn, MessageTypeDefOf.PositiveEvent);
         }
 
-        /// <summary>全退（Debug 洗点）：移除全部节点效果并返还点数；随后重发通用树 Start 与本家族 Start。</summary>
+        /// <summary>全退（Debug 洗点）：移除全部节点效果并返还点数；随后重发通用树 Start。</summary>
         public static void RefundAll(CompPawnProgress comp)
         {
             Pawn pawn = comp?.Pawn;
@@ -545,26 +459,14 @@ namespace MyModeTest
                         pawn.health.RemoveHediff(h);
                     }
                 }
-                if (node.abilities != null && pawn.abilities != null)
-                {
-                    foreach (AbilityDef ability in node.abilities)
-                    {
-                        Ability a = pawn.abilities.GetAbility(ability);
-                        if (a != null)
-                        {
-                            pawn.abilities.RemoveAbility(ability);
-                        }
-                    }
-                }
             }
             comp.talentPoints += refund;
             comp.unlockedTalents.Clear();
-            comp.unlockedFamilies.Clear();
             comp.InvalidateTalentCache();
             EnsureStartNodes(comp);
         }
 
-        /// <summary>确保通用树 Start 与（已就职时）本家族树 Start 已免费解锁。</summary>
+        /// <summary>确保通用树 Start 已免费解锁。</summary>
         public static void EnsureStartNodes(CompPawnProgress comp)
         {
             MMT_TalentTreeDef general = GeneralTree;
@@ -572,15 +474,10 @@ namespace MyModeTest
             {
                 Unlock(comp, general, general.StartNode, free: true);
             }
-            if (comp?.classDef != null)
-            {
-                OnClassAttuned(comp.Pawn, PawnClassUtil.BaseNameOf(comp.classDef));
-            }
         }
 
         /// <summary>
-        /// 旧档迁移（幂等）：旧 perk → 通用树节点标记；剩余 perk 点 1:1 转天赋点；
-        /// 已就职小人按当前阶位补发全部基础技能节点（阶 Hediff 去 abilities 后保技能不丢）。
+        /// 旧档迁移（幂等）：旧 perk → 通用树节点标记；剩余 perk 点 1:1 转天赋点。
         /// </summary>
         public static void Migrate(CompPawnProgress comp)
         {
@@ -616,34 +513,14 @@ namespace MyModeTest
                 comp.talentPoints += comp.perkPoints;
                 comp.perkPoints = 0;
             }
-            // 已就职：补发家族 Start + 当前阶位应得的全部基础技能节点
-            if (comp.classDef != null)
-            {
-                string baseName = PawnClassUtil.BaseNameOf(comp.classDef);
-                int tier = PawnClassUtil.CurrentTier(pawn);
-                MMT_TalentTreeDef family = FamilyTreeOf(FamilyOfClass(baseName));
-                if (family != null)
-                {
-                    foreach (TalentNodeRecord node in family.nodes)
-                    {
-                        if (node.nodeType == TalentNodeType.Start
-                            || (node.nodeType == TalentNodeType.Skill
-                                && (string.IsNullOrEmpty(node.classBaseName) || node.classBaseName == baseName)
-                                && node.requireTier <= tier))
-                        {
-                            Unlock(comp, family, node, free: true);
-                        }
-                    }
-                }
-            }
             EnsureStartNodes(comp);
         }
     }
 
-    /// <summary>天赋树 Debug 工具（加点/洗点/解锁全家族）。</summary>
+    /// <summary>天赋树 Debug 工具（加点/洗点）。</summary>
     public static class TalentTreeDebugActions
     {
-        [DebugAction("MMT 职业", "天赋点 +10（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        [DebugAction("MMT 历练", "天赋点 +10（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void GiveTalentPoints(Pawn pawn)
         {
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
@@ -653,27 +530,10 @@ namespace MyModeTest
             }
         }
 
-        [DebugAction("MMT 职业", "天赋全退（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        [DebugAction("MMT 历练", "天赋全退（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void RespecTalents(Pawn pawn)
         {
             TalentTreeUtil.RefundAll(CompPawnProgress.Get(pawn));
-        }
-
-        [DebugAction("MMT 职业", "解锁全部职业家族（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void UnlockAllFamilies(Pawn pawn)
-        {
-            CompPawnProgress comp = CompPawnProgress.Get(pawn);
-            if (comp == null)
-            {
-                return;
-            }
-            foreach (MMT_TalentTreeDef tree in TalentTreeUtil.AllTrees)
-            {
-                if (tree.treeKind == TalentTreeKind.Family && !comp.unlockedFamilies.Contains(tree.familyKey))
-                {
-                    comp.unlockedFamilies.Add(tree.familyKey);
-                }
-            }
         }
     }
 }

@@ -55,7 +55,7 @@
     </thinkRoot>
   </ThinkTreeDef>
 
-  <!-- 小火元素：火焰弹 + 近战炮灰（限时召唤物，到期由 MMT_SummonTimer 移除）。
+  <!-- 小火元素：火焰弹 + 近战炮灰（限时召唤物，到期由 SkillSummon 的召唤计时销毁）。
        技能节点置于近战反应之前：CD 转好先放火球，冷却期间退回近战。 -->
   <ThinkTreeDef>
     <defName>MMT_FireElementalLesser</defName>

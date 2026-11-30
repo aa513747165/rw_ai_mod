@@ -16,9 +16,9 @@ JOBS_XML = "1.7/Defs/JobDefs/MMT_Jobs.xml"
 HEDIFF_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_WeaponEnhance.xml"
 SHIELD1_XML = "1.7/Defs/ThingDefs_Items/MMT_Items_ChargeShield.xml"
 SHIELD2_XML = "1.7/Defs/ThingDefs_Items/MMT_Items_ShieldTiers.xml"
-CS_WEAPON = "Source/MyModeTest/WeaponEnhance.cs"
-CS_COMMON = "Source/MyModeTest/EnhanceCommon.cs"
-CS_REFORGE = "Source/MyModeTest/Reforge.cs"
+CS_WEAPON = "Source/MyModeTest/Rpg/WeaponEnhance.cs"
+CS_COMMON = "Source/MyModeTest/Core/EnhanceCommon.cs"
+CS_REFORGE = "Source/MyModeTest/Rpg/Reforge.cs"
 ALLOY_XML1 = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_AdvancedAlloys.xml"
 ALLOY_XML2 = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Metal.xml"
 EXPLORATION_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Exploration.xml"
@@ -263,7 +263,7 @@ def validate_weaponenhance() -> None:
     for name in REFORGE_ALLOYS:
         if f'"{name}"' not in reforge_cs:
             fail(f"Reforge.cs 默认合金池缺少 {name}")
-    settings = Path("Source/MyModeTest/MMTSettings.cs").read_text(encoding="utf-8")
+    settings = Path("Source/MyModeTest/Core/MMTSettings.cs").read_text(encoding="utf-8")
     for token in ("weaponHazardEffects", "enableWeaponExplode", "enableWeaponGuaranteedHit",
                   "enableWeaponMending", "enableWeaponSkillExp",
                   # 附魔3 扩展批次开关

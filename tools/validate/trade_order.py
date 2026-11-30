@@ -14,9 +14,9 @@ import re
 from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, require_files
 
 DEPOT_XML = "1.7/Defs/WorldObjectDefs/MMT_WorldObjects_TradeOrder.xml"
-TRADE_CS = "Source/MyModeTest/TradeOrder.cs"
-SETTINGS_CS = "Source/MyModeTest/MMTSettings.cs"
-MOD_CS = "Source/MyModeTest/MyModeTestMod.cs"
+TRADE_CS = "Source/MyModeTest/Raid/TradeOrder.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
+MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
 
 # C# 侧必须存在的关键类型/成员（订单生命周期全链路）
 CS_REQUIRED = (

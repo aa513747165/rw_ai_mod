@@ -27,7 +27,7 @@ from validate_mod import (
 ROOF_XML = "1.7/Defs/ThingDefs_Misc/MMT_RoofDefs_Greenhouse.xml"
 BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Greenhouse.xml"
 RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_Greenhouse.xml"
-CS = "Source/MyModeTest/GreenhouseRoof.cs"
+CS = "Source/MyModeTest/Production/GreenhouseRoof.cs"
 TEX = "1.7/Textures/Things/Building/Production/MMT_SkylightFrame/MMT_SkylightFrame.png"
 TEX_MASK = "1.7/Textures/Things/Building/Production/MMT_SkylightFrame/MMT_SkylightFrame_m.png"
 

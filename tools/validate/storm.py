@@ -9,7 +9,7 @@ from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, req
 
 COND_XML = "1.7/Defs/Misc/MMT_GameConditions_Endgame.xml"
 DAMP_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Storm.xml"
-CS = "Source/MyModeTest/Storm.cs"
+CS = "Source/MyModeTest/Patches/Storm.cs"
 
 
 def validate_storm() -> None:

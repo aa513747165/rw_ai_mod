@@ -4,7 +4,7 @@
 
 设计要点（对应 1.7/Defs/MemeDefs/MMT_Memes_Lily.xml 头注释）：
 - 普通模因（groupDef Misc，不占结构槽），requireOne 自动带上戒律 MMT_SameSexLove_Blessed；
-- 女女恋爱去惩罚 / 亲热怀孕 / 后代必女三条机制全在 Source/MyModeTest/LilyMeme.cs 按 HasMeme 生效；
+- 女女恋爱去惩罚 / 亲热怀孕 / 后代必女三条机制全在 Source/MyModeTest/Patches/LilyMeme.cs 按 HasMeme 生效；
 - 图标为自绘白色剪影 1.7/Textures/UI/Memes/MMT_Lily.png。
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from validate_mod import (
 
 MEME_XML = "1.7/Defs/MemeDefs/MMT_Memes_Lily.xml"
 PRECEPT_XML = "1.7/Defs/PreceptDefs/MMT_Precepts_Lily.xml"
-PATCH_CS = "Source/MyModeTest/LilyMeme.cs"
+PATCH_CS = "Source/MyModeTest/Patches/LilyMeme.cs"
 ICON_PNG = "1.7/Textures/UI/Memes/MMT_Lily.png"
 
 

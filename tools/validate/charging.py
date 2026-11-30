@@ -25,10 +25,10 @@ CATEGORY_XML = "1.7/Defs/ThingCategoryDefs/MMT_ThingCategories.xml"
 PARTS_BUILDING_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Parts.xml"
 
 CS_FILES = [
-    "Source/MyModeTest/Rechargeable.cs",
-    "Source/MyModeTest/ChargingStation.cs",
-    "Source/MyModeTest/ShieldPack.cs",
-    "Source/MyModeTest/EquipmentInterfaces.cs",
+    "Source/MyModeTest/Production/Rechargeable.cs",
+    "Source/MyModeTest/Production/ChargingStation.cs",
+    "Source/MyModeTest/Rpg/ShieldPack.cs",
+    "Source/MyModeTest/Core/EquipmentInterfaces.cs",
 ]
 
 TEX_STATION = "1.7/Textures/Things/Building/Misc/MMT_ChargingStation.png"

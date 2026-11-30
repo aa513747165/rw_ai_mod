@@ -13,11 +13,11 @@ import re
 
 from validate_mod import fail, require_files
 
-LOOTROLL_CS = "Source/MyModeTest/LootRoll.cs"
-WEAPON_ENH_CS = "Source/MyModeTest/WeaponEnhance.cs"
-APPAREL_ENH_CS = "Source/MyModeTest/ApparelEnhance.cs"
-SETTINGS_CS = "Source/MyModeTest/MMTSettings.cs"
-MOD_CS = "Source/MyModeTest/MyModeTestMod.cs"
+LOOTROLL_CS = "Source/MyModeTest/Rpg/LootRoll.cs"
+WEAPON_ENH_CS = "Source/MyModeTest/Rpg/WeaponEnhance.cs"
+APPAREL_ENH_CS = "Source/MyModeTest/Rpg/ApparelEnhance.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
+MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
 WEAPON_XML = "1.7/Defs/ThingDefs_Items/MMT_Items_WeaponModules.xml"
 APPAREL_XML = "1.7/Defs/ThingDefs_Items/MMT_Items_ApparelModules.xml"
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""历练/Perk 框架静态验证（mmt-rpg-design.md §2.1/§2.2 + mmt-class-design.md §5.6）。
+"""历练/Perk 框架静态验证（mmt-rpg-design.md §2.1/§2.2）。
 
 校验点：
 - MMT_PawnProgress 20 个 stage minSeverity 1..20 连续；
 - 19 个 perk Hediff 与 PawnProgress.cs PerkTable 一致（defName/花费）；
 - perk/历练 stat 引用有效（对照游戏 StatDef）；
-- 导师台造价物品与凭证 defName 有效；
+- 凭证 defName/贴图有效；
 - Human comp/ITab 补丁与 Keyed 齐全。
 """
 from __future__ import annotations
@@ -20,8 +20,7 @@ GAME_STATS = r"D:/RimWorld v1.7.4979/Data/Core/Defs/Stats"
 GAME_STATS_ROYALTY = r"D:/RimWorld v1.7.4979/Data/Royalty/Defs"
 HEDIFFS_XML = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_PawnProgress.xml")
 PATCH_XML = os.path.join(ROOT, "1.7/Patches/MMT_Patch_PawnProgress.xml")
-PROGRESS_CS = os.path.join(ROOT, "Source/MyModeTest/PawnProgress.cs")
-BENCH_XML = os.path.join(ROOT, "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_ClassMentor.xml")
+PROGRESS_CS = os.path.join(ROOT, "Source/MyModeTest/Progression/PawnProgress.cs")
 TOKEN_XML = os.path.join(ROOT, "1.7/Defs/ThingDefs_Items/MMT_Items_ClassToken.xml")
 KEYED_XML = os.path.join(ROOT, "1.7/Languages/ChineseSimplified/Keyed/MMT_InspectorTabs.xml")
 
@@ -46,7 +45,7 @@ def _game_stats() -> set[str]:
 
 
 def validate_pawn_progress() -> None:
-    require_files([os.path.relpath(p, ROOT) for p in [HEDIFFS_XML, PATCH_XML, PROGRESS_CS, BENCH_XML, TOKEN_XML, KEYED_XML]])
+    require_files([os.path.relpath(p, ROOT) for p in [HEDIFFS_XML, PATCH_XML, PROGRESS_CS, TOKEN_XML, KEYED_XML]])
     xml = _read(HEDIFFS_XML)
     cs = _read(PROGRESS_CS)
     stats = _game_stats()
@@ -84,31 +83,13 @@ def validate_pawn_progress() -> None:
     if "MMT_TabPawnProgress" not in _read(KEYED_XML):
         fail("缺少 Keyed MMT_TabPawnProgress")
 
-    # 导师台与凭证
-    bench = _read(BENCH_XML)
-    for mat in ("MMT_Microchip", "MMT_PobediteAlloy", "MMT_ReinforcedGlass"):
-        if mat not in bench:
-            fail("导师台造价缺少 %s" % mat)
-    for mat in ("MMT_Microchip", "MMT_PobediteAlloy", "MMT_ReinforcedGlass"):
-        found = False
-        for dirpath, _dirs, files in os.walk(os.path.join(ROOT, "1.7/Defs")):
-            for fn in files:
-                if fn.endswith(".xml") and ("<defName>%s</defName>" % mat) in _read(os.path.join(dirpath, fn)):
-                    found = True
-                    break
-            if found:
-                break
-        if not found:
-            fail("导师台造价物品 %s 不存在" % mat)
+    # 凭证
     token = _read(TOKEN_XML)
     if "<defName>MMT_ClassToken</defName>" not in token:
         fail("缺少 MMT_ClassToken 凭证")
     token_tex = re.search(r"<texPath>([^<]+)</texPath>", token)
     if token_tex and not os.path.isfile(os.path.join(ROOT, "1.7/Textures", token_tex.group(1) + ".png")):
         fail("凭证贴图缺失 %s" % token_tex.group(1))
-    bench_tex = re.search(r"<texPath>([^<]+)</texPath>", bench)
-    if bench_tex and not os.path.isfile(os.path.join(ROOT, "1.7/Textures", bench_tex.group(1) + ".png")):
-        fail("导师台贴图缺失 %s" % bench_tex.group(1))
 
 
 SUITES = {"pawn_progress": validate_pawn_progress}

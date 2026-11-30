@@ -12,10 +12,10 @@ RECIPES_XML = "1.7/Defs/RecipeDefs/MMT_Recipes_ApparelEnhance.xml"
 PATCH_XML = "1.7/Patches/MMT_Patch_ApparelEnhancement.xml"
 BENCH_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_WeaponEnhance.xml"
 RESEARCH_XML = "1.7/Defs/ResearchProjectDefs/MMT_Research_Endgame.xml"
-CS_APPAREL = "Source/MyModeTest/ApparelEnhance.cs"
-CS_COMMON = "Source/MyModeTest/EnhanceCommon.cs"
-CS_MODULE = "Source/MyModeTest/ModuleSystem.cs"
-CS_IFACE = "Source/MyModeTest/EquipmentInterfaces.cs"
+CS_APPAREL = "Source/MyModeTest/Rpg/ApparelEnhance.cs"
+CS_COMMON = "Source/MyModeTest/Core/EnhanceCommon.cs"
+CS_MODULE = "Source/MyModeTest/Rpg/ModuleSystem.cs"
+CS_IFACE = "Source/MyModeTest/Core/EquipmentInterfaces.cs"
 
 # 词条 → 效果键（与 ModuleEffectKeys.Apparel* 一一对应）
 MODULE_KEYS = {

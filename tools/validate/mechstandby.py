@@ -15,8 +15,8 @@ from validate_mod import (
 
 WORKMODE_XML = "1.7/Defs/Misc/MMT_MechWorkMode_Sentinel.xml"
 PATCH_XML = "1.7/Patches/MMT_Patch_MechStandby.xml"
-CS_FILE = "Source/MyModeTest/MechStandby.cs"
-TRACKER_CS = "Source/MyModeTest/EnemyDetectorSwitch.cs"
+CS_FILE = "Source/MyModeTest/Raid/MechStandby.cs"
+TRACKER_CS = "Source/MyModeTest/Raid/EnemyDetectorSwitch.cs"
 ICON = "1.7/Textures/UI/Icons/MMT_WorkModeSentinel.png"
 
 

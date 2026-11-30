@@ -33,13 +33,11 @@ namespace MyModeTest
         /// <summary>掷点概率倍率（0-3）：放大非 +0 强化档权重与附魔概率。</summary>
         public float lootRollChanceFactor = 1f;
 
-        // —— 历练/职业（RPG 支柱二，mmt-rpg-design.md §2 + mmt-class-design.md §5.5） ——
-        /// <summary>历练/职业总开关：关闭不再获得 XP、gizmo/页签隐藏，既有 Hediff 保留。</summary>
+        // —— 历练（RPG 支柱二，mmt-rpg-design.md §2） ——
+        /// <summary>历练总开关：关闭不再获得 XP、gizmo/页签隐藏，既有 Hediff 保留。</summary>
         public bool pawnProgressEnabled = true;
         /// <summary>XP 飘字（性能项，默认关）。</summary>
         public bool xpGainMotes = false;
-        /// <summary>维持型光环脉冲间隔 tick（性能项，调大降载）。</summary>
-        public int classAuraInterval = 300;
         /// <summary>品质暴击 perk（MMT_Perk_Masterwork）生效开关。</summary>
         public bool classQualityCritEnabled = true;
         /// <summary>历练 XP 全局倍率（0.1-5）。</summary>
@@ -306,11 +304,6 @@ namespace MyModeTest
             get { return Instance == null || Instance.pawnProgressEnabled; }
         }
 
-        public static int ClassAuraInterval
-        {
-            get { return Instance != null ? Mathf.Max(60, Instance.classAuraInterval) : 300; }
-        }
-
         public static bool ClassQualityCritEnabled
         {
             get { return Instance == null || Instance.classQualityCritEnabled; }
@@ -480,7 +473,6 @@ namespace MyModeTest
             lootRollChanceFactor = 1f;
             pawnProgressEnabled = true;
             xpGainMotes = false;
-            classAuraInterval = 300;
             classQualityCritEnabled = true;
             xpMultiplier = 1f;
             talentQuestsEnabled = true;
@@ -541,7 +533,6 @@ namespace MyModeTest
             Scribe_Values.Look(ref lootRollChanceFactor, "lootRollChanceFactor", 1f);
             Scribe_Values.Look(ref pawnProgressEnabled, "pawnProgressEnabled", true);
             Scribe_Values.Look(ref xpGainMotes, "xpGainMotes", false);
-            Scribe_Values.Look(ref classAuraInterval, "classAuraInterval", 300);
             Scribe_Values.Look(ref classQualityCritEnabled, "classQualityCritEnabled", true);
             Scribe_Values.Look(ref xpMultiplier, "xpMultiplier", 1f);
             Scribe_Values.Look(ref talentQuestsEnabled, "talentQuestsEnabled", true);

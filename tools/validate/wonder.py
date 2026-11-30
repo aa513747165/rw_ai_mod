@@ -9,7 +9,7 @@ from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, req
 
 WONDER_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Wonder.xml"
 COND_XML = "1.7/Defs/Misc/MMT_GameConditions_Endgame.xml"
-CS = "Source/MyModeTest/Wonder.cs"
+CS = "Source/MyModeTest/Production/Wonder.cs"
 
 STAGE_CHAIN = [
     ("MMT_WonderFoundation", "MMT_WonderFrame"),
