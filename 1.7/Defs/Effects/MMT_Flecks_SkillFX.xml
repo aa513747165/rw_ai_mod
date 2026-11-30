@@ -66,4 +66,18 @@
     <solidTime>0.15</solidTime>
     <fadeOutTime>0.5</fadeOutTime>
   </FleckDef>
+
+  <!-- 火焰（FireBoss：召唤物消散点缀 / 火焰弹施法点缀，走 SkillFleckFX 桶）：
+       静态基类，复用烈焰喷发峰值帧贴图（自带颜色，无需染色），快速淡入淡出。 -->
+  <FleckDef ParentName="FleckBase">
+    <defName>MMT_Fleck_Flame</defName>
+    <graphicData>
+      <texPath>Things/Mote/MMT_FlameErupt/MMT_FlameErupt_1</texPath>
+      <shaderType>MoteGlow</shaderType>
+    </graphicData>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.05</fadeInTime>
+    <solidTime>0.35</solidTime>
+    <fadeOutTime>0.4</fadeOutTime>
+  </FleckDef>
 </Defs>
