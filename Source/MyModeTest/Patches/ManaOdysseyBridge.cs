@@ -57,6 +57,7 @@ namespace MyModeTest
         private static FieldInfo attuneKindField;
         private static FieldInfo extraSlotsField;
         private static FieldInfo spellPointsField;
+        private static FieldInfo mageField;
 
         private static Type affinitiesType;
         private static PropertyInfo affinitiesAllProp;
@@ -99,6 +100,7 @@ namespace MyModeTest
                 attuneKindField = AccessTools.Field(coreType, "attuneKind");
                 extraSlotsField = AccessTools.Field(coreType, "extraSlots");
                 spellPointsField = AccessTools.Field(coreType, "spellPoints");
+                mageField = AccessTools.Field(coreType, "mage");
                 affinitiesType = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Core.Affinities");
                 affinitiesAllProp = AccessTools.Property(affinitiesType, "All");
                 affinitiesLabelMethod = AccessTools.Method(affinitiesType, "Label", new[] { typeof(string) });
@@ -109,6 +111,7 @@ namespace MyModeTest
                     && attunedAffinitiesGetter != null && stageGetter != null && spellPointsGetter != null
                     && syncTraitsMethod != null && meditatingGetter != null && devAddSlotMethod != null
                     && attuneKindField != null && extraSlotsField != null && spellPointsField != null
+                    && mageField != null
                     && affinitiesType != null && affinitiesAllProp != null && affinitiesLabelMethod != null;
                 if (!coreOk)
                 {
@@ -164,6 +167,34 @@ namespace MyModeTest
             catch (Exception)
             {
                 return fallback;
+            }
+        }
+
+        /// <summary>读 MO 魔核 Kind（AttuneKind 枚举装箱后 is int 恒 false，不能走 Get&lt;int&gt;，需 Convert）。失败返回 -1。</summary>
+        private static int KindRaw(object core)
+        {
+            try
+            {
+                object v = kindGetter?.Invoke(core, null);
+                return v != null ? Convert.ToInt32(v) : -1;
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
+        }
+
+        /// <summary>诊断用：反射读 MO comp 任意字段的字符串值（失败返回 "?err"）。</summary>
+        private static string FieldRaw(object core, string name)
+        {
+            try
+            {
+                object v = AccessTools.Field(core.GetType(), name)?.GetValue(core);
+                return v == null ? "null" : v.ToString();
+            }
+            catch (Exception e)
+            {
+                return "?err:" + e.GetType().Name;
             }
         }
 
@@ -391,10 +422,30 @@ namespace MyModeTest
                 if (!Get(core, isMageGetter, false))
                 {
                     awakenMethod.Invoke(core, new object[] { true });
+                    if (!Get(core, isMageGetter, false))
+                    {
+                        // 兜底：Awaken 后 mage 仍被抹掉（外部补丁/特质回退）时，traitMemo 已由第一次
+                        // SyncTraits 初始化，直接写字段 mage=true 再同步：签名一致不再回退，并补挂 MO 起源特质。
+                        // （2026-12-01 Smiley 案例真根因：MMT 自家 ManaColonistRng.RollPostfix 无条件洗白
+                        // mage——Roll() 被 IsMage/SyncTraits 每次空调用都触发 postfix，已加 rolled 守卫修复。）
+                        mageField.SetValue(core, true);
+                        syncTraitsMethod.Invoke(core, null);
+                    }
+                }
+                if (!Get(core, isMageGetter, false))
+                {
+                    failReason = "MO 觉醒未生效（仍是非法师）";
+                    Log.Warning("[myModeTest] 亲和觉醒诊断：" + pawn.LabelShort + " Awaken+强制 mage 后 isMage 仍 false"
+                        + " compType=" + core.GetType().FullName
+                        + " mageField=" + FieldRaw(core, "mage")
+                        + " rolled=" + FieldRaw(core, "rolled")
+                        + " traitMemo=" + FieldRaw(core, "traitMemo"));
+                    return false;
                 }
                 // 强制 Kind=Single：先触发 Kind getter（懒 roll 写 attuneKind 字段），
                 // roll 成 Unattuned(0) 时 0 槽无法 Attune，反射改写为 Single(1) 并刷新特质
-                int kind = Get(core, kindGetter, -1);
+                // （枚举装箱不能走 Get<int>，必须 KindRaw/Convert）
+                int kind = KindRaw(core);
                 if (kind == 0)
                 {
                     attuneKindField.SetValue(core, 1);
@@ -414,6 +465,13 @@ namespace MyModeTest
                 if (!(canAttuneMethod.Invoke(core, new object[] { affinityKey }) is bool can && can)
                     || !(attuneMethod.Invoke(core, new object[] { affinityKey }) is bool ok && ok))
                 {
+                    // 诊断：拆开 MO CanAttune 的子条件（key/法师/已调和/槽位/kind），日志里留真正原因
+                    Log.Warning("[myModeTest] 调和被拒诊断：" + pawn.LabelShort + " key=" + affinityKey
+                        + " isMage=" + Get(core, isMageGetter, false)
+                        + " isAttuned=" + IsAttuned(pawn, affinityKey)
+                        + " slots=" + AttunedCount(pawn) + "/" + AffinitySlots(pawn)
+                        + " extra=" + ExtraSlots(pawn) + " kind=" + KindRaw(core)
+                        + " compId=" + core.GetHashCode());
                     failReason = "MO 拒绝了调和（" + affinityKey + "）";
                     return false;
                 }

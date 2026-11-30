@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -6,7 +8,9 @@ using Verse.AI;
 namespace MyModeTest
 {
     // 亲和槽调谐（mmt-mo-magic-panel-design.md §九，需求 5）：
-    // 复用职业凭证物品（MMT_ClassToken）：右键菜单优先（选中殖民者右键凭证），gizmo 兜底（凭证在背包时）。
+    // 复用职业凭证物品（MMT_ClassToken）。入口：①选中殖民者时指令栏「调谐亲和槽」（背包有凭证即出，
+    // Pawn.GetGizmos postfix——1.7 装备栏不绘制物品 gizmo、物品在背包里永远选不中，comp 自身 gizmo
+    // 与右键菜单都够不到背包物品）；②凭证在地上时选中殖民者右键。
     // 消耗背包凭证 ×1 → MO extraSlots+1（上限 maxExtraSlots，与桥 MaxExtraSlots 双保险）。
     // MO 未安装（桥缺席）时全部静默，不产生任何选项。
 
@@ -64,7 +68,7 @@ namespace MyModeTest
             return false;
         }
 
-        private void DoTune(Pawn selPawn)
+        internal void DoTune(Pawn selPawn)
         {
             // 先确认背包有凭证（失败不扣），调谐成功后再消耗
             if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
@@ -80,7 +84,7 @@ namespace MyModeTest
             ConsumeToken(selPawn);
         }
 
-        /// <summary>右键 FloatMenu 优先（选中殖民者右键凭证）。</summary>
+        /// <summary>右键 FloatMenu：凭证在地上时选中殖民者右键（背包物品不走这里，由下方 Pawn gizmo 补丁覆盖）。</summary>
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
         {
             if (!CanTune(selPawn, out string reason))
@@ -98,30 +102,55 @@ namespace MyModeTest
             }
             yield return new FloatMenuOption("调谐亲和槽（消耗 " + parent.Label + "×1，亲和槽 +1）", delegate { DoTune(selPawn); });
         }
+    }
 
-        /// <summary>Gizmo 兜底：凭证在殖民者背包中时显示（物品被选中）。</summary>
-        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+    /// <summary>
+    /// 调谐凭证的小人指令入口：选中玩家殖民者且背包带 MMT_ClassToken 时，在指令栏追加「调谐亲和槽」。
+    /// （1.7 装备栏 ITab_Pawn_Gear 不绘制物品 gizmo，Pawn.GetGizmos 原生也不遍历背包，comp 自身
+    /// gizmo/右键菜单都够不到背包物品，必须从这里补。）
+    /// </summary>
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
+    public static class ManaSlotTunePawnGizmoPatch
+    {
+        private static ThingDef tokenDef;
+
+        public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, Pawn __instance)
         {
-            if (!ManaOdysseyBridge.Available)
+            foreach (Gizmo g in __result)
+            {
+                yield return g;
+            }
+            if (!ManaOdysseyBridge.Available || __instance?.Faction == null || !__instance.Faction.IsPlayer
+                || __instance.RaceProps == null || !__instance.RaceProps.Humanlike || __instance.inventory == null)
             {
                 yield break;
             }
-            Pawn holder = parent.ParentHolder is Pawn_InventoryTracker tracker ? tracker.pawn : null;
-            if (holder == null || !CanTune(holder, out string reason))
+            if (tokenDef == null)
+            {
+                tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
+                if (tokenDef == null)
+                {
+                    yield break;
+                }
+            }
+            Thing token = __instance.inventory.innerContainer.FirstOrDefault(t => t.def == tokenDef);
+            CompManaSlotTune comp = (token as ThingWithComps)?.TryGetComp<CompManaSlotTune>();
+            if (comp == null)
             {
                 yield break;
             }
+            int extra = ManaOdysseyBridge.ExtraSlots(__instance);
             Command_Action cmd = new Command_Action
             {
                 defaultLabel = "调谐亲和槽",
-                defaultDesc = "消耗本凭证，为 " + holder.LabelShort + " 调和一格额外的魔法亲和槽（当前额外槽位 "
-                    + ManaOdysseyBridge.ExtraSlots(holder) + "/" + Props.maxExtraSlots + "）。",
-                icon = parent.def.uiIcon,
-                action = delegate { DoTune(holder); },
+                defaultDesc = "消耗背包中的 " + token.Label + "×1，调和一格额外的魔法亲和槽（当前额外槽位 "
+                    + extra + "/" + comp.Props.maxExtraSlots + "）。",
+                icon = tokenDef.uiIcon,
+                action = delegate { comp.DoTune(__instance); },
             };
-            if (reason != null)
+            if (extra >= comp.Props.maxExtraSlots)
             {
-                cmd.Disable(reason);
+                cmd.Disable("亲和槽调谐已达上限（+" + comp.Props.maxExtraSlots + "）");
             }
             yield return cmd;
         }

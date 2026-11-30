@@ -233,7 +233,7 @@ namespace MyModeTest
             return string.Join("，", parts);
         }
 
-        /// <summary>魔法面板 gizmo（总开关关闭隐藏）。法师 → MO 图鉴；未觉醒 → MMT 历练天赋树。</summary>
+        /// <summary>魔法面板 gizmo（总开关关闭隐藏）。已解锁亲和 → MO 图鉴；未解锁 → MMT 历练天赋树。</summary>
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             Pawn pawn = Pawn;
@@ -244,23 +244,24 @@ namespace MyModeTest
             yield return new Command_Action
             {
                 defaultLabel = talentPoints > 0 ? "魔法面板（可用 " + talentPoints + " 点）" : "魔法面板",
-                defaultDesc = ManaOdysseyBridge.IsMage(pawn)
+                defaultDesc = ManaOdysseyBridge.AttunedCount(pawn) > 0
                     ? "打开魔法面板（Mana Odyssey 图鉴与亲和树）。"
-                    : "打开魔法面板：历练天赋树。点亮「亲和觉醒」节点成为法师后，这里将改用 Mana Odyssey 魔法面板。",
+                    : "打开魔法面板：历练天赋树。点亮「亲和觉醒」节点解锁亲和后，这里将改用 Mana Odyssey 魔法面板。",
                 icon = TexCommand.GatherSpotActive,
                 action = delegate { OpenMagicPanel(pawn); },
             };
         }
 
-        /// <summary>魔法面板统一入口（需求 6 路由）：法师委托 MO 图鉴，未觉醒开 MMT 历练天赋树窗口。</summary>
+        /// <summary>魔法面板统一入口（需求 6 路由）：已解锁亲和（AttunedCount>0）委托 MO 图鉴，
+        /// 未解锁开 MMT 历练天赋树窗口——只有解锁了亲和度才隐藏历练面板、显示 MO 魔法面板。</summary>
         public static void OpenMagicPanel(Pawn pawn)
         {
             if (pawn == null)
             {
                 return;
             }
-            // 法师：委托 MO 图鉴，默认选中历练亲和树（MMTGeneral，最终设计「一棵树，两种渲染」）
-            if (ManaOdysseyBridge.Available && ManaOdysseyBridge.IsMage(pawn)
+            // 已解锁亲和：委托 MO 图鉴，默认选中历练亲和树（MMTGeneral，最终设计「一棵树，两种渲染」）
+            if (ManaOdysseyBridge.Available && ManaOdysseyBridge.AttunedCount(pawn) > 0
                 && ManaOdysseyBridge.OpenGrimoire(pawn, ManaOdysseyBridge.GeneralTreeKey))
             {
                 return;

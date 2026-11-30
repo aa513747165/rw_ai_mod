@@ -9,14 +9,14 @@
   </OrderedTakeGroupDef>
 
   <!-- 职业凭证 → 亲和调谐凭证（mmt-mo-magic-panel-design.md §九，需求 5）：
-       ROM 职业体系移除后改作亲和槽调谐耗材——随身携带时右键"调谐亲和槽"，
-       消耗 1 个为小人 +1 格 MO 亲和槽（上限 +3，CompProperties_ManaSlotTune）。
+       ROM 职业体系移除后改作亲和槽调谐耗材——随身携带后选中小人点指令栏「调谐亲和槽」，
+       消耗 1 个为小人 +1 格 MO 亲和槽（上限 +3，CompProperties_ManaSlotTune + Pawn.GetGizmos postfix）。
        来源：副本据点掉落（职业圣殿/Boss 巢穴）、凭证碎片 3 合 1（MMT_CraftClassToken，装备强化台）、
        公会狩猎委托 A 级以上奖励、远古军械库任务链奖励。 -->
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_ClassToken</defName>
     <label>亲和调谐凭证</label>
-    <description>记载着古老魔力回路的秘典，封面烫印的纹章会与持有者的魔核共鸣。随身携带后右键"调谐亲和槽"，消耗 1 个可让一名殖民者的魔核扩展一格亲和槽（最多扩展 3 格），从而调和更多魔法亲和。</description>
+    <description>记载着古老魔力回路的秘典，封面烫印的纹章会与持有者的魔核共鸣。随身携带后选中殖民者点指令栏「调谐亲和槽」，消耗 1 个可让该殖民者的魔核扩展一格亲和槽（最多扩展 3 格），从而调和更多魔法亲和。</description>
     <graphicData>
       <texPath>Things/Item/MMT/MMT_ClassToken</texPath>
       <graphicClass>Graphic_Single</graphicClass>

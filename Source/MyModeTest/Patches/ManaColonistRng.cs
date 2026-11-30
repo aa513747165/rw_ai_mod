@@ -17,6 +17,7 @@ namespace MyModeTest
         private static FieldInfo mageField;
         private static FieldInfo affinityField;
         private static FieldInfo refinedField;
+        private static FieldInfo rolledField;
 
         /// <summary>桥探测成功才挂载；任何失败只记日志。</summary>
         public static void TryPatch(Harmony harmony)
@@ -33,12 +34,15 @@ namespace MyModeTest
                 mageField = AccessTools.Field(coreType, "mage");
                 affinityField = AccessTools.Field(coreType, "affinity");
                 refinedField = AccessTools.Field(coreType, "refined");
-                if (roll == null || attuneRandom == null || mageField == null || affinityField == null || refinedField == null)
+                rolledField = AccessTools.Field(coreType, "rolled");
+                if (roll == null || attuneRandom == null || mageField == null || affinityField == null || refinedField == null || rolledField == null)
                 {
                     Log.Warning("[myModeTest] 殖民者 RNG 屏蔽：MO 成员缺失（版本变动？），跳过。");
                     return;
                 }
-                harmony.Patch(roll, postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPostfix)));
+                harmony.Patch(roll,
+                    prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPrefix)),
+                    postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPostfix)));
                 harmony.Patch(attuneRandom, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(AttuneRandomPrefix)));
 
                 Type itab = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Hud.ITab_ManaCore");
@@ -67,12 +71,28 @@ namespace MyModeTest
             return pawn?.Faction != null && pawn.Faction.IsPlayer;
         }
 
-        /// <summary>Roll() postfix：玩家派系小人强制非法师（roll 仍只发生一次，天赋树 Awaken 路径不受影响）。</summary>
-        private static void RollPostfix(object __instance)
+        /// <summary>Roll() prefix：记录调用前是否已 rolled——MO 的 IsMage/SyncTraits/Awaken 每次都会调 Roll()
+        /// （已 rolled 时本体直接 return），postfix 只能在本体真正跑过的那次屏蔽，否则会把天赋树觉醒写的 mage 当场抹掉。</summary>
+        private static void RollPrefix(object __instance, out bool __state)
+        {
+            __state = false;
+            try
+            {
+                __state = rolledField.GetValue(__instance) is true;
+            }
+            catch (Exception)
+            {
+                // 读不到按未 rolled 处理（屏蔽一次无害）
+            }
+        }
+
+        /// <summary>Roll() postfix：仅本体真正执行的那一次（__state==false）对玩家派系小人强制非法师；
+        /// 已 rolled 的空调用（Awaken/SyncTraits/IsMage 每次访问都触发）一律放行。</summary>
+        private static void RollPostfix(object __instance, bool __state)
         {
             try
             {
-                if (!IsColonist(__instance))
+                if (__state || !IsColonist(__instance))
                 {
                     return;
                 }

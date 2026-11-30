@@ -22,6 +22,11 @@ namespace MyModeTest
         private static FieldInfo spellPointsField;
         private static FieldInfo tierField;
 
+        /// <summary>物化期间的 sweep 抑制：MO 的 Learn/LearnForged 体内第一步就调 Begin()，
+        /// 若照常归池会把刚物化的点数并回历练池并清空字段，随后 MO 扣费变负、写回时历练池被钳到 0
+        /// （2026-12-01「点任意 MO 天赋消耗所有法术点」根因）。</summary>
+        private static bool suppressSweep;
+
         /// <summary>桥探测成功才挂载；任何失败只记日志。</summary>
         public static void TryPatch(Harmony harmony)
         {
@@ -145,9 +150,14 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>获取归池：Begin/GainPoints 出口把 MO 侧法术点并入历练池并清零。</summary>
+        /// <summary>获取归池：Begin/GainPoints 出口把 MO 侧法术点并入历练池并清零。
+        /// Learn 物化期间（suppressSweep）跳过——那时 Begin() 的调用只是 MO 学习体内步骤，点数不是新获取。</summary>
         private static void SweepPostfix(object __instance)
         {
+            if (suppressSweep)
+            {
+                return;
+            }
             CompPawnProgress comp = ColonistComp(__instance);
             if (comp == null)
             {
@@ -171,27 +181,36 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>扣除物化：Learn/LearnForged 入口把字段填成历练池当前值（MO 原样检查与扣费）。</summary>
+        /// <summary>扣除物化：Learn/LearnForged 入口把字段填成历练池当前值（MO 原样检查与扣费），
+        /// 同时压住 sweep（MO 学习体内会调 Begin()）。</summary>
         private static void MaterializePrefix(object __instance)
         {
             CompPawnProgress comp = ColonistComp(__instance);
             if (comp != null)
             {
+                suppressSweep = true;
                 WritePoints(__instance, comp.talentPoints);
             }
         }
 
-        /// <summary>扣除物化：出口把字段余额（不小于 0）写回历练池并清零。</summary>
+        /// <summary>扣除物化：出口把字段余额（不小于 0）写回历练池并清零，解除 sweep 抑制。</summary>
         private static void WriteBackPostfix(object __instance)
         {
-            CompPawnProgress comp = ColonistComp(__instance);
-            if (comp == null)
+            try
             {
-                return;
+                CompPawnProgress comp = ColonistComp(__instance);
+                if (comp == null)
+                {
+                    return;
+                }
+                int left = ReadPoints(__instance);
+                comp.talentPoints = left > 0 ? left : 0;
+                WritePoints(__instance, 0);
             }
-            int left = ReadPoints(__instance);
-            comp.talentPoints = left > 0 ? left : 0;
-            WritePoints(__instance, 0);
+            finally
+            {
+                suppressSweep = false;
+            }
         }
     }
 }
