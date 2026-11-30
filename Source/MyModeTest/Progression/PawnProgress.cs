@@ -327,6 +327,23 @@ namespace MyModeTest
             labelKey = "MMT_TabPawnProgress";
         }
 
+        /// <summary>已解锁亲和（AttunedCount&gt;0）的觉醒者隐藏历练页签——MO Mana 页签取而代之
+        /// （ManaColonistRng.ItabVisiblePostfix 同步放行）；历练天赋树在 MO 树窗口的
+        /// MMTGeneral 镜像里继续加点，天赋点显示走 MO 法术点（历练池桥）。仅玩家派系参与路由。</summary>
+        public override bool IsVisible
+        {
+            get
+            {
+                Pawn pawn = SelPawn;
+                if (pawn?.Faction != null && pawn.Faction.IsPlayer
+                    && ManaOdysseyBridge.Available && ManaOdysseyBridge.AttunedCount(pawn) > 0)
+                {
+                    return false;
+                }
+                return base.IsVisible;
+            }
+        }
+
         protected override void FillTab()
         {
             Pawn pawn = SelPawn;

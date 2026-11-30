@@ -9,7 +9,12 @@ namespace MyModeTest
     // 殖民者 RNG 屏蔽（mmt-mo-magic-panel-design.md §五，需求 7）：
     // 玩家派系小人不参与 MO 出生法师/亲和 roll，也不用 AttuneRandom（只能走天赋树定向觉醒）；
     // 敌人逻辑完全不变。招募/俘虏转化的敌方法师：Roll 在其敌对时已发生，保留法师身份（视为特性）。
-    // 另含 MO 原生面板入口屏蔽（需求 6）：MO 的图鉴/树窗口只经 MMT 魔法面板 gizmo 路由打开。
+    // attuneKind 屏蔽：MO 在 Kind getter 里按自身种子懒 roll 亲和槽数（独立于 Roll()），
+    // 不拦的话非法师殖民者 ~80% 落成 Single → 凭空 1 个亲和槽；prefix 强制 Unattuned(0)=0 槽，
+    // 觉醒路径 GrantAffinity 已会把 0 改写为 Single，互不影响。
+    // 另含 MO 原生面板入口路由（需求 6，2026-12-01 改）：未解锁亲和的殖民者隐藏 MO Mana 页签
+    // （统一走 MMT 魔法面板 gizmo）；已解锁亲和（AttunedCount>0）的觉醒者放行——
+    // 此时历练页签（ITab_Pawn_Progress.IsVisible）隐藏，MO Mana 页签取而代之。
 
     public static class ManaColonistRng
     {
@@ -18,6 +23,7 @@ namespace MyModeTest
         private static FieldInfo affinityField;
         private static FieldInfo refinedField;
         private static FieldInfo rolledField;
+        private static FieldInfo attuneKindField;
 
         /// <summary>桥探测成功才挂载；任何失败只记日志。</summary>
         public static void TryPatch(Harmony harmony)
@@ -35,7 +41,10 @@ namespace MyModeTest
                 affinityField = AccessTools.Field(coreType, "affinity");
                 refinedField = AccessTools.Field(coreType, "refined");
                 rolledField = AccessTools.Field(coreType, "rolled");
-                if (roll == null || attuneRandom == null || mageField == null || affinityField == null || refinedField == null || rolledField == null)
+                attuneKindField = AccessTools.Field(coreType, "attuneKind");
+                MethodInfo kindGetter = AccessTools.PropertyGetter(coreType, "Kind");
+                if (roll == null || attuneRandom == null || mageField == null || affinityField == null
+                    || refinedField == null || rolledField == null || attuneKindField == null || kindGetter == null)
                 {
                     Log.Warning("[myModeTest] 殖民者 RNG 屏蔽：MO 成员缺失（版本变动？），跳过。");
                     return;
@@ -44,6 +53,7 @@ namespace MyModeTest
                     prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPrefix)),
                     postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPostfix)));
                 harmony.Patch(attuneRandom, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(AttuneRandomPrefix)));
+                harmony.Patch(kindGetter, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(KindPrefix)));
 
                 Type itab = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Hud.ITab_ManaCore");
                 MethodInfo isVisible = AccessTools.PropertyGetter(itab, "IsVisible");
@@ -117,7 +127,31 @@ namespace MyModeTest
             return true;
         }
 
-        /// <summary>ITab_ManaCore.IsVisible postfix：玩家殖民者隐藏 MO 原生面板入口（统一走 MMT 魔法面板 gizmo）。</summary>
+        /// <summary>Kind getter prefix：非法师殖民者强制 attuneKind=Unattuned(0)（亲和槽恒 0）。
+        /// MO 的 attuneKind 在 Kind getter 里按自身种子（0x534c4f54）懒 roll，独立于 Roll()，
+        /// RollPostfix 管不到——不拦的话被洗成非法师的殖民者首次问 Kind 时 ~80% 落成 Single，
+        /// 凭空显示 1 个亲和槽（2026-12-01 用户报告「正常应该都是 0」）。
+        /// 前置写字段让 getter 本体直接返回 Unattuned（每次调用都写，读档/顺序无关）；
+        /// 觉醒后 mage=true 本方法跳过，GrantAffinity 会把 0 改写为 Single（1 槽）+ 凭证扩 extraSlots。</summary>
+        private static void KindPrefix(object __instance)
+        {
+            try
+            {
+                if (!IsColonist(__instance) || mageField.GetValue(__instance) is true)
+                {
+                    return;
+                }
+                attuneKindField.SetValue(__instance, 0);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] Kind 屏蔽失败：" + e.Message);
+            }
+        }
+
+        /// <summary>ITab_ManaCore.IsVisible postfix：未解锁亲和的殖民者隐藏 MO 原生面板入口
+        /// （统一走 MMT 魔法面板 gizmo）；已解锁亲和（AttunedCount&gt;0）的觉醒者放行——
+        /// 此时历练页签隐藏，MO Mana 页签取而代之（2026-12-01 页签级路由需求）。</summary>
         private static void ItabVisiblePostfix(object __instance, ref bool __result)
         {
             if (!__result)
@@ -128,7 +162,8 @@ namespace MyModeTest
             {
                 ITab tab = __instance as ITab;
                 Pawn pawn = tab == null ? null : Traverse.Create(tab).Property("SelThing").GetValue<Thing>() as Pawn;
-                if (pawn?.Faction != null && pawn.Faction.IsPlayer)
+                if (pawn?.Faction != null && pawn.Faction.IsPlayer
+                    && ManaOdysseyBridge.AttunedCount(pawn) <= 0)
                 {
                     __result = false;
                 }
