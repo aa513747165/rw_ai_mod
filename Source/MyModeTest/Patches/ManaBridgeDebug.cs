@@ -51,6 +51,12 @@ namespace MyModeTest
                 Messages.Message(pawn.LabelShort + " 魔核经验已充满当前阶位（需凭证突破升阶）",
                     pawn, MessageTypeDefOf.PositiveEvent, false);
             }
+            else
+            {
+                // 失败也明示（非法师/已满/顶阶/桥未连接），不再静默
+                Messages.Message(pawn.LabelShort + " 魔核经验充满无效（非法师/经验已满/已达顶阶）",
+                    pawn, MessageTypeDefOf.RejectInput, false);
+            }
         }
     }
 }

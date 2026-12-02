@@ -12,6 +12,8 @@ namespace MyModeTest
     // attuneKind 屏蔽：MO 在 Kind getter 里按自身种子懒 roll 亲和槽数（独立于 Roll()），
     // 不拦的话非法师殖民者 ~80% 落成 Single → 凭空 1 个亲和槽；prefix 强制 Unattuned(0)=0 槽，
     // 觉醒路径 GrantAffinity 已会把 0 改写为 Single，互不影响。
+    // GainSlot 屏蔽（2026-12-02 需求）：MO 冥想有小概率 GainSlot 直接升 attuneKind 扩亲和槽
+    // （仅对玩家派系生效，绕开凭证调谐体系），prefix 拦截——殖民者扩槽只走职业凭证调谐。
     // 另含 MO 原生面板入口路由（2026-12-02 改）：未解锁亲和的殖民者隐藏 MO Mana 页签
     // （统一走 MMT 历练天赋 gizmo）；已解锁亲和（AttunedCount>0）的觉醒者放行——
     // 历练页签不再隐藏，两页签并存：历练页签开 MMT 历练天赋树，Mana 页签开 MO 图鉴/亲和树。
@@ -37,13 +39,14 @@ namespace MyModeTest
                 Type coreType = ManaOdysseyBridge.CoreType;
                 MethodInfo roll = AccessTools.Method(coreType, "Roll");
                 MethodInfo attuneRandom = AccessTools.Method(coreType, "AttuneRandom");
+                MethodInfo gainSlot = AccessTools.Method(coreType, "GainSlot");
                 mageField = AccessTools.Field(coreType, "mage");
                 affinityField = AccessTools.Field(coreType, "affinity");
                 refinedField = AccessTools.Field(coreType, "refined");
                 rolledField = AccessTools.Field(coreType, "rolled");
                 attuneKindField = AccessTools.Field(coreType, "attuneKind");
                 MethodInfo kindGetter = AccessTools.PropertyGetter(coreType, "Kind");
-                if (roll == null || attuneRandom == null || mageField == null || affinityField == null
+                if (roll == null || attuneRandom == null || gainSlot == null || mageField == null || affinityField == null
                     || refinedField == null || rolledField == null || attuneKindField == null || kindGetter == null)
                 {
                     Log.Warning("[myModeTest] 殖民者 RNG 屏蔽：MO 成员缺失（版本变动？），跳过。");
@@ -54,6 +57,7 @@ namespace MyModeTest
                     postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPostfix)));
                 harmony.Patch(attuneRandom, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(AttuneRandomPrefix)));
                 harmony.Patch(kindGetter, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(KindPrefix)));
+                harmony.Patch(gainSlot, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(GainSlotPrefix)));
 
                 Type itab = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Hud.ITab_ManaCore");
                 MethodInfo isVisible = AccessTools.PropertyGetter(itab, "IsVisible");
@@ -125,6 +129,14 @@ namespace MyModeTest
                 return false;
             }
             return true;
+        }
+
+        /// <summary>GainSlot() prefix：殖民者冥想不再随机扩亲和槽（2026-12-02 用户确认拦截）——
+        /// MO 原生 GainSlot 只服务玩家派系（NextSlotHours 对其他派系返回 0），这里整条掐掉，
+        /// 扩槽只走职业凭证调谐（extraSlots，上限 ManaOdysseyBridge.MaxExtraSlots）。</summary>
+        private static bool GainSlotPrefix(object __instance)
+        {
+            return !IsColonist(__instance);
         }
 
         /// <summary>Kind getter prefix：非法师殖民者强制 attuneKind=Unattuned(0)（亲和槽恒 0）。

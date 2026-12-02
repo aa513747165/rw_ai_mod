@@ -35,6 +35,8 @@ namespace MyModeTest
             ManaStageGate.TryPatch(harmony);
             // 历练池统一（MO 法术点获取清零，殖民者法术点仅历练等级产出）+ 施法经验订阅
             ManaPointsBridge.TryPatch(harmony);
+            // MO 锻造台过滤：殖民者锻造自定义法术时，亲和选项与外观图标条只列出已学习的
+            ManaForgeFilter.TryPatch(harmony);
         }
 
         public override string SettingsCategory()

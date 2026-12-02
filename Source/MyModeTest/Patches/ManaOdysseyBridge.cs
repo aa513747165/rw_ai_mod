@@ -468,7 +468,8 @@ namespace MyModeTest
             try
             {
                 // 非法师 → raw-mana 觉醒（mage=true, affinity=null；MO 内部含 SyncTraits）
-                if (!Get(core, isMageGetter, false))
+                bool firstAwakened = !Get(core, isMageGetter, false);
+                if (firstAwakened)
                 {
                     awakenMethod.Invoke(core, new object[] { true });
                     if (!Get(core, isMageGetter, false))
@@ -491,11 +492,13 @@ namespace MyModeTest
                         + " traitMemo=" + FieldRaw(core, "traitMemo"));
                     return false;
                 }
-                // 强制 Kind=Single：先触发 Kind getter（懒 roll 写 attuneKind 字段），
-                // roll 成 Unattuned(0) 时 0 槽无法 Attune，反射改写为 Single(1) 并刷新特质
-                // （枚举装箱不能走 Get<int>，必须 KindRaw/Convert）
+                // 强制 Kind=Single：先触发 Kind getter（懒 roll 写 attuneKind 字段）。
+                // 初次觉醒无论 roll 成什么都改写为 Single(1)——MO 懒 roll 有 ~3% 概率给 Dual/Tri/Quadra
+                // （2/3/4 槽），不拦觉醒会白送额外亲和槽（2026-12-02 用户报告「觉醒多给一槽」）；
+                // MMT 扩槽只走凭证调谐。已是法师的后续觉醒保留既有 Kind（旧档已升上来的不动），
+                // 仅兜 Unattuned(0) 改写（0 槽无法 Attune）。（枚举装箱不能走 Get<int>，必须 KindRaw/Convert）
                 int kind = KindRaw(core);
-                if (kind == 0)
+                if (firstAwakened ? kind != 1 : kind == 0)
                 {
                     attuneKindField.SetValue(core, 1);
                     syncTraitsMethod.Invoke(core, null);
@@ -591,12 +594,14 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>CoreStage.At(hours) 反射调用：按累计精炼小时数求阶位。</summary>
+        /// <summary>CoreStage.At(hours, out through) 反射调用：按累计精炼小时数求阶位。
+        /// 阶位是方法返回值（hours 按值传递，args[0] 调用后不变；through 才是 out 写回 args[1]）——
+        /// 2026-12-02 前误读 args[0]，阶位变成 round(小时数)，经验充满/突破/门禁钳制全部拿错阶位。</summary>
         private static int StageAtRaw(float refinedNow)
         {
             object[] args = { refinedNow, 0f };
-            coreStageAtMethod.Invoke(null, args);
-            return args[0] is int s ? s : Convert.ToInt32(args[0]);
+            object ret = coreStageAtMethod.Invoke(null, args);
+            return ret is int s ? s : Convert.ToInt32(ret);
         }
 
         private static float HoursTo(int stage)
@@ -673,7 +678,19 @@ namespace MyModeTest
                 float lent = FieldFloat(lentField, core);
                 int stage = StageAtRaw(FieldFloat(refinedField, core) - lent);
                 refinedField.SetValue(core, lent + HoursTo(stage + 1) + HoursFor(stage + 1) * 0.001f);
-                reachedMethod.Invoke(core, null);
+                // 升阶通告走 MO 原生 Reached 完整流程：stageSeen 先校正为旧阶（健康档本就是旧阶；
+                // 被旧版 StageAtRaw 污染虚高的档借此归位，否则通告被 stage <= stageSeen 吞掉），
+                // 且本次跳过门禁钳制——钳制里的 derived>seen 收养会抢先写 stageSeen 吞掉通告
+                stageSeenField.SetValue(core, stage);
+                try
+                {
+                    suppressClamp = true;
+                    reachedMethod.Invoke(core, null);
+                }
+                finally
+                {
+                    suppressClamp = false;
+                }
                 spellPointsField?.SetValue(core, 0);
                 try
                 {
@@ -725,11 +742,17 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>突破推阶期间抑制门禁钳制：TryBreakthrough 推入下一阶后调用的 Reached 是 MO 原生
+        /// 升阶出口，要让它走完整通告流程，不能被钳制拦截（仅本次调用，finally 复位）。</summary>
+        internal static bool suppressClamp;
+
         /// <summary>升阶门禁钳制（ManaStageGate 的 Reached prefix 对玩家殖民者调用）：refined 不得越过
-        /// 当前阶位顶部，冥想经验只积到满槽为止；stageSeen 之后已跨阶的旧档静默收养为新当前阶，不回退进度。</summary>
+        /// 当前阶位顶部，冥想经验只积到满槽为止。注意绝不能有 derived&gt;seen 的"跨阶收养"——冥想跨阶那一
+        /// tick refined 已被推过界，收养会把顶距跟着上移、钳制形同虚设（2026-12-02「冥想照样升阶」根因）；
+        /// 健康旧档 stageSeen 本就与真实阶位同步（MO 每 tick 维护），无需收养，跨界一律钳回。</summary>
         internal static void ClampRefinement(object core)
         {
-            if (!StageGateAvailable || core == null)
+            if (suppressClamp || !StageGateAvailable || core == null)
             {
                 return;
             }
@@ -744,8 +767,12 @@ namespace MyModeTest
                 float refined = FieldFloat(refinedField, core);
                 float lent = FieldFloat(lentField, core);
                 int derived = StageAtRaw(refined - lent);
-                if (derived > seen)
+                if (derived < seen)
                 {
+                    // stageSeen 虚高修复：殖民者 refined-lent 单调不减（Lend/TakeBack 两字段同增同减），
+                    // 派生阶位不可能自然落后于 seen——只会是旧版 StageAtRaw 误读（阶位=round(小时数)）
+                    // 污染的存档。回落到真实阶位，否则门禁顶距被虚高的 seen 撑大、突破后 MO 升阶通告
+                    // 也被 stage <= stageSeen 永久吞掉
                     stageSeenField.SetValue(core, derived);
                     seen = derived;
                 }

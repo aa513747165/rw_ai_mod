@@ -14,7 +14,8 @@ namespace MyModeTest
     //   殖民者法术点唯一来源 = 历练升级每级 +1（CompPawnProgress.AddXp）；
     // · 显示走池：SpellPoints getter postfix——殖民者返回历练池（MO 树窗口钱袋/图鉴全显示历练池）；
     // · 扣除物化：Learn/LearnForged prefix 把字段物化为历练池当前值，postfix 把余额写回并清零，
-    //   MO 自己的余额检查与扣费原样运行，实际扣的是历练池。
+    //   MO 自己的余额检查与扣费原样运行，实际扣的是历练池；
+    // · 删除返还：ForgetForged（锻造台删除自定义法术）postfix 把 MO 退还的点并入历练池。
     // 施法经验：反射订阅 MO 公开静态事件 CompManaCore.SpellCast，按法术 tier 给历练 XP（零 patch）。
 
     public static class ManaPointsBridge
@@ -43,9 +44,10 @@ namespace MyModeTest
                 MethodInfo spellPointsGetter = AccessTools.PropertyGetter(coreType, "SpellPoints");
                 MethodInfo learn = AccessTools.Method(coreType, "Learn");
                 MethodInfo learnForged = AccessTools.Method(coreType, "LearnForged");
+                MethodInfo forgetForged = AccessTools.Method(coreType, "ForgetForged");
                 spellPointsField = AccessTools.Field(coreType, "spellPoints");
                 if (begin == null || gainPoints == null || spellPointsGetter == null
-                    || learn == null || learnForged == null || spellPointsField == null)
+                    || learn == null || learnForged == null || forgetForged == null || spellPointsField == null)
                 {
                     Log.Warning("[myModeTest] 历练池桥：MO 点数成员缺失（版本变动？），跳过。");
                     return;
@@ -58,6 +60,7 @@ namespace MyModeTest
                 HarmonyMethod matPost = new HarmonyMethod(typeof(ManaPointsBridge), nameof(WriteBackPostfix));
                 harmony.Patch(learn, prefix: matPre, postfix: matPost);
                 harmony.Patch(learnForged, prefix: matPre, postfix: matPost);
+                harmony.Patch(forgetForged, postfix: new HarmonyMethod(typeof(ManaPointsBridge), nameof(RefundPostfix)));
                 SubscribeSpellCast(coreType);
                 patched = true;
                 Log.Message("[myModeTest] 历练池统一已应用（MO 法术点获取清零，殖民者仅历练等级给点）。");
@@ -210,6 +213,25 @@ namespace MyModeTest
             {
                 suppressSweep = false;
             }
+        }
+
+        /// <summary>自定义法术删除返还（2026-12-02 需求）：MO 原生 ForgetForged 把返还点加进 spellPoints 字段
+        /// （其体内 Begin 已被 sweep 清零，字段里只剩本次返还）。殖民者在此并入历练池并清零字段——
+        /// 不拦的话返还点留在字段里：显示走历练池永远看不见，下次 Learn 物化直接覆盖、Begin sweep 清零，白删。</summary>
+        private static void RefundPostfix(object __instance)
+        {
+            CompPawnProgress comp = ColonistComp(__instance);
+            if (comp == null)
+            {
+                return;
+            }
+            int refund = ReadPoints(__instance);
+            if (refund <= 0)
+            {
+                return;
+            }
+            comp.talentPoints += refund;
+            WritePoints(__instance, 0);
         }
     }
 }
