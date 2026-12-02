@@ -733,6 +733,12 @@ namespace MyModeTest
                     return false;
                 }
                 refinedField.SetValue(core, target);
+                // 充满即立基线：觉醒后尚未冥想过的新核 stageSeen=-1，不立的话首次冥想 Reached
+                // 会把「充满后被推过界的阶位」静默收养为基线，升阶门禁形同虚设
+                if (stageSeenField.GetValue(core) is int seen && seen < 0)
+                {
+                    stageSeenField.SetValue(core, stage);
+                }
                 return true;
             }
             catch (Exception e)
@@ -759,14 +765,18 @@ namespace MyModeTest
             try
             {
                 int seen = stageSeenField.GetValue(core) is int s ? s : -1;
-                if (seen < 0)
-                {
-                    // 首次初始化放行（Reached 本体自会写入 stageSeen）
-                    return;
-                }
                 float refined = FieldFloat(refinedField, core);
                 float lent = FieldFloat(lentField, core);
                 int derived = StageAtRaw(refined - lent);
+                if (seen < 0)
+                {
+                    // 首次接触：以当前派生阶位立基线（MO 原生首次 Reached 也是静默收养当前阶位），
+                    // 但不能裸放行——觉醒新核 stageSeen=-1，DevFill 顶满经验后首次冥想那 tick
+                    // refined 已被推过界，放行会把跨界阶位静默收进基线、门禁被永久绕过
+                    // （2026-12-02「充满后冥想照样升阶」根因）。立基线后继续走下方钳顶。
+                    stageSeenField.SetValue(core, derived);
+                    seen = derived;
+                }
                 if (derived < seen)
                 {
                     // stageSeen 虚高修复：殖民者 refined-lent 单调不减（Lend/TakeBack 两字段同增同减），
