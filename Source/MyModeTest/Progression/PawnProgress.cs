@@ -233,7 +233,8 @@ namespace MyModeTest
             return string.Join("，", parts);
         }
 
-        /// <summary>魔法面板 gizmo（总开关关闭隐藏）。已解锁亲和 → MO 图鉴；未解锁 → MMT 历练天赋树。</summary>
+        /// <summary>历练天赋 gizmo（总开关关闭隐藏）。恒开 MMT 历练天赋树窗口（2026-12-02 起不再按觉醒路由 MO 面板；
+        /// MO 图鉴/亲和树经 MO 原生 Mana 页签进入，觉醒后 ManaColonistRng 放行）。</summary>
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             Pawn pawn = Pawn;
@@ -243,26 +244,18 @@ namespace MyModeTest
             }
             yield return new Command_Action
             {
-                defaultLabel = talentPoints > 0 ? "魔法面板（可用 " + talentPoints + " 点）" : "魔法面板",
-                defaultDesc = ManaOdysseyBridge.AttunedCount(pawn) > 0
-                    ? "打开魔法面板（Mana Odyssey 图鉴与亲和树）。"
-                    : "打开魔法面板：历练天赋树。点亮「亲和觉醒」节点解锁亲和后，这里将改用 Mana Odyssey 魔法面板。",
+                defaultLabel = talentPoints > 0 ? "历练天赋（可用 " + talentPoints + " 点）" : "历练天赋",
+                defaultDesc = "打开历练天赋树：消耗历练点学习天赋，点亮「亲和觉醒」节点可定向解锁魔法亲和。",
                 icon = TexCommand.GatherSpotActive,
                 action = delegate { OpenMagicPanel(pawn); },
             };
         }
 
-        /// <summary>魔法面板统一入口（需求 6 路由）：已解锁亲和（AttunedCount>0）委托 MO 图鉴，
-        /// 未解锁开 MMT 历练天赋树窗口——只有解锁了亲和度才隐藏历练面板、显示 MO 魔法面板。</summary>
+        /// <summary>历练天赋树统一入口：无论是否觉醒都打开 MMT 历练天赋树窗口
+        /// （2026-12-02 用户确认：历练标签不再路由 MO 魔法面板，觉醒后也不再隐藏历练页签）。</summary>
         public static void OpenMagicPanel(Pawn pawn)
         {
             if (pawn == null)
-            {
-                return;
-            }
-            // 已解锁亲和：委托 MO 图鉴，默认选中历练亲和树（MMTGeneral，最终设计「一棵树，两种渲染」）
-            if (ManaOdysseyBridge.Available && ManaOdysseyBridge.AttunedCount(pawn) > 0
-                && ManaOdysseyBridge.OpenGrimoire(pawn, ManaOdysseyBridge.GeneralTreeKey))
             {
                 return;
             }
@@ -318,30 +311,14 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>小人"历练"页签：等级/XP 进度/天赋点/已解锁节点（mmt-rpg-design.md §2.4）。</summary>
+    /// <summary>小人"历练"页签：等级/XP 进度/天赋点/已解锁节点（mmt-rpg-design.md §2.4）。
+    /// 2026-12-02 起觉醒后不再隐藏（与 MO Mana 页签并存），加点始终走 MMT 历练天赋树窗口。</summary>
     public class ITab_Pawn_Progress : ITab
     {
         public ITab_Pawn_Progress()
         {
             size = new Vector2(420f, 360f);
             labelKey = "MMT_TabPawnProgress";
-        }
-
-        /// <summary>已解锁亲和（AttunedCount&gt;0）的觉醒者隐藏历练页签——MO Mana 页签取而代之
-        /// （ManaColonistRng.ItabVisiblePostfix 同步放行）；历练天赋树在 MO 树窗口的
-        /// MMTGeneral 镜像里继续加点，天赋点显示走 MO 法术点（历练池桥）。仅玩家派系参与路由。</summary>
-        public override bool IsVisible
-        {
-            get
-            {
-                Pawn pawn = SelPawn;
-                if (pawn?.Faction != null && pawn.Faction.IsPlayer
-                    && ManaOdysseyBridge.Available && ManaOdysseyBridge.AttunedCount(pawn) > 0)
-                {
-                    return false;
-                }
-                return base.IsVisible;
-            }
         }
 
         protected override void FillTab()
@@ -370,7 +347,7 @@ namespace MyModeTest
 
             listing.Label("已解锁天赋节点：" + comp.unlockedTalents.Count + " 个");
             listing.Gap(8f);
-            if (listing.ButtonText("打开魔法面板"))
+            if (listing.ButtonText("打开历练天赋树"))
             {
                 CompPawnProgress.OpenMagicPanel(pawn);
             }

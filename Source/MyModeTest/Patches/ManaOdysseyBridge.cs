@@ -33,8 +33,6 @@ namespace MyModeTest
 
         /// <summary>职业凭证调谐的额外亲和槽上限（与 comp XML maxExtraSlots 双保险）。</summary>
         public const int MaxExtraSlots = 3;
-        /// <summary>MMT 历练亲和树的 MO 亲和 key（需求 8，ManaTreeInject 注入）。</summary>
-        public const string GeneralTreeKey = "MMTGeneral";
 
         private static bool inited;
 
@@ -65,6 +63,21 @@ namespace MyModeTest
 
         private static MethodInfo grimoireOpenMethod;
         private static MethodInfo magicTreeOpenMethod;
+
+        // —— 升阶门禁（2026-12-02 需求：殖民者升阶需突破物品，MO 不再自动升阶）——
+
+        /// <summary>升阶门禁成员探测成功（refined/lent/stageSeen 字段、CoreStage 工具、Reached 方法）。</summary>
+        public static bool StageGateAvailable { get; private set; }
+
+        private static FieldInfo refinedField;
+        private static FieldInfo lentField;
+        private static FieldInfo stageSeenField;
+        private static MethodInfo reachedMethod;
+        private static MethodInfo coreStageAtMethod;
+        private static MethodInfo coreStageHoursToMethod;
+        private static MethodInfo coreStageHoursForMethod;
+        private static MethodInfo magicStatChangedMethod;
+        private static int coreStageCount;
 
         /// <summary>MyModeTestMod 构造函数 PatchAll 后调用；失败只记日志，不影响 MMT 其他功能。</summary>
         public static void TryInit()
@@ -143,7 +156,42 @@ namespace MyModeTest
             }
             if (Available)
             {
-                Log.Message("[myModeTest] Mana Odyssey 桥已连接（UI " + (UIAvailable ? "可用" : "降级") + "）。");
+                TryInitStageGate();
+                Log.Message("[myModeTest] Mana Odyssey 桥已连接（UI " + (UIAvailable ? "可用" : "降级")
+                    + "，升阶门禁 " + (StageGateAvailable ? "可用" : "停用") + "）。");
+            }
+        }
+
+        /// <summary>升阶门禁成员探测（独立降级：缺失只停用升阶门禁/突破功能，不影响桥其他能力）。</summary>
+        private static void TryInitStageGate()
+        {
+            try
+            {
+                refinedField = AccessTools.Field(coreType, "refined");
+                lentField = AccessTools.Field(coreType, "lent");
+                stageSeenField = AccessTools.Field(coreType, "stageSeen");
+                reachedMethod = AccessTools.Method(coreType, "Reached");
+                Type coreStageType = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Core.CoreStage");
+                coreStageAtMethod = AccessTools.Method(coreStageType, "At");
+                coreStageHoursToMethod = AccessTools.Method(coreStageType, "HoursTo");
+                coreStageHoursForMethod = AccessTools.Method(coreStageType, "HoursFor");
+                FieldInfo countField = AccessTools.Field(coreStageType, "Count");
+                coreStageCount = countField != null && countField.GetValue(null) is int n ? n : 0;
+                // 蓝量/回复 stat 刷新（MO 内部 PushStages 用）；缺失仅 stat 延迟刷新，不阻塞门禁
+                magicStatChangedMethod = AccessTools.Method(
+                    GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Core.MagicStatDefOf"), "Changed");
+                if (refinedField == null || lentField == null || stageSeenField == null || reachedMethod == null
+                    || coreStageAtMethod == null || coreStageHoursToMethod == null || coreStageHoursForMethod == null
+                    || coreStageCount <= 0)
+                {
+                    Log.Warning("[myModeTest] Mana Odyssey 桥：升阶门禁成员探测不完整（MO 版本变动？），升阶门禁停用。");
+                    return;
+                }
+                StageGateAvailable = true;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] Mana Odyssey 桥：升阶门禁探测失败：" + e.Message);
             }
         }
 
@@ -522,6 +570,194 @@ namespace MyModeTest
             {
                 failReason = "反射调用失败：" + e.Message;
                 return false;
+            }
+        }
+
+        // —— 升阶门禁（2026-12-02 需求：殖民者升阶不再自动，经验满后需消耗亲和调谐凭证突破） ——
+
+        /// <summary>MO 魔核总阶位数（探测失败为 0）。</summary>
+        public static int StageCount => coreStageCount;
+
+        private static float FieldFloat(FieldInfo f, object core)
+        {
+            try
+            {
+                object v = f.GetValue(core);
+                return v is float fv ? fv : Convert.ToSingle(v);
+            }
+            catch (Exception)
+            {
+                return 0f;
+            }
+        }
+
+        /// <summary>CoreStage.At(hours) 反射调用：按累计精炼小时数求阶位。</summary>
+        private static int StageAtRaw(float refinedNow)
+        {
+            object[] args = { refinedNow, 0f };
+            coreStageAtMethod.Invoke(null, args);
+            return args[0] is int s ? s : Convert.ToInt32(args[0]);
+        }
+
+        private static float HoursTo(int stage)
+        {
+            object v = coreStageHoursToMethod.Invoke(null, new object[] { stage });
+            return v is float f ? f : Convert.ToSingle(v);
+        }
+
+        private static float HoursFor(int stage)
+        {
+            object v = coreStageHoursForMethod.Invoke(null, new object[] { stage });
+            return v is float f ? f : Convert.ToSingle(v);
+        }
+
+        /// <summary>当前阶位内经验进度 0..1（按 refined-lent，与 MO 升阶判定同源；失败返回 0）。</summary>
+        public static float StageThrough(Pawn pawn)
+        {
+            if (!StageGateAvailable || !TryGetCore(pawn, out object core))
+            {
+                return 0f;
+            }
+            try
+            {
+                object[] args = { FieldFloat(refinedField, core) - FieldFloat(lentField, core), 0f };
+                coreStageAtMethod.Invoke(null, args);
+                return args[1] is float t ? t : Convert.ToSingle(args[1]);
+            }
+            catch (Exception)
+            {
+                return 0f;
+            }
+        }
+
+        /// <summary>突破就绪判定：法师 + 未达顶阶 + 当前阶位经验已满（门禁钳顶后即为满）。</summary>
+        public static bool BreakthroughReady(Pawn pawn, out string reason)
+        {
+            reason = null;
+            if (!Available || !StageGateAvailable || !TryGetCore(pawn, out object core))
+            {
+                reason = "MO 数据缺失";
+                return false;
+            }
+            if (!Get(core, isMageGetter, false))
+            {
+                reason = "该小人尚未觉醒为法师";
+                return false;
+            }
+            float refinedNow = FieldFloat(refinedField, core) - FieldFloat(lentField, core);
+            int stage = StageAtRaw(refinedNow);
+            if (stage >= coreStageCount - 1)
+            {
+                reason = "魔核已达最高阶位";
+                return false;
+            }
+            if (refinedNow < HoursTo(stage + 1) - 0.01f)
+            {
+                reason = "魔核经验未满（继续冥想积累）";
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>魔核突破升一阶（突破物品路径，CompManaBreakthrough 调用）：经验推入下一阶并触发
+        /// MO 原生升阶通告（Reached）；通告附赠的阶位法术点立即清零——法术点仅历练等级产出（ManaPointsBridge 口径）。</summary>
+        public static bool TryBreakthrough(Pawn pawn, out string failReason)
+        {
+            if (!BreakthroughReady(pawn, out failReason))
+            {
+                return false;
+            }
+            try
+            {
+                TryGetCore(pawn, out object core);
+                float lent = FieldFloat(lentField, core);
+                int stage = StageAtRaw(FieldFloat(refinedField, core) - lent);
+                refinedField.SetValue(core, lent + HoursTo(stage + 1) + HoursFor(stage + 1) * 0.001f);
+                reachedMethod.Invoke(core, null);
+                spellPointsField?.SetValue(core, 0);
+                try
+                {
+                    magicStatChangedMethod?.Invoke(null, null);
+                }
+                catch (Exception)
+                {
+                    // stat 刷新失败仅延迟到下次脏标记，不阻塞突破
+                }
+                return true;
+            }
+            catch (Exception e)
+            {
+                failReason = "反射调用失败：" + e.Message;
+                Log.Warning("[myModeTest] 魔核突破失败：" + e);
+                return false;
+            }
+        }
+
+        /// <summary>Dev：把当前阶位经验充满（差一丝到下一阶；升阶仍需突破物品）。已满/顶阶返回 false。</summary>
+        public static bool DevFillStageExperience(Pawn pawn)
+        {
+            if (!Available || !StageGateAvailable || !TryGetCore(pawn, out object core)
+                || !Get(core, isMageGetter, false))
+            {
+                return false;
+            }
+            try
+            {
+                float lent = FieldFloat(lentField, core);
+                float refined = FieldFloat(refinedField, core);
+                int stage = StageAtRaw(refined - lent);
+                if (stage >= coreStageCount - 1)
+                {
+                    return false;
+                }
+                float target = lent + HoursTo(stage + 1) - 0.0001f;
+                if (target <= refined)
+                {
+                    return false;
+                }
+                refinedField.SetValue(core, target);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] 魔核经验充满失败：" + e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>升阶门禁钳制（ManaStageGate 的 Reached prefix 对玩家殖民者调用）：refined 不得越过
+        /// 当前阶位顶部，冥想经验只积到满槽为止；stageSeen 之后已跨阶的旧档静默收养为新当前阶，不回退进度。</summary>
+        internal static void ClampRefinement(object core)
+        {
+            if (!StageGateAvailable || core == null)
+            {
+                return;
+            }
+            try
+            {
+                int seen = stageSeenField.GetValue(core) is int s ? s : -1;
+                if (seen < 0)
+                {
+                    // 首次初始化放行（Reached 本体自会写入 stageSeen）
+                    return;
+                }
+                float refined = FieldFloat(refinedField, core);
+                float lent = FieldFloat(lentField, core);
+                int derived = StageAtRaw(refined - lent);
+                if (derived > seen)
+                {
+                    stageSeenField.SetValue(core, derived);
+                    seen = derived;
+                }
+                float ceiling = lent + HoursTo(seen + 1) - 0.0001f;
+                if (refined > ceiling)
+                {
+                    refinedField.SetValue(core, ceiling);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarningOnce("[myModeTest] 升阶门禁钳制异常：" + e.Message, 0x4d4d4754);
             }
         }
 

@@ -6,11 +6,12 @@ using Verse;
 
 namespace MyModeTest
 {
-    // 历练池统一（mmt-mo-magic-panel-design.md §八，需求 10）：
+    // 历练池统一（mmt-mo-magic-panel-design.md §八，需求 10；2026-12-02 改：法术点仅历练等级产出）：
     // 天赋点与 MO 法术点统一为「历练池」（CompPawnProgress.talentPoints），不改 MO 内部逻辑，
     // 只在读写边界挂 Harmony patch，全部按玩家派系分流，NPC 训练（TrainAsNpc/Spend 直读字段）不受影响：
-    // · 获取归池（sweep）：Begin/GainPoints postfix——把 spellPoints 字段当前值并入历练池后清零，
+    // · 获取清零（sweep）：Begin/GainPoints postfix——把 spellPoints 字段当前值直接清零（不并入历练池），
     //   天然覆盖全部获取路径（初始点/阶位点/冥想/施法计数/Dev），MO 何时给点无需关心；
+    //   殖民者法术点唯一来源 = 历练升级每级 +1（CompPawnProgress.AddXp）；
     // · 显示走池：SpellPoints getter postfix——殖民者返回历练池（MO 树窗口钱袋/图鉴全显示历练池）；
     // · 扣除物化：Learn/LearnForged prefix 把字段物化为历练池当前值，postfix 把余额写回并清零，
     //   MO 自己的余额检查与扣费原样运行，实际扣的是历练池。
@@ -59,7 +60,7 @@ namespace MyModeTest
                 harmony.Patch(learnForged, prefix: matPre, postfix: matPost);
                 SubscribeSpellCast(coreType);
                 patched = true;
-                Log.Message("[myModeTest] 历练池统一已应用（MO 法术点并入历练池）。");
+                Log.Message("[myModeTest] 历练池统一已应用（MO 法术点获取清零，殖民者仅历练等级给点）。");
             }
             catch (Exception e)
             {
@@ -150,7 +151,8 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>获取归池：Begin/GainPoints 出口把 MO 侧法术点并入历练池并清零。
+        /// <summary>获取清零：Begin/GainPoints 出口把 MO 侧法术点直接清零——2026-12-02 起殖民者法术点
+        /// 只允许历练等级产出（升级每级 +1），MO 的任何给点（初始/阶位/冥想/施法）全部丢弃。
         /// Learn 物化期间（suppressSweep）跳过——那时 Begin() 的调用只是 MO 学习体内步骤，点数不是新获取。</summary>
         private static void SweepPostfix(object __instance)
         {
@@ -158,15 +160,12 @@ namespace MyModeTest
             {
                 return;
             }
-            CompPawnProgress comp = ColonistComp(__instance);
-            if (comp == null)
+            if (ColonistComp(__instance) == null)
             {
                 return;
             }
-            int cur = ReadPoints(__instance);
-            if (cur > 0)
+            if (ReadPoints(__instance) != 0)
             {
-                comp.talentPoints += cur;
                 WritePoints(__instance, 0);
             }
         }

@@ -12,9 +12,9 @@ namespace MyModeTest
     // attuneKind 屏蔽：MO 在 Kind getter 里按自身种子懒 roll 亲和槽数（独立于 Roll()），
     // 不拦的话非法师殖民者 ~80% 落成 Single → 凭空 1 个亲和槽；prefix 强制 Unattuned(0)=0 槽，
     // 觉醒路径 GrantAffinity 已会把 0 改写为 Single，互不影响。
-    // 另含 MO 原生面板入口路由（需求 6，2026-12-01 改）：未解锁亲和的殖民者隐藏 MO Mana 页签
-    // （统一走 MMT 魔法面板 gizmo）；已解锁亲和（AttunedCount>0）的觉醒者放行——
-    // 此时历练页签（ITab_Pawn_Progress.IsVisible）隐藏，MO Mana 页签取而代之。
+    // 另含 MO 原生面板入口路由（2026-12-02 改）：未解锁亲和的殖民者隐藏 MO Mana 页签
+    // （统一走 MMT 历练天赋 gizmo）；已解锁亲和（AttunedCount>0）的觉醒者放行——
+    // 历练页签不再隐藏，两页签并存：历练页签开 MMT 历练天赋树，Mana 页签开 MO 图鉴/亲和树。
 
     public static class ManaColonistRng
     {
@@ -150,8 +150,8 @@ namespace MyModeTest
         }
 
         /// <summary>ITab_ManaCore.IsVisible postfix：未解锁亲和的殖民者隐藏 MO 原生面板入口
-        /// （统一走 MMT 魔法面板 gizmo）；已解锁亲和（AttunedCount&gt;0）的觉醒者放行——
-        /// 此时历练页签隐藏，MO Mana 页签取而代之（2026-12-01 页签级路由需求）。</summary>
+        /// （统一走 MMT 历练天赋 gizmo）；已解锁亲和（AttunedCount&gt;0）的觉醒者放行——
+        /// 2026-12-02 起历练页签不再隐藏，两页签并存。</summary>
         private static void ItabVisiblePostfix(object __instance, ref bool __result)
         {
             if (!__result)

@@ -1,0 +1,163 @@
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+
+namespace MyModeTest
+{
+    // 魔核突破（2026-12-02 需求 4：MO 升阶不再自动，经验满后需使用物品，模式同亲和槽调谐）：
+    // 复用亲和调谐凭证（MMT_ClassToken，与 CompManaSlotTune 同物双用途）。入口与槽调谐一致：
+    // ①选中殖民者时指令栏「魔核突破」（背包有凭证即出，Pawn.GetGizmos postfix）；
+    // ②凭证在地上时选中殖民者右键。条件：玩家殖民者法师 + 未达顶阶 + 当前阶位经验已满
+    // （ManaStageGate 门禁下冥想经验会钳在满槽，故「满」是稳定可达状态）。
+    // 消耗背包凭证 ×1 → ManaOdysseyBridge.TryBreakthrough 升一阶（MO 原生升阶通告）。
+    // MO 未安装（桥缺席）时全部静默，不产生任何选项。
+
+    /// <summary>魔核突破 comp 参数（无字段，挂载标记用）。</summary>
+    public class CompProperties_ManaBreakthrough : CompProperties
+    {
+        public CompProperties_ManaBreakthrough()
+        {
+            compClass = typeof(CompManaBreakthrough);
+        }
+    }
+
+    public class CompManaBreakthrough : ThingComp
+    {
+        /// <summary>凭证对 selPawn 可用：桥与升阶门禁可用 + 玩家殖民者 + 法师 + 未达顶阶 + 经验已满。</summary>
+        private bool CanUse(Pawn selPawn, out string reason)
+        {
+            reason = null;
+            if (!ManaOdysseyBridge.Available || !ManaOdysseyBridge.StageGateAvailable)
+            {
+                return false;
+            }
+            if (selPawn?.Faction == null || !selPawn.Faction.IsPlayer || !selPawn.RaceProps.Humanlike)
+            {
+                return false;
+            }
+            ManaOdysseyBridge.BreakthroughReady(selPawn, out reason);
+            return true;
+        }
+
+        /// <summary>消耗 selPawn 背包中的本类凭证 ×1（先计数后消耗，失败不扣）。</summary>
+        private bool ConsumeToken(Pawn selPawn)
+        {
+            if (selPawn.inventory == null)
+            {
+                return false;
+            }
+            foreach (Thing t in selPawn.inventory.innerContainer)
+            {
+                if (t.def == parent.def && t.stackCount > 0)
+                {
+                    t.SplitOff(1).Destroy();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        internal void DoBreakthrough(Pawn selPawn)
+        {
+            // 先确认背包有凭证（失败不扣），突破成功后再消耗
+            if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+            {
+                Messages.Message("需要随身携带 " + parent.Label, selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            if (!ManaOdysseyBridge.TryBreakthrough(selPawn, out string fail))
+            {
+                Messages.Message("魔核突破失败：" + fail, selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            ConsumeToken(selPawn);
+        }
+
+        /// <summary>右键 FloatMenu：凭证在地上时选中殖民者右键（背包物品不走这里，由下方 Pawn gizmo 补丁覆盖）。</summary>
+        public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
+        {
+            if (!ManaOdysseyBridge.Available || !ManaOdysseyBridge.StageGateAvailable
+                || selPawn?.Faction == null || !selPawn.Faction.IsPlayer || !selPawn.RaceProps.Humanlike)
+            {
+                yield break;
+            }
+            string label = "魔核突破";
+            if (!ManaOdysseyBridge.BreakthroughReady(selPawn, out string reason))
+            {
+                // 非法师等硬条件不显示（与槽调谐一致），仅经验未满/顶阶类软原因给出置灰提示
+                if (ManaOdysseyBridge.IsMage(selPawn) && reason != null)
+                {
+                    yield return new FloatMenuOption(label + "（" + reason + "）", null);
+                }
+                yield break;
+            }
+            if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+            {
+                yield return new FloatMenuOption(label + "（需要随身携带 " + parent.Label + "）", null);
+                yield break;
+            }
+            int stage = ManaOdysseyBridge.Stage(selPawn);
+            yield return new FloatMenuOption(label + "（消耗 " + parent.Label + "×1，魔核 " + stage + "→" + (stage + 1) + " 阶）",
+                delegate { DoBreakthrough(selPawn); });
+        }
+    }
+
+    /// <summary>
+    /// 魔核突破的小人指令入口：选中玩家殖民者法师且背包带 MMT_ClassToken 时，在指令栏追加「魔核突破」。
+    /// （1.7 装备栏不绘制物品 gizmo、Pawn.GetGizmos 原生也不遍历背包，同 ManaSlotTune 的补丁模式。）
+    /// </summary>
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
+    public static class ManaBreakthroughPawnGizmoPatch
+    {
+        private static ThingDef tokenDef;
+
+        public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, Pawn __instance)
+        {
+            foreach (Gizmo g in __result)
+            {
+                yield return g;
+            }
+            if (!ManaOdysseyBridge.Available || !ManaOdysseyBridge.StageGateAvailable
+                || __instance?.Faction == null || !__instance.Faction.IsPlayer
+                || __instance.RaceProps == null || !__instance.RaceProps.Humanlike || __instance.inventory == null
+                || !ManaOdysseyBridge.IsMage(__instance))
+            {
+                yield break;
+            }
+            if (tokenDef == null)
+            {
+                tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
+                if (tokenDef == null)
+                {
+                    yield break;
+                }
+            }
+            Thing token = __instance.inventory.innerContainer.FirstOrDefault(t => t.def == tokenDef);
+            if ((token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>() == null)
+            {
+                yield break;
+            }
+            int stage = ManaOdysseyBridge.Stage(__instance);
+            float through = ManaOdysseyBridge.StageThrough(__instance);
+            Command_Action cmd = new Command_Action
+            {
+                defaultLabel = "魔核突破",
+                defaultDesc = "消耗背包中的 " + token.Label + "×1，让魔核突破到下一阶位（当前 "
+                    + stage + " 阶，本阶经验 " + (int)(through * 100f) + "%）。魔核经验靠冥想积累，满槽后方可突破。",
+                icon = tokenDef.uiIcon,
+                action = delegate
+                {
+                    CompManaBreakthrough comp = (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>();
+                    comp?.DoBreakthrough(__instance);
+                },
+            };
+            if (!ManaOdysseyBridge.BreakthroughReady(__instance, out string reason))
+            {
+                cmd.Disable(reason ?? "魔核突破不可用");
+            }
+            yield return cmd;
+        }
+    }
+}

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LanguageData>
-  <!-- Mana Odyssey 软兼容（mmt-mo-magic-panel-design.md）：MO 的 Affinities.Label 按
-       "MO_Affinity_"+key 翻译键取名，MMT 历练亲和树（MMTGeneral）在此命名。 -->
-  <MO_Affinity_MMTGeneral>历练</MO_Affinity_MMTGeneral>
-</LanguageData>

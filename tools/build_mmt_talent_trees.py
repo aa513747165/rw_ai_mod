@@ -10,15 +10,15 @@
 产出（全部生成物，勿手改）：
   - 1.7/Defs/TalentDefs/MMT_Talents_General.xml（通用历练树，主数据）
   - 1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml（全部节点被动 Hediff）
-  - 1.7/Defs/MagicTreeDefs/MMT_MagicTree_General.xml（MO 镜像：整棵历练树的
-    ManaOdyssey.MagicTreeDef 版本，affinity=MMTGeneral，带 MayRequire，MO 缺席整批跳过；
-    含映射表 moSpells 段的 4 个法术节点，坐标按 MO_SCALE/MO_Y_OFFSET 换算为树像素系）
   - 1.7/Textures/UI/TalentTree/（Isekai 授权贴图：节点形状/图标/UI 底图/世界图标）
 
-树结构硬约束（生成时校验，mmt-mo-magic-panel-design.md §六）：
-  - 纯树：连线数 = 节点数 - 1 且全连通（MO Open 规则 ≡ MMT 邻接规则的前提）；
-  - 单向攀爬：离 G_Start 远的一端 y 严格更小（y 递减 = MO 树向上）；
+树结构硬约束（生成时校验；原为 MO 镜像正确性前提，2026-12-02 镜像移除后保留为布局规范）：
+  - 纯树：连线数 = 节点数 - 1 且全连通；
+  - 单向攀爬：离 G_Start 远的一端 y 严格更小；
   - moAffinity 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋）。
+
+2026-12-02：MO 镜像（MMT_MagicTree_General.xml，affinity=MMTGeneral）随「历练亲和树」
+需求整体移除，映射表 moSpells 段同步删除；历练天赋树只走 MMT 自有窗口渲染。
 
 用法：
   python tools/build_mmt_talent_trees.py          # 落盘
@@ -36,13 +36,6 @@ TALENT_JSON = os.path.join(ROOT, "tools/data/mmt_talent_tree_mapping.json")
 PERK_XML = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_PawnProgress.xml")
 OUT_GENERAL = os.path.join(ROOT, "1.7/Defs/TalentDefs/MMT_Talents_General.xml")
 OUT_HEDIFFS = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml")
-OUT_MIRROR = os.path.join(ROOT, "1.7/Defs/MagicTreeDefs/MMT_MagicTree_General.xml")
-SPELLS_XML = os.path.join(ROOT, "1.7/Defs/SpellDefs/MMT_Spells_General.xml")
-
-# MO 镜像坐标换算：MMT 1 单位 = 100 树像素（rank 1.4 单位 = 140px = MO 一行 tier 高度），
-# G_Start 映射到 core(0,336) 上方 56px 处。
-MO_SCALE = 100.0
-MO_Y_OFFSET = 280.0
 OUT_TEX_DIR = os.path.join(ROOT, "1.7/Textures/UI/TalentTree")
 ISEKAI = r"D:\steamcmd\steamapps\workshop\content\294100\3657580708"
 
@@ -282,62 +275,6 @@ def check_tree_structure(g, ids):
     for n in g["nodes"]:
         if n.get("moAffinity") and n["nodeId"] in child_of.values():
             err("觉醒节点不是叶子: " + n["nodeId"])
-    # MO 镜像法术节点：父节点存在、向上、引用已定义的 MMT 法术
-    spell_defs = set()
-    if os.path.isfile(SPELLS_XML):
-        for el in ET.parse(SPELLS_XML).getroot():
-            name = el.findtext("defName")
-            if name:
-                spell_defs.add(name)
-    for s in g.get("moSpells") or []:
-        if s["parent"] not in ids:
-            err("moSpells 父节点未知: " + s["nodeId"])
-        elif float(s["y"]) >= pos[s["parent"]][1] - 0.05:
-            err("moSpells 节点未向上: " + s["nodeId"])
-        if s["spell"] not in spell_defs:
-            err("moSpells 引用未定义的法术: %s -> %s" % (s["nodeId"], s["spell"]))
-
-
-MO_PASSIVE_SIZE = {"Start": "Small", "Minor": "Notable", "Notable": "Notable", "Keystone": "Keystone"}
-
-
-def mo_pos(x, y):
-    return "%d,%d" % (round(x * MO_SCALE), round(y * MO_SCALE + MO_Y_OFFSET))
-
-
-def emit_mirror(tree_def, mo_spells, lines):
-    """MO 镜像：整棵历练树以 ManaOdyssey.MagicTreeDef 形式输出（最终设计：一棵树，两种渲染）。
-    状态/扣费/效果全部由 ManaTreeSync 读写 PawnProgress 主数据，镜像只提供 MO 树窗口的结构。"""
-    lines.append('  <ManaOdyssey.MagicTreeDef MayRequire="JellyCreative.AManaOdyssey">')
-    lines.append(x("defName", "MMT_Tree_General", 4))
-    lines.append(x("affinity", "MMTGeneral", 4))
-    lines.append(x("tierHeight", "560", 4))
-    lines.append(x("core", "0,336", 4))
-    lines.append("    <nodes>")
-    for node in tree_def["nodes"]:
-        size = MO_PASSIVE_SIZE.get(node["nodeType"], "Notable")
-        li = "      <li>" + x("id", node["nodeId"], 0) + x("passive", size, 0)
-        li += x("label", node["label"], 0)
-        li += x("pos", mo_pos(node["x"], node["y"]), 0) + "</li>"
-        lines.append(li)
-    for s in mo_spells:
-        li = "      <li>" + x("id", s["nodeId"], 0) + x("spell", s["spell"], 0)
-        li += x("pos", mo_pos(float(s["x"]), float(s["y"])), 0) + "</li>"
-        lines.append(li)
-    lines.append("    </nodes>")
-    lines.append("    <links>")
-    lines.append("      <li>core G_Start</li>")
-    # MO 连线格式 "a b"：低端（y 大）在前；MMT 连线无向，按 y 排序
-    by_id = {n["nodeId"]: n for n in tree_def["nodes"]}
-    for conn in tree_def["connections"]:
-        a, _, b = conn.partition("~")
-        if by_id[a]["y"] < by_id[b]["y"]:
-            a, b = b, a
-        lines.append(x("li", a + " " + b, 6))
-    for s in mo_spells:
-        lines.append(x("li", s["parent"] + " " + s["nodeId"], 6))
-    lines.append("    </links>")
-    lines.append("  </ManaOdyssey.MagicTreeDef>")
 
 
 def copy_isekai_textures(check_only=False):
@@ -419,12 +356,6 @@ def main():
         emit_hediff(def_name, label, desc, effects, lines)
     lines.append("</Defs>")
     write_file(OUT_HEDIFFS, lines, check_only, changed)
-    # MO 镜像（整棵历练树的 MagicTreeDef 版本 + moSpells 法术节点）
-    mo_spells = mapping["generalTree"].get("moSpells") or []
-    lines = ['<?xml version="1.0" encoding="utf-8"?>', HEADER, "<Defs>"]
-    emit_mirror(general_tree, mo_spells, lines)
-    lines.append("</Defs>")
-    write_file(OUT_MIRROR, lines, check_only, changed)
     # 贴图
     copied = copy_isekai_textures(check_only)
 

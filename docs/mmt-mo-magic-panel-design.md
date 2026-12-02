@@ -1,5 +1,11 @@
 # MMT 魔法面板 × Mana Odyssey 软兼容接入设计
 
+> **2026-12-02 修订（面板路由/法术点/升阶三条需求，已实施，`validate_new.py all` 绿）**：
+> 1. **觉醒后不再隐藏历练标签**：`ITab_Pawn_Progress.IsVisible` 隐藏逻辑删除，历练页签与 MO Mana 页签并存；历练 gizmo/页签按钮恒开 MMT 历练天赋树窗口（**不再路由 MO 魔法面板**），亲和觉醒成功后也不再关窗跳图鉴（`TalentTreeUtil.Unlock` 路由段删除）。MO 图鉴/亲和树经觉醒后放行的 MO Mana 页签进入（`ManaColonistRng.ItabVisiblePostfix` 逻辑不变：AttunedCount>0 才显示）。
+> 2. **历练亲和树（MMTGeneral MO 镜像）整体移除**：删除 `ManaTreeInject.cs`/`ManaTreeSync.cs`、生成物 `MMT_MagicTree_General.xml`/`MMT_Spells_General.xml`/`MMT_Hediffs_ManaSpells.xml`、Keyed `MO_Affinity_MMTGeneral`（文件删）、映射表 `moSpells` 段与生成器镜像产出；4 个历练法术（ManaBolt/Aegis/Hone/ManaLance）随镜像一并删除。本文 §六（「一棵树，两种渲染」）自此**作废**，历练天赋树只走 MMT 自有窗口渲染。§一需求 6 的「法师 → MO 魔法面板」路由同步作废。
+> 3. **法术点仅历练等级产出**：`ManaPointsBridge` 的 sweep 由「并入历练池」改为「直接清零」——MO 的全部给点路径（Begin 初始点/PayStages 阶位点/冥想 MTB/施法计数/Dev）对殖民者一律丢弃，唯一来源 = 历练升级每级 +1。本文 §八「获取归池」描述以此为准。
+> 4. **MO 升阶改为经验满后用物品突破**：新增 `ManaStageGate.cs`（`CompManaCore.Reached` prefix，殖民者 refined 钳在当前阶位顶部，MO 自动升阶锁死；旧档已跨阶静默收养不回退；敌人不变）+ `ManaBreakthrough.cs`（`CompProperties_ManaBreakthrough` 复用亲和调谐凭证 MMT_ClassToken：经验满槽后指令栏/右键「魔核突破」消耗 1 个升一阶，走桥 `TryBreakthrough` 触发 MO 原生升阶通告，附赠阶位法术点立即清零）+ Debug「MO 魔核经验充满」。突破/钳制/进度读取全部走桥反射（`StageGateAvailable` 独立降级）。
+>
 > 前置调研：`docs/mmt-mana-odyssey-research.md`；融合路线决策：`docs/mmt-mana-fusion-plan.md`（本文是其「历练树/职业接入」分支的落地方案）。
 > 状态：**已实施**（2026-11-30，P0–P6 全部落地，`tools/validate_new.py all` 绿）。**2026-11-30 二轮澄清修订**：最终设计 =「**一棵树，两种渲染**」——历练天赋树与历练亲和树是同一个东西，主数据为 MMT TalentNodeRecord（67 节点），MO 侧由生成器镜像出整树 `MagicTreeDef`；历练树重新设计为**单向攀爬纯树**（不再沿用旧星座网布局）；新增 `ManaTreeSync.cs` 状态同步层。见 §六。
 > 遗留打磨：MMTGeneral 树徽章贴图（`GrimoireArt` 对未知亲和的兜底行为未游戏内验证，可能空白）、家族树主题重构（框架保留未生成）、历练法术扩充（首发 4 个骨架）、亲和节点图标为 Isekai 复用占位。

@@ -3,11 +3,11 @@ using Verse;
 
 namespace MyModeTest
 {
-    // 魔法面板（mmt-mo-magic-panel-design.md §四，需求 6）：
-    // 未觉醒（非法师）态的统一入口——当前只含一页「历练天赋树」（TalentTreePanel）；
-    // 法师态面板整体委托给 MO（Window_Grimoire），路由在 CompPawnProgress 的 gizmo 里。
+    // 历练天赋树窗口（mmt-mo-magic-panel-design.md §四；2026-12-02 起为唯一入口）：
+    // 只含一页「历练天赋树」（TalentTreePanel）；觉醒与否都开这个窗口（不再路由 MO 图鉴），
+    // MO 图鉴/亲和树经觉醒后放行的 MO Mana 页签进入（ManaColonistRng）。
 
-    /// <summary>魔法面板窗口：历练天赋树单页（TalentTreePanel 薄壳宿主）。</summary>
+    /// <summary>历练天赋树窗口：TalentTreePanel 薄壳宿主。</summary>
     public class Window_MagicPanel : Window
     {
         private readonly TalentTreePanel panel;

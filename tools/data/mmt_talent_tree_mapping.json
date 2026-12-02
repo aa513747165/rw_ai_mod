@@ -852,36 +852,6 @@
       "G_Fleet~G_MO_Explosion",
       "G_BattleSense~G_MO_Blood",
       "G_C5~G_MO_Death"
-    ],
-    "moSpells": [
-      {
-        "nodeId": "sp_manabolt",
-        "spell": "MMT_Spell_Gen_ManaBolt",
-        "x": 0.9,
-        "y": -0.7,
-        "parent": "G_Start"
-      },
-      {
-        "nodeId": "sp_aegis",
-        "spell": "MMT_Spell_Gen_Aegis",
-        "x": -2.8,
-        "y": -2.6,
-        "parent": "G_S1"
-      },
-      {
-        "nodeId": "sp_hone",
-        "spell": "MMT_Spell_Gen_Hone",
-        "x": 7.8,
-        "y": -2.8,
-        "parent": "G_C1"
-      },
-      {
-        "nodeId": "sp_manalance",
-        "spell": "MMT_Spell_Gen_ManaLance",
-        "x": 7.6,
-        "y": -11.6,
-        "parent": "G_C5"
-      }
     ]
   },
   "families": {

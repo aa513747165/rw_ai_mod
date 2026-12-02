@@ -302,19 +302,8 @@ namespace MyModeTest
             {
                 pawn.health.AddHediff(node.hediff);
             }
-            // 亲和觉醒成功：隐藏历练面板（Window_MagicPanel/Window_TalentTree 两个薄壳宿主），
-            // 改显 MO 魔法面板并选中新解锁的亲和树（路由口径=AttunedCount>0，与 gizmo 一致）
-            if (!string.IsNullOrEmpty(node.moAffinity) && ManaOdysseyBridge.AttunedCount(pawn) > 0)
-            {
-                for (int i = Find.WindowStack.Windows.Count - 1; i >= 0; i--)
-                {
-                    if (Find.WindowStack.Windows[i] is Window_MagicPanel || Find.WindowStack.Windows[i] is Window_TalentTree)
-                    {
-                        Find.WindowStack.Windows[i].Close(false);
-                    }
-                }
-                ManaOdysseyBridge.OpenGrimoire(pawn, node.moAffinity);
-            }
+            // 亲和觉醒成功后留在历练天赋树（2026-12-02 起历练面板不再路由 MO 魔法面板；
+            // MO 图鉴/亲和树经觉醒后放行的 MO Mana 页签进入）
             return true;
         }
 

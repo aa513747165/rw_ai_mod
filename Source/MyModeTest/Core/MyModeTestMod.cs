@@ -31,11 +31,9 @@ namespace MyModeTest
             ManaOdysseyBridge.TryInit();
             // 殖民者 RNG 屏蔽 + MO 原生面板入口屏蔽（依赖桥探测）
             ManaColonistRng.TryPatch(harmony);
-            // 历练亲和树注入 MO 树体系（MMTGeneral）
-            ManaTreeInject.TryPatch(harmony);
-            // 历练树 MO 镜像的状态同步（已学/费用/学习改道读写 PawnProgress 主数据）
-            ManaTreeSync.TryPatch(harmony);
-            // 历练池统一（MO 法术点并入天赋点池）+ 施法经验订阅
+            // MO 升阶门禁：殖民者魔核经验钳在当前阶位顶部，突破需消耗亲和调谐凭证
+            ManaStageGate.TryPatch(harmony);
+            // 历练池统一（MO 法术点获取清零，殖民者法术点仅历练等级产出）+ 施法经验订阅
             ManaPointsBridge.TryPatch(harmony);
         }
 
