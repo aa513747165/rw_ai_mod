@@ -34,6 +34,9 @@ namespace MyModeTest
         public QualityCategory gearQualityMin = QualityCategory.Good;
 
         public QualityCategory gearQualityMax = QualityCategory.Excellent;
+
+        /// <summary>附魔模块掉落基础数量（五档扩展；快照段位难度加成由 DungeonRewardGen 另算）。</summary>
+        public IntRange moduleDrops = new IntRange(0, 0);
     }
 
     /// <summary>扫描据点池条目（mmt-dungeon-design.md §0：清单一律 XML；其它 mod 可 XPath 追加自己的据点）。</summary>
@@ -159,15 +162,15 @@ namespace MyModeTest
             switch (Mathf.Clamp(tier, 1, 5))
             {
                 case 1:
-                    return new ScanTier { tier = 1, label = "浅层扫描", minTierIndex = 0, sonarModules = 1, scanDaysFactor = 1f, lootTier = 1, gearQualityMin = QualityCategory.Good, gearQualityMax = QualityCategory.Excellent };
+                    return new ScanTier { tier = 1, label = "浅层扫描", minTierIndex = 0, sonarModules = 1, scanDaysFactor = 1f, lootTier = 1, gearQualityMin = QualityCategory.Good, gearQualityMax = QualityCategory.Excellent, moduleDrops = new IntRange(0, 1) };
                 case 2:
-                    return new ScanTier { tier = 2, label = "深层扫描", minTierIndex = 2, sonarModules = 2, scanDaysFactor = 1.5f, lootTier = 2, gearQualityMin = QualityCategory.Excellent, gearQualityMax = QualityCategory.Masterwork };
+                    return new ScanTier { tier = 2, label = "深层扫描", minTierIndex = 2, sonarModules = 2, scanDaysFactor = 1.5f, lootTier = 2, gearQualityMin = QualityCategory.Excellent, gearQualityMax = QualityCategory.Masterwork, moduleDrops = new IntRange(1, 1) };
                 case 3:
-                    return new ScanTier { tier = 3, label = "全域扫描", minTierIndex = 4, sonarModules = 3, scanDaysFactor = 2f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary };
+                    return new ScanTier { tier = 3, label = "全域扫描", minTierIndex = 4, sonarModules = 3, scanDaysFactor = 2f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(1, 2) };
                 case 4:
-                    return new ScanTier { tier = 4, label = "深渊扫描", minTierIndex = 6, sonarModules = 5, scanDaysFactor = 2.8f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary };
+                    return new ScanTier { tier = 4, label = "深渊扫描", minTierIndex = 6, sonarModules = 5, scanDaysFactor = 2.8f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(2, 2) };
                 default:
-                    return new ScanTier { tier = 5, label = "绝境扫描", minTierIndex = 7, sonarModules = 7, scanDaysFactor = 3.5f, lootTier = 3, gearQualityMin = QualityCategory.Legendary, gearQualityMax = QualityCategory.Legendary };
+                    return new ScanTier { tier = 5, label = "绝境扫描", minTierIndex = 7, sonarModules = 7, scanDaysFactor = 3.5f, lootTier = 3, gearQualityMin = QualityCategory.Legendary, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(2, 3) };
             }
         }
 
@@ -625,11 +628,13 @@ namespace MyModeTest
                     GenSpawn.Spawn(stack, cell.IsValid ? cell : center, map);
                 }
             }
-            // 分档奖励池（§3.1；档位经 parms.randomValue 传入，非法值按 I 档处理）
+            // 分档奖励池（§3.1；档位经 parms.randomValue 传入，非法值按 I 档处理；
+            // 快照段位供附魔模块掉落难度加成）
             DungeonRewardGen.SpawnTiered(map, ext, DungeonRewardGen.TierOf(map, def), c =>
                 CellFinderLoose.RandomCellWith(
                     x => x.Standable(map) && x.GetFirstItem(map) == null && x.GetFirstBuilding(map) == null
-                        && (x - c).LengthHorizontal <= 3f, map, 50), center);
+                        && (x - c).LengthHorizontal <= 3f, map, 50), center,
+                DungeonRewardGen.SnapshotTierIndex(map, def));
             // 沙袋围圈（纯视觉标记，中立无阵营）；1.7 沙袋 madeFromStuff，必须显式给默认材料否则红字刷屏
             ThingDef sandbags = ThingDefOf.Sandbags;
             if (sandbags != null)

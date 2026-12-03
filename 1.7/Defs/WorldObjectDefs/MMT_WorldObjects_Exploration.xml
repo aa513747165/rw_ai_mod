@@ -21,10 +21,14 @@
           <MMT_AncientAlloy>15~25</MMT_AncientAlloy>
           <MMT_SpacerComponent>2~4</MMT_SpacerComponent>
         </rewards>
-        <!-- 分档加成（mmt-dungeon-design.md §3.1/§3.3）：高档扫描找到的同类型据点奖励同步提升 -->
+        <!-- 分档加成（mmt-dungeon-design.md §3.1/§3.3）：高档扫描找到的同类型据点奖励同步提升；
+             未写 maxTier 的条目叠加延伸到 V 档 -->
         <tieredRewards>
           <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>5~10</countRange><minTier>2</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>2~4</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>8~12</countRange><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>10~15</countRange><minTier>5</minTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>3~5</countRange><minTier>5</minTier></li>
         </tieredRewards>
       </li>
     </modExtensions>
@@ -51,6 +55,9 @@
         <tieredRewards>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>3~5</countRange><minTier>2</minTier></li>
           <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>5~8</countRange><minTier>5</minTier></li>
+          <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>6~10</countRange><minTier>5</minTier></li>
         </tieredRewards>
       </li>
     </modExtensions>
@@ -77,6 +84,9 @@
         <tieredRewards>
           <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>4~8</countRange><minTier>2</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>5~8</countRange><minTier>5</minTier></li>
+          <li><thingDefName>MMT_AncientDatacore</thingDefName><countRange>1~1</countRange><minTier>5</minTier></li>
         </tieredRewards>
       </li>
     </modExtensions>

@@ -3,9 +3,9 @@
 """副本/据点静态验证（mmt-dungeon-design.md §5.2 + mmt-progression-difficulty-design.md §4）。
 
 校验点：
-- 扫描仪五档成本表字段完整（模块数 > 0、天数递增、minTierIndex 段位门控递增、品质地板合法）；
-- 据点池条目引用有效、Boss 巢穴不进随机池；
-- 奖励池条目 defName 有效、minTier/maxTier ∈ {1,2,3} 且 minTier ≤ maxTier；
+- 扫描仪五档成本表字段完整（模块数 > 0、天数递增、minTierIndex 段位门控递增、品质地板合法、moduleDrops 合法）；
+- 据点池条目引用有效、Boss 巢穴低概率在池且受设置门控；
+- 奖励池条目 defName 有效、minTier/maxTier ∈ {1..5} 且 minTier ≤ maxTier，每个副本据点有 IV/V 档条目（五档补全）；
 - DungeonLayoutExtension 引用的建筑 defName 在原版 + MMT 白名单内（Boss 白名单允许预留缺失）；
 - Boss 巢穴池化字段（bossBudgetFraction > 0、bossCountRange、bossPawnKindDefNames）齐全；
 - 历练书/凭证碎片/合成配方/设置项/C# 关键实现接线齐全。
@@ -98,6 +98,10 @@ def validate_rpg_quests() -> None:
             fail(f"档位 {i} 品质档位非法: {qmin}~{qmax}")
         if QUALITY_ORDER.index(qmin) > QUALITY_ORDER.index(qmax):
             fail(f"档位 {i} 品质地板高于天花板: {qmin} > {qmax}")
+        md = child_text(t, "moduleDrops") or ""
+        mmd = re.match(r"^(\d+)~(\d+)$", md)
+        if not mmd or int(mmd.group(2)) < int(mmd.group(1)):
+            fail(f"档位 {i} moduleDrops 非法: {md!r}（应为 a~b 且 a ≤ b）")
 
     # ---- 据点池（§0：Boss 巢穴低概率在池，受设置门控） ----
     pool = comp.findall("sitePool/li")
@@ -197,19 +201,26 @@ def validate_rpg_quests() -> None:
         entries = reward.findall("tieredRewards/li")
         if not entries:
             fail(f"{name} 缺少分档奖励条目 tieredRewards")
+        has_high_tier = False
         for li in entries:
             ref = child_text(li, "thingDefName")
             if ref not in mmt_defs:
                 fail(f"{name} 奖励条目引用无效 defName: {ref}")
             min_tier = int(li.findtext("minTier") or "1")
-            max_tier = int(li.findtext("maxTier") or "3")
-            if min_tier not in (1, 2, 3) or max_tier not in (1, 2, 3) or min_tier > max_tier:
+            max_tier = int(li.findtext("maxTier") or "5")
+            if min_tier not in (1, 2, 3, 4, 5) or max_tier not in (1, 2, 3, 4, 5) or min_tier > max_tier:
                 fail(f"{name} 奖励条目 {ref} 档位区间非法: {min_tier}~{max_tier}")
+            if max_tier >= 4:
+                has_high_tier = True
         for li in reward.findall("gearRewards/li"):
             min_tier = int(li.findtext("minTier") or "1")
-            max_tier = int(li.findtext("maxTier") or "3")
-            if min_tier not in (1, 2, 3) or max_tier not in (1, 2, 3) or min_tier > max_tier:
+            max_tier = int(li.findtext("maxTier") or "5")
+            if min_tier not in (1, 2, 3, 4, 5) or max_tier not in (1, 2, 3, 4, 5) or min_tier > max_tier:
                 fail(f"{name} 装备箱条目档位区间非法: {min_tier}~{max_tier}")
+            if max_tier >= 4:
+                has_high_tier = True
+        if not has_high_tier:
+            fail(f"{name} 奖励池缺少 IV/V 档条目（五档补全：至少一条 maxTier ≥ 4）")
     # 职业圣殿必出凭证碎片（§3.2）
     shrine_reward_refs = [child_text(li, "thingDefName")
                           for li in dungeons["MMT_SitePart_ClassShrine"]
@@ -224,10 +235,19 @@ def validate_rpg_quests() -> None:
         if node is None:
             fail(f"缺少据点 {name}")
             continue
+        has_high_tier = False
         for li in node.findall("modExtensions/li/tieredRewards/li"):
             ref = child_text(li, "thingDefName")
             if ref not in mmt_defs:
                 fail(f"{name} 分档加成引用无效 defName: {ref}")
+            min_tier = int(li.findtext("minTier") or "1")
+            max_tier = int(li.findtext("maxTier") or "5")
+            if min_tier not in (1, 2, 3, 4, 5) or max_tier not in (1, 2, 3, 4, 5) or min_tier > max_tier:
+                fail(f"{name} 分档加成 {ref} 档位区间非法: {min_tier}~{max_tier}")
+            if max_tier >= 4:
+                has_high_tier = True
+        if not has_high_tier:
+            fail(f"{name} 分档加成缺少 IV/V 档条目（五档补全）")
 
     # ---- 新物品（历练书/凭证碎片） ----
     items = def_map(parse_xml(ITEMS_XML))
@@ -328,13 +348,14 @@ def validate_rpg_quests() -> None:
                   "SampleStuffFromGuards", "DungeonGearGen", "DungeonRewardGen",
                   "randomValue", "modContentPack",
                   "PackRandomValue", "SnapshotTierIndex", "DungeonThreatFactor",
-                  "ApplyEliteGuard"):
+                  "ApplyEliteGuard", "BossLairTierFloor", "BossLairPartDefName",
+                  "SnapshotModuleBonus", "RollModuleDrop"):
         if token not in dungeon:
             fail(f"Dungeon.cs 缺少: {token}")
     exploration = _read(EXPLORATION_CS)
     for token in ("ScanTier", "ScanSiteEntry", "scanTiers", "sitePool", "OpenTierMenu",
                   "GetTierConfig", "FloatMenu", "gearQualityMin", "gearQualityMax",
-                  "minTierIndex", "DungeonThreatFactor"):
+                  "minTierIndex", "DungeonThreatFactor", "moduleDrops"):
         if token not in exploration:
             fail(f"Exploration.cs 缺少: {token}")
     progress = _read(PROGRESS_CS)

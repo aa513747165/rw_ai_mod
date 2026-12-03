@@ -735,8 +735,8 @@ namespace MyModeTest
             bool generatedDungeon = false;
             if (isWorld && linked == null && Rand.Chance(MMTSettings.GuildQuestDungeonChance))
             {
-                // 无既有据点可挂时按概率直建新副本（与深空扫描同池同公式，段位映射档位 B→I/A→II/S+→III）
-                Site dungeon = DungeonSiteGen.GenerateRandomSite(home, Mathf.Clamp(rank - 3, 1, 3));
+                // 无既有据点可挂时按概率直建新副本（与深空扫描同池同公式，段位映射档位 B→I/A→II/S→III/SS→IV/SSS→V）
+                Site dungeon = DungeonSiteGen.GenerateRandomSite(home, Mathf.Clamp(rank - 3, 1, 5));
                 if (dungeon != null && GuildQuestUtil.HasHostileGuards(dungeon))
                 {
                     linked = dungeon;

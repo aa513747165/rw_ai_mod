@@ -198,6 +198,51 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>
+        /// 附魔模块物品掉落（副本/据点奖励池，mmt-dungeon-design.md §3.2 五档扩展）：
+        /// 武器/防具模块各半随机，档位池随扫描档位收窄上移
+        /// （I 低级 / II 低+中 / III 低+中+高 / IV 中+高+极品 / V 高+极品）；
+        /// 掉的是模块物品本身（玩家自行安装），近战/远程限定不过滤；极品/危险词条沿用 WeightedPick 减半权重。
+        /// </summary>
+        public static ThingDef RollModuleDrop(int scanTier)
+        {
+            ResolvePools();
+            bool isWeapon = Rand.Bool;
+            int lo, hi;
+            switch (Mathf.Clamp(scanTier, 1, 5))
+            {
+                case 1: lo = 0; hi = 0; break;
+                case 2: lo = 0; hi = 1; break;
+                case 3: lo = 0; hi = 2; break;
+                case 4: lo = 1; hi = 3; break;
+                default: lo = 2; hi = 3; break;
+            }
+            List<ThingDef> pool = new List<ThingDef>();
+            for (int grade = lo; grade <= hi; grade++)
+            {
+                string[] names = GradePool(isWeapon, grade);
+                for (int i = 0; i < names.Length; i++)
+                {
+                    ThingDef def;
+                    if (moduleDefs.TryGetValue(names[i], out def) && def != null)
+                        pool.Add(def);
+                }
+            }
+            return pool.Count > 0 ? WeightedPick(pool, isWeapon) : null;
+        }
+
+        /// <summary>按档位（0 低/1 中/2 高/3 极品）取对应词条池数组。</summary>
+        private static string[] GradePool(bool isWeapon, int grade)
+        {
+            switch (grade)
+            {
+                case 0: return isWeapon ? WeaponLow : ApparelLow;
+                case 1: return isWeapon ? WeaponMid : ApparelMid;
+                case 2: return isWeapon ? WeaponHigh : ApparelHigh;
+                default: return isWeapon ? WeaponExtreme : ApparelExtreme;
+            }
+        }
+
         /// <summary>袭击者威胁点获取（武器/防具两条生成钩子共用）：仅敌对派系，无图跳过。</summary>
         public static bool TryRaiderThreatPoints(Pawn pawn, out float points)
         {

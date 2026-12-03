@@ -42,8 +42,8 @@ namespace MyModeTest
         /// <summary>副本类型开关：启用本蓝图的据点 SitePartDef defName 列表（空 = 不被任何据点选用）。</summary>
         public List<string> enabledSiteParts = new List<string>();
 
-        /// <summary>档位开关：启用本蓝图的扫描档位（1-3；默认全档）。</summary>
-        public List<int> enabledTiers = new List<int> { 1, 2, 3 };
+        /// <summary>档位开关：启用本蓝图的扫描档位（1-5；默认全档）。</summary>
+        public List<int> enabledTiers = new List<int> { 1, 2, 3, 4, 5 };
 
         // —— 运行时缓存（不存档） ——
         private Texture2D thumbnail;
@@ -61,7 +61,14 @@ namespace MyModeTest
             if (enabledSiteParts == null)
                 enabledSiteParts = new List<string>();
             if (enabledTiers == null || enabledTiers.Count == 0)
-                enabledTiers = new List<int> { 1, 2, 3 }; // 旧存档蓝图默认全档
+                enabledTiers = new List<int> { 1, 2, 3, 4, 5 }; // 旧存档蓝图默认全档
+            // 五档扩展迁移：旧版"全档"（恰好 {1,2,3}）自动补 IV/V；玩家手动勾过的部分档不动
+            else if (enabledTiers.Count == 3 && enabledTiers.Contains(1)
+                && enabledTiers.Contains(2) && enabledTiers.Contains(3))
+            {
+                enabledTiers.Add(4);
+                enabledTiers.Add(5);
+            }
         }
 
         /// <summary>本蓝图是否启用某据点类型。</summary>

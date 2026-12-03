@@ -162,11 +162,11 @@ namespace MyModeTest
                     }
                     tx += tw + 8f;
                 }
-                // 档位开关行（I/II/III）
+                // 档位开关行（I~V）
                 tx = row.x + 70f;
                 Widgets.Label(new Rect(tx, row.y + 52f, 70f, 24f), "启用档位：");
                 tx += 70f;
-                for (int tier = 1; tier <= 3; tier++)
+                for (int tier = 1; tier <= 5; tier++)
                 {
                     int t = tier;
                     bool on = bp.EnabledAtTier(t);

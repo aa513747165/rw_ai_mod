@@ -74,6 +74,7 @@
             <lootTier>1</lootTier>
             <gearQualityMin>Good</gearQualityMin>
             <gearQualityMax>Excellent</gearQualityMax>
+            <moduleDrops>0~1</moduleDrops>
           </li>
           <li>
             <tier>2</tier>
@@ -84,6 +85,7 @@
             <lootTier>2</lootTier>
             <gearQualityMin>Excellent</gearQualityMin>
             <gearQualityMax>Masterwork</gearQualityMax>
+            <moduleDrops>1~1</moduleDrops>
           </li>
           <li>
             <tier>3</tier>
@@ -94,6 +96,7 @@
             <lootTier>3</lootTier>
             <gearQualityMin>Masterwork</gearQualityMin>
             <gearQualityMax>Legendary</gearQualityMax>
+            <moduleDrops>1~2</moduleDrops>
           </li>
           <li>
             <tier>4</tier>
@@ -104,6 +107,7 @@
             <lootTier>3</lootTier>
             <gearQualityMin>Masterwork</gearQualityMin>
             <gearQualityMax>Legendary</gearQualityMax>
+            <moduleDrops>2~2</moduleDrops>
           </li>
           <li>
             <tier>5</tier>
@@ -114,10 +118,11 @@
             <lootTier>3</lootTier>
             <gearQualityMin>Legendary</gearQualityMin>
             <gearQualityMax>Legendary</gearQualityMax>
+            <moduleDrops>2~3</moduleDrops>
           </li>
         </scanTiers>
         <!-- 据点加权池（§0 清单 XML 化；其它 mod 可 XPath 追加自己的据点条目）。
-             Boss 巢穴（MMT_SitePart_BossLair）锁定 III 档、不进随机池，由任务链/Dev 生成。 -->
+             Boss 巢穴（MMT_SitePart_BossLair）低概率在池，奖励档位地板锁 III（C# BossLairTierFloor），受设置门控。 -->
         <sitePool>
           <li>
             <sitePart>MMT_SitePart_RareDeposit</sitePart>

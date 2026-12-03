@@ -20,11 +20,11 @@ namespace MyModeTest
         /// <summary>数量区间。</summary>
         public IntRange countRange = new IntRange(1, 1);
 
-        /// <summary>出现的最低档位（1-3）。</summary>
+        /// <summary>出现的最低档位（1-5）。</summary>
         public int minTier = 1;
 
-        /// <summary>出现的最高档位（默认 3）。</summary>
-        public int maxTier = 3;
+        /// <summary>出现的最高档位（默认 5：不写则叠加延伸到最高档）。</summary>
+        public int maxTier = 5;
 
         private ThingDef resolved;
         private bool searched;
@@ -65,7 +65,7 @@ namespace MyModeTest
     {
         public IntRange count = new IntRange(1, 1);
         public int minTier = 1;
-        public int maxTier = 3;
+        public int maxTier = 5;
         public DungeonGearKind kind = DungeonGearKind.Any;
 
         public bool AvailableAt(int tier)
@@ -207,6 +207,12 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>Boss 巢穴 SitePart defName（档位地板判定用；与 RpgQuestChain/扫描池引用同源字符串）。</summary>
+        public const string BossLairPartDefName = "MMT_SitePart_BossLair";
+
+        /// <summary>Boss 巢穴奖励档位地板（锁定 III 档构成，mmt-dungeon-design.md §3.2）。</summary>
+        public const int BossLairTierFloor = 3;
+
         /// <summary>财富 → 基础威胁点（clamp(基地财富/100, 800, 5000)，走原版 wealthWatcher，§1.2）。</summary>
         public static float BaseThreatPoints(Map homeMap)
         {
@@ -264,6 +270,9 @@ namespace MyModeTest
                 return null;
             if (!TryFindTile(homeMap, out PlanetTile tile))
                 return null;
+            // Boss 巢穴档位地板（设计锁定 III 档奖励构成；扫描池低概率出巢穴时 I/II 档按 III 档发奖，防空库）
+            if (partDef.defName == BossLairPartDefName)
+                tier = Mathf.Max(tier, BossLairTierFloor);
             int snapshotTier = ProgressionProfile.TierOf(homeMap).tierIndex;
             float threatPoints = BaseThreatPoints(homeMap) * siteThreatFactor
                 * ProgressionProfile.DungeonThreatFactor(snapshotTier);
@@ -390,12 +399,24 @@ namespace MyModeTest
             return ProgressionProfile.TierOf(Find.AnyPlayerHomeMap).tierIndex;
         }
 
+        /// <summary>附魔模块掉落难度加成（快照段位 C 段 +1、S 段及以上 +2；无快照/低段为 0）。</summary>
+        public static int SnapshotModuleBonus(int snapshotTierIndex)
+        {
+            if (snapshotTierIndex >= 6)
+                return 2;
+            if (snapshotTierIndex >= 3)
+                return 1;
+            return 0;
+        }
+
         /// <summary>
         /// 生成分档奖励（tieredRewards）与装备箱（gearRewards）。
         /// cellPicker：以某格为中心找落点（返回 Invalid 时用 fallback 格）。
+        /// 附魔模块掉落（§3.2 五档扩展）：数量 = 档位基础（scanTiers.moduleDrops）+ 快照段位难度加成，
+        /// 模块档位池随扫描档位上移（LootRoll.RollModuleDrop）。
         /// </summary>
         public static void SpawnTiered(Map map, StockpileRewardExtension ext, int tier,
-            System.Func<IntVec3, IntVec3> cellPicker, IntVec3 fallbackCenter)
+            System.Func<IntVec3, IntVec3> cellPicker, IntVec3 fallbackCenter, int snapshotTier = -1)
         {
             if (ext == null)
                 return;
@@ -432,6 +453,16 @@ namespace MyModeTest
                         GenSpawn.Spawn(piece, cell.IsValid ? cell : fallbackCenter, map);
                     }
                 }
+            }
+            int modules = tierCfg.moduleDrops.RandomInRange + SnapshotModuleBonus(snapshotTier);
+            for (int i = 0; i < modules; i++)
+            {
+                ThingDef modDef = LootRoll.RollModuleDrop(tier);
+                if (modDef == null)
+                    continue;
+                Thing mod = ThingMaker.MakeThing(modDef);
+                IntVec3 cell = cellPicker != null ? cellPicker(fallbackCenter) : fallbackCenter;
+                GenSpawn.Spawn(mod, cell.IsValid ? cell : fallbackCenter, map);
             }
         }
     }
@@ -1062,7 +1093,8 @@ namespace MyModeTest
                     GenSpawn.Spawn(stack, PickCell(cells, fallback), map);
                 }
             }
-            DungeonRewardGen.SpawnTiered(map, ext, tier, c => PickCell(cells, c), fallback);
+            DungeonRewardGen.SpawnTiered(map, ext, tier, c => PickCell(cells, c), fallback,
+                DungeonRewardGen.SnapshotTierIndex(map, def));
         }
 
         private static IntVec3 PickCell(List<IntVec3> cells, IntVec3 fallback)
