@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- MO 魔法属性附魔模块制作配方（装备强化台；全部 MayRequire=JellyCreative.AManaOdyssey，MO 未安装不加载）。
+       挂载方式走 recipeUsers + li MayRequire（原版 DLC 配方同款模式）：强化台 <recipes> 列表若反向引用
+       被 MayRequire 滤掉的配方会产生未解析交叉引用红字，故不在 MMT_Buildings_WeaponEnhance.xml 登记。
+       档位沿用现有附魔体系：武器向 5 个=低级档（淬火油×2+能量结晶×3，2400/Crafting6，前置 MMT_WeaponEnchantment）；
+       防具向 6 个=中级档（淬火油×3+钛×8，4000/Crafting8，前置 MMT_ApparelEnchantment）。 -->
+
+  <!-- ==================== 武器向（低级档） ==================== -->
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeWeaponModMoCastSpeed</defName>
+    <label>制作迅咒模块</label>
+    <description>低级附魔模块：施法速度 +8%（MO）。</description>
+    <jobString>正在制作迅咒模块。</jobString>
+    <workAmount>2400</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>MMT_EnergyCrystal</li></thingDefs></filter><count>3</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_EnergyCrystal</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModMoCastSpeed>1</MMT_WeaponModMoCastSpeed></products>
+    <skillRequirements><Crafting>6</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeWeaponModMoMagicDamage</defName>
+    <label>制作奥能模块</label>
+    <description>低级附魔模块：魔法伤害 +8%（MO）。</description>
+    <jobString>正在制作奥能模块。</jobString>
+    <workAmount>2400</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>MMT_EnergyCrystal</li></thingDefs></filter><count>3</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_EnergyCrystal</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModMoMagicDamage>1</MMT_WeaponModMoMagicDamage></products>
+    <skillRequirements><Crafting>6</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeWeaponModMoPotency</defName>
+    <label>制作强效模块</label>
+    <description>低级附魔模块：法术效能 +6%（MO）。</description>
+    <jobString>正在制作强效模块。</jobString>
+    <workAmount>2400</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>MMT_EnergyCrystal</li></thingDefs></filter><count>3</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_EnergyCrystal</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModMoPotency>1</MMT_WeaponModMoPotency></products>
+    <skillRequirements><Crafting>6</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeWeaponModMoRange</defName>
+    <label>制作延程模块</label>
+    <description>低级附魔模块：施法距离 +8%（MO）。</description>
+    <jobString>正在制作延程模块。</jobString>
+    <workAmount>2400</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>MMT_EnergyCrystal</li></thingDefs></filter><count>3</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_EnergyCrystal</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModMoRange>1</MMT_WeaponModMoRange></products>
+    <skillRequirements><Crafting>6</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeWeaponModMoStrike</defName>
+    <label>制作触法模块</label>
+    <description>低级附魔模块：法术打击 +10%（MO）。</description>
+    <jobString>正在制作触法模块。</jobString>
+    <workAmount>2400</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>MMT_EnergyCrystal</li></thingDefs></filter><count>3</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_EnergyCrystal</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModMoStrike>1</MMT_WeaponModMoStrike></products>
+    <skillRequirements><Crafting>6</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <!-- ==================== 防具向（中级档） ==================== -->
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeApparelModMoManaReserve</defName>
+    <label>制作蓄魔模块</label>
+    <description>中级防具附魔模块：魔力上限 +15（MO）。</description>
+    <jobString>正在制作蓄魔模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModMoManaReserve>1</MMT_ApparelModMoManaReserve></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeApparelModMoManaRegen</defName>
+    <label>制作回魔模块</label>
+    <description>中级防具附魔模块：魔力恢复 +15%（MO）。</description>
+    <jobString>正在制作回魔模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModMoManaRegen>1</MMT_ApparelModMoManaRegen></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeApparelModMoManaCost</defName>
+    <label>制作节魔模块</label>
+    <description>中级防具附魔模块：魔力消耗 -6%（MO）。</description>
+    <jobString>正在制作节魔模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModMoManaCost>1</MMT_ApparelModMoManaCost></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeApparelModMoCooldown</defName>
+    <label>制作凝神模块</label>
+    <description>中级防具附魔模块：法术冷却 -6%（MO）。</description>
+    <jobString>正在制作凝神模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModMoCooldown>1</MMT_ApparelModMoCooldown></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeApparelModMoSummon</defName>
+    <label>制作统御模块</label>
+    <description>中级防具附魔模块：召唤强度 +8%（MO）。</description>
+    <jobString>正在制作统御模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModMoSummon>1</MMT_ApparelModMoSummon></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+
+  <RecipeDef MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_MakeApparelModMoSpellPrice</defName>
+    <label>制作替偿模块</label>
+    <description>中级防具附魔模块：法术代价 -8%（MO）。</description>
+    <jobString>正在制作替偿模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModMoSpellPrice>1</MMT_ApparelModMoSpellPrice></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+    <recipeUsers><li MayRequire="JellyCreative.AManaOdyssey">MMT_WeaponEnhanceBench</li></recipeUsers>
+  </RecipeDef>
+</Defs>

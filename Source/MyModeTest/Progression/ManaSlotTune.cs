@@ -7,11 +7,12 @@ using Verse.AI;
 
 namespace MyModeTest
 {
-    // 亲和槽调谐（mmt-mo-magic-panel-design.md §九，需求 5）：
+    // 亲和槽调谐（mmt-mo-magic-panel-design.md §九，需求 5；2026-12-03 改法阵仪式）：
     // 复用职业凭证物品（MMT_ClassToken）。入口：①选中殖民者时指令栏「调谐亲和槽」（背包有凭证即出，
     // Pawn.GetGizmos postfix——1.7 装备栏不绘制物品 gizmo、物品在背包里永远选不中，comp 自身 gizmo
     // 与右键菜单都够不到背包物品）；②凭证在地上时选中殖民者右键。
-    // 消耗背包凭证 ×1 → MO extraSlots+1（上限 maxExtraSlots，与桥 MaxExtraSlots 双保险）。
+    // 入口不再即时生效：改派 ManaRitualCircleUtil 仪式作业——小人走到魔法阵中心举行仪式，
+    // 时长结束才走 DoTune → MO extraSlots+1（上限 maxExtraSlots，与桥 MaxExtraSlots 双保险）。
     // MO 未安装（桥缺席）时全部静默，不产生任何选项。
 
     /// <summary>亲和槽调谐 comp 参数。</summary>
@@ -100,7 +101,8 @@ namespace MyModeTest
                 yield return new FloatMenuOption("调谐亲和槽（需要随身携带 " + parent.Label + "）", null);
                 yield break;
             }
-            yield return new FloatMenuOption("调谐亲和槽（消耗 " + parent.Label + "×1，亲和槽 +1）", delegate { DoTune(selPawn); });
+            yield return new FloatMenuOption("调谐亲和槽（前往魔法阵举行仪式，消耗 " + parent.Label + "×1，亲和槽 +1）",
+                delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Tune); });
         }
     }
 
@@ -143,14 +145,18 @@ namespace MyModeTest
             Command_Action cmd = new Command_Action
             {
                 defaultLabel = "调谐亲和槽",
-                defaultDesc = "消耗背包中的 " + token.Label + "×1，调和一格额外的魔法亲和槽（当前额外槽位 "
-                    + extra + "/" + comp.Props.maxExtraSlots + "）。",
+                defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + token.Label + "×1，调和一格额外的魔法亲和槽（当前额外槽位 "
+                    + extra + "/" + comp.Props.maxExtraSlots + "）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
                 icon = tokenDef.uiIcon,
-                action = delegate { comp.DoTune(__instance); },
+                action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Tune); },
             };
             if (extra >= comp.Props.maxExtraSlots)
             {
                 cmd.Disable("亲和槽调谐已达上限（+" + comp.Props.maxExtraSlots + "）");
+            }
+            else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.Tune, out string circleReason))
+            {
+                cmd.Disable(circleReason);
             }
             yield return cmd;
         }

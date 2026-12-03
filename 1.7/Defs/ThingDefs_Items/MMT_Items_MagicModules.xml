@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- MO 魔法属性附魔模块（Mana Odyssey 软兼容）：在装备强化台制作，右键强化台安装到台内装备。
+       全部 MayRequire=JellyCreative.AManaOdyssey：MO 未安装时模块与配方不加载；已装词条静默失效。
+       效果键语义见 ModuleEffectKeys.Mo*，消费端 Patch_ApparelEnhanceStats 的 MO 分支
+       （pawn 维度合计 = 穿戴防具 + 主手武器；魔力上限加法，其余乘法，负值词条降属性）。
+       武器向 5 个（输出/施法），防具向 6 个（法力资源/防御）；槽位与现有附魔共用（基础 1，+7/+13 解锁）。 -->
+
+  <!-- ==================== 武器附魔（WeaponEnchant，低级档材料） ==================== -->
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_WeaponModMoCastSpeed</defName>
+    <label>迅咒模块</label>
+    <description>低级武器附魔模块：咒文预读协处理器。安装后持械者施法速度 +8%（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_WeaponModMoCastSpeed</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>迅咒</labelPrefix>
+        <effectReport>施法速度 +8%（MO）</effectReport>
+        <effects><li><key>MoCastSpeed</key><valuePerItem>0.08</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_WeaponModMoMagicDamage</defName>
+    <label>奥能模块</label>
+    <description>低级武器附魔模块：奥术能量聚焦透镜。安装后持械者魔法伤害 +8%（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_WeaponModMoMagicDamage</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>奥能</labelPrefix>
+        <effectReport>魔法伤害 +8%（MO）</effectReport>
+        <effects><li><key>MoMagicDamage</key><valuePerItem>0.08</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_WeaponModMoPotency</defName>
+    <label>强效模块</label>
+    <description>低级武器附魔模块：魔力谐振增幅腔。安装后持械者法术效能 +6%（法术范围/持续/强度；需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_WeaponModMoPotency</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>强效</labelPrefix>
+        <effectReport>法术效能 +6%（MO）</effectReport>
+        <effects><li><key>MoSpellPotency</key><valuePerItem>0.06</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_WeaponModMoRange</defName>
+    <label>延程模块</label>
+    <description>低级武器附魔模块：咒波远距中继器。安装后持械者施法距离 +8%（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_WeaponModMoRange</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>延程</labelPrefix>
+        <effectReport>施法距离 +8%（MO）</effectReport>
+        <effects><li><key>MoCastRange</key><valuePerItem>0.08</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_WeaponModMoStrike</defName>
+    <label>触法模块</label>
+    <description>低级武器附魔模块：近战附咒刃纹蚀刻套件。安装后持械者法术打击 +10%（近战触法伤害；需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_WeaponModMoStrike</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>触法</labelPrefix>
+        <effectReport>法术打击 +10%（MO）</effectReport>
+        <effects><li><key>MoSpellStrikeDamage</key><valuePerItem>0.10</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ==================== 防具附魔（ApparelEnchant，中级档材料） ==================== -->
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_ApparelModMoManaReserve</defName>
+    <label>蓄魔模块</label>
+    <description>中级防具附魔模块：魔核储能电容阵列。安装后穿戴者魔力上限 +15（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内防具安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_ApparelModMoManaReserve</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>ApparelEnchant</slotKey>
+        <labelPrefix>蓄魔</labelPrefix>
+        <effectReport>魔力上限 +15（MO）</effectReport>
+        <effects><li><key>MoManaReserve</key><valuePerItem>15</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_ApparelModMoManaRegen</defName>
+    <label>回魔模块</label>
+    <description>中级防具附魔模块：游离魔力采集网膜。安装后穿戴者魔力恢复 +15%（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内防具安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_ApparelModMoManaRegen</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>ApparelEnchant</slotKey>
+        <labelPrefix>回魔</labelPrefix>
+        <effectReport>魔力恢复 +15%（MO）</effectReport>
+        <effects><li><key>MoManaRegen</key><valuePerItem>0.15</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_ApparelModMoManaCost</defName>
+    <label>节魔模块</label>
+    <description>中级防具附魔模块：咒文回路节流器。安装后穿戴者魔力消耗 -6%（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内防具安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_ApparelModMoManaCost</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>ApparelEnchant</slotKey>
+        <labelPrefix>节魔</labelPrefix>
+        <effectReport>魔力消耗 -6%（MO）</effectReport>
+        <effects><li><key>MoManaCostFactor</key><valuePerItem>-0.06</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_ApparelModMoCooldown</defName>
+    <label>凝神模块</label>
+    <description>中级防具附魔模块：精神专注辅助仪。安装后穿戴者法术冷却 -6%（需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内防具安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_ApparelModMoCooldown</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>ApparelEnchant</slotKey>
+        <labelPrefix>凝神</labelPrefix>
+        <effectReport>法术冷却 -6%（MO）</effectReport>
+        <effects><li><key>MoCooldownFactor</key><valuePerItem>-0.06</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_ApparelModMoSummon</defName>
+    <label>统御模块</label>
+    <description>中级防具附魔模块：契约印记增幅玺戒。安装后穿戴者召唤强度 +8%（召唤物时长/增益范围/束缚数量；需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内防具安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_ApparelModMoSummon</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>ApparelEnchant</slotKey>
+        <labelPrefix>统御</labelPrefix>
+        <effectReport>召唤强度 +8%（MO）</effectReport>
+        <effects><li><key>MoSummonPower</key><valuePerItem>0.08</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
+    <defName>MMT_ApparelModMoSpellPrice</defName>
+    <label>替偿模块</label>
+    <description>中级防具附魔模块：替身咒偶核心。安装后穿戴者法术代价 -8%（减寿/诅咒类法术对身体的代价降低；需要 Mana Odyssey，仅对觉醒法师有意义）。在装备强化台对台内防具安装（右键强化台）。</description>
+    <graphicData><texPath>Things/Item/MMT/MagicMod/MMT_ApparelModMoSpellPrice</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>10</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>ApparelEnchant</slotKey>
+        <labelPrefix>替偿</labelPrefix>
+        <effectReport>法术代价 -8%（MO）</effectReport>
+        <effects><li><key>MoSpellPrice</key><valuePerItem>-0.08</valuePerItem></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

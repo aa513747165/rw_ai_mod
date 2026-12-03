@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Boss 分级缩放 Hediff（mmt-progression-difficulty-design.md §5.1）：severity = 段位 tierIndex（5~9），
+       生成时由副本 worker / Boss 召唤器 / 委托挂上，只挂 Boss 个体、不改共享 PawnKindDef。
+       血量缩放换算为承伤系数（原版无最大生命属性）：×1.2≈0.83、×1.5≈0.67、×2≈0.5、×2.8≈0.36、×5≈0.2；
+       伤害缩放 = 近战伤害系数 ×（远程走冷却系数逼近），护甲走钝/利护甲偏移，移速走 MoveSpeed。 -->
+  <HediffDef>
+    <defName>MMT_BossRank</defName>
+    <label>霸主威压</label>
+    <description>段位化的霸主生物：血量、伤害、护甲与移速随公会段位提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <!-- A 级：血量×1.2 伤害×1.1 护甲+5% 移速×1.0 -->
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.05</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.83</IncomingDamageFactor>
+          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.95</RangedCooldownFactor>
+        </statFactors>
+      </li>
+      <!-- S 级：血量×1.5 伤害×1.2 护甲+10% 移速×1.05 -->
+      <li>
+        <minSeverity>6</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.67</IncomingDamageFactor>
+          <MeleeWeapon_DamageMultiplier>1.2</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.9</RangedCooldownFactor>
+          <MoveSpeed>1.05</MoveSpeed>
+        </statFactors>
+      </li>
+      <!-- SS 级：血量×2 伤害×1.35 护甲+15% 移速×1.1 -->
+      <li>
+        <minSeverity>7</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.15</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.15</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.5</IncomingDamageFactor>
+          <MeleeWeapon_DamageMultiplier>1.35</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.85</RangedCooldownFactor>
+          <MoveSpeed>1.1</MoveSpeed>
+        </statFactors>
+      </li>
+      <!-- SSS 级：血量×2.8 伤害×1.5 护甲+20% 移速×1.15 -->
+      <li>
+        <minSeverity>8</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.36</IncomingDamageFactor>
+          <MeleeWeapon_DamageMultiplier>1.5</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.8</RangedCooldownFactor>
+          <MoveSpeed>1.15</MoveSpeed>
+        </statFactors>
+      </li>
+      <!-- 世界 Boss：血量×5 伤害×1.8 护甲+25% 移速×1.2 -->
+      <li>
+        <minSeverity>9</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.25</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.25</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.2</IncomingDamageFactor>
+          <MeleeWeapon_DamageMultiplier>1.8</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.75</RangedCooldownFactor>
+          <MoveSpeed>1.2</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 世界 Boss 阶段 Hediff（§5.3）：按 HP% 切阶段——P1 常规技能；P2（<60%）解锁大招+召唤小怪波；
+       P3（<30%）狂暴词缀激活。技能经 hediff 增删授予，ThinkTree 不变；渲染放大见 Patch_WorldBossRenderScale。 -->
+  <HediffDef>
+    <defName>MMT_WorldBoss</defName>
+    <label>世界 Boss</label>
+    <description>世界 Boss 的威能：随血量下降进入更强的战斗阶段。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>MyModeTest.Hediff_MMTWorldBoss</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+      </li>
+    </stages>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_BossPhase">
+        <phase2HpPct>0.6</phase2HpPct>
+        <phase3HpPct>0.3</phase3HpPct>
+        <p1Abilities>
+          <li>MMT_BossFire_FlamePillar</li>
+        </p1Abilities>
+        <p2Abilities>
+          <li>MMT_BossFire_FireRain</li>
+          <li>MMT_BossFire_SummonLesser</li>
+        </p2Abilities>
+        <summonWaveKindDefName>MMT_FireElementalLesser</summonWaveKindDefName>
+        <summonWaveCount>3</summonWaveCount>
+        <berserkAffixDefName>MMT_Affix_Berserk</berserkAffixDefName>
+      </li>
+    </comps>
+  </HediffDef>
+</Defs>

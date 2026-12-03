@@ -98,3 +98,22 @@ AbilityDef（纯 CD）→ PawnKindDef.abilities（1.7 原生授予）→ ThinkTr
 - 首个完整实例（元素型）：熔火元素领主 + 小火元素
   （`MMT_Races_FireElemental.xml` / `MMT_PawnKinds_FireElemental.xml` /
   `MMT_Abilities_FireBoss.xml` / `MMT_ThinkTrees_FireElemental.xml`）。
+
+## 7. 难度体系扩展（分级缩放 / 精英词缀 / 血条 HUD / 世界 Boss）
+
+详细设计见 `mmt-progression-difficulty-design.md` §5，本节为索引：
+
+- **分级缩放**（`MMT_Hediffs_BossRank.xml` + `EliteAffixUtil.ApplyBossRank`）：A/S/SS/SSS/世界 Boss
+  五档 severity 5~9，承伤递减（IncomingDamageFactor 0.83→0.2）+ 伤害/护甲/移速加成，按位阶表
+  `combatPowerRange` 与 BossPool 战力衔接；副本巢位 Boss 与 Boss 召唤器产出均自动挂档。
+- **精英词缀**（`MMT_EliteAffixes.xml` + `EliteAffix.cs`，A 段起）：10 条词缀
+  （狂暴/不屈/坚韧/迅捷/再生/吸血/荆棘/督战/庇佑/唤雷），五型 effectKind
+  （Stat/Trigger/Sustain/Aura/Skill），互斥组 + 权重抽选，多条乘算 `rewardFactor` 加击杀 XP 与
+  词缀掉落；副本精英守卫按位阶 `eliteGuardChance` 掷 1 条。词缀名前前缀（AffixPrefix）进单位名。
+- **Boss 血条 HUD**（`BossHud.cs`）：屏幕顶部居中最多 5 条（超出「+N」），段位色 + 词缀标签，
+  60tick 扫描注册，combatPower≥150 回退识别。
+- **世界 Boss**（`WorldBoss.cs` + `MMT_SitePart_WorldBoss`）：SSS 段位解锁，年度兜底事件 +
+  委托池低权重触发；P1/P2/P3 阶段化（60% 大招+召唤波、30% 狂暴），渲染放大 ×1.5，
+  固定 3 条词缀，死亡顶格奖励（传奇装备×2 + 凭证 + 结晶×6）。
+- 校验套件：`tools/validate/elite_affixes.py`（词缀字段/互斥组/衔接/接线）+
+  `tools/validate/progression_tiers.py`（位阶表与 Boss 战力衔接）。

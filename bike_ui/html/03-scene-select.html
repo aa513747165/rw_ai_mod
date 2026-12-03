@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+body { width:1920px; height:1080px; overflow:hidden; background:#0e2a4a; color:#fff; }
+.topbar { height:88px; background:linear-gradient(90deg,#123a6b,#0e5a6e); display:flex;
+  align-items:center; padding:0 48px; justify-content:space-between; }
+.logo { font-size:26px; font-weight:700; letter-spacing:3px; } .logo span { color:#54e0c7; }
+.crumb { font-size:16px; color:#9fd8e8; }
+.body { padding:40px 48px; }
+h2 { font-size:32px; margin-bottom:6px; }
+.sub { color:#8fb3c9; font-size:16px; margin-bottom:34px; }
+.scenes { display:grid; grid-template-columns:repeat(4,1fr); gap:30px; }
+.scene { border-radius:20px; overflow:hidden; background:rgba(255,255,255,.05);
+  border:2px solid rgba(255,255,255,.1); }
+.scene.sel { border-color:#54e0c7; box-shadow:0 0 30px rgba(84,224,199,.35); }
+.thumb { height:300px; position:relative; }
+.t1 { background:linear-gradient(#7ecbf0 0%,#bfe8f7 45%,#f4e3b2 46%,#f4e3b2 55%,#2e9bc4 56%,#166a9c 100%); }
+.t2 { background:linear-gradient(#1c2f55 0%,#3a5a8c 55%,#5a5a6e 56%,#3c3c48 100%); }
+.t3 { background:linear-gradient(#8fd3f4 0%,#d8f1fc 50%,#7fbf5a 51%,#4c8a35 100%); }
+.t4 { background:linear-gradient(#a8c8f0 0%,#e8d8f4 48%,#e88bb4 49%,#c45a92 75%,#7a3a68 100%); }
+.sun { position:absolute; top:36px; right:48px; width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(#fff6c8,#ffd94f); box-shadow:0 0 40px #ffe98a; }
+.mtn { position:absolute; bottom:44%; left:0; width:100%; height:36%; }
+.city { position:absolute; bottom:44%; left:0; width:100%; height:40%;
+  background:repeating-linear-gradient(90deg,#141e38 0 40px,transparent 40px 58px,#1e2c50 58px 96px,transparent 96px 120px); opacity:.9; }
+.info { padding:22px 26px 26px; }
+.info h3 { font-size:23px; margin-bottom:10px; }
+.tags { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+.tag { font-size:13px; background:rgba(84,224,199,.15); color:#54e0c7; padding:4px 12px; border-radius:14px; }
+.tag.y { background:rgba(255,209,102,.15); color:#ffd166; }
+.info p { font-size:14px; color:#9fb8cc; line-height:1.7; }
+.bottom { display:flex; align-items:center; justify-content:space-between; margin-top:36px;
+  background:rgba(255,255,255,.05); border-radius:18px; padding:26px 36px; }
+.opt { display:flex; gap:40px; font-size:16px; color:#c6dcea; }
+.opt b { color:#54e0c7; }
+.start { width:280px; height:74px; border:none; border-radius:14px; font-size:24px; letter-spacing:6px;
+  color:#fff; background:linear-gradient(90deg,#2f9be8,#26c6b0); cursor:pointer; }
+.back { background:none; border:1px solid rgba(255,255,255,.3); color:#c6dcea; width:160px; height:74px;
+  border-radius:14px; font-size:20px; cursor:pointer; margin-right:20px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">智骑 · <span>AI运动宣泄系统</span></div>
+  <div class="crumb">场景骑行 ／ 选择场景</div>
+</div>
+<div class="body">
+  <h2>选择骑行场景</h2>
+  <div class="sub">已根据您的档案推荐「海岛小镇 · 中等强度」，阻力将随路况自动调节</div>
+  <div class="scenes">
+    <div class="scene sel">
+      <div class="thumb t1"><div class="sun"></div>
+        <svg class="mtn" viewBox="0 0 400 120" preserveAspectRatio="none"><polygon points="0,120 90,30 180,120" fill="#8fb8a0" opacity=".8"/><polygon points="120,120 230,10 340,120" fill="#6e9c86" opacity=".9"/></svg>
+      </div>
+      <div class="info"><h3>海岛小镇</h3>
+        <div class="tags"><span class="tag">中等强度</span><span class="tag y">AI推荐</span></div>
+        <p>沿海公路骑行，海风吹拂，节奏舒缓，适合压力释放与情绪平复。</p></div>
+    </div>
+    <div class="scene">
+      <div class="thumb t2"><div class="city"></div></div>
+      <div class="info"><h3>城市竞速</h3>
+        <div class="tags"><span class="tag">高强度</span></div>
+        <p>夜间都市赛道，灯光霓虹，节奏紧凑，适合精力充沛时挑战自我。</p></div>
+    </div>
+    <div class="scene">
+      <div class="thumb t3"><div class="sun" style="background:radial-gradient(#fff,#ffe9a8);"></div></div>
+      <div class="info"><h3>草原骑行</h3>
+        <div class="tags"><span class="tag">低强度</span></div>
+        <p>辽阔草原与蓝天白云，视野开阔，适合初学者与放松恢复。</p></div>
+    </div>
+    <div class="scene">
+      <div class="thumb t4"></div>
+      <div class="info"><h3>花海漫游</h3>
+        <div class="tags"><span class="tag">低强度</span></div>
+        <p>穿行于四季花海，搭配舒缓音乐，平复焦虑、稳定情绪。</p></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="opt">
+      <div>训练时长：<b>15 分钟</b></div>
+      <div>难度：<b>中等（阻力 4–7 档）</b></div>
+      <div>预估消耗：<b>约 180 kcal</b></div>
+      <div>目标心率区间：<b>114–136 次/分</b></div>
+    </div>
+    <div><button class="back">返回首页</button><button class="start">开始骑行</button></div>
+  </div>
+</div>
+</body>
+</html>

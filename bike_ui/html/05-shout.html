@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+body { width:1920px; height:1080px; overflow:hidden; color:#fff; position:relative;
+  background:radial-gradient(ellipse at 50% 30%,#3a1c4e 0%,#1c1030 55%,#0e081e 100%); }
+.topbar { height:88px; display:flex; align-items:center; justify-content:space-between; padding:0 48px;
+  background:rgba(0,0,0,.3); }
+.logo { font-size:24px; font-weight:700; letter-spacing:2px; color:#f0e6ff;}
+.info { font-size:16px; color:#b9a6d8; }
+.wrap { display:flex; height:calc(1080px - 88px); padding:30px 60px; gap:60px; align-items:center; }
+.left { flex:1.2; text-align:center; }
+.gauge { position:relative; width:520px; height:520px; margin:0 auto; }
+.db { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); }
+.db b { font-size:120px; font-family:Arial; color:#ffb84f; text-shadow:0 0 40px rgba(255,160,60,.6); }
+.db span { display:block; font-size:20px; color:#b9a6d8; margin-top:6px; }
+.peak { margin-top:26px; font-size:18px; color:#d9c8f2; }
+.peak b { color:#ff7d6b; font-family:Arial; }
+.right { flex:1; }
+.level { font-size:22px; margin-bottom:18px; letter-spacing:2px; }
+.level b { color:#ffd166; }
+.lbar { height:26px; background:rgba(255,255,255,.12); border-radius:16px; overflow:hidden; margin-bottom:36px; }
+.lbar i { display:block; height:100%; width:78%; border-radius:16px;
+  background:linear-gradient(90deg,#f7634f,#ffb84f); }
+.stat { display:flex; gap:22px; margin-bottom:36px; }
+.s { flex:1; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+  border-radius:16px; padding:22px; text-align:center; }
+.s b { font-size:40px; font-family:Arial; color:#54e0c7; }
+.s span { display:block; font-size:14px; color:#b9a6d8; margin-top:6px; }
+.enc { background:rgba(255,184,79,.1); border:1px solid rgba(255,184,79,.4); border-radius:16px;
+  padding:26px 30px; font-size:22px; line-height:1.8; color:#ffe2b0; margin-bottom:30px;}
+.wave { display:flex; align-items:flex-end; gap:8px; height:120px; padding:0 6px; }
+.wave i { flex:1; border-radius:6px 6px 0 0; background:linear-gradient(#ffb84f,#f7634f); opacity:.9; }
+.stop { margin-top:30px; width:220px; height:64px; border-radius:14px; border:none;
+  background:#e05243; color:#fff; font-size:20px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">呐喊宣泄 · 声控闯关</div>
+  <div class="info">张明 ｜ 第 2 关 / 共 5 关 ｜ 已进行 03:42</div>
+</div>
+<div class="wrap">
+  <div class="left">
+    <div class="gauge">
+      <svg width="520" height="520" viewBox="0 0 520 520">
+        <circle cx="260" cy="260" r="230" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="26"/>
+        <circle cx="260" cy="260" r="230" fill="none" stroke="url(#g)" stroke-width="26"
+          stroke-linecap="round" stroke-dasharray="1445" stroke-dashoffset="380"
+          transform="rotate(-90 260 260)"/>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f7634f"/><stop offset="1" stop-color="#ffb84f"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="db"><b>86.4</b><span>当前分贝 dB</span></div>
+    </div>
+    <div class="peak">本关目标 <b>85 dB</b> ｜ 历史峰值 <b>102.7 dB</b></div>
+  </div>
+  <div class="right">
+    <div class="level">关卡进度：<b>第 2 关「压力释放」已达成 78%</b></div>
+    <div class="lbar"><i></i></div>
+    <div class="stat">
+      <div class="s"><b>12</b><span>有效呐喊次数</span></div>
+      <div class="s"><b>92.1</b><span>平均分贝 dB</span></div>
+      <div class="s"><b>+18</b><span>骑行速度加成</span></div>
+    </div>
+    <div class="enc">"大声喊出来，把压力全部释放！你做得很好，继续保持！"</div>
+    <div class="wave">
+      <i style="height:30%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:62%"></i>
+      <i style="height:95%"></i><i style="height:70%"></i><i style="height:48%"></i><i style="height:88%"></i>
+      <i style="height:100%"></i><i style="height:66%"></i><i style="height:40%"></i><i style="height:75%"></i>
+      <i style="height:58%"></i><i style="height:92%"></i><i style="height:50%"></i><i style="height:35%"></i>
+      <i style="height:68%"></i><i style="height:85%"></i><i style="height:45%"></i><i style="height:72%"></i>
+    </div>
+    <button class="stop">结束宣泄</button>
+  </div>
+</div>
+</body>
+</html>

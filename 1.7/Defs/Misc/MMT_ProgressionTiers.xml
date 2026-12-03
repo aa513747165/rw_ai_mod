@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 统一难度位阶表（mmt-progression-difficulty-design.md §2.4）：全 mod 唯一权威，
+       委托选怪/副本威胁/Boss 预算/委托奖励/精英词缀掷点全部读这张表，C# 只留查表逻辑。
+       EDL = 等级锚 × 等级权重 + 财富锚 × 财富权重（默认 7:3，设置可调），
+       EDL 区间 [minEDL, 下一档 minEDL) 连续无空洞。 -->
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_F</defName>
+    <label>F 级</label>
+    <tierIndex>0</tierIndex>
+    <minEDL>0</minEDL>
+    <combatPowerRange>0~40</combatPowerRange>
+    <threatFactor>0.5</threatFactor>
+    <bossBudgetFactor>0</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>200</xpReward>
+    <silverReward>50</silverReward>
+    <crystalCount>0</crystalCount>
+    <tokenCount>0</tokenCount>
+    <affixChance>0</affixChance>
+    <affixCountRange>0~0</affixCountRange>
+    <eliteGuardChance>0</eliteGuardChance>
+    <unlockHints>开局保护段</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_E</defName>
+    <label>E 级</label>
+    <tierIndex>1</tierIndex>
+    <minEDL>2</minEDL>
+    <combatPowerRange>35~60</combatPowerRange>
+    <threatFactor>0.7</threatFactor>
+    <bossBudgetFactor>0.3</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>800</xpReward>
+    <silverReward>90</silverReward>
+    <crystalCount>0</crystalCount>
+    <tokenCount>0</tokenCount>
+    <affixChance>0</affixChance>
+    <affixCountRange>0~0</affixCountRange>
+    <eliteGuardChance>0</eliteGuardChance>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_D</defName>
+    <label>D 级</label>
+    <tierIndex>2</tierIndex>
+    <minEDL>5</minEDL>
+    <combatPowerRange>55~85</combatPowerRange>
+    <threatFactor>0.9</threatFactor>
+    <bossBudgetFactor>0.6</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>1800</xpReward>
+    <silverReward>162</silverReward>
+    <crystalCount>0</crystalCount>
+    <tokenCount>0</tokenCount>
+    <affixChance>0</affixChance>
+    <affixCountRange>0~0</affixCountRange>
+    <eliteGuardChance>0</eliteGuardChance>
+    <unlockHints>解锁：深层扫描（T2）</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_C</defName>
+    <label>C 级</label>
+    <tierIndex>3</tierIndex>
+    <minEDL>10</minEDL>
+    <combatPowerRange>80~115</combatPowerRange>
+    <threatFactor>1.1</threatFactor>
+    <bossBudgetFactor>0.9</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>3200</xpReward>
+    <silverReward>292</silverReward>
+    <crystalCount>0</crystalCount>
+    <tokenCount>0</tokenCount>
+    <affixChance>0</affixChance>
+    <affixCountRange>0~0</affixCountRange>
+    <eliteGuardChance>0</eliteGuardChance>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_B</defName>
+    <label>B 级</label>
+    <tierIndex>4</tierIndex>
+    <minEDL>16</minEDL>
+    <combatPowerRange>110~155</combatPowerRange>
+    <threatFactor>1.35</threatFactor>
+    <bossBudgetFactor>1.2</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>5000</xpReward>
+    <silverReward>525</silverReward>
+    <crystalCount>2</crystalCount>
+    <tokenCount>0</tokenCount>
+    <affixChance>0</affixChance>
+    <affixCountRange>0~0</affixCountRange>
+    <eliteGuardChance>0</eliteGuardChance>
+    <unlockHints>解锁：世界站点委托、全域扫描（T3）</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_A</defName>
+    <label>A 级</label>
+    <tierIndex>5</tierIndex>
+    <minEDL>24</minEDL>
+    <combatPowerRange>150~230</combatPowerRange>
+    <threatFactor>1.6</threatFactor>
+    <bossBudgetFactor>1.5</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>7200</xpReward>
+    <silverReward>945</silverReward>
+    <crystalCount>3</crystalCount>
+    <tokenCount>1</tokenCount>
+    <affixChance>0.3</affixChance>
+    <affixCountRange>1~1</affixCountRange>
+    <eliteGuardChance>0.1</eliteGuardChance>
+    <unlockHints>解锁：精英怪开始出现</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_S</defName>
+    <label>S 级</label>
+    <tierIndex>6</tierIndex>
+    <minEDL>34</minEDL>
+    <combatPowerRange>220~320</combatPowerRange>
+    <threatFactor>1.9</threatFactor>
+    <bossBudgetFactor>1.8</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>9800</xpReward>
+    <silverReward>1701</silverReward>
+    <crystalCount>4</crystalCount>
+    <tokenCount>1</tokenCount>
+    <affixChance>0.5</affixChance>
+    <affixCountRange>1~2</affixCountRange>
+    <eliteGuardChance>0.2</eliteGuardChance>
+    <unlockHints>解锁：Boss 讨伐委托、深渊扫描（T4）</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_SS</defName>
+    <label>SS 级</label>
+    <tierIndex>7</tierIndex>
+    <minEDL>46</minEDL>
+    <combatPowerRange>300~620</combatPowerRange>
+    <threatFactor>2.3</threatFactor>
+    <bossBudgetFactor>2.2</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>12800</xpReward>
+    <silverReward>3062</silverReward>
+    <crystalCount>5</crystalCount>
+    <tokenCount>1</tokenCount>
+    <affixChance>0.75</affixChance>
+    <affixCountRange>2~2</affixCountRange>
+    <eliteGuardChance>0.3</eliteGuardChance>
+    <unlockHints>解锁：绝境扫描（T5）</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+
+  <MyModeTest.MMT_ProgressionTierDef>
+    <defName>MMT_Tier_SSS</defName>
+    <label>SSS 级</label>
+    <tierIndex>8</tierIndex>
+    <minEDL>60</minEDL>
+    <combatPowerRange>600~100000</combatPowerRange>
+    <threatFactor>2.8</threatFactor>
+    <bossBudgetFactor>2.6</bossBudgetFactor>
+    <rewardFactor>1</rewardFactor>
+    <xpReward>16200</xpReward>
+    <silverReward>5511</silverReward>
+    <crystalCount>6</crystalCount>
+    <tokenCount>1</tokenCount>
+    <affixChance>1</affixChance>
+    <affixCountRange>2~3</affixCountRange>
+    <eliteGuardChance>0.4</eliteGuardChance>
+    <unlockHints>解锁：世界 Boss 事件</unlockHints>
+  </MyModeTest.MMT_ProgressionTierDef>
+</Defs>

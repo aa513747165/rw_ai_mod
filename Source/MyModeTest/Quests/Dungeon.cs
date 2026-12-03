@@ -252,24 +252,27 @@ namespace MyModeTest
         }
 
         /// <summary>
-        /// 生成副本据点（扫描仪/任务链共用）：威胁点 = 基础 × 据点类型系数 × 档位系数（§1.2）。
-        /// 档位经 SitePartParams.randomValue 带给 worker（vanilla 未使用该字段，存档安全）。
-        /// 派系为空时回退机械集群守卫（§2.3）；仍为空则纯奖励点。
+        /// 生成副本据点（扫描仪/任务链共用）：威胁点 = 基础财富点 × 据点类型系数 × (0.7×段位威胁系数+0.3)
+        /// （mmt-progression-difficulty-design.md §4.1，不再由档位决定）；
+        /// 档位与段位快照打包进 SitePartParams.randomValue（tier + 快照段位×100）带给 worker（存档安全，
+        /// 旧档 randomValue 1~3 自动按无快照处理）；派系为空时回退机械集群守卫（§2.3）；仍为空则纯奖励点。
         /// </summary>
         public static Site GenerateDungeonSite(Map homeMap, SitePartDef partDef, int tier,
-            float siteThreatFactor, float tierThreatFactor, string label)
+            float siteThreatFactor, string label)
         {
             if (homeMap == null || partDef == null)
                 return null;
             if (!TryFindTile(homeMap, out PlanetTile tile))
                 return null;
-            float threatPoints = BaseThreatPoints(homeMap) * siteThreatFactor * tierThreatFactor;
+            int snapshotTier = ProgressionProfile.TierOf(homeMap).tierIndex;
+            float threatPoints = BaseThreatPoints(homeMap) * siteThreatFactor
+                * ProgressionProfile.DungeonThreatFactor(snapshotTier);
             Faction faction = PickHostFaction(Mathf.Min(threatPoints * GuardBudgetFraction, GuardPointsCap));
             List<SitePartDefWithParams> parts = new List<SitePartDefWithParams>
             {
                 new SitePartDefWithParams(partDef, new SitePartParams
                 {
-                    randomValue = tier,
+                    randomValue = PackRandomValue(tier, snapshotTier),
                     threatPoints = threatPoints,
                 }),
             };
@@ -280,6 +283,14 @@ namespace MyModeTest
                     MechClusterPart.Worker.GenerateDefaultParams(threatPoints, tile, null)));
             }
             return FinalizeSite(parts, tile, faction, label);
+        }
+
+        /// <summary>档位 + 段位快照打包（§4.3）：randomValue = tier(1~5) + 快照段位×100。
+        /// 快照在站点创建时取殖民地 EDL 段位——中途增援/换人/后续练级都不会重算，
+        /// 防"1 级小号开门、满级大队进场"。</summary>
+        public static int PackRandomValue(int tier, int snapshotTierIndex)
+        {
+            return Mathf.Clamp(tier, 1, 5) + Mathf.Clamp(snapshotTierIndex, 0, 8) * 100;
         }
 
         /// <summary>
@@ -293,19 +304,19 @@ namespace MyModeTest
             ScanSiteEntry entry = CompDeepSpaceScanner.PickRandomSiteEntry(true);
             if (entry == null || entry.sitePart == null)
                 return null;
-            ScanTier tierCfg = CompDeepSpaceScanner.GetTierConfig(tier);
-            float threat = BaseThreatPoints(homeMap) * entry.threatFactor * tierCfg.threatFactor;
             if (entry.factionGuards)
             {
-                return GenerateDungeonSite(homeMap, entry.sitePart, tierCfg.tier,
-                    entry.threatFactor, tierCfg.threatFactor, entry.label);
+                return GenerateDungeonSite(homeMap, entry.sitePart, tier,
+                    entry.threatFactor, entry.label);
             }
-            return GenerateStockpileSite(homeMap, entry.sitePart, tierCfg.tier,
+            float threat = BaseThreatPoints(homeMap) * entry.threatFactor
+                * ProgressionProfile.DungeonThreatFactor(homeMap);
+            return GenerateStockpileSite(homeMap, entry.sitePart, tier,
                 threat, entry.mechGuardFallback, entry.label);
         }
 
         /// <summary>
-        /// 生成非派系据点（既有三类资源点）：档位同样经 randomValue 带给 worker（分档奖励用）；
+        /// 生成非派系据点（既有三类资源点）：档位与段位快照同样打包进 randomValue（分档奖励与缩放用）；
         /// 守卫走原版机械集群 SitePart（mechGuardFallback 且装了 Royalty 时），沿用旧版行为。
         /// </summary>
         public static Site GenerateStockpileSite(Map homeMap, SitePartDef partDef, int tier,
@@ -319,7 +330,7 @@ namespace MyModeTest
             {
                 new SitePartDefWithParams(partDef, new SitePartParams
                 {
-                    randomValue = tier,
+                    randomValue = PackRandomValue(tier, ProgressionProfile.TierOf(homeMap).tierIndex),
                     threatPoints = 0f,
                 }),
             };
@@ -338,7 +349,7 @@ namespace MyModeTest
     /// </summary>
     public static class DungeonRewardGen
     {
-        /// <summary>从地图读据点档位（parms.randomValue；旧存档/非法值按 I 档处理）。</summary>
+        /// <summary>从地图读据点档位（parms.randomValue % 100；旧存档/非法值按 I 档处理）。</summary>
         public static int TierOf(Map map, SitePartDef partDef)
         {
             Site site = map.Parent as Site;
@@ -348,12 +359,35 @@ namespace MyModeTest
                 {
                     if (p.def == partDef)
                     {
-                        int t = p.parms.randomValue;
-                        return t >= 1 && t <= 3 ? t : 1;
+                        int t = p.parms.randomValue % 100;
+                        return t >= 1 && t <= 5 ? t : 1;
                     }
                 }
             }
             return 1;
+        }
+
+        /// <summary>从地图读段位快照（parms.randomValue / 100，§4.3）；旧存档无快照（=0 且 randomValue<100）
+        /// 时回退取殖民地当前段位（近似旧行为）。</summary>
+        public static int SnapshotTierIndex(Map map, SitePartDef partDef)
+        {
+            Site site = map.Parent as Site;
+            if (site != null)
+            {
+                foreach (SitePart p in site.parts)
+                {
+                    if (p.def == partDef)
+                    {
+                        int raw = p.parms.randomValue;
+                        if (raw >= 100)
+                        {
+                            return Mathf.Clamp(raw / 100, 0, 8);
+                        }
+                        break;
+                    }
+                }
+            }
+            return ProgressionProfile.TierOf(Find.AnyPlayerHomeMap).tierIndex;
         }
 
         /// <summary>
@@ -579,17 +613,19 @@ namespace MyModeTest
                 BuildLights(map, center, half, layout, faction);
             }
 
-            // 8. 守卫落位 + lord（敌意全走原版机制）
+            // 8. 守卫落位 + lord（敌意全走原版机制）；类人守卫按快照段位掷精英词缀（§5.2）
+            int snapshotTier = DungeonRewardGen.SnapshotTierIndex(map, def);
             Lord lord = null;
             if (guards != null && guards.Count > 0)
             {
                 lord = LordMaker.MakeNewLord(faction,
                     new LordJob_SitePawns(faction, center, Rand.RangeInclusive(2500, 5000)), map);
-                SpawnGuards(map, guards, postCells, center, half, lord);
+                SpawnGuards(map, guards, postCells, center, half, lord, snapshotTier);
             }
 
-            // 9. Boss（Boss 池按财富预算从「XML 白名单 ∪ 原版/Mod 全库扫描」选取，可多只；抽不出静默退化为大型据点）
-            TrySpawnBoss(map, layout, faction, center, lord, threatPoints);
+            // 9. Boss（Boss 池按快照段位预算系数从「XML 白名单 ∪ 原版/Mod 全库扫描」选取，可多只；
+            // 生成后挂 Boss 缩放 Hediff 与精英词缀，见 §5.1/§5.2；抽不出静默退化为大型据点）
+            TrySpawnBoss(map, layout, faction, center, lord, threatPoints, snapshotTier);
 
             // 10. 炮塔供电：原版 GenStep_Power（与任务据点同机制，自动接发电机+电池+电缆）
             if (poweredTurret)
@@ -623,9 +659,10 @@ namespace MyModeTest
             return pawns;
         }
 
-        /// <summary>守卫落位：优先哨位旁，其次据点内部空位；全部加入 lord。</summary>
+        /// <summary>守卫落位：优先哨位旁，其次据点内部空位；全部加入 lord；
+        /// 类人个体按快照段位掷精英词缀（§5.2：A 段 10% 起步每段 +10%）。</summary>
         private static void SpawnGuards(Map map, List<Pawn> guards, List<IntVec3> postCells,
-            IntVec3 center, int half, Lord lord)
+            IntVec3 center, int half, Lord lord, int snapshotTier)
         {
             for (int i = 0; i < guards.Count; i++)
             {
@@ -638,19 +675,24 @@ namespace MyModeTest
                     cell = center;
                 GenSpawn.Spawn(guards[i], cell, map);
                 lord?.AddPawn(guards[i]);
+                EliteAffixUtil.ApplyEliteGuard(guards[i], snapshotTier);
             }
         }
 
-        /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction，
+        /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction × 快照段位
+        /// bossBudgetFactor（F 段 0 = 不出 Boss，开局保护）；生成后按快照段位挂 Boss 缩放 Hediff 与精英词缀。
         /// BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选；类人 Boss 挂宿主派系入守卫 lord
         /// （装备稀有度掷点由 LootRoll 生成钩子自动结算），机械/虫/异常实体挂各自原版派系（原生敌对），
         /// 动物等无派系强制永久狂暴。预算抽不出 Boss 时静默退化为大型守卫据点。</summary>
         private static void TrySpawnBoss(Map map, DungeonLayoutExtension layout, Faction faction,
-            IntVec3 center, Lord lord, float threatPoints)
+            IntVec3 center, Lord lord, float threatPoints, int snapshotTier)
         {
             if (!layout.HasBossNest)
                 return;
-            List<PawnKindDef> kinds = BossPool.PickBosses(threatPoints * layout.bossBudgetFraction,
+            float budgetFactor = ProgressionProfile.TierByIndex(snapshotTier).bossBudgetFactor;
+            if (budgetFactor <= 0f)
+                return;
+            List<PawnKindDef> kinds = BossPool.PickBosses(threatPoints * layout.bossBudgetFraction * budgetFactor,
                 layout.bossCountRange, layout.bossPawnKindDefNames);
             for (int i = 0; i < kinds.Count; i++)
             {
@@ -670,6 +712,8 @@ namespace MyModeTest
                     lord.AddPawn(boss);
                 else if (bossFaction == null)
                     boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                // Boss 分级缩放 Hediff + 精英词缀（§5.1/§5.2，按快照段位结算）
+                EliteAffixUtil.ApplyBossRank(boss, snapshotTier);
             }
         }
 

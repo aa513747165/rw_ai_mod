@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 魔法阵与仪式构件（2026-12-03 法阵仪式需求，需 Mana Odyssey 才有实际用途）：
+       凭证的「魔核突破」「调谐亲和槽」改在法阵上举行仪式（ManaRitualCircle.cs）。
+       法阵 3×3 可通行，小人站中心格；周边构件走 PlaceWorker_RitualSocket 固定槽位：
+       仪式烛台=四角斜外 (±2,±2)（红带/目标阶 3 起）、魔晶立柱=四边中点 (±2,0)/(0,±2)（黄带/9 起）、
+       圣辉水晶塔=南北双极 (0,±3)（白带/15 起），黑带（0-2）免构件。槽位偏移改 XML 即可重排。 -->
+
+  <!-- 魔法阵本体：不可旋转（槽位偏移不做旋转变换）；发光特效全走 comp 自绘，底座贴图为暗色符文阵 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_ManaCircle</defName>
+    <label>魔法阵</label>
+    <description>铭刻着古老魔力回路的仪式法阵。随身携带亲和调谐凭证的法师殖民者，可在此举行「魔核突破」与「调谐亲和槽」仪式：走上法阵中心，法阵旋转发光，仪式完成后才消耗凭证生效。高阶位魔核的仪式还要求法阵周围的指定槽位上安放对应的仪式构件（目标阶位 3 起需仪式烛台×4，9 起需魔晶立柱×4，15 起需圣辉水晶塔×2）。需安装 Mana Odyssey。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Magic/MMT_ManaCircle/MMT_ManaCircle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <passability>Passable</passability>
+    <pathCost>10</pathCost>
+    <fillPercent>0.05</fillPercent>
+    <designationCategory>MMT_Magic</designationCategory>
+    <rotatable>false</rotatable>
+    <tickerType>Normal</tickerType>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <statBases>
+      <WorkToBuild>3000</WorkToBuild>
+      <MaxHitPoints>200</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <Beauty>6</Beauty>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+      <Silver>120</Silver>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <comps>
+      <li Class="MyModeTest.CompProperties_ManaRitualCircle">
+        <!-- 呼吸光晕/双环尺寸（格）与发光色（紫蓝） -->
+        <glowSize>4.2</glowSize>
+        <ringOuterSize>4.4</ringOuterSize>
+        <ringInnerSize>3.2</ringInnerSize>
+        <idleSpinDegPerSec>6</idleSpinDegPerSec>
+        <ritualSpinDegPerSec>60</ritualSpinDegPerSec>
+        <breathPeriodSeconds>4</breathPeriodSeconds>
+        <idleGlowAlpha>0.22</idleGlowAlpha>
+        <ritualGlowAlpha>0.85</ritualGlowAlpha>
+        <glowColor>(140,115,255,0)</glowColor>
+        <!-- 仪式时长：突破约 6 秒、调谐约 4 秒 -->
+        <breakthroughTicks>360</breakthroughTicks>
+        <tuneTicks>240</tuneTicks>
+        <particleFleckDefName>MMT_Fleck_BuffSpark</particleFleckDefName>
+        <soundDefName>MMT_Powerup</soundDefName>
+        <!-- 固定槽位构件组（阶带递增；黑带 0-2 免构件） -->
+        <socketGroups>
+          <li>
+            <structureDefName>MMT_RitualCandle</structureDefName>
+            <minStage>3</minStage>
+            <offsets>
+              <li>(2,0,2)</li>
+              <li>(-2,0,2)</li>
+              <li>(2,0,-2)</li>
+              <li>(-2,0,-2)</li>
+            </offsets>
+          </li>
+          <li>
+            <structureDefName>MMT_RitualCrystalPillar</structureDefName>
+            <minStage>9</minStage>
+            <offsets>
+              <li>(2,0,0)</li>
+              <li>(-2,0,0)</li>
+              <li>(0,0,2)</li>
+              <li>(0,0,-2)</li>
+            </offsets>
+          </li>
+          <li>
+            <structureDefName>MMT_RitualHolySpire</structureDefName>
+            <minStage>15</minStage>
+            <offsets>
+              <li>(0,0,3)</li>
+              <li>(0,0,-3)</li>
+            </offsets>
+          </li>
+        </socketGroups>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>MMT_Research_ManaRitual</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>4</constructionSkillPrerequisite>
+    <!-- 1.7 BuildingBase 不再自带 BuildingProperties，必须显式声明 -->
+    <building/>
+  </ThingDef>
+
+  <!-- 仪式烛台（红带档）：只能放在魔法阵四角斜外槽位 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_RitualCandle</defName>
+    <label>仪式烛台</label>
+    <description>以银台托举的仪式烛，烛火燃着极淡的魔力。只能安放在魔法阵的四角槽位；魔核突破至红带（目标阶位 3 起）时要求四座全部就位。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Magic/MMT_RitualCandle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <passability>Impassable</passability>
+    <fillPercent>0.25</fillPercent>
+    <designationCategory>MMT_Magic</designationCategory>
+    <rotatable>false</rotatable>
+    <tickerType>Never</tickerType>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <statBases>
+      <WorkToBuild>600</WorkToBuild>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Flammability>0.5</Flammability>
+      <Beauty>4</Beauty>
+    </statBases>
+    <costList>
+      <WoodLog>15</WoodLog>
+      <Silver>10</Silver>
+    </costList>
+    <placeWorkers>
+      <li>MyModeTest.PlaceWorker_RitualSocket</li>
+    </placeWorkers>
+    <researchPrerequisites>
+      <li>MMT_Research_ManaRitual</li>
+    </researchPrerequisites>
+    <building/>
+  </ThingDef>
+
+  <!-- 魔晶立柱（黄带档）：只能放在魔法阵四边中点槽位 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_RitualCrystalPillar</defName>
+    <label>魔晶立柱</label>
+    <description>内嵌魔力结晶的石柱，柱身回路会与法阵共鸣。只能安放在魔法阵的四边中点槽位；魔核突破至黄带（目标阶位 9 起）时要求四座全部就位。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Magic/MMT_RitualCrystalPillar</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <passability>Impassable</passability>
+    <fillPercent>0.4</fillPercent>
+    <designationCategory>MMT_Magic</designationCategory>
+    <rotatable>false</rotatable>
+    <tickerType>Never</tickerType>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <statBases>
+      <WorkToBuild>1200</WorkToBuild>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <Beauty>8</Beauty>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+      <Silver>40</Silver>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <placeWorkers>
+      <li>MyModeTest.PlaceWorker_RitualSocket</li>
+    </placeWorkers>
+    <researchPrerequisites>
+      <li>MMT_Research_ManaRitual</li>
+    </researchPrerequisites>
+    <building/>
+  </ThingDef>
+
+  <!-- 圣辉水晶塔（白带档）：只能放在魔法阵南北双极槽位 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_RitualHolySpire</defName>
+    <label>圣辉水晶塔</label>
+    <description>高耸的圣辉水晶塔，塔顶悬浮的水晶随魔力潮汐明灭。只能安放在魔法阵的南北双极槽位；魔核突破至白带（目标阶位 15 起）时要求两座全部就位（与魔晶立柱并用）。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Magic/MMT_RitualHolySpire</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <passability>Impassable</passability>
+    <fillPercent>0.45</fillPercent>
+    <designationCategory>MMT_Magic</designationCategory>
+    <rotatable>false</rotatable>
+    <tickerType>Never</tickerType>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <statBases>
+      <WorkToBuild>2400</WorkToBuild>
+      <MaxHitPoints>220</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <Beauty>14</Beauty>
+    </statBases>
+    <costList>
+      <Silver>80</Silver>
+      <Gold>20</Gold>
+      <ComponentSpacer>2</ComponentSpacer>
+    </costList>
+    <placeWorkers>
+      <li>MyModeTest.PlaceWorker_RitualSocket</li>
+    </placeWorkers>
+    <researchPrerequisites>
+      <li>MMT_Research_ManaRitual</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <building/>
+  </ThingDef>
+</Defs>

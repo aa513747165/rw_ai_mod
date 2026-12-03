@@ -17,40 +17,25 @@ namespace MyModeTest
     // 奖励：参与者均分历练 XP + 白银空投；B 级以上附能量结晶，A 级以上附职业凭证（凭证的正式游戏内来源）；
     // 完成检测走 QuestPart 节流 tick + 目标列表，发奖布尔防重复；总开关 MMTSettings.TalentQuestsEnabled。
 
-    /// <summary>委托段位（0=F … 8=SSS）与数值表。</summary>
+    /// <summary>委托段位（0=F … 8=SSS）与数值表：数值唯一权威为位阶表 MMT_ProgressionTierDef
+    /// （mmt-progression-difficulty-design.md §2.4），本类只留查表与随机逻辑。</summary>
     public static class GuildQuestRank
     {
         public const int Count = 9;
         public static readonly string[] Names = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS" };
 
-        /// <summary>段位对应的目标 combatPower 区间（选怪用）。</summary>
-        public static readonly (float min, float max)[] PowerBand =
+        /// <summary>段位对应的目标 combatPower 区间（选怪用，读位阶表）。</summary>
+        public static (float min, float max) PowerBand(int rank)
         {
-            (0f, 40f), (35f, 60f), (55f, 85f), (80f, 115f), (110f, 155f),
-            (150f, 230f), (220f, 320f), (300f, 620f), (600f, 100000f),
-        };
+            FloatRange range = ProgressionProfile.TierByIndex(rank).combatPowerRange;
+            return (range.min, range.max);
+        }
 
-        /// <summary>按殖民地历练水平 + 财富定委托段位。</summary>
+        /// <summary>按殖民地 EDL（等级锚:财富锚 默认 7:3，10 天移动平均）查位阶表定委托段位上限。
+        /// 财富不再单独 +2（已含在 EDL 的财富权重里）。加权随机偏向中段。</summary>
         public static int ForColony(Map homeMap)
         {
-            float maxLevel = 1f;
-            float sum = 0f;
-            int n = 0;
-            foreach (Pawn pawn in PawnsFinder.AllMaps_FreeColonists)
-            {
-                CompPawnProgress comp = CompPawnProgress.Get(pawn);
-                float lv = comp?.level ?? 1f;
-                maxLevel = Mathf.Max(maxLevel, lv);
-                sum += lv;
-                n++;
-            }
-            float effective = Mathf.Max(n > 0 ? sum / n : 1f, maxLevel * 0.75f);
-            int maxRank = effective >= 45f ? 8 : effective >= 38f ? 7 : effective >= 30f ? 6
-                : effective >= 24f ? 5 : effective >= 18f ? 4 : effective >= 12f ? 3
-                : effective >= 7f ? 2 : effective >= 4f ? 1 : 0;
-            // 财富加权：每 25 万财富 +1 上限（至多 +2）
-            float wealth = homeMap?.wealthWatcher?.WealthTotal ?? 0f;
-            maxRank = Mathf.Min(Count - 1, maxRank + Mathf.Clamp(Mathf.FloorToInt(wealth / 250000f), 0, 2));
+            int maxRank = ProgressionProfile.TierOf(homeMap).tierIndex;
             // 加权随机：偏向中段位
             List<int> pool = new List<int>();
             for (int r = 0; r <= maxRank; r++)
@@ -69,32 +54,39 @@ namespace MyModeTest
             return rank >= 4;
         }
 
+        /// <summary>S 级以上为 Boss 讨伐委托（单 Boss，走 BossPool 池化选取）。</summary>
+        public static bool IsBossHunt(int rank)
+        {
+            return rank >= 6;
+        }
+
         /// <summary>目标数量：F-E 1 只，D-C 2 只，B 4 只，A 6 只，S 以上单 Boss。</summary>
         public static int TargetCount(int rank)
         {
             return rank <= 1 ? 1 : rank <= 3 ? 2 : rank == 4 ? 4 : rank == 5 ? 6 : 1;
         }
 
+        /// <summary>委托 XP 总量（位阶表 xpReward：F=200 … SSS=16200，难度越高奖励越大，参与者均分）。</summary>
         public static float XpReward(int rank)
         {
-            return 60f * (1 << rank);
+            return ProgressionProfile.TierByIndex(rank).xpReward;
         }
 
         public static int SilverReward(int rank)
         {
-            return Mathf.RoundToInt(50f * (float)Math.Pow(1.8, rank));
+            return ProgressionProfile.TierByIndex(rank).silverReward;
         }
 
         /// <summary>B 级以上附能量结晶。</summary>
         public static int CrystalCount(int rank)
         {
-            return rank >= 4 ? 2 + (rank - 4) : 0;
+            return ProgressionProfile.TierByIndex(rank).crystalCount;
         }
 
         /// <summary>A 级以上附职业凭证。</summary>
         public static int TokenCount(int rank)
         {
-            return rank >= 5 ? 1 : 0;
+            return ProgressionProfile.TierByIndex(rank).tokenCount;
         }
     }
 
@@ -105,6 +97,8 @@ namespace MyModeTest
         public List<PawnKindDef> kinds = new List<PawnKindDef>();
         public List<Pawn> targets = new List<Pawn>();
         public bool spawned;
+        /// <summary>委托段位（Boss 讨伐委托的缩放/词缀结算用）。</summary>
+        public int rank;
 
         public void ExposeData()
         {
@@ -112,6 +106,7 @@ namespace MyModeTest
             Scribe_Collections.Look(ref kinds, "kinds", LookMode.Def);
             Scribe_Collections.Look(ref targets, "targets", LookMode.Reference);
             Scribe_Values.Look(ref spawned, "spawned");
+            Scribe_Values.Look(ref rank, "rank");
             if (kinds == null)
             {
                 kinds = new List<PawnKindDef>();
@@ -160,7 +155,7 @@ namespace MyModeTest
             {
                 BuildPool();
             }
-            (float min, float max) = GuildQuestRank.PowerBand[Mathf.Clamp(rank, 0, GuildQuestRank.Count - 1)];
+            (float min, float max) = GuildQuestRank.PowerBand(rank);
             List<PawnKindDef> inBand = pool.Where(k => k.combatPower >= min && k.combatPower < max).ToList();
             if (inBand.Count > 0)
             {
@@ -168,6 +163,34 @@ namespace MyModeTest
             }
             float mid = (min + max) / 2f;
             return pool.OrderBy(k => Mathf.Abs(k.combatPower - mid)).FirstOrDefault();
+        }
+
+        /// <summary>S 级以上 Boss 讨伐委托选怪（§3.2）：BossPool 按段位预算抽 1 只
+        /// （预算 = 段位战力上限 × bossBudgetFactor；类人 Boss 无宿主派系可挂时回退生物池）。</summary>
+        public static List<PawnKindDef> PickBossHuntTargets(int rank)
+        {
+            List<PawnKindDef> result = new List<PawnKindDef>();
+            MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(rank);
+            float budget = tier.combatPowerRange.max * Mathf.Max(tier.bossBudgetFactor, 0.5f);
+            List<PawnKindDef> picks = BossPool.PickBosses(budget, new IntRange(1, 1), null);
+            foreach (PawnKindDef kind in picks)
+            {
+                // 类人 Boss 无宿主派系可挂（委托无 lord）：回退生物池同段位目标
+                if (kind.RaceProps != null && kind.RaceProps.Humanlike)
+                {
+                    continue;
+                }
+                result.Add(kind);
+            }
+            if (result.Count == 0)
+            {
+                PawnKindDef fallback = PickCreature(rank);
+                if (fallback != null)
+                {
+                    result.Add(fallback);
+                }
+            }
+            return result;
         }
 
         /// <summary>
@@ -239,20 +262,14 @@ namespace MyModeTest
             return false;
         }
 
-        /// <summary>刷出并敌对化（动物上永久猎杀状态；虫/机械挂对应派系）。</summary>
+        /// <summary>刷出并敌对化：派系经 BossPool.ResolveBossFaction 路由（魔物派系/机械/虫/异常实体），
+        /// 动物等无派系上永久猎杀状态；类人无派系回退永久猎杀兜底（不可用则跳过由调用方处理）。</summary>
         public static Pawn SpawnHostile(PawnKindDef kind, IntVec3 cell, Map map)
         {
-            Pawn pawn = PawnGenerator.GeneratePawn(kind, null);
-            if (kind.RaceProps.Insect)
-            {
-                Faction insects = Find.FactionManager.FirstFactionOfDef(FactionDefOf.Insect);
-                if (insects != null)
-                {
-                    pawn.SetFaction(insects);
-                }
-            }
+            Faction faction = BossPool.ResolveBossFaction(kind, null);
+            Pawn pawn = PawnGenerator.GeneratePawn(kind, faction);
             GenSpawn.Spawn(pawn, cell, map);
-            if (kind.RaceProps.Animal && pawn.mindState?.mentalStateHandler != null)
+            if (faction == null && pawn.mindState?.mentalStateHandler != null)
             {
                 pawn.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
             }
@@ -276,6 +293,8 @@ namespace MyModeTest
         public int crystalCount;
         public int tokenCount;
         public bool done;
+        /// <summary>晋升委托标记（§3.3：EDL 首跨新段位时刷出，奖励翻倍 + 纪念物品）。</summary>
+        public bool promotion;
         /// <summary>据点联动模式：委托挂载在扫描仪已发现的既有据点上，清剿该据点即完成（奖励与据点战利品叠加）。</summary>
         public bool linkedSite;
         /// <summary>据点为本次委托直建（与扫描仪同池同公式的新副本）；false=挂载玩家此前扫描发现的既有据点。</summary>
@@ -312,13 +331,17 @@ namespace MyModeTest
                     : generatedDungeon
                         ? "公会侦测到一处新据点「" + (site?.Label ?? "未知据点") + "」，悬赏清剿。清剿该据点即完成委托——据点内的战利品归你们所有，公会另付委托报酬。"
                         : "公会核实了你们扫描发现的据点「" + (site?.Label ?? "未知据点") + "」，将其列为讨伐目标。清剿该据点即完成委托——据点内的战利品归你们所有，公会另付委托报酬。";
-            string text = "冒险者公会发布了 " + rankName + " 级狩猎委托。\n\n"
-                + objective
+            string text = promotion
+                ? "你们的公会段位已晋升至 " + rankName + " 级！公会发布了一份晋升委托来检验实力（奖励翻倍并附纪念物品）。\n\n"
+                : "冒险者公会发布了 " + rankName + " 级狩猎委托。\n\n";
+            text += objective
                 + "\n\n奖励：历练 XP " + xpReward.ToString("F0") + "（参与者均分）、白银 " + silverReward
                 + (crystalCount > 0 ? "、能量结晶×" + crystalCount : "")
                 + (tokenCount > 0 ? "、职业凭证×" + tokenCount : "")
-                + "\n期限：" + (isWorld ? 14 : 7) + " 天。";
-            Find.LetterStack.ReceiveLetter("公会狩猎委托（" + rankName + " 级）", text, LetterDefOf.NeutralEvent,
+                + "\n期限：" + (isWorld ? 14 : 7) + " 天。"
+                + "\n\n即使未能完成晋升委托，公会的常规委托也不会中断。";
+            Find.LetterStack.ReceiveLetter(promotion ? "公会晋升委托（" + rankName + " 级）" : "公会狩猎委托（" + rankName + " 级）", text,
+                promotion ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent,
                 isWorld ? (GlobalTargetInfo)site : new GlobalTargetInfo(homeMap.Center, homeMap));
         }
 
@@ -328,18 +351,39 @@ namespace MyModeTest
             {
                 return;
             }
+            List<PawnKindDef> kinds = PickTargets();
+            bool bossHunt = GuildQuestRank.IsBossHunt(rank);
+            foreach (PawnKindDef kind in kinds)
+            {
+                IntVec3 cell = CellFinder.RandomEdgeCell(homeMap);
+                Pawn pawn = GuildQuestUtil.SpawnHostile(kind, cell, homeMap);
+                localTargets.Add(pawn);
+                // Boss 讨伐委托：缩放 + 词缀按委托段位结算（§5.1/§5.2）
+                if (bossHunt)
+                {
+                    EliteAffixUtil.ApplyBossRank(pawn, rank);
+                }
+            }
+        }
+
+        /// <summary>委托目标清单：S 级以上走 Boss 池，其余走段位生物池。</summary>
+        private List<PawnKindDef> PickTargets()
+        {
+            if (GuildQuestRank.IsBossHunt(rank))
+            {
+                return GuildQuestUtil.PickBossHuntTargets(rank);
+            }
+            List<PawnKindDef> kinds = new List<PawnKindDef>();
             int count = GuildQuestRank.TargetCount(rank);
             for (int i = 0; i < count; i++)
             {
                 PawnKindDef kind = GuildQuestUtil.PickCreature(rank);
-                if (kind == null)
+                if (kind != null)
                 {
-                    continue;
+                    kinds.Add(kind);
                 }
-                IntVec3 cell = CellFinder.RandomEdgeCell(homeMap);
-                Pawn pawn = GuildQuestUtil.SpawnHostile(kind, cell, homeMap);
-                localTargets.Add(pawn);
             }
+            return kinds;
         }
 
         private void CreateSite()
@@ -354,16 +398,7 @@ namespace MyModeTest
                 SpawnLocal();
                 return;
             }
-            List<PawnKindDef> kinds = new List<PawnKindDef>();
-            int count = GuildQuestRank.TargetCount(rank);
-            for (int i = 0; i < count; i++)
-            {
-                PawnKindDef kind = GuildQuestUtil.PickCreature(rank);
-                if (kind != null)
-                {
-                    kinds.Add(kind);
-                }
-            }
+            List<PawnKindDef> kinds = PickTargets();
             SitePartDef partDef = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_GuildHunt");
             if (partDef == null || kinds.Count == 0)
             {
@@ -385,7 +420,7 @@ namespace MyModeTest
             site.customLabel = "狩猎场（" + GuildQuestRank.Names[rank] + " 级委托）";
             Find.WorldObjects.Add(site);
             site.GetComponent<TimeoutComp>()?.StartTimeout(15 * 60000);
-            GameComponent_GuildQuests.Current?.RegisterSite(site, kinds);
+            GameComponent_GuildQuests.Current?.RegisterSite(site, kinds, rank);
         }
 
         /// <summary>完成检测（由 GameComponent 节流驱动；1.7 QuestPart 无 tick 虚方法）。</summary>
@@ -514,12 +549,32 @@ namespace MyModeTest
                         drops.Add(ThingMaker.MakeThing(tokenDef));
                     }
                 }
+                // 晋升委托纪念物品（§3.3）：历练书 ×2 + 能量结晶 ×2
+                if (promotion)
+                {
+                    ThingDef bookDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_XpBook");
+                    if (bookDef != null)
+                    {
+                        Thing book = ThingMaker.MakeThing(bookDef);
+                        book.stackCount = 2;
+                        drops.Add(book);
+                    }
+                    ThingDef crystalDef2 = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_EnergyCrystal");
+                    if (crystalDef2 != null)
+                    {
+                        Thing crystal2 = ThingMaker.MakeThing(crystalDef2);
+                        crystal2.stackCount = 2;
+                        drops.Add(crystal2);
+                    }
+                }
                 if (drops.Count > 0)
                 {
                     DropPodUtility.DropThingsNear(dropCellHint, awardMap, drops, 5, false, false, false);
                 }
             }
-            EndQuest(QuestEndOutcome.Success, "狩猎委托完成！奖励已空投，参与狩猎的殖民者分享了 " + xpReward.ToString("F0") + " 历练 XP。");
+            EndQuest(QuestEndOutcome.Success, promotion
+                ? "晋升委托完成！公会正式承认你们的段位。纪念物品与奖励已空投，参与狩猎的殖民者分享了 " + xpReward.ToString("F0") + " 历练 XP。"
+                : "狩猎委托完成！奖励已空投，参与狩猎的殖民者分享了 " + xpReward.ToString("F0") + " 历练 XP。");
         }
 
         private void EndQuest(QuestEndOutcome result, string letterText)
@@ -546,6 +601,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref crystalCount, "crystalCount");
             Scribe_Values.Look(ref tokenCount, "tokenCount");
             Scribe_Values.Look(ref done, "done");
+            Scribe_Values.Look(ref promotion, "promotion");
             Scribe_Values.Look(ref linkedSite, "linkedSite");
             Scribe_Values.Look(ref generatedDungeon, "generatedDungeon");
             Scribe_Values.Look(ref sawHostiles, "sawHostiles");
@@ -566,15 +622,17 @@ namespace MyModeTest
         }
 
         private int lastQuestTick = -1;
+        /// <summary>已发晋升委托的最高段位（§3.3；-1 = 未初始化，首次 tick 静默记录当前段位避免读档误发）。</summary>
+        private int promotionTier = -1;
         private List<GuildHuntSiteRecord> sites = new List<GuildHuntSiteRecord>();
 
         public GameComponent_GuildQuests(Game game)
         {
         }
 
-        public void RegisterSite(Site site, List<PawnKindDef> kinds)
+        public void RegisterSite(Site site, List<PawnKindDef> kinds, int rank = 0)
         {
-            sites.Add(new GuildHuntSiteRecord { site = site, kinds = kinds });
+            sites.Add(new GuildHuntSiteRecord { site = site, kinds = kinds, rank = rank });
         }
 
         public GuildHuntSiteRecord RecordFor(Site site)
@@ -629,6 +687,21 @@ namespace MyModeTest
                     }
                 }
             }
+            // 晋升委托（§3.3）：EDL 首跨新段位时刷出一次，未通过不卡进度（常规委托照刷）
+            Map homeMap = Find.AnyPlayerHomeMap;
+            if (homeMap != null)
+            {
+                int colonyTier = ProgressionProfile.TierOf(homeMap).tierIndex;
+                if (promotionTier < 0)
+                {
+                    promotionTier = colonyTier;
+                }
+                else if (colonyTier > promotionTier)
+                {
+                    OfferPromotionQuest(homeMap, colonyTier);
+                    promotionTier = colonyTier;
+                }
+            }
             if (now - lastQuestTick >= interval)
             {
                 TryOfferQuest();
@@ -649,6 +722,13 @@ namespace MyModeTest
                 return;
             }
             int rank = GuildQuestRank.ForColony(home);
+            // SSS 段位：世界 Boss 事件进入委托池（低权重，§5.3）；触发成功则占用本期委托位
+            if (rank >= 8 && Rand.Chance(0.15f)
+                && GameComponent_WorldBoss.Current != null
+                && GameComponent_WorldBoss.Current.TryTriggerEvent())
+            {
+                return;
+            }
             bool isWorld = GuildQuestRank.IsWorld(rank);
             // 委托×据点联动：世界委托优先挂到扫描仪已发现未清剿的据点上，清剿即双份收益
             Site linked = isWorld ? GuildQuestUtil.TryFindLinkedSite(home) : null;
@@ -699,10 +779,41 @@ namespace MyModeTest
             part.BeginHunt();
         }
 
+        /// <summary>晋升委托（§3.3）：难度 = 新段位上限，奖励翻倍 + 纪念物品，不打断常规委托节奏。</summary>
+        private void OfferPromotionQuest(Map home, int tier)
+        {
+            int rank = Mathf.Clamp(tier, 0, GuildQuestRank.Count - 1);
+            bool isWorld = GuildQuestRank.IsWorld(rank);
+            Quest quest = Quest.MakeRaw();
+            string rankName = GuildQuestRank.Names[rank];
+            quest.name = "公会晋升委托（" + rankName + " 级）";
+            QuestPart_MMTHunt part = new QuestPart_MMTHunt
+            {
+                rank = rank,
+                isWorld = isWorld,
+                homeMap = home,
+                promotion = true,
+                xpReward = GuildQuestRank.XpReward(rank) * 2f,
+                silverReward = GuildQuestRank.SilverReward(rank) * 2,
+                crystalCount = GuildQuestRank.CrystalCount(rank),
+                tokenCount = GuildQuestRank.TokenCount(rank),
+            };
+            quest.description = "冒险者公会的晋升委托：检验 " + rankName + " 级段位的实力。完成即正式晋段，纪念物品随奖励空投。";
+            quest.AddPart(part);
+            Find.QuestManager.Add(quest);
+            // 完成期限（本地 7 天 / 世界 14 天）
+            QuestPart_Delay delay = new QuestPart_Delay();
+            delay.delayTicks = (isWorld ? 14 : 7) * 60000;
+            delay.outSignalsCompleted.Add(quest.InitiateSignal + ".Timeout");
+            quest.AddPart(delay);
+            part.BeginHunt();
+        }
+
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Values.Look(ref lastQuestTick, "lastQuestTick", -1);
+            Scribe_Values.Look(ref promotionTier, "promotionTier", -1);
             Scribe_Collections.Look(ref sites, "guildHuntSites", LookMode.Deep);
             if (sites == null)
             {
@@ -724,6 +835,7 @@ namespace MyModeTest
                 return;
             }
             record.spawned = true;
+            bool bossHunt = GuildQuestRank.IsBossHunt(record.rank);
             foreach (PawnKindDef kind in record.kinds)
             {
                 IntVec3 cell = CellFinderLoose.RandomCellWith(
@@ -734,6 +846,11 @@ namespace MyModeTest
                 }
                 Pawn pawn = GuildQuestUtil.SpawnHostile(kind, cell, map);
                 record.targets.Add(pawn);
+                // Boss 讨伐委托：缩放 + 词缀按委托段位结算（§5.1/§5.2）
+                if (bossHunt)
+                {
+                    EliteAffixUtil.ApplyBossRank(pawn, record.rank);
+                }
             }
         }
     }

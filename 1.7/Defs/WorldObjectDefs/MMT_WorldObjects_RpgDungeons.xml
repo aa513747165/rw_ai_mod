@@ -42,10 +42,10 @@
           <!-- 远古碎晶：II +4~6 / III +6~10 -->
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>2</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
-          <!-- 历练书：I ×1 / II 1~2 / III ×2 -->
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>1</minTier></li>
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>0~1</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>3</minTier></li>
+          <!-- 历练书：I 1~2 / II 2~3 / III 3~4（难度越高数量越多） -->
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~2</countRange><minTier>1</minTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>2~2</countRange><minTier>3</minTier></li>
         </tieredRewards>
         <gearRewards>
           <!-- 装备箱：I ×1 / II 1~2 / III ×2 -->
@@ -89,9 +89,9 @@
           <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>5~8</countRange><minTier>3</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>2</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>1</minTier></li>
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>0~1</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~2</countRange><minTier>1</minTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>2~2</countRange><minTier>3</minTier></li>
           <!-- 职业凭证碎片：II ×1~2 / III ×2~3（3 碎片合成 1 凭证，见 MMT_CraftClassToken） -->
           <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>1~2</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
           <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>2~3</countRange><minTier>3</minTier></li>
@@ -144,7 +144,7 @@
         <tieredRewards>
           <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>5~8</countRange><minTier>3</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
-          <li><thingDefName>MMT_XpBook</thingDefName><countRange>2~2</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>3~4</countRange><minTier>3</minTier></li>
           <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>2~3</countRange><minTier>3</minTier></li>
         </tieredRewards>
         <gearRewards>
@@ -152,5 +152,21 @@
         </gearRewards>
       </li>
     </modExtensions>
+  </SitePartDef>
+  <!-- 世界 Boss 巢穴（mmt-progression-difficulty-design.md §5.3）：SSS 段位解锁，
+       委托池低权重 + 每年 1 次兜底事件触发；Boss = 魔物派系熔火元素领主，
+       挂世界 Boss 行缩放（severity 9）+ 固定 3 条词缀 + 阶段化 hediff（P1/P2/P3）。
+       不进扫描随机池，由 GameComponent_WorldBoss 建点。 -->
+  <SitePartDef>
+    <defName>MMT_SitePart_WorldBoss</defName>
+    <label>世界 Boss 巢穴</label>
+    <description>元素之力汇聚的巢穴。熔火元素领主盘踞于此，它的怒火足以焚尽整片荒野。只有最强的队伍才有生还的希望。</description>
+    <workerClass>MyModeTest.SitePartWorker_MMT_WorldBoss</workerClass>
+    <siteTexture>World/WorldObjects/Sites/MMT_SiteBossLair</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Sites/MMT_SiteBossLair</expandingIconTexture>
+    <wantsThreatPoints>false</wantsThreatPoints>
+    <tags>
+      <li>MMT_ExplorationSite</li>
+    </tags>
   </SitePartDef>
 </Defs>

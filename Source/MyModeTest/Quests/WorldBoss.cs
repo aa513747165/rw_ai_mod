@@ -1,0 +1,434 @@
+using System.Collections.Generic;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace MyModeTest
+{
+    // 世界 Boss 事件（mmt-progression-difficulty-design.md §5.3）：殖民地段位 SSS 解锁；
+    // 触发 = 委托池低权重 + 每年至多 1 次事件兜底；15~60 格建 Site（28 天过期 = 7 天接受期 + 21 天完成期）；
+    // Boss = MMT 魔物派系熔火元素领主，挂 §5.1 世界 Boss 行缩放（severity 9）+ 固定 3 条词缀
+    // + Hediff_MMTWorldBoss 阶段化（P1 常规 / P2<60% 大招+召唤波 / P3<30% 狂暴词缀）+ 渲染放大 ×1.5。
+
+    /// <summary>世界 Boss 阶段 hediff：CurrentPhase（1-3）由 HediffComp_BossPhase 维护，血条 HUD 读它显示阶段标记。</summary>
+    public class Hediff_MMTWorldBoss : HediffWithComps
+    {
+        /// <summary>当前阶段（存档字段）。</summary>
+        public int CurrentPhase = 1;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref CurrentPhase, "worldBossPhase", 1);
+        }
+    }
+
+    /// <summary>世界 Boss 阶段化参数（XML 可配，见 MMT_Hediffs_BossRank.xml）。</summary>
+    public class HediffCompProperties_BossPhase : HediffCompProperties
+    {
+        /// <summary>P2 解锁 HP% 阈值（低于此值进入 P2）。</summary>
+        public float phase2HpPct = 0.6f;
+        /// <summary>P3 狂暴 HP% 阈值。</summary>
+        public float phase3HpPct = 0.3f;
+        /// <summary>P1 授予技能（常规）。</summary>
+        public List<string> p1Abilities;
+        /// <summary>P2 追加技能（大招）。</summary>
+        public List<string> p2Abilities;
+        /// <summary>P2 召唤小怪波 PawnKindDef defName 与数量。</summary>
+        public string summonWaveKindDefName;
+        public int summonWaveCount = 3;
+        /// <summary>P3 激活的狂暴词缀 defName。</summary>
+        public string berserkAffixDefName;
+
+        public HediffCompProperties_BossPhase()
+        {
+            compClass = typeof(HediffComp_BossPhase);
+        }
+    }
+
+    /// <summary>阶段化 Comp：每 30 tick 按 HP% 切阶段——P1 常规技能；P2 解锁大招+召唤小怪波；
+    /// P3 狂暴词缀激活（技能经 hediff 授予，ThinkTree 不变）。阶段切换一次性结算，读档后按当前 HP 重新评估。</summary>
+    public class HediffComp_BossPhase : HediffComp
+    {
+        private const int Interval = 30;
+
+        private bool p1Applied;
+        private bool p2Applied;
+        private bool berserkApplied;
+
+        private HediffCompProperties_BossPhase Props
+        {
+            get { return (HediffCompProperties_BossPhase)props; }
+        }
+
+        public override void CompPostTick(ref float severityAdjustment)
+        {
+            base.CompPostTick(ref severityAdjustment);
+            if (Find.TickManager.TicksGame % Interval != 0)
+            {
+                return;
+            }
+            Pawn pawn = parent.pawn;
+            if (pawn == null || pawn.Dead)
+            {
+                return;
+            }
+            float hp = pawn.health.summaryHealth.SummaryHealthPercent;
+            int phase = hp <= Props.phase3HpPct ? 3 : hp <= Props.phase2HpPct ? 2 : 1;
+            Hediff_MMTWorldBoss worldBoss = parent as Hediff_MMTWorldBoss;
+            if (worldBoss != null)
+            {
+                worldBoss.CurrentPhase = phase;
+            }
+            if (!p1Applied)
+            {
+                p1Applied = true;
+                GrantAbilities(Props.p1Abilities);
+            }
+            if (phase >= 2 && !p2Applied)
+            {
+                p2Applied = true;
+                GrantAbilities(Props.p2Abilities);
+                SpawnWave(pawn);
+            }
+            if (phase >= 3 && !berserkApplied)
+            {
+                berserkApplied = true;
+                ApplyBerserk(pawn);
+            }
+        }
+
+        /// <summary>授予技能（已有同名技能跳过，读档重复评估安全）。</summary>
+        private void GrantAbilities(List<string> abilityDefNames)
+        {
+            if (abilityDefNames == null || parent.pawn?.abilities == null)
+            {
+                return;
+            }
+            foreach (string defName in abilityDefNames)
+            {
+                AbilityDef def = DefDatabase<AbilityDef>.GetNamedSilentFail(defName);
+                if (def != null && parent.pawn.abilities.GetAbility(def) == null)
+                {
+                    parent.pawn.abilities.GainAbility(def);
+                }
+            }
+        }
+
+        /// <summary>P2 召唤小怪波：在 Boss 身边刷若干小怪（派系随 Boss）。</summary>
+        private void SpawnWave(Pawn boss)
+        {
+            PawnKindDef kind = Props.summonWaveKindDefName.NullOrEmpty()
+                ? null
+                : DefDatabase<PawnKindDef>.GetNamedSilentFail(Props.summonWaveKindDefName);
+            if (kind == null || boss.Map == null)
+            {
+                return;
+            }
+            for (int i = 0; i < Props.summonWaveCount; i++)
+            {
+                Pawn add = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, boss.Faction,
+                    PawnGenerationContext.NonPlayer, boss.Map.Tile, mustBeCapableOfViolence: true));
+                if (add == null)
+                {
+                    continue;
+                }
+                IntVec3 cell;
+                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(boss.Position, boss.Map, out cell, 6))
+                {
+                    cell = boss.Position;
+                }
+                GenSpawn.Spawn(add, cell, boss.Map);
+                if (add.Faction == null)
+                {
+                    add.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                }
+            }
+        }
+
+        /// <summary>P3 狂暴：挂狂暴词缀并立即置为激活状态。</summary>
+        private void ApplyBerserk(Pawn boss)
+        {
+            if (Props.berserkAffixDefName.NullOrEmpty())
+            {
+                return;
+            }
+            MMT_EliteAffixDef affix = DefDatabase<MMT_EliteAffixDef>.GetNamedSilentFail(Props.berserkAffixDefName);
+            if (affix == null)
+            {
+                return;
+            }
+            EliteAffixUtil.ApplyAffix(boss, affix);
+            foreach (Hediff h in boss.health.hediffSet.hediffs)
+            {
+                if (h is Hediff_MMT_Affix affixHediff && affixHediff.affixDefName == affix.defName)
+                {
+                    affixHediff.triggerActive = true;
+                }
+            }
+        }
+
+        public override void CompExposeData()
+        {
+            Scribe_Values.Look(ref p1Applied, "p1Applied");
+            Scribe_Values.Look(ref p2Applied, "p2Applied");
+            Scribe_Values.Look(ref berserkApplied, "berserkApplied");
+        }
+    }
+
+    /// <summary>世界 Boss 渲染放大（§5.3）：postfix GraphicFor 缩放 drawSize ×1.5，不改 def。</summary>
+    [HarmonyPatch(typeof(PawnRenderNode), nameof(PawnRenderNode.GraphicFor))]
+    public static class Patch_WorldBossRenderScale
+    {
+        private static HediffDef worldBossDef;
+
+        public static void Postfix(Pawn pawn, ref Graphic __result)
+        {
+            if (__result == null || pawn?.health?.hediffSet == null)
+            {
+                return;
+            }
+            if (worldBossDef == null)
+            {
+                worldBossDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss");
+                if (worldBossDef == null)
+                {
+                    return;
+                }
+            }
+            if (pawn.health.hediffSet.HasHediff(worldBossDef))
+            {
+                __result = __result.GetCopy(__result.drawSize * 1.5f);
+            }
+        }
+    }
+
+    /// <summary>世界 Boss 站点内容生成：中央刷魔物派系 Boss（世界 Boss 行缩放 severity 9 + 固定 3 条词缀
+    /// + 阶段 hediff）与 3 只小怪护卫；登记到 GameComponent 与血条 HUD。</summary>
+    public class SitePartWorker_MMT_WorldBoss : SitePartWorker
+    {
+        public override void PostMapGenerate(Map map)
+        {
+            base.PostMapGenerate(map);
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("MMT_BossFireElementalLord");
+            if (kind == null || map == null)
+            {
+                return;
+            }
+            Faction faction = BossPool.ResolveBossFaction(kind, null);
+            IntVec3 cell;
+            if (!CellFinder.TryFindRandomSpawnCellForPawnNear(map.Center, map, out cell, 8))
+            {
+                cell = map.Center;
+            }
+            Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
+                PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
+            if (boss == null)
+            {
+                return;
+            }
+            GenSpawn.Spawn(boss, cell, map);
+            if (boss.Faction == null)
+            {
+                boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+            }
+            // 世界 Boss 行缩放（severity 9）+ 固定 3 条词缀 + 阶段 hediff
+            if (EliteAffixUtil.BossRankDef != null)
+            {
+                Hediff rank = HediffMaker.MakeHediff(EliteAffixUtil.BossRankDef, boss);
+                rank.Severity = EliteAffixUtil.WorldBossSeverity;
+                boss.health.AddHediff(rank);
+            }
+            EliteAffixUtil.RollAffixes(boss, 8, 3);
+            HediffDef worldBossDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss");
+            if (worldBossDef != null)
+            {
+                boss.health.AddHediff(HediffMaker.MakeHediff(worldBossDef, boss));
+            }
+            boss.Map?.GetComponent<MMT_MapComponent_BossHud>()?.Register(boss);
+            GameComponent_WorldBoss.Current?.RegisterBoss(boss);
+            // 护卫小怪（火元素四件套的小火元素）
+            PawnKindDef lesser = DefDatabase<PawnKindDef>.GetNamedSilentFail("MMT_FireElementalLesser");
+            if (lesser == null)
+            {
+                return;
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                Pawn add = PawnGenerator.GeneratePawn(new PawnGenerationRequest(lesser, faction,
+                    PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
+                if (add == null)
+                {
+                    continue;
+                }
+                IntVec3 addCell;
+                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(cell, map, out addCell, 6))
+                {
+                    addCell = cell;
+                }
+                GenSpawn.Spawn(add, addCell, map);
+                if (add.Faction == null)
+                {
+                    add.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                }
+            }
+        }
+    }
+
+    /// <summary>世界 Boss 事件调度（§5.3）：SSS 段位解锁，委托池低权重 + 每年 1 次兜底；
+    /// 站点 15~60 格、28 天过期（7 天接受期 + 21 天完成期）；Boss 死亡结算顶格奖励。</summary>
+    public class GameComponent_WorldBoss : GameComponent
+    {
+        /// <summary>事件冷却（1 游戏年 = 60 天）。</summary>
+        private const int CooldownTicks = 60 * 60000;
+
+        /// <summary>站点过期（7 天接受期 + 21 天完成期）。</summary>
+        private const int SiteTimeoutTicks = 28 * 60000;
+
+        public static GameComponent_WorldBoss Current
+        {
+            get { return Verse.Current.Game?.GetComponent<GameComponent_WorldBoss>(); }
+        }
+
+        private int lastEventTick = -1;
+        private Site site;
+        private Pawn boss;
+        private bool rewarded;
+
+        public GameComponent_WorldBoss(Game game)
+        {
+        }
+
+        public void RegisterBoss(Pawn pawn)
+        {
+            boss = pawn;
+            rewarded = false;
+        }
+
+        /// <summary>事件可触发：Boss 巢穴开关开、无进行中站点、殖民地段位 ≥ SSS（tierIndex 8）。</summary>
+        private bool Eligible(Map home)
+        {
+            return home != null && MMTSettings.BossEncountersEnabled && site == null
+                && boss == null && ProgressionProfile.TierOf(home).tierIndex >= 8;
+        }
+
+        private bool CooledDown
+        {
+            get { return lastEventTick < 0 || Find.TickManager.TicksGame - lastEventTick >= CooldownTicks; }
+        }
+
+        /// <summary>触发世界 Boss 事件（委托池/年度兜底共用入口）。</summary>
+        public bool TryTriggerEvent()
+        {
+            Map home = Find.AnyPlayerHomeMap;
+            if (!Eligible(home) || !CooledDown)
+            {
+                return false;
+            }
+            SitePartDef partDef = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_WorldBoss");
+            if (partDef == null || !home.Tile.Valid
+                || !TileFinder.TryFindNewSiteTile(out PlanetTile tile, home.Tile, 15, 60, true,
+                    null, 0f, false, TileFinderMode.Random, false, false, null, null))
+            {
+                return false;
+            }
+            List<SitePartDefWithParams> parts = new List<SitePartDefWithParams>
+            {
+                new SitePartDefWithParams(partDef, new SitePartParams()),
+            };
+            site = SiteMaker.MakeSite(parts, tile, null, false, null);
+            if (site == null)
+            {
+                return false;
+            }
+            site.customLabel = "世界 Boss 巢穴";
+            Find.WorldObjects.Add(site);
+            site.GetComponent<TimeoutComp>()?.StartTimeout(SiteTimeoutTicks);
+            lastEventTick = Find.TickManager.TicksGame;
+            Find.LetterStack.ReceiveLetter("世界 Boss 现身：熔火元素领主",
+                "深空监测网捕捉到一股前所未有的元素波动——一头熔火元素领主在荒野中苏醒。\n\n"
+                + "它正不断汇聚元素之力，若不加以讨伐，迟早会成燎原之患。\n\n"
+                + "巢穴坐标已标注在世界地图（28 天后信号消失）。讨伐成功可获得顶格段位奖励。",
+                LetterDefOf.ThreatBig, new LookTargets(site));
+            return true;
+        }
+
+        public override void GameComponentTick()
+        {
+            base.GameComponentTick();
+            if (Find.TickManager.TicksGame % 2500 != 0)
+            {
+                return;
+            }
+            // Boss 死亡结算（顶格奖励，只发一次）
+            if (boss != null && boss.Dead && !rewarded)
+            {
+                GiveReward();
+            }
+            // 站点消亡后清理引用
+            if (site != null && site.Destroyed)
+            {
+                site = null;
+            }
+            // 年度兜底：SSS 段位且冷却结束后自动触发一次
+            if (CooledDown && Eligible(Find.AnyPlayerHomeMap))
+            {
+                TryTriggerEvent();
+            }
+        }
+
+        /// <summary>顶格奖励（§5.3：传奇装备箱 ×2 + 职业凭证 + 能量结晶 ×6，空投到 Boss 阵亡处/殖民地）。</summary>
+        private void GiveReward()
+        {
+            rewarded = true;
+            Map dropMap = boss != null && boss.Map != null ? boss.Map : Find.AnyPlayerHomeMap;
+            IntVec3 cell = boss != null && boss.Corpse != null && boss.Corpse.PositionHeld.IsValid
+                ? boss.Corpse.PositionHeld
+                : dropMap != null ? dropMap.Center : IntVec3.Invalid;
+            if (dropMap != null && cell.IsValid)
+            {
+                List<Thing> drops = new List<Thing>();
+                for (int i = 0; i < 2; i++)
+                {
+                    ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 3,
+                        QualityCategory.Masterwork, QualityCategory.Legendary);
+                    if (gear != null)
+                    {
+                        drops.Add(gear);
+                    }
+                }
+                ThingDef tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
+                if (tokenDef != null)
+                {
+                    drops.Add(ThingMaker.MakeThing(tokenDef));
+                }
+                ThingDef crystalDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_EnergyCrystal");
+                if (crystalDef != null)
+                {
+                    Thing crystal = ThingMaker.MakeThing(crystalDef);
+                    crystal.stackCount = 6;
+                    drops.Add(crystal);
+                }
+                if (drops.Count > 0)
+                {
+                    DropPodUtility.DropThingsNear(cell, dropMap, drops, 5, false, false, false);
+                }
+            }
+            Find.LetterStack.ReceiveLetter("世界 Boss 讨伐成功",
+                "熔火元素领主被讨伐了！元素位面的躁动暂时平息。战利品已空投至战场——这是公会授予的顶格段位奖励。",
+                LetterDefOf.PositiveEvent);
+            boss = null;
+            site = null;
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref lastEventTick, "worldBossLastEventTick", -1);
+            Scribe_References.Look(ref site, "worldBossSite");
+            Scribe_References.Look(ref boss, "worldBossPawn");
+            Scribe_Values.Look(ref rewarded, "worldBossRewarded");
+        }
+    }
+}

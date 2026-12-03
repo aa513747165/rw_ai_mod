@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""副本/据点静态验证（mmt-dungeon-design.md §5.2）。
+"""副本/据点静态验证（mmt-dungeon-design.md §5.2 + mmt-progression-difficulty-design.md §4）。
 
 校验点：
-- 扫描仪三档成本表字段完整（模块数 > 0、天数/威胁系数递增、品质地板合法）；
+- 扫描仪五档成本表字段完整（模块数 > 0、天数递增、minTierIndex 段位门控递增、品质地板合法）；
 - 据点池条目引用有效、Boss 巢穴不进随机池；
 - 奖励池条目 defName 有效、minTier/maxTier ∈ {1,2,3} 且 minTier ≤ maxTier；
 - DungeonLayoutExtension 引用的建筑 defName 在原版 + MMT 白名单内（Boss 白名单允许预留缺失）；
@@ -63,7 +63,7 @@ def validate_rpg_quests() -> None:
                    QUEST_XML, QUESTCHAIN_CS])
     mmt_defs = _all_mmt_defnames()
 
-    # ---- 三档成本表（§1.1/§5.2） ----
+    # ---- 五档成本表（§1.1/§5.2 + 难度设计 §4：段位门控 + 威胁走 EDL 公式） ----
     buildings = def_map(parse_xml(BUILDING_XML))
     scanner = buildings.get("MMT_DeepSpaceScanner")
     if scanner is None:
@@ -75,20 +75,24 @@ def validate_rpg_quests() -> None:
     if comp is None:
         fail("扫描仪缺少 CompProperties_DeepSpaceScanner")
     tiers = comp.findall("scanTiers/li")
-    if len(tiers) != 3:
-        fail(f"扫描档位必须恰好 3 档，实际 {len(tiers)}")
-    prev_days, prev_threat = 0.0, 0.0
+    if len(tiers) != 5:
+        fail(f"扫描档位必须恰好 5 档，实际 {len(tiers)}")
+    expected_loot = ["1", "2", "3", "3", "3"]
+    prev_days, prev_gate = 0.0, -1
     for i, t in enumerate(tiers, start=1):
         assert_equal(child_text(t, "tier"), str(i), f"档位 {i} 编号")
         modules = int(child_text(t, "sonarModules") or "0")
         if modules <= 0:
             fail(f"档位 {i} 声纳模块数必须 > 0")
         days = float(child_text(t, "scanDaysFactor") or "0")
-        threat = float(child_text(t, "threatFactor") or "0")
-        if days <= prev_days or threat <= prev_threat:
-            fail(f"档位 {i} 天数/威胁系数必须随档递增（days={days}, threat={threat}）")
-        prev_days, prev_threat = days, threat
-        assert_equal(child_text(t, "lootTier"), str(i), f"档位 {i} lootTier")
+        if days <= prev_days:
+            fail(f"档位 {i} 天数必须随档递增（days={days}）")
+        prev_days = days
+        gate = int(child_text(t, "minTierIndex") or "0")
+        if gate <= prev_gate or gate < 0 or gate > 8:
+            fail(f"档位 {i} minTierIndex 必须随档递增且 ∈ [0,8]（实际 {gate}）")
+        prev_gate = gate
+        assert_equal(child_text(t, "lootTier"), expected_loot[i - 1], f"档位 {i} lootTier")
         qmin, qmax = child_text(t, "gearQualityMin"), child_text(t, "gearQualityMax")
         if qmin not in QUALITY_ORDER or qmax not in QUALITY_ORDER:
             fail(f"档位 {i} 品质档位非法: {qmin}~{qmax}")
@@ -239,7 +243,7 @@ def validate_rpg_quests() -> None:
     if doer is None or doer.attrib.get("Class") != "MyModeTest.IngestionOutcomeDoer_GiveProgressXp":
         fail("历练书缺少 IngestionOutcomeDoer_GiveProgressXp")
     else:
-        assert_equal(child_text(doer, "xpAmount"), "500", "历练书 XP")
+        assert_equal(child_text(doer, "xpAmount"), "800", "历练书 XP")
 
     # ---- 碎片合成配方（3 → 1，挂装备强化台） ----
     recipes = def_map(parse_xml(RECIPE_XML))
@@ -322,12 +326,15 @@ def validate_rpg_quests() -> None:
                   "LordJob_SitePawns", "TrySpawnBoss", "bossPawnKindDefNames",
                   "bossBudgetFraction", "bossCountRange", "BossPool.PickBosses",
                   "SampleStuffFromGuards", "DungeonGearGen", "DungeonRewardGen",
-                  "randomValue", "modContentPack"):
+                  "randomValue", "modContentPack",
+                  "PackRandomValue", "SnapshotTierIndex", "DungeonThreatFactor",
+                  "ApplyEliteGuard"):
         if token not in dungeon:
             fail(f"Dungeon.cs 缺少: {token}")
     exploration = _read(EXPLORATION_CS)
     for token in ("ScanTier", "ScanSiteEntry", "scanTiers", "sitePool", "OpenTierMenu",
-                  "GetTierConfig", "FloatMenu", "gearQualityMin", "gearQualityMax"):
+                  "GetTierConfig", "FloatMenu", "gearQualityMin", "gearQualityMax",
+                  "minTierIndex", "DungeonThreatFactor"):
         if token not in exploration:
             fail(f"Exploration.cs 缺少: {token}")
     progress = _read(PROGRESS_CS)

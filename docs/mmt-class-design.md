@@ -760,7 +760,7 @@ RoM 跨职业通用技（45 个 Standalone + 7 个 Sustained）经筛选后作�
 - F-D 本地图边缘刷敌对生物（动物永久猎杀/虫挂虫族派系）；B-A 世界站点群猎（4/6 只，2-8 格，`SiteMaker.MakeSite` + `MMT_SitePart_GuildHunt`，15 天过期）；S-SSS 站点单 Boss（combatPower ≥220）。
 - **据点联动（委托×副本）**：世界委托优先挂载扫描仪已发现未清剿的据点（`GuildQuestUtil.TryFindLinkedSite`：`MMT_SitePart_*` 且非狩猎场 + 有敌对派系宿主/机械集群守卫 + 未被其它委托占用，取距家最近者）；清剿该据点即完成（战利品+委托报酬双份收益）。无合格据点时按 `guildQuestDungeonChance`（默认 35%）直建新副本（`DungeonSiteGen.GenerateRandomSite`：扫描仪同池同公式、仅抽有守卫条目、段位映射档位 B→I/A→II/S+→III，`generatedDungeon` 标记区分信件措辞；出无守卫据点则销毁回退），再回退自建狩猎场。完成检测走 `sawHostiles`（图上见过敌对威胁后全清→完成；站点消失时按 sawHostiles 区分清剿移除/超时判负），空投在站点已移除时回退殖民地。
 - 期限：本地 7 天 / 世界 14 天（`QuestPart_Delay` 超时信号→失败）；完成检测由 GameComponent 250 tick 节流驱动（1.7 `QuestPart` 无 tick 虚方法；`QuestEndOutcome` 替代旧 `EndResult`）。
-- 奖励：战斗图殖民者均分 XP（60×2^rank）+ 白银（50×1.8^rank）空投；B+ 附能量结晶 2-6；A+ 附职业凭证×1。
+- 奖励：战斗图殖民者均分 XP（200×(rank+1)²，F=200…SSS=16200）+ 白银（50×1.8^rank）空投；B+ 附能量结晶 2-6；A+ 附职业凭证×1。
 
 ### 9.5 存档兼容与迁移（TalentTreeUtil.Migrate，幂等）
 

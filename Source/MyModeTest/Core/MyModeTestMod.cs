@@ -104,6 +104,14 @@ namespace MyModeTest
             s.guildQuestDungeonChance = list.SliderLabeled(
                 "委托直建新副本概率 " + s.guildQuestDungeonChance.ToString("P0"),
                 s.guildQuestDungeonChance, 0f, 1f, 0.6f, "世界委托无既有据点可挂载时，按此概率直接生成一处新据点（与深空扫描同池同规则），清剿即完成委托并拿据点战利品。");
+            // —— 统一难度体系（mmt-progression-difficulty-design.md §7.1） ——
+            float levelWeightPct = s.difficultyLevelWeight * 100f;
+            s.difficultyLevelWeight = list.SliderLabeled(
+                "难度权重 等级 " + levelWeightPct.ToString("F0") + " : 财富 " + (100f - levelWeightPct).ToString("F0"),
+                s.difficultyLevelWeight, 0.3f, 1f, 0.6f, "委托/副本/Boss 难度锚的配比：等级占比越高越 RPG 化（0.3=等级3:财富7 … 1.0=纯等级）。");
+            s.difficultyFactor = list.SliderLabeled(
+                "难度系数 ×" + s.difficultyFactor.ToString("F2"),
+                s.difficultyFactor, 0.5f, 2f, 0.6f, "整体缩放 EDL（有效难度等级）：委托段位、副本威胁、Boss 预算全部随动（0.5-2）。");
             list.Gap();
 
             // —— 副本/据点（mmt-dungeon-design.md §5.1） ——

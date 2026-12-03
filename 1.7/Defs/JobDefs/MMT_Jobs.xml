@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <!-- 魔法阵仪式作业：走到法阵中心举行魔核突破/亲和调谐仪式（JobDriver_ManaCircleRitual，job.count 携带用途） -->
+  <JobDef>
+    <defName>MMT_ManaCircleRitual</defName>
+    <driverClass>MyModeTest.JobDriver_ManaCircleRitual</driverClass>
+    <reportString>正在举行魔法仪式。</reportString>
+  </JobDef>
+
   <!-- 手动采石机作业：无限作业 toil，进度存 CompChunkDrill -->
   <JobDef>
     <defName>MMT_OperateChunkDrill</defName>

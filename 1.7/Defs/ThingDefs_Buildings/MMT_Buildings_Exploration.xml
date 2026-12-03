@@ -60,16 +60,17 @@
       <li Class="MyModeTest.CompProperties_DeepSpaceScanner">
         <scanDays>1</scanDays>
         <sonarModulesPerScan>1</sonarModulesPerScan>
-        <!-- 三档扫描（mmt-dungeon-design.md §1.1）：模块数/天数成本 × 设置 dungeonTierCostFactor；
-             威胁 = clamp(财富/100, 800, 5000) × 据点类型系数 × 档位威胁系数；
-             lootTier/品质地板喂装备箱掷点（精良~稀有 ↔ Good~Excellent，史诗~传说 ↔ Masterwork~Legendary） -->
+        <!-- 五档扫描（mmt-progression-difficulty-design.md §4.2）：档位 = 解锁深度（minTierIndex 门控：
+             T1 默认 / T2 ≥ D 段 / T3 ≥ B 段 / T4 ≥ S 段 / T5 ≥ SS 段），模块数/天数成本 × 设置 dungeonTierCostFactor；
+             威胁不再由档位决定——§4.1 公式：clamp(财富/100, 800, 5000) × 据点类型系数 × (0.7×段位威胁系数+0.3)；
+             档位只决定奖励上限（lootTier/品质地板）与场地类型池。 -->
         <scanTiers>
           <li>
             <tier>1</tier>
             <label>浅层扫描</label>
+            <minTierIndex>0</minTierIndex>
             <sonarModules>1</sonarModules>
             <scanDaysFactor>1.0</scanDaysFactor>
-            <threatFactor>1.0</threatFactor>
             <lootTier>1</lootTier>
             <gearQualityMin>Good</gearQualityMin>
             <gearQualityMax>Excellent</gearQualityMax>
@@ -77,9 +78,9 @@
           <li>
             <tier>2</tier>
             <label>深层扫描</label>
+            <minTierIndex>2</minTierIndex>
             <sonarModules>2</sonarModules>
             <scanDaysFactor>1.5</scanDaysFactor>
-            <threatFactor>1.6</threatFactor>
             <lootTier>2</lootTier>
             <gearQualityMin>Excellent</gearQualityMin>
             <gearQualityMax>Masterwork</gearQualityMax>
@@ -87,11 +88,31 @@
           <li>
             <tier>3</tier>
             <label>全域扫描</label>
+            <minTierIndex>4</minTierIndex>
             <sonarModules>3</sonarModules>
             <scanDaysFactor>2.0</scanDaysFactor>
-            <threatFactor>2.5</threatFactor>
             <lootTier>3</lootTier>
             <gearQualityMin>Masterwork</gearQualityMin>
+            <gearQualityMax>Legendary</gearQualityMax>
+          </li>
+          <li>
+            <tier>4</tier>
+            <label>深渊扫描</label>
+            <minTierIndex>6</minTierIndex>
+            <sonarModules>5</sonarModules>
+            <scanDaysFactor>2.8</scanDaysFactor>
+            <lootTier>3</lootTier>
+            <gearQualityMin>Masterwork</gearQualityMin>
+            <gearQualityMax>Legendary</gearQualityMax>
+          </li>
+          <li>
+            <tier>5</tier>
+            <label>绝境扫描</label>
+            <minTierIndex>7</minTierIndex>
+            <sonarModules>7</sonarModules>
+            <scanDaysFactor>3.5</scanDaysFactor>
+            <lootTier>3</lootTier>
+            <gearQualityMin>Legendary</gearQualityMin>
             <gearQualityMax>Legendary</gearQualityMax>
           </li>
         </scanTiers>

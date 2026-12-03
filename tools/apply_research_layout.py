@@ -117,6 +117,8 @@ LAYOUT = {
     "MMT_ArchoShieldTech": (15, 6),
     # y=7 武器与杂项高科技：远古 | 枪械 | 核能 | 研究设施 | 近战 IV | 激光 | 灵能护盾（充能右下）
     "MMT_ArchotechWeapons": (0, 7),
+    # 魔法仪式（Mana Odyssey 联动，无前置，填 y=7 空位 x1）
+    "MMT_Research_ManaRitual": (1, 7),
     "MMT_GunsAdvanced": (2, 7),
     "MMT_RiflesAdvanced": (3, 7),
     "MMT_RiflesMaster": (4, 7),

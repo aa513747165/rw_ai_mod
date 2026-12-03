@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英词缀承载 Hediff（mmt-progression-difficulty-design.md §5.2）：一个 HediffDef 承载全部词缀，
+       每条词缀实例在 Hediff_MMT_Affix.affixDefName 上记录词缀 defName，效果按词缀类型分发：
+       属性型=CurStage 注入词缀 statFactors/offsets；触发型=Comp 每 30 tick 按 HP% 切 severity；
+       光环型=Comp 每 60 tick 对半径内同派系友军刷新短时增益；再生=Comp 每 120 tick 愈合最重伤势；
+       吸血/荆棘=PostApplyDamage postfix 结算。 -->
+  <HediffDef>
+    <defName>MMT_EliteAffix</defName>
+    <label>精英词缀</label>
+    <description>精英个体的词缀强化。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>MyModeTest.Hediff_MMT_Affix</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+      </li>
+    </stages>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_EliteTrigger" />
+      <li Class="MyModeTest.HediffCompProperties_EliteAura" />
+      <li Class="MyModeTest.HediffCompProperties_EliteRegen" />
+    </comps>
+  </HediffDef>
+
+  <!-- 光环增益·战吼（督战的）：短时 hediff，光环 Comp 每 60 tick 刷新，过期自动消失。 -->
+  <HediffDef>
+    <defName>MMT_EliteAuraWarCry</defName>
+    <label>战吼</label>
+    <description>督战者的战吼激励：伤害提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <AimingDelayFactor>0.95</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_TimedExpire">
+        <expireTicks>90</expireTicks>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 光环增益·硬皮（庇佑的）：短时 hediff，光环 Comp 每 60 tick 刷新。 -->
+  <HediffDef>
+    <defName>MMT_EliteAuraHardSkin</defName>
+    <label>庇佑</label>
+    <description>庇佑者的硬皮光环：钝/利护甲提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.08</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.08</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_TimedExpire">
+        <expireTicks>90</expireTicks>
+      </li>
+    </comps>
+  </HediffDef>
+</Defs>

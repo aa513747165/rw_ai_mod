@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英词缀「唤雷的」授予技能（mmt-progression-difficulty-design.md §5.2 技能型词缀）：
+       纯 CD 路线（对照 Boss 火元素技能写法），aiCanUse 由 ThinkTree 的 JobGiver_AIAbilityFight 驱动施放；
+       效果走 SkillFX 连锁闪电桶（CompAbilityEffect_MMTChainLightning），参数全部 XML 透传。 -->
+  <AbilityDef>
+    <defName>MMT_Affix_ChainLightning</defName>
+    <label>连锁闪电</label>
+    <description>召唤一道在敌人之间跳跃的闪电，命中首个目标后自动弹跳至附近的敌人。</description>
+    <iconPath>UI/RoM/chain_lightning</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>4200</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>24.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTChainLightning">
+        <bounceCount>4</bounceCount>
+        <bounceRange>5</bounceRange>
+        <damage>18</damage>
+        <damageFalloff>0.75</damageFalloff>
+        <armorPenetration>0.25</armorPenetration>
+        <damageDefName>Electric</damageDefName>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

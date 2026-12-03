@@ -61,6 +61,9 @@ namespace MyModeTest
         /// <summary>已安装附魔词条（模块物品 def，存档持久化；效果从 def 的 ModuleExtension 读取）。</summary>
         private List<ThingDef> enchants = new List<ThingDef>();
 
+        /// <summary>各词条的品质掷点乘数（与 enchants 同序，存档持久化；旧档词条补 1.0）。</summary>
+        private List<float> enchantRolls = new List<float>();
+
         /// <summary>危险命中特效开关（爆炸/引雷/毒气/燃烧；默认开，存档持久化，旧档缺省回退 true）。</summary>
         private bool triggerEffectsEnabled = true;
 
@@ -95,6 +98,12 @@ namespace MyModeTest
         public IReadOnlyList<ThingDef> Enchants
         {
             get { return enchants; }
+        }
+
+        /// <summary>各词条的品质掷点乘数（与 enchants 同序，只读）。</summary>
+        public IReadOnlyList<float> EnchantRolls
+        {
+            get { return enchantRolls; }
         }
 
         /// <summary>附魔槽位数：基础 1，+7 第 2 槽，+13 第 3 槽。</summary>
@@ -135,7 +144,7 @@ namespace MyModeTest
             return moduleDef != null && !enchants.Contains(moduleDef);
         }
 
-        /// <summary>安装词条（模块物品在作业侧已消耗）；槽满时覆盖最早装的词条并返回被覆盖 def（无覆盖返回 null）。</summary>
+        /// <summary>安装词条（模块物品在作业侧已消耗）；槽满时覆盖最早装的词条并返回被覆盖 def（无覆盖返回 null）。新词条按装备当前品质掷一次乘数。</summary>
         public ThingDef AddEnchant(ThingDef moduleDef)
         {
             if (!CanAddEnchant(moduleDef))
@@ -145,12 +154,15 @@ namespace MyModeTest
             {
                 overwritten = enchants[0];
                 enchants.RemoveAt(0);
+                if (enchantRolls.Count > 0)
+                    enchantRolls.RemoveAt(0);
             }
             enchants.Add(moduleDef);
+            enchantRolls.Add(EnchantQualityRoll.RollMultiplier(parent));
             return overwritten;
         }
 
-        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Weapon*）。</summary>
+        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Weapon*）；每条效果 × 该词条的品质掷点乘数（代价项同步放大）。</summary>
         public float GetEffectSum(string key)
         {
             float sum = 0f;
@@ -159,10 +171,11 @@ namespace MyModeTest
                 ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
                 if (ext?.effects == null)
                     continue;
+                float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
                 for (int j = 0; j < ext.effects.Count; j++)
                 {
                     if (ext.effects[j].key == key)
-                        sum += ext.effects[j].valuePerItem;
+                        sum += ext.effects[j].valuePerItem * roll;
                 }
             }
             return sum;
@@ -296,6 +309,8 @@ namespace MyModeTest
                     if (i > 0)
                         names += "、";
                     names += enchants[i].label;
+                    if (i < enchantRolls.Count)
+                        names += "(×" + enchantRolls[i].ToString("F2") + ")";
                 }
                 text = (text == null ? "" : text + "\n") + "附魔（" + enchants.Count + "/" + EnchantSlots + "）: " + names;
             }
@@ -307,10 +322,21 @@ namespace MyModeTest
             base.PostExposeData();
             Scribe_Values.Look(ref level, "weaponEnhanceLevel", 0);
             Scribe_Collections.Look(ref enchants, "weaponEnchants", LookMode.Def);
+            Scribe_Collections.Look(ref enchantRolls, "weaponEnchantRolls", LookMode.Value);
             // 默认值必须写 true：旧存档缺节点时保持"危险特效开启"，与字段初值一致
             Scribe_Values.Look(ref triggerEffectsEnabled, "weaponTriggerFx", true);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && enchants == null)
-                enchants = new List<ThingDef>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                if (enchants == null)
+                    enchants = new List<ThingDef>();
+                // 掷点乘数表与词条表对齐：旧档缺节点/长度不足时补 1.0（效果不变，平滑迁移）
+                if (enchantRolls == null)
+                    enchantRolls = new List<float>();
+                while (enchantRolls.Count < enchants.Count)
+                    enchantRolls.Add(1f);
+                if (enchantRolls.Count > enchants.Count)
+                    enchantRolls.RemoveRange(enchants.Count, enchantRolls.Count - enchants.Count);
+            }
         }
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
@@ -333,16 +359,35 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 装备强化台参数：重铸（品质线）配置——一般→良好 50% / 良好→极佳 30% 耗合金轮替池，
-    /// 极佳→大师 10% 耗远古合金；失败仅损失材料，大师封顶。
+    /// 装备强化台参数：重铸（品质线）配置——品质提升按三档配材料：一般→良好 50% 耗基础池、
+    /// 良好→极佳 30% 耗进阶池（武器合金 / 护甲织物，档内轮替池任选其一），极佳→大师 10% 统一耗远古合金；
+    /// 失败仅损失材料，大师封顶。
     /// </summary>
     public class CompProperties_WeaponEnhanceBench : CompProperties
     {
-        /// <summary>重铸合金轮替池（任选其一满足；XML 缺省时回退 ReforgeUtil 内置默认池）。</summary>
-        public List<ThingDef> reforgeAlloyDefs;
+        /// <summary>武器重铸基础合金池（一般→良好，任选其一满足；XML 缺省时回退 ReforgeUtil 内置默认池）。</summary>
+        public List<ThingDef> reforgeAlloyDefsBasic;
 
-        /// <summary>重铸合金单次消耗数量（一般→良好 / 良好→极佳）。</summary>
-        public int reforgeAlloyCount = 10;
+        /// <summary>武器重铸基础合金单次消耗数量（一般→良好）。</summary>
+        public int reforgeAlloyCountBasic = 10;
+
+        /// <summary>武器重铸进阶合金池（良好→极佳，任选其一满足；XML 缺省时回退 ReforgeUtil 内置默认池）。</summary>
+        public List<ThingDef> reforgeAlloyDefsAdvanced;
+
+        /// <summary>武器重铸进阶合金单次消耗数量（良好→极佳）。</summary>
+        public int reforgeAlloyCountAdvanced = 10;
+
+        /// <summary>护甲重铸基础织物池（一般→良好，任选其一满足；XML 缺省时回退 ReforgeUtil 内置默认池）。</summary>
+        public List<ThingDef> reforgeFabricDefsBasic;
+
+        /// <summary>护甲重铸基础织物单次消耗数量（一般→良好）。</summary>
+        public int reforgeFabricCountBasic = 10;
+
+        /// <summary>护甲重铸进阶织物池（良好→极佳，任选其一满足；XML 缺省时回退 ReforgeUtil 内置默认池）。</summary>
+        public List<ThingDef> reforgeFabricDefsAdvanced;
+
+        /// <summary>护甲重铸进阶织物单次消耗数量（良好→极佳）。</summary>
+        public int reforgeFabricCountAdvanced = 10;
 
         /// <summary>极佳→大师 消耗的材料（远古合金；XML 缺省时回退 MMT_AncientAlloy）。</summary>
         public ThingDef reforgeAncientAlloy;
@@ -530,8 +575,12 @@ namespace MyModeTest
                 else
                     yield return new FloatMenuOption(label, delegate { OrderEnhance(selPawn); });
             }
-            // 附魔入口（确定线；槽满也可附魔——新词条直接覆盖最早装的词条）
-            if (enh.Enchants.Count >= enh.EnchantSlots && enh.Enchants.Count > 0)
+            // 附魔入口（确定线；槽满也可附魔——新词条直接覆盖最早装的词条；品质低于一般不可附魔）
+            if (!EnchantQualityRoll.QualityAllows(held))
+            {
+                yield return new FloatMenuOption("附魔装备：" + name + "——品质过低（需一般及以上）", null);
+            }
+            else if (enh.Enchants.Count >= enh.EnchantSlots && enh.Enchants.Count > 0)
             {
                 yield return new FloatMenuOption("附魔装备：" + name + "（槽位已满，新词条将覆盖「" + enh.Enchants[0].label + "」）",
                     delegate { StartEnchantSelection(selPawn); });
@@ -864,9 +913,10 @@ namespace MyModeTest
         {
             this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
             this.FailOnBurningImmobile(TargetIndex.A);
-            // 台内武器被取走/词条不再可装（重复或槽位满）则中止；模块在背包里视为有效
+            // 台内武器被取走/词条不再可装（重复或槽位满）/品质不足则中止；模块在背包里视为有效
             this.FailOn(() => Bench?.Enhancement == null || Module == null
-                || !Bench.Enhancement.CanAddEnchant(Module.def));
+                || !Bench.Enhancement.CanAddEnchant(Module.def)
+                || !EnchantQualityRoll.QualityAllows(Bench.Enhancement.ParentThing));
             // ---- 流程开始：模块不在背包则先取货 ----
             Toil collectDone = Toils_General.Label();
             yield return Toils_Jump.JumpIf(collectDone,
@@ -888,7 +938,8 @@ namespace MyModeTest
         {
             IEnchantable enh = Bench?.Enhancement;
             Thing module = Module;
-            if (enh == null || module == null || !enh.CanAddEnchant(module.def))
+            if (enh == null || module == null || !enh.CanAddEnchant(module.def)
+                || !EnchantQualityRoll.QualityAllows(enh.ParentThing))
                 return;
             // 消耗模块物品（背包中移除销毁），词条装入装备（槽满时覆盖最早装的词条）
             if (pawn.inventory.innerContainer.Contains(module))
@@ -899,6 +950,10 @@ namespace MyModeTest
             Thing station = job.GetTarget(TargetIndex.A).Thing;
             MoteMaker.ThrowText(station.DrawPos, Map, "附魔完成", Color.green, 3f);
             string msg = "附魔完成：" + enh.ParentThing.LabelCap + " 获得词条「" + moduleDef.label + "」";
+            // 新词条恒在末尾：取刚掷出的品质乘数展示
+            int lastIdx = enh.Enchants.Count - 1;
+            if (lastIdx >= 0 && lastIdx < enh.EnchantRolls.Count)
+                msg += "（品质掷点 ×" + enh.EnchantRolls[lastIdx].ToString("F2") + "）";
             if (overwritten != null)
                 msg += "（覆盖了旧词条「" + overwritten.label + "」）";
             Messages.Message(msg, new LookTargets(station), MessageTypeDefOf.PositiveEvent, false);

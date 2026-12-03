@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+body { width:1920px; height:1080px; overflow:hidden; position:relative; color:#fff;
+  background:linear-gradient(#6ec3ee 0%,#a8dcf5 34%,#cfeaf7 44%,#f2dfae 44.5%,#eed394 52%,#2e9bc4 52.5%,#1a7aa8 100%); }
+.sun { position:absolute; top:70px; right:260px; width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(#fff8d0,#ffd94f); box-shadow:0 0 90px #ffec9a; }
+.cloud { position:absolute; background:rgba(255,255,255,.85); border-radius:60px; }
+.c1 { width:240px;height:56px; top:110px; left:220px; } .c1:before{content:"";position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.85);top:-46px;left:44px;}
+.c2 { width:180px;height:44px; top:200px; left:900px; opacity:.7;} .c2:before{content:"";position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.7);top:-36px;left:38px;}
+.mtn { position:absolute; left:0; width:100%; }
+.m1 { top:270px; } 
+.road { position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; height:520px;
+  background:linear-gradient(#3d4754,#59616e); clip-path:polygon(38% 0,62% 0,88% 100%,12% 100%); }
+.lane { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:14px; height:520px;
+  background:repeating-linear-gradient(#fff 0 46px,transparent 46px 96px); clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); opacity:.85;}
+.palm { position:absolute; bottom:200px; font-size:120px; }
+.hud { position:absolute; z-index:10; }
+.hudcard { background:rgba(8,24,44,.72); border:1px solid rgba(120,220,255,.25); border-radius:18px;
+  backdrop-filter:blur(4px); padding:20px 28px; }
+.speed { top:36px; left:48px; text-align:center; }
+.speed b { font-size:76px; font-weight:700; color:#54e0c7; font-family:Arial; }
+.speed span { display:block; font-size:15px; color:#9fc6da; margin-top:2px; }
+.hr { top:36px; right:48px; width:340px; }
+.hr .row { display:flex; align-items:baseline; gap:12px; }
+.hr b { font-size:56px; font-family:Arial; color:#ff7d6b; }
+.hr span { font-size:15px; color:#9fc6da; }
+.zone { margin-top:8px; font-size:13px; color:#c8e6f2; background:rgba(84,224,199,.14);
+  border-radius:8px; padding:6px 12px; display:inline-block; }
+.ecg { margin-top:10px; }
+.top { top:36px; left:50%; transform:translateX(-50%); width:560px; text-align:center; padding:16px 30px;}
+.top h3 { font-size:22px; letter-spacing:4px; margin-bottom:10px; }
+.pbar { height:12px; background:rgba(255,255,255,.18); border-radius:8px; overflow:hidden; }
+.pbar i { display:block; height:100%; width:62%; background:linear-gradient(90deg,#2f9be8,#54e0c7); border-radius:8px;}
+.top .t { font-size:14px; color:#9fc6da; margin-top:8px; }
+.bottom { bottom:36px; left:48px; right:48px; display:flex; justify-content:space-between; align-items:flex-end; }
+.metrics { display:flex; gap:22px; }
+.m { background:rgba(8,24,44,.72); border:1px solid rgba(120,220,255,.25); border-radius:16px;
+  padding:16px 30px; text-align:center; min-width:170px;}
+.m b { font-size:38px; font-family:Arial; color:#fff; }
+.m span { display:block; font-size:13px; color:#9fc6da; margin-top:4px; }
+.ctrl { display:flex; gap:16px; }
+.cbtn { width:120px; height:64px; border-radius:14px; border:none; font-size:19px; cursor:pointer; color:#fff; }
+.pause { background:rgba(255,255,255,.2); } .stop { background:#e05243; }
+.voice { position:absolute; bottom:180px; left:50%; transform:translateX(-50%);
+  background:rgba(8,24,44,.75); border-left:4px solid #54e0c7; border-radius:12px;
+  padding:14px 28px; font-size:17px; color:#c9f2e9; }
+.rank { top:220px; right:48px; width:300px; }
+.rank h4 { font-size:16px; color:#9fc6da; margin-bottom:12px; letter-spacing:2px;}
+.rank .r { display:flex; justify-content:space-between; font-size:16px; padding:9px 6px; border-radius:8px;}
+.r.me { background:rgba(84,224,199,.18); color:#54e0c7; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+<svg class="mtn m1" viewBox="0 0 1920 220" preserveAspectRatio="none" style="height:220px;">
+  <polygon points="0,220 260,40 520,220" fill="#7fb39a" opacity=".85"/>
+  <polygon points="380,220 700,10 1020,220" fill="#639c82" opacity=".9"/>
+  <polygon points="900,220 1180,70 1460,220" fill="#8abfa6" opacity=".8"/>
+  <polygon points="1350,220 1650,30 1920,220" fill="#5c957c" opacity=".9"/>
+</svg>
+<div class="road"><div class="lane"></div></div>
+<div class="hud hudcard speed"><b>24.6</b><span>速度 km/h</span></div>
+<div class="hud hudcard hr">
+  <div class="row"><b>128</b><span>心率 次/分</span></div>
+  <div class="zone">目标区间 114–136 ｜ 当前：燃脂区</div>
+  <svg class="ecg" width="280" height="54" viewBox="0 0 280 54">
+    <polyline points="0,30 30,30 40,10 50,48 60,30 100,30 110,10 120,48 130,30 170,30 180,10 190,48 200,30 240,30 250,12 260,46 270,30 280,30"
+      fill="none" stroke="#ff7d6b" stroke-width="3"/>
+  </svg>
+</div>
+<div class="hud hudcard top">
+  <h3>海岛小镇 · 中等强度</h3>
+  <div class="pbar"><i></i></div>
+  <div class="t">已进行 09:18 ／ 共 15:00 ｜ 剩余 4.1 km</div>
+</div>
+<div class="hud hudcard rank">
+  <h4>实时排名（团体模式）</h4>
+  <div class="r"><span>1　李晓</span><span>6.2 km</span></div>
+  <div class="r me"><span>2　张明（我）</span><span>5.9 km</span></div>
+  <div class="r"><span>3　王芳</span><span>5.4 km</span></div>
+  <div class="r"><span>4　陈杰</span><span>4.8 km</span></div>
+</div>
+<div class="voice">语音引导：前方 300 米上坡，阻力将提升至 6 档，请保持节奏，加油！</div>
+<div class="hud bottom">
+  <div class="metrics">
+    <div class="m"><b>5.9</b><span>里程 km</span></div>
+    <div class="m"><b>09:18</b><span>时长</span></div>
+    <div class="m"><b>186</b><span>消耗 kcal</span></div>
+    <div class="m"><b>5</b><span>阻力档位</span></div>
+    <div class="m"><b>82</b><span>宣泄指数</span></div>
+  </div>
+  <div class="ctrl"><button class="cbtn pause">暂 停</button><button class="cbtn stop">结束训练</button></div>
+</div>
+</body>
+</html>

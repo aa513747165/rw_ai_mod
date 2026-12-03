@@ -61,6 +61,9 @@ namespace MyModeTest
         /// <summary>已安装附魔词条（模块物品 def，存档持久化；效果从 def 的 ModuleExtension 读取）。</summary>
         private List<ThingDef> enchants = new List<ThingDef>();
 
+        /// <summary>各词条的品质掷点乘数（与 enchants 同序，存档持久化；旧档词条补 1.0）。</summary>
+        private List<float> enchantRolls = new List<float>();
+
         /// <summary>危险受击特效开关（荆棘/放电/毒雾；默认开，存档持久化，旧档缺省回退 true）。</summary>
         private bool triggerEffectsEnabled = true;
 
@@ -99,6 +102,12 @@ namespace MyModeTest
             get { return enchants; }
         }
 
+        /// <summary>各词条的品质掷点乘数（与 enchants 同序，只读）。</summary>
+        public IReadOnlyList<float> EnchantRolls
+        {
+            get { return enchantRolls; }
+        }
+
         /// <summary>附魔槽位数：基础 1，+7 第 2 槽，+13 第 3 槽。</summary>
         public int EnchantSlots
         {
@@ -123,7 +132,7 @@ namespace MyModeTest
             return moduleDef != null && !enchants.Contains(moduleDef);
         }
 
-        /// <summary>安装词条（模块物品在作业侧已消耗）；槽满时覆盖最早装的词条并返回被覆盖 def（无覆盖返回 null）。</summary>
+        /// <summary>安装词条（模块物品在作业侧已消耗）；槽满时覆盖最早装的词条并返回被覆盖 def（无覆盖返回 null）。新词条按装备当前品质掷一次乘数。</summary>
         public ThingDef AddEnchant(ThingDef moduleDef)
         {
             if (!CanAddEnchant(moduleDef))
@@ -133,12 +142,15 @@ namespace MyModeTest
             {
                 overwritten = enchants[0];
                 enchants.RemoveAt(0);
+                if (enchantRolls.Count > 0)
+                    enchantRolls.RemoveAt(0);
             }
             enchants.Add(moduleDef);
+            enchantRolls.Add(EnchantQualityRoll.RollMultiplier(parent));
             return overwritten;
         }
 
-        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Apparel*）。</summary>
+        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Apparel*）；每条效果 × 该词条的品质掷点乘数（代价项同步放大）。</summary>
         public float GetEffectSum(string key)
         {
             float sum = 0f;
@@ -147,10 +159,11 @@ namespace MyModeTest
                 ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
                 if (ext?.effects == null)
                     continue;
+                float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
                 for (int j = 0; j < ext.effects.Count; j++)
                 {
                     if (ext.effects[j].key == key)
-                        sum += ext.effects[j].valuePerItem;
+                        sum += ext.effects[j].valuePerItem * roll;
                 }
             }
             return sum;
@@ -291,6 +304,8 @@ namespace MyModeTest
                     if (i > 0)
                         names += "、";
                     names += enchants[i].label;
+                    if (i < enchantRolls.Count)
+                        names += "(×" + enchantRolls[i].ToString("F2") + ")";
                 }
                 text = (text == null ? "" : text + "\n") + "附魔（" + enchants.Count + "/" + EnchantSlots + "）: " + names;
             }
@@ -302,10 +317,21 @@ namespace MyModeTest
             base.PostExposeData();
             Scribe_Values.Look(ref level, "apparelEnhanceLevel", 0);
             Scribe_Collections.Look(ref enchants, "apparelEnchants", LookMode.Def);
+            Scribe_Collections.Look(ref enchantRolls, "apparelEnchantRolls", LookMode.Value);
             // 默认值必须写 true：旧存档缺节点时保持"危险特效开启"，与字段初值一致
             Scribe_Values.Look(ref triggerEffectsEnabled, "apparelTriggerFx", true);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && enchants == null)
-                enchants = new List<ThingDef>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                if (enchants == null)
+                    enchants = new List<ThingDef>();
+                // 掷点乘数表与词条表对齐：旧档缺节点/长度不足时补 1.0（效果不变，平滑迁移）
+                if (enchantRolls == null)
+                    enchantRolls = new List<float>();
+                while (enchantRolls.Count < enchants.Count)
+                    enchantRolls.Add(1f);
+                if (enchantRolls.Count > enchants.Count)
+                    enchantRolls.RemoveRange(enchants.Count, enchantRolls.Count - enchants.Count);
+            }
         }
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
@@ -456,7 +482,12 @@ namespace MyModeTest
             }
             // ---- 穿戴者维度：移速/工作速度/射击精度/灵敏/愈合/免疫（乘法），负重/闪避/痛阈/崩溃阈值（加法） ----
             Pawn pawn = req.Pawn;
-            if (pawn?.apparel == null)
+            if (pawn == null)
+                return;
+            // ---- MO 魔法属性（Mana Odyssey 软兼容）：防具 + 主手武器词条合计；MO 缺席时映射表为空直接落空 ----
+            if (MoMagicEnchantStats.TryApply(stat, pawn, ref __result))
+                return;
+            if (pawn.apparel == null)
                 return;
             bool additive = stat == StatDefOf.CarryingCapacity || stat == StatDefOf.MeleeDodgeChance
                 || stat == StatDefOf.PainShockThreshold || stat == StatDefOf.MentalBreakThreshold;
@@ -499,6 +530,97 @@ namespace MyModeTest
                 __result += sum;
             else
                 __result *= 1f + sum;
+        }
+    }
+
+    /// <summary>
+    /// MO 魔法属性词条消费助手（Mana Odyssey 软兼容，MMT 对其零编译期依赖）：
+    /// 效果键 → MO StatDef 按 defName 惰性解析（MO 缺席时解析结果为空表，整体静默失效）；
+    /// pawn 维度合计 = 穿戴防具词条 + 主手武器词条（同一组 Mo* 键两侧共用）。
+    /// 合成规则：魔力上限（点数制）加法，其余乘法（负值词条自然降属性，下限由 MO StatDef 的 minValue 钳制）。
+    /// </summary>
+    public static class MoMagicEnchantStats
+    {
+        /// <summary>效果键 → MO StatDef defName。</summary>
+        private static readonly Dictionary<string, string> KeyToStatDefName = new Dictionary<string, string>
+        {
+            { ModuleEffectKeys.MoCastSpeed, "MO_CastSpeed" },
+            { ModuleEffectKeys.MoSpellPotency, "MO_SpellPotency" },
+            { ModuleEffectKeys.MoMagicDamage, "MO_MagicDamage" },
+            { ModuleEffectKeys.MoCastRange, "MO_CastRange" },
+            { ModuleEffectKeys.MoManaCostFactor, "MO_ManaCostFactor" },
+            { ModuleEffectKeys.MoCooldownFactor, "MO_CooldownFactor" },
+            { ModuleEffectKeys.MoManaReserve, "MO_ManaReserve" },
+            { ModuleEffectKeys.MoManaRegen, "MO_ManaRegen" },
+            { ModuleEffectKeys.MoSummonPower, "MO_SummonPower" },
+            { ModuleEffectKeys.MoSpellStrikeDamage, "MO_SpellStrikeDamage" },
+            { ModuleEffectKeys.MoSpellPrice, "MO_SpellPrice" },
+        };
+
+        /// <summary>MO StatDef → 效果键（惰性构建一次；MO 缺席时为空表）。</summary>
+        private static Dictionary<StatDef, string> statToKey;
+
+        /// <summary>反查表（首次访问时按 defName 解析全部 MO StatDef）。</summary>
+        private static Dictionary<StatDef, string> StatToKey
+        {
+            get
+            {
+                if (statToKey == null)
+                {
+                    statToKey = new Dictionary<StatDef, string>();
+                    foreach (KeyValuePair<string, string> pair in KeyToStatDefName)
+                    {
+                        StatDef stat = DefDatabase<StatDef>.GetNamedSilentFail(pair.Value);
+                        if (stat != null)
+                            statToKey[stat] = pair.Key;
+                    }
+                }
+                return statToKey;
+            }
+        }
+
+        /// <summary>
+        /// 若 stat 是 MO 魔法属性则应用附魔词条合计并返回 true（无词条时原样返回 true 短路后续分支）；
+        /// 非 MO 属性（或 MO 缺席）返回 false。
+        /// </summary>
+        public static bool TryApply(StatDef stat, Pawn pawn, ref float value)
+        {
+            if (stat == null || pawn == null)
+                return false;
+            string key;
+            if (!StatToKey.TryGetValue(stat, out key))
+                return false;
+            float sum = SumKey(pawn, key);
+            if (sum == 0f)
+                return true;
+            if (key == ModuleEffectKeys.MoManaReserve)
+                value += sum;
+            else
+                value *= 1f + sum;
+            return true;
+        }
+
+        /// <summary>穿戴防具与主手武器的指定词条效果合计。</summary>
+        private static float SumKey(Pawn pawn, string key)
+        {
+            float sum = 0f;
+            if (pawn.apparel != null)
+            {
+                foreach (Apparel ap in pawn.apparel.WornApparel)
+                {
+                    CompApparelEnhancement comp = ap.TryGetComp<CompApparelEnhancement>();
+                    if (comp != null && EnhanceLadder.ApparelEquipEligible(ap.def))
+                        sum += comp.GetEffectSum(key);
+                }
+            }
+            ThingWithComps primary = pawn.equipment?.Primary;
+            if (primary != null && EnhanceLadder.EquipEligible(primary.def))
+            {
+                CompWeaponEnhancement weaponComp = primary.TryGetComp<CompWeaponEnhancement>();
+                if (weaponComp != null)
+                    sum += weaponComp.GetEffectSum(key);
+            }
+            return sum;
         }
     }
 }

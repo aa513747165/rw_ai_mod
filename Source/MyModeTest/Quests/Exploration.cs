@@ -6,14 +6,17 @@ using Verse;
 
 namespace MyModeTest
 {
-    /// <summary>扫描档位（mmt-dungeon-design.md §1.1）：XML 只读表，C# 不持有数值。</summary>
+    /// <summary>扫描档位（mmt-progression-difficulty-design.md §4.2）：XML 只读表，C# 不持有数值。</summary>
     public class ScanTier
     {
-        /// <summary>档位编号（1-3，写入据点 parms.randomValue 带给 worker）。</summary>
+        /// <summary>档位编号（1-5，写入据点 parms.randomValue 带给 worker）。</summary>
         public int tier = 1;
 
         /// <summary>档位名称（如 浅层扫描）。</summary>
         public string label = "扫描";
+
+        /// <summary>解锁门槛：殖民地段位 tierIndex ≥ 此值才可选（§4.2 动态深度）。</summary>
+        public int minTierIndex;
 
         /// <summary>声纳模块消耗（× dungeonTierCostFactor 设置倍率）。</summary>
         public int sonarModules = 1;
@@ -21,7 +24,7 @@ namespace MyModeTest
         /// <summary>扫描天数系数（× 基础 scanDays × dungeonTierCostFactor）。</summary>
         public float scanDaysFactor = 1f;
 
-        /// <summary>档位威胁系数（§1.2 威胁公式）。</summary>
+        /// <summary>已废弃（§4.1 起威胁走 EDL 公式，不再由档位决定）；字段保留防旧 XML 解析报错。</summary>
         public float threatFactor = 1f;
 
         /// <summary>装备箱 LootRoll 档位（§1.3 稀有度地板）。</summary>
@@ -150,21 +153,25 @@ namespace MyModeTest
             return FallbackTier(tier);
         }
 
-        /// <summary>内置回退档位（§1.1 定稿数值）。</summary>
+        /// <summary>内置回退档位（§4.2 五档定稿数值；T1 默认开放，T2≥D / T3≥B / T4≥S / T5≥SS）。</summary>
         private static ScanTier FallbackTier(int tier)
         {
-            switch (Mathf.Clamp(tier, 1, 3))
+            switch (Mathf.Clamp(tier, 1, 5))
             {
                 case 1:
-                    return new ScanTier { tier = 1, label = "浅层扫描", sonarModules = 1, scanDaysFactor = 1f, threatFactor = 1f, lootTier = 1, gearQualityMin = QualityCategory.Good, gearQualityMax = QualityCategory.Excellent };
+                    return new ScanTier { tier = 1, label = "浅层扫描", minTierIndex = 0, sonarModules = 1, scanDaysFactor = 1f, lootTier = 1, gearQualityMin = QualityCategory.Good, gearQualityMax = QualityCategory.Excellent };
                 case 2:
-                    return new ScanTier { tier = 2, label = "深层扫描", sonarModules = 2, scanDaysFactor = 1.5f, threatFactor = 1.6f, lootTier = 2, gearQualityMin = QualityCategory.Excellent, gearQualityMax = QualityCategory.Masterwork };
+                    return new ScanTier { tier = 2, label = "深层扫描", minTierIndex = 2, sonarModules = 2, scanDaysFactor = 1.5f, lootTier = 2, gearQualityMin = QualityCategory.Excellent, gearQualityMax = QualityCategory.Masterwork };
+                case 3:
+                    return new ScanTier { tier = 3, label = "全域扫描", minTierIndex = 4, sonarModules = 3, scanDaysFactor = 2f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary };
+                case 4:
+                    return new ScanTier { tier = 4, label = "深渊扫描", minTierIndex = 6, sonarModules = 5, scanDaysFactor = 2.8f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary };
                 default:
-                    return new ScanTier { tier = 3, label = "全域扫描", sonarModules = 3, scanDaysFactor = 2f, threatFactor = 2.5f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary };
+                    return new ScanTier { tier = 5, label = "绝境扫描", minTierIndex = 7, sonarModules = 7, scanDaysFactor = 3.5f, lootTier = 3, gearQualityMin = QualityCategory.Legendary, gearQualityMax = QualityCategory.Legendary };
             }
         }
 
-        /// <summary>全部可选档位（XML 为空时给内置三档）。</summary>
+        /// <summary>全部可选档位（XML 为空时给内置五档）。</summary>
         private List<ScanTier> Tiers
         {
             get
@@ -172,7 +179,7 @@ namespace MyModeTest
                 List<ScanTier> tiers = Props.scanTiers;
                 if (tiers != null && tiers.Count > 0)
                     return tiers;
-                return new List<ScanTier> { FallbackTier(1), FallbackTier(2), FallbackTier(3) };
+                return new List<ScanTier> { FallbackTier(1), FallbackTier(2), FallbackTier(3), FallbackTier(4), FallbackTier(5) };
             }
         }
 
@@ -330,25 +337,48 @@ namespace MyModeTest
                 new LookTargets(parent), MessageTypeDefOf.TaskCompletion, false);
         }
 
-        /// <summary>打开档位选择菜单（§1.1：玩家主动选择挑战强度）。</summary>
+        /// <summary>打开档位选择菜单（§4.2：档位 = 解锁深度，段位不够的门控禁用；
+        /// 档内威胁走 §4.1 EDL 公式，显示当前动态系数）。</summary>
         private void OpenTierMenu(bool devInstant)
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
+            int colonyTier = ProgressionProfile.TierOf(parent.Map).tierIndex;
+            float threatFactor = ProgressionProfile.DungeonThreatFactor(parent.Map);
             foreach (ScanTier tier in Tiers)
             {
                 ScanTier t = tier;
                 int modules = EffectiveModules(t);
                 float days = EffectiveDays(t);
                 string text = t.label + "（声纳模块×" + modules + "，" + days.ToString("0.#") + " 天"
-                    + "，威胁×" + t.threatFactor.ToString("0.#") + "）";
+                    + "，威胁×" + threatFactor.ToString("0.##") + "）";
                 string reason = devInstant ? null : TierBlockReason(t);
-                FloatMenuOption opt = new FloatMenuOption(reason != null ? reason + "——" + t.label : text,
+                string unlock = UnlockBlockReason(t, colonyTier);
+                if (unlock != null && !devInstant)
+                {
+                    text = unlock + "——" + t.label;
+                    reason = unlock;
+                }
+                else if (reason != null)
+                {
+                    text = reason + "——" + t.label;
+                }
+                FloatMenuOption opt = new FloatMenuOption(text,
                     delegate { StartScan(t); });
-                if (reason != null)
+                if (reason != null || (unlock != null && !devInstant))
                     opt.Disabled = true;
                 options.Add(opt);
             }
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        /// <summary>档位解锁门槛（§4.2）：殖民地段位不足时返回提示，已解锁返回 null。</summary>
+        private static string UnlockBlockReason(ScanTier tier, int colonyTierIndex)
+        {
+            if (tier.minTierIndex <= colonyTierIndex)
+                return null;
+            string need = ProgressionProfile.TierByIndex(tier.minTierIndex).label;
+            string cur = ProgressionProfile.TierByIndex(colonyTierIndex).label;
+            return "需要公会段位 " + need + "（当前 " + cur + "）";
         }
 
         /// <summary>扫描完成：XML 据点池加权随机 → 世界地图生成 Site（威胁 × 档位系数）→ 发信。</summary>
@@ -425,16 +455,18 @@ namespace MyModeTest
             return true;
         }
 
-        /// <summary>生成据点：副本类走派系守卫路径，其余走旧版机械集群路径（§1.2 威胁 = 基础 × 类型系数 × 档位系数）。</summary>
+        /// <summary>生成据点：副本类走派系守卫路径，其余走旧版机械集群路径
+        /// （§4.1 威胁 = 基础财富点 × 类型系数 × (0.7×段位威胁系数+0.3)，不再由档位决定）。</summary>
         private Site TryGenerateSite(ScanSiteEntry entry, ScanTier tierCfg)
         {
             Map homeMap = parent.Map;
-            float threat = DungeonSiteGen.BaseThreatPoints(homeMap) * entry.threatFactor * tierCfg.threatFactor;
             if (entry.factionGuards)
             {
                 return DungeonSiteGen.GenerateDungeonSite(homeMap, entry.sitePart, tierCfg.tier,
-                    entry.threatFactor, tierCfg.threatFactor, entry.label);
+                    entry.threatFactor, entry.label);
             }
+            float threat = DungeonSiteGen.BaseThreatPoints(homeMap) * entry.threatFactor
+                * ProgressionProfile.DungeonThreatFactor(homeMap);
             return DungeonSiteGen.GenerateStockpileSite(homeMap, entry.sitePart, tierCfg.tier,
                 threat, entry.mechGuardFallback, entry.label);
         }
@@ -445,7 +477,7 @@ namespace MyModeTest
                 yield return g;
             Command_Action scan = new Command_Action();
             scan.defaultLabel = IsScanning ? "扫描中…" : "启动深空扫描";
-            scan.defaultDesc = "消耗全部蓄电与矿物声纳模块，扫描一段时间后在世界地图生成一处探索据点（30 天过期）。\n\n三档可选：浅层/深层/全域——档位越高，成本与威胁越大，奖励越好。";
+            scan.defaultDesc = "消耗全部蓄电与矿物声纳模块，扫描一段时间后在世界地图生成一处探索据点（30 天过期）。\n\n五档可选（浅层/深层/全域/深渊/绝境）：档位按公会段位逐步解锁——档位决定奖励上限，威胁随段位动态结算，段位越高奖励越好。";
             scan.icon = parent.def.uiIcon;
             string reason = GlobalBlockReason();
             if (reason != null)
@@ -512,7 +544,7 @@ namespace MyModeTest
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        /// <summary>DEV：生成 Boss 巢穴据点（III 档；rpg 文档 §3.1 据点系数 ×2.0）。</summary>
+        /// <summary>DEV：生成 Boss 巢穴据点（III 档；rpg 文档 §3.1 据点系数 ×2.0，威胁走 §4.1 EDL 公式）。</summary>
         private void DevSpawnBossLair()
         {
             SitePartDef bossLair = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_BossLair");
@@ -521,8 +553,7 @@ namespace MyModeTest
                 Messages.Message("缺少 MMT_SitePart_BossLair 定义", MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            ScanTier tier3 = GetTierConfig(3);
-            Site site = DungeonSiteGen.GenerateDungeonSite(parent.Map, bossLair, 3, 2.0f, tier3.threatFactor, "远古守卫巢穴");
+            Site site = DungeonSiteGen.GenerateDungeonSite(parent.Map, bossLair, 3, 2.0f, "远古守卫巢穴");
             Messages.Message(site != null
                     ? "DEV: Boss 巢穴已生成（30 天过期）"
                     : "DEV: Boss 巢穴生成失败（无可用世界格）",

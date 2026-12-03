@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 仪式升腾：魔法阵仪式期间的浮空标记。statOffsets 给 MaxFlightTime（原版飞行 stat，Core 自带），
+       人类基础值为 0 不能飞，挂上后 pawn.flight.StartFlying 即可走原版起飞/悬浮/降落曲线；
+       由 JobDriver_ManaCircleRitual 挂上/移除，任何中断路径都清理 -->
+  <HediffDef>
+    <defName>MMT_Hediff_ManaRitualFloating</defName>
+    <label>仪式升腾</label>
+    <description>魔力回路承托着身体缓缓浮空，正在进行法阵仪式。</description>
+    <hediffClass>Hediff</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <statOffsets>
+      <MaxFlightTime>300</MaxFlightTime>
+    </statOffsets>
+  </HediffDef>
+</Defs>

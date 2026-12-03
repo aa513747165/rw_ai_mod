@@ -6,12 +6,14 @@ using Verse;
 
 namespace MyModeTest
 {
-    // 魔核突破（2026-12-02 需求 4：MO 升阶不再自动，经验满后需使用物品，模式同亲和槽调谐）：
-    // 复用亲和调谐凭证（MMT_ClassToken，与 CompManaSlotTune 同物双用途）。入口与槽调谐一致：
-    // ①选中殖民者时指令栏「魔核突破」（背包有凭证即出，Pawn.GetGizmos postfix）；
+    // 魔核突破（2026-12-02 需求 4：MO 升阶不再自动，经验满后需使用物品，模式同亲和槽调谐；
+    // 2026-12-03 改法阵仪式）：复用亲和调谐凭证（MMT_ClassToken，与 CompManaSlotTune 同物双用途）。
+    // 入口与槽调谐一致：①选中殖民者时指令栏「魔核突破」（背包有凭证即出，Pawn.GetGizmos postfix）；
     // ②凭证在地上时选中殖民者右键。条件：玩家殖民者法师 + 未达顶阶 + 当前阶位经验已满
     // （ManaStageGate 门禁下冥想经验会钳在满槽，故「满」是稳定可达状态）。
-    // 消耗背包凭证 ×1 → ManaOdysseyBridge.TryBreakthrough 升一阶（MO 原生升阶通告）。
+    // 入口不再即时生效：改派 ManaRitualCircleUtil 仪式作业——小人走到魔法阵中心举行仪式
+    // （法阵特效+浮空，时长结束才结算），高阶位还要求法阵槽位构件就位；
+    // 结算仍走 DoBreakthrough → ManaOdysseyBridge.TryBreakthrough 升一阶（MO 原生升阶通告）。
     // MO 未安装（桥缺席）时全部静默，不产生任何选项。
 
     /// <summary>魔核突破 comp 参数（无字段，挂载标记用）。</summary>
@@ -99,8 +101,8 @@ namespace MyModeTest
                 yield break;
             }
             int stage = ManaOdysseyBridge.Stage(selPawn);
-            yield return new FloatMenuOption(label + "（消耗 " + parent.Label + "×1，魔核 " + stage + "→" + (stage + 1) + " 阶）",
-                delegate { DoBreakthrough(selPawn); });
+            yield return new FloatMenuOption(label + "（前往魔法阵举行仪式，消耗 " + parent.Label + "×1，魔核 " + stage + "→" + (stage + 1) + " 阶）",
+                delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Breakthrough); });
         }
     }
 
@@ -144,18 +146,18 @@ namespace MyModeTest
             Command_Action cmd = new Command_Action
             {
                 defaultLabel = "魔核突破",
-                defaultDesc = "消耗背包中的 " + token.Label + "×1，让魔核突破到下一阶位（当前 "
-                    + stage + " 阶，本阶经验 " + (int)(through * 100f) + "%）。魔核经验靠冥想积累，满槽后方可突破。",
+                defaultDesc = "前往魔法阵举行突破仪式：消耗背包中的 " + token.Label + "×1，让魔核突破到下一阶位（当前 "
+                    + stage + " 阶，本阶经验 " + (int)(through * 100f) + "%）。魔核经验靠冥想积累，满槽后方可突破。高阶位突破还要求魔法阵周围的槽位上安放对应的仪式构件。",
                 icon = tokenDef.uiIcon,
-                action = delegate
-                {
-                    CompManaBreakthrough comp = (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>();
-                    comp?.DoBreakthrough(__instance);
-                },
+                action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Breakthrough); },
             };
             if (!ManaOdysseyBridge.BreakthroughReady(__instance, out string reason))
             {
                 cmd.Disable(reason ?? "魔核突破不可用");
+            }
+            else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.Breakthrough, out string circleReason))
+            {
+                cmd.Disable(circleReason);
             }
             yield return cmd;
         }

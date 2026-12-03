@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英词缀清单（mmt-progression-difficulty-design.md §5.2）：数值全走 XML，C# 只留机制。
+       effectKind：Stat=属性型（CurStage 注入） / Trigger=触发型（HP% 阈值切 stage） /
+       Sustain=持续型（吸血/荆棘/再生，补丁或 Comp 结算） / Aura=光环型（Comp 刷新友军增益） /
+       Skill=技能型（授予 SkillFX AbilityDef）。conflictGroup 同组一个体最多 1 条。
+       rewardFactor 击杀 XP/掉落倍率（多条乘算）。 -->
+
+  <!-- 狂暴：HP<30% 伤害 ×1.3、移速 ×1.2（stage 切换） -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Berserk</defName>
+    <label>狂暴的</label>
+    <description>血量低于 30% 时陷入狂暴：伤害与移速大幅提升。</description>
+    <weight>10</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>trigger</conflictGroup>
+    <rewardFactor>1.5</rewardFactor>
+    <hexColor>#FF5533</hexColor>
+    <effectKind>Trigger</effectKind>
+    <triggerHpPct>0.3</triggerHpPct>
+    <statFactors>
+      <MeleeWeapon_DamageMultiplier>1.3</MeleeWeapon_DamageMultiplier>
+      <RangedCooldownFactor>0.8</RangedCooldownFactor>
+      <MoveSpeed>1.2</MoveSpeed>
+    </statFactors>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 不屈：HP<20% 受伤 ×0.6、倒地阈值 +30% -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Indomitable</defName>
+    <label>不屈的</label>
+    <description>血量低于 20% 时进入不屈状态：承受伤害大减、更难被击倒。</description>
+    <weight>10</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>trigger</conflictGroup>
+    <rewardFactor>1.5</rewardFactor>
+    <hexColor>#FFD700</hexColor>
+    <effectKind>Trigger</effectKind>
+    <triggerHpPct>0.2</triggerHpPct>
+    <statOffsets>
+      <PainShockThreshold>0.3</PainShockThreshold>
+    </statOffsets>
+    <statFactors>
+      <IncomingDamageFactor>0.6</IncomingDamageFactor>
+    </statFactors>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 坚韧：承伤 ×0.8、倒地阈值 +20%（doc 的"疼痛休克阈值×0.5"按承伤方向实现，见注释口径） -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Tough</defName>
+    <label>坚韧的</label>
+    <description>皮糙肉厚：承受伤害降低，倒地阈值提高。</description>
+    <weight>10</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>stat</conflictGroup>
+    <rewardFactor>1.4</rewardFactor>
+    <hexColor>#8B7355</hexColor>
+    <effectKind>Stat</effectKind>
+    <statOffsets>
+      <PainShockThreshold>0.2</PainShockThreshold>
+    </statOffsets>
+    <statFactors>
+      <IncomingDamageFactor>0.8</IncomingDamageFactor>
+    </statFactors>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 迅捷：移速 ×1.25、近战闪避 ×1.3 -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Swift</defName>
+    <label>迅捷的</label>
+    <description>行动如风：移速与近战闪避提升。</description>
+    <weight>10</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>stat</conflictGroup>
+    <rewardFactor>1.3</rewardFactor>
+    <hexColor>#33CCFF</hexColor>
+    <effectKind>Stat</effectKind>
+    <statFactors>
+      <MoveSpeed>1.25</MoveSpeed>
+      <MeleeDodgeChance>1.3</MeleeDodgeChance>
+    </statFactors>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 再生：每 2 秒愈合最重伤势 0.8 HP -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Regen</defName>
+    <label>再生的</label>
+    <description>伤口不断愈合：每 2 秒愈合最严重的伤势。</description>
+    <weight>6</weight>
+    <minTierIndex>6</minTierIndex>
+    <conflictGroup>sustain</conflictGroup>
+    <rewardFactor>1.6</rewardFactor>
+    <hexColor>#66FF66</hexColor>
+    <effectKind>Sustain</effectKind>
+    <regenAmount>0.8</regenAmount>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 吸血：造成伤害的 15% 转治疗自身 -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Leech</defName>
+    <label>吸血的</label>
+    <description>汲取敌人的生命力：造成伤害的一部分转化为自身治疗。</description>
+    <weight>8</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>sustain</conflictGroup>
+    <rewardFactor>1.5</rewardFactor>
+    <hexColor>#CC00CC</hexColor>
+    <effectKind>Sustain</effectKind>
+    <leechFactor>0.15</leechFactor>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 荆棘：反弹所受近战伤害 20% 给攻击者 -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_Thorns</defName>
+    <label>荆棘的</label>
+    <description>浑身尖刺：将承受的近战伤害反弹一部分给攻击者。</description>
+    <weight>8</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>sustain</conflictGroup>
+    <rewardFactor>1.4</rewardFactor>
+    <hexColor>#999933</hexColor>
+    <effectKind>Sustain</effectKind>
+    <thornsFactor>0.2</thornsFactor>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 战吼光环：半径 8 内友军伤害提升 -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_WarCry</defName>
+    <label>督战的</label>
+    <description>发出振奋的战吼：周围友军伤害提升。</description>
+    <weight>8</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>aura</conflictGroup>
+    <rewardFactor>1.5</rewardFactor>
+    <hexColor>#FF8800</hexColor>
+    <effectKind>Aura</effectKind>
+    <auraRadius>8</auraRadius>
+    <auraHediffDefName>MMT_EliteAuraWarCry</auraHediffDefName>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 硬皮光环：半径 8 内友军钝/利护甲 +8% -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_HardSkin</defName>
+    <label>庇佑的</label>
+    <description>散发出坚硬的庇佑：周围友军护甲提升。</description>
+    <weight>8</weight>
+    <minTierIndex>5</minTierIndex>
+    <conflictGroup>aura</conflictGroup>
+    <rewardFactor>1.4</rewardFactor>
+    <hexColor>#6688BB</hexColor>
+    <effectKind>Aura</effectKind>
+    <auraRadius>8</auraRadius>
+    <auraHediffDefName>MMT_EliteAuraHardSkin</auraHediffDefName>
+  </MyModeTest.MMT_EliteAffixDef>
+
+  <!-- 唤雷者：授予连锁闪电技能（SkillFX） -->
+  <MyModeTest.MMT_EliteAffixDef>
+    <defName>MMT_Affix_StormCaller</defName>
+    <label>唤雷的</label>
+    <description>驾驭雷霆：能释放连锁闪电轰击敌人。</description>
+    <weight>6</weight>
+    <minTierIndex>6</minTierIndex>
+    <conflictGroup>skill</conflictGroup>
+    <rewardFactor>1.6</rewardFactor>
+    <hexColor>#33AAFF</hexColor>
+    <effectKind>Skill</effectKind>
+    <grantAbilityDefName>MMT_Affix_ChainLightning</grantAbilityDefName>
+  </MyModeTest.MMT_EliteAffixDef>
+</Defs>

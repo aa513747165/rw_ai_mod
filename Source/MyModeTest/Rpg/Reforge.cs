@@ -10,41 +10,59 @@ namespace MyModeTest
 {
     /// <summary>
     /// 品质重铸共享助手（装备强化台右键"重铸"入口与作业驱动共用）：
-    /// 一般→良好 50% / 良好→极佳 30% 耗合金轮替池 ×10；极佳→大师 10% 耗远古合金 ×5。
+    /// 品质提升按三档配材料——一般→良好 50% 耗基础材料（武器基础合金 / 护甲基础织物 ×10）、
+    /// 良好→极佳 30% 耗进阶材料（武器进阶合金 / 护甲进阶织物 ×10）、极佳→大师 10% 统一耗远古合金 ×5。
     /// 失败仅损失材料，装备品质不变；仅一般/良好/极佳可重铸，大师封顶。
     /// 材料池/数量/成功率全部走 CompProperties_WeaponEnhanceBench 的 XML 配置（缺省回退内置默认）。
     /// </summary>
     public static class ReforgeUtil
     {
-        /// <summary>默认合金轮替池（XML reforgeAlloyDefs 缺省时的回退；与强化台建筑 Def 保持一致）。</summary>
-        private static readonly string[] DefaultAlloyDefNames =
+        /// <summary>默认基础合金池（武器 一般→良好；XML reforgeAlloyDefsBasic 缺省时回退）。</summary>
+        private static readonly string[] DefaultAlloyBasicNames =
         {
-            "MMT_LeadBar", "MMT_AluminiumBar", "MMT_FerrosiliconAlloy",
-            "MMT_NickelBar", "MMT_Cobalt", "MMT_Chromium",
-            "MMT_Tungsten", "MMT_Titanium", "MMT_SteelBar", "MMT_DepletedUranium",
-            "MMT_StelliteAlloy", "MMT_NitinolAlloy", "MMT_PobediteAlloy",
-            "MMT_CupronickelAlloy", "MMT_AlnicoAlloy",
+            "MMT_SteelBar", "MMT_FerrosiliconAlloy", "MMT_LeadBar", "MMT_AluminiumBar",
         };
 
-        /// <summary>惰性解析的默认合金池（缺 def 静默跳过）。</summary>
-        private static List<ThingDef> defaultAlloyDefs;
-
-        /// <summary>合金轮替池（XML 优先，缺省回退内置默认池）。</summary>
-        public static List<ThingDef> AlloyPool(CompProperties_WeaponEnhanceBench props)
+        /// <summary>默认进阶合金池（武器 良好→极佳；XML reforgeAlloyDefsAdvanced 缺省时回退）。</summary>
+        private static readonly string[] DefaultAlloyAdvancedNames =
         {
-            if (props != null && props.reforgeAlloyDefs != null && props.reforgeAlloyDefs.Count > 0)
-                return props.reforgeAlloyDefs;
-            if (defaultAlloyDefs == null)
+            "MMT_ReinforcedGlass", "MMT_NickelBar", "MMT_Cobalt", "MMT_Chromium",
+        };
+
+        /// <summary>默认基础织物池（护甲 一般→良好；XML reforgeFabricDefsBasic 缺省时回退）。</summary>
+        private static readonly string[] DefaultFabricBasicNames =
+        {
+            "Cloth", "MMT_Flaxcloth", "MMT_HempCloth",
+        };
+
+        /// <summary>默认进阶织物池（护甲 良好→极佳；XML reforgeFabricDefsAdvanced 缺省时回退）。</summary>
+        private static readonly string[] DefaultFabricAdvancedNames =
+        {
+            "MMT_Velour", "Synthread",
+        };
+
+        /// <summary>惰性解析的默认池缓存（缺 def 静默跳过）。</summary>
+        private static List<ThingDef> defaultAlloyBasic;
+        private static List<ThingDef> defaultAlloyAdvanced;
+        private static List<ThingDef> defaultFabricBasic;
+        private static List<ThingDef> defaultFabricAdvanced;
+
+        /// <summary>材料池（XML 列表优先，缺省回退内置默认池并缓存）。</summary>
+        private static List<ThingDef> Pool(List<ThingDef> xmlDefs, string[] defaultNames, ref List<ThingDef> cache)
+        {
+            if (xmlDefs != null && xmlDefs.Count > 0)
+                return xmlDefs;
+            if (cache == null)
             {
-                defaultAlloyDefs = new List<ThingDef>();
-                foreach (string name in DefaultAlloyDefNames)
+                cache = new List<ThingDef>();
+                foreach (string name in defaultNames)
                 {
                     ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(name);
                     if (def != null)
-                        defaultAlloyDefs.Add(def);
+                        cache.Add(def);
                 }
             }
-            return defaultAlloyDefs;
+            return cache;
         }
 
         /// <summary>极佳→大师 的消耗材料（XML 优先，缺省回退 MMT_AncientAlloy）。</summary>
@@ -100,29 +118,46 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>当前品质重铸所需的材料条目（合金轮替池 或 远古合金）。</summary>
-        public static List<EnhanceMaterialOption> MaterialOptions(CompProperties_WeaponEnhanceBench props, QualityCategory q)
+        /// <summary>当前品质重铸所需的材料条目（按品质档：一般→良好 基础池 / 良好→极佳 进阶池 / 极佳→大师 远古合金；武器合金、护甲织物）。</summary>
+        public static List<EnhanceMaterialOption> MaterialOptions(CompProperties_WeaponEnhanceBench props, QualityCategory q, bool isApparel)
         {
             EnhanceMaterialOption opt = new EnhanceMaterialOption();
-            if (q == QualityCategory.Excellent)
+            switch (q)
             {
-                opt.defs = new List<ThingDef> { AncientAlloy(props) };
-                opt.count = props.reforgeAncientAlloyCount;
-            }
-            else
-            {
-                opt.defs = AlloyPool(props);
-                opt.count = props.reforgeAlloyCount;
+                case QualityCategory.Normal:
+                    opt.defs = isApparel
+                        ? Pool(props.reforgeFabricDefsBasic, DefaultFabricBasicNames, ref defaultFabricBasic)
+                        : Pool(props.reforgeAlloyDefsBasic, DefaultAlloyBasicNames, ref defaultAlloyBasic);
+                    opt.count = isApparel ? props.reforgeFabricCountBasic : props.reforgeAlloyCountBasic;
+                    break;
+                case QualityCategory.Good:
+                    opt.defs = isApparel
+                        ? Pool(props.reforgeFabricDefsAdvanced, DefaultFabricAdvancedNames, ref defaultFabricAdvanced)
+                        : Pool(props.reforgeAlloyDefsAdvanced, DefaultAlloyAdvancedNames, ref defaultAlloyAdvanced);
+                    opt.count = isApparel ? props.reforgeFabricCountAdvanced : props.reforgeAlloyCountAdvanced;
+                    break;
+                default: // Excellent → Masterwork
+                    opt.defs = new List<ThingDef> { AncientAlloy(props) };
+                    opt.count = props.reforgeAncientAlloyCount;
+                    break;
             }
             return new List<EnhanceMaterialOption> { opt };
         }
 
-        /// <summary>材料需求文案（"合金 ×10" / "远古合金 ×5"）。</summary>
-        public static string DescribeMaterials(CompProperties_WeaponEnhanceBench props, QualityCategory q)
+        /// <summary>材料需求文案（"基础合金 ×10" / "进阶织物 ×10" / "远古合金 ×5"）。</summary>
+        public static string DescribeMaterials(CompProperties_WeaponEnhanceBench props, QualityCategory q, bool isApparel)
         {
-            if (q == QualityCategory.Excellent)
-                return "远古合金 ×" + props.reforgeAncientAlloyCount;
-            return "合金 ×" + props.reforgeAlloyCount;
+            switch (q)
+            {
+                case QualityCategory.Normal:
+                    return (isApparel ? "基础织物 ×" : "基础合金 ×")
+                        + (isApparel ? props.reforgeFabricCountBasic : props.reforgeAlloyCountBasic);
+                case QualityCategory.Good:
+                    return (isApparel ? "进阶织物 ×" : "进阶合金 ×")
+                        + (isApparel ? props.reforgeFabricCountAdvanced : props.reforgeAlloyCountAdvanced);
+                default:
+                    return "远古合金 ×" + props.reforgeAncientAlloyCount;
+            }
         }
 
         /// <summary>台内装备当前能否重铸（有品质 comp 且品质在可重铸区间）。</summary>
@@ -135,11 +170,13 @@ namespace MyModeTest
             return quality != null && Reforgeable(quality.Quality);
         }
 
-        /// <summary>按台内装备当前品质解析重铸材料需求（轮替条目选地图上存量最多的合金）。</summary>
+        /// <summary>按台内装备当前品质解析重铸材料需求（轮替条目选地图上存量最多的材料；护甲走织物池）。</summary>
         public static List<ResolvedMaterial> ResolveMaterials(CompWeaponEnhanceBench bench, Pawn pawn)
         {
-            CompQuality quality = bench.HeldItem.TryGetComp<CompQuality>();
-            return EnhanceLadder.Resolve(MaterialOptions(bench.BenchProps, quality.Quality), pawn.Map, pawn, 0);
+            Thing held = bench.HeldItem;
+            CompQuality quality = held.TryGetComp<CompQuality>();
+            bool isApparel = held.def.IsApparel;
+            return EnhanceLadder.Resolve(MaterialOptions(bench.BenchProps, quality.Quality, isApparel), pawn.Map, pawn, 0);
         }
 
         /// <summary>右键菜单项文案与可用性（材料不足/品质不在区间时禁用）。</summary>
@@ -155,10 +192,11 @@ namespace MyModeTest
                 return false;
             }
             QualityCategory to = NextQuality(from);
+            bool isApparel = held.def.IsApparel;
             label = "重铸装备：" + name + "（" + QualityLabel(from) + " → " + QualityLabel(to)
                 + "，成功率 " + SuccessRate(props, from).ToStringPercent("F0")
-                + "，需 " + DescribeMaterials(props, from) + "）";
-            List<ResolvedMaterial> resolved = EnhanceLadder.Resolve(MaterialOptions(props, from), pawn.Map, pawn, 0);
+                + "，需 " + DescribeMaterials(props, from, isApparel) + "）";
+            List<ResolvedMaterial> resolved = EnhanceLadder.Resolve(MaterialOptions(props, from, isApparel), pawn.Map, pawn, 0);
             foreach (ResolvedMaterial mat in resolved)
             {
                 if (EnhanceLadder.CountAvailable(pawn.Map, pawn, mat.def) < mat.count)
@@ -199,7 +237,7 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 重铸装备作业（targetA=强化台）：按解析结果搬合金/远古合金到台边，消耗材料并掷成功率重铸台内装备品质。
+    /// 重铸装备作业（targetA=强化台）：按解析结果搬合金/织物/远古合金到台边，消耗材料并掷成功率重铸台内装备品质。
     /// 存档安全：作业不持久化解析结果，中途读档后重建 toil 时按当前状态重新解析（同 JobDriver_EnhanceGeneric）。
     /// </summary>
     public class JobDriver_ReforgeGear : JobDriver

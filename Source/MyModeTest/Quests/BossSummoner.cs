@@ -142,6 +142,8 @@ namespace MyModeTest
             Messages.Message("DEV：已召唤 " + boss.LabelCap
                 + (faction != null ? "（" + faction.Name + "，主动进攻）" : "（无派系，永久狂暴）"),
                 new LookTargets(boss), MessageTypeDefOf.ThreatBig, false);
+            // Boss 分级缩放 + 词缀（按殖民地当前段位结算，便于实测段位强度）
+            EliteAffixUtil.ApplyBossRank(boss, ProgressionProfile.TierOf(parent.Map).tierIndex);
         }
     }
 

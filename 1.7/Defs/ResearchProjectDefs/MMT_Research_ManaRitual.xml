@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 魔法仪式：解锁魔法阵与三档仪式构件（需 Mana Odyssey 才有实际用途） -->
+  <ResearchProjectDef>
+    <defName>MMT_Research_ManaRitual</defName>
+    <label>魔法仪式</label>
+    <description>解读古老法阵回路的铭刻工艺，解锁魔法阵与三档仪式构件（仪式烛台/魔晶立柱/圣辉水晶塔）。法师殖民者的魔核突破与亲和槽调谐需在魔法阵上举行仪式；高阶位突破还要求法阵周围槽位上安放对应构件。需安装 Mana Odyssey。</description>
+    <baseCost>1200</baseCost>
+    <techLevel>Spacer</techLevel>
+    <tab>MMT_ResearchTab</tab>
+    <researchViewX>1.00</researchViewX>
+    <researchViewY>7.00</researchViewY>
+  </ResearchProjectDef>
+</Defs>

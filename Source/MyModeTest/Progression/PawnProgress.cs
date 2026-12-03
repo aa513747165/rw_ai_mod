@@ -11,7 +11,8 @@ namespace MyModeTest
 {
     // 支柱二·历练/Perk 框架（mmt-rpg-design.md §2.1/§2.2）：
     // CompPawnProgress 经 XPath 补丁挂到 Human ThingDef，记录历练 XP/等级/perk 点/已选 perk；
-    // XP 来源三钩子：伤害(Pawn.PostApplyDamage)、击杀(Pawn.Kill)、技能学习(SkillRecord.Learn)；
+    // XP 五源制（mmt-progression-difficulty-design.md §6.2）：冥想/击杀/任务/施法/历练书，
+    // 其余来源（伤害/技能学习/工作/品质/社交/贸易/招募/捕获/熵/集中）2026-12-03 起全部移除；
     // 每级被动走 MMT_PawnProgress Hediff 的 20 个 severity stage（becomeVisible=false 隐藏）；
     // 品质暴击为第 19 个 perk（MMT_Perk_Masterwork，2 点），Harmony postfix 品质生成点。
 
@@ -25,16 +26,20 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 小人历练成长：XP/等级(1-1000)/天赋点（历练池，与 MO 法术点统一）/已解锁天赋节点/已选 perk(旧)。
+    /// 小人历练成长：XP/等级(1-200)/天赋点（历练池，与 MO 法术点统一）/已解锁天赋节点/已选 perk(旧)。
     /// 存档字段全部带默认值，旧存档小人补挂 comp 后从 1 级开始。
     /// v2 天赋树：每级 +1 天赋点；perkPoints/perks 为旧字段（迁移后停写，见 TalentTreeUtil.Migrate）。
+    /// 2026-12-03 难度体系（mmt-progression-difficulty-design.md §6.4 方案 B）：上限 1000→200，
+    /// 曲线重定为 100+8×n^1.25；XP 收紧为五源制——冥想/击杀/任务/施法/历练书，
+    /// 伤害/技能学习/工作/品质/社交/贸易/招募/捕获/熵/集中钩子已全部移除。
+    /// 旧存档兼容：xp/level 字段不变，按新曲线续升（可能一次性连跳几级，可接受）。
     /// </summary>
     public class CompPawnProgress : ThingComp
     {
-        /// <summary>历练等级上限（mmt-mo-magic-panel-design.md §八：60→1000 长线，每级 1 历练点入统一池）。</summary>
-        public const int MaxLevel = 1000;
+        /// <summary>历练等级上限（方案 B：200 级 = 199 点，103 点满树 + 96 点富余给 MO 法术池）。</summary>
+        public const int MaxLevel = 200;
 
-        /// <summary>总 XP 之外另记当前级进度，升级曲线 N→N+1 需 50×N^1.5（1000 级长线节奏重定）。</summary>
+        /// <summary>总 XP 之外另记当前级进度，升级曲线 N→N+1 需 100+8×N^1.25（方案 B，常数项防开头速升）。</summary>
         public float xp;
         public int level = 1;
         /// <summary>旧 perk 点（v2 起不再发放，迁移时 1:1 转入 talentPoints）。</summary>
@@ -78,7 +83,7 @@ namespace MyModeTest
             return pawn?.TryGetComp<CompPawnProgress>();
         }
 
-        /// <summary>升级 XP 曲线查表（50×N^1.5 预计算；AddXp 高频路径避免 Math.Pow）。</summary>
+        /// <summary>升级 XP 曲线查表（100+8×N^1.25 预计算；AddXp 高频路径避免 Math.Pow）。</summary>
         private static readonly float[] XpTable = BuildXpTable();
 
         private static float[] BuildXpTable()
@@ -86,7 +91,7 @@ namespace MyModeTest
             float[] table = new float[MaxLevel + 1];
             for (int i = 1; i <= MaxLevel; i++)
             {
-                table[i] = 50f * (float)Math.Pow(i, 1.5);
+                table[i] = 100f + 8f * (float)Math.Pow(i, 1.25);
             }
             return table;
         }
@@ -94,7 +99,7 @@ namespace MyModeTest
         /// <summary>N 级升到 N+1 级所需 XP。</summary>
         public static float XpForLevel(int n)
         {
-            return n >= 1 && n <= MaxLevel ? XpTable[n] : 50f * (float)Math.Pow(n, 1.5);
+            return n >= 1 && n <= MaxLevel ? XpTable[n] : 100f + 8f * (float)Math.Pow(n, 1.25);
         }
 
         /// <summary>当前级进度 0-1（满级返回 1）。</summary>
@@ -272,7 +277,8 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>冥想经验（mmt-mo-magic-panel-design.md §八）：MO 桥轮询冥想状态，按 rare tick 折算历练 XP（纯历练，与 MO 精炼效率解耦）。</summary>
+        /// <summary>冥想经验（五源制之一，8 XP/次、同 pawn 2500 tick 冷却，与 Patch_TalentMeditationXp 同频）：
+        /// MO 桥轮询冥想状态折算历练 XP（纯历练，与 MO 精炼效率解耦）。</summary>
         public override void CompTickRare()
         {
             base.CompTickRare();
@@ -281,9 +287,10 @@ namespace MyModeTest
                 return;
             }
             Pawn pawn = Pawn;
-            if (pawn != null && ManaOdysseyBridge.Meditating(pawn))
+            if (pawn != null && ManaOdysseyBridge.Meditating(pawn)
+                && TalentXpUtil.PassCooldown(pawn.thingIDNumber + ":meditate", 2500))
             {
-                AddXp(4f);
+                AddXp(8f);
             }
         }
 
@@ -355,14 +362,13 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>
-    /// 历练书摄入效果（mmt-dungeon-design.md §3.2 消耗品）：服用后获得历练 XP。
+    /// <summary>历练书摄入效果（五源制之一，800 XP/本）：服用后获得历练 XP。
     /// 无历练 comp（非人类/旧存档）或总开关关闭时静默无效。
     /// </summary>
     public class IngestionOutcomeDoer_GiveProgressXp : IngestionOutcomeDoer
     {
         /// <summary>每本给予的历练 XP。</summary>
-        public float xpAmount = 500f;
+        public float xpAmount = 800f;
 
         protected override void DoIngestionOutcomeSpecial(Pawn pawn, Thing ingested, int ingestedCount)
         {
@@ -420,26 +426,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>伤害 XP：每 1 点实际伤害 0.1 XP（instigator 为玩家人类时）。</summary>
-    [HarmonyPatch(typeof(Pawn), "PostApplyDamage")]
-    public static class Patch_ProgressDamageXp
-    {
-        public static void Postfix(DamageInfo dinfo)
-        {
-            if (!MMTSettings.PawnProgressEnabled || dinfo.Amount <= 0f)
-            {
-                return;
-            }
-            Pawn instigator = dinfo.Instigator as Pawn;
-            CompPawnProgress comp = CompPawnProgress.Get(instigator);
-            if (comp != null)
-            {
-                comp.AddXp(dinfo.Amount * 0.1f);
-            }
-        }
-    }
-
-    /// <summary>击杀 XP：人类 10 / 虫 8 / 机械 15 / Boss 200（instigator 判定）。</summary>
+    /// <summary>击杀 XP（五源制之一）：人类 10 / 虫 8 / 机械 15 / Boss 200（instigator 判定）。</summary>
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.Kill))]
     public static class Patch_ProgressKillXp
     {
@@ -476,25 +463,11 @@ namespace MyModeTest
             {
                 return;
             }
+            // 精英词缀奖励倍率（§5.2：各词缀 rewardFactor 乘积）
+            xp *= EliteAffixUtil.KillRewardFactor(__instance);
             comp.AddXp(xp, showMote: true);
-        }
-    }
-
-    /// <summary>工作学习 XP：技能经验 × 0.2。</summary>
-    [HarmonyPatch(typeof(SkillRecord), nameof(SkillRecord.Learn))]
-    public static class Patch_ProgressSkillXp
-    {
-        public static void Postfix(float xp, Pawn ___pawn)
-        {
-            if (!MMTSettings.PawnProgressEnabled || xp <= 0f)
-            {
-                return;
-            }
-            CompPawnProgress comp = CompPawnProgress.Get(___pawn);
-            if (comp != null)
-            {
-                comp.AddXp(xp * 0.2f);
-            }
+            // 词缀额外掉落（§5.2：每带 1 条词缀额外掉 1 件强化装备）
+            EliteAffixUtil.DropAffixLoot(__instance);
         }
     }
 

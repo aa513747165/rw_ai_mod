@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""精英词缀系统静态校验（mmt-progression-difficulty-design.md §5.2/§7.5）。
+
+校验点：
+- 词缀 XML 字段完备（weight/minTierIndex/conflictGroup/rewardFactor/hexColor/effectKind）；
+- hexColor 为 #RRGGBB 格式；minTierIndex ∈ [5,8] 且对应位阶 affixChance > 0；
+- 字段-类型一致性：Trigger 需 triggerHpPct；Sustain 需 regen/leech/thorns 之一；
+  Aura 需 auraRadius + 引用存在的光环 HediffDef；Skill 需引用存在的 AbilityDef；
+- conflictGroup 合法（trigger/stat/sustain/aura/skill），同组至少 2 条候选才有互斥意义；
+- BossRank Hediff 5 档 minSeverity 5~9 连续；MMT_WorldBoss 挂 BossPhase comp；
+- 光环 buff 带 TimedExpire；唤雷技能图标贴图存在；
+- Boss 血条 HUD 贴图齐备（10 词缀图标+5 段位徽章+框体+阶段徽记，命名映射 MMT_Affix_X→MMT_AffixIcon_X）；
+- EliteAffix.cs 关键实现接线齐全；BossHud.cs 贴图加载/回退接线齐全。
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from validate_mod import assert_equal, child_text, def_map, fail, parse_xml, require_files
+
+AFFIXES_XML = "1.7/Defs/Misc/MMT_EliteAffixes.xml"
+HEDIFF_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_EliteAffix.xml"
+BOSSRANK_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_BossRank.xml"
+ABILITY_XML = "1.7/Defs/AbilityDefs/MMT_Abilities_EliteAffix.xml"
+TIERS_XML = "1.7/Defs/Misc/MMT_ProgressionTiers.xml"
+AFFIX_CS = "Source/MyModeTest/Quests/EliteAffix.cs"
+HUD_CS = "Source/MyModeTest/Quests/BossHud.cs"
+HUD_TEX_DIR = Path("1.7/Textures/UI/BossHud")
+
+EXPECTED_AFFIXES = [
+    "MMT_Affix_Berserk", "MMT_Affix_Indomitable", "MMT_Affix_Tough", "MMT_Affix_Swift",
+    "MMT_Affix_Regen", "MMT_Affix_Leech", "MMT_Affix_Thorns", "MMT_Affix_WarCry",
+    "MMT_Affix_HardSkin", "MMT_Affix_StormCaller",
+]
+VALID_KINDS = {"Stat", "Trigger", "Sustain", "Aura", "Skill"}
+VALID_GROUPS = {"trigger", "stat", "sustain", "aura", "skill"}
+HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+RANKS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS"]
+
+
+def _read(path: str) -> str:
+    return Path(path).read_text(encoding="utf-8")
+
+
+def validate_elite_affixes() -> None:
+    require_files([AFFIXES_XML, HEDIFF_XML, BOSSRANK_XML, ABILITY_XML, TIERS_XML, AFFIX_CS, HUD_CS])
+
+    affixes = def_map(parse_xml(AFFIXES_XML))
+    hediffs = def_map(parse_xml(HEDIFF_XML))
+    bossrank = def_map(parse_xml(BOSSRANK_XML))
+    abilities = def_map(parse_xml(ABILITY_XML))
+    tiers = def_map(parse_xml(TIERS_XML))
+
+    if set(affixes) != set(EXPECTED_AFFIXES):
+        fail("词缀集合不符：仅XML %s / 缺失 %s"
+             % (sorted(set(affixes) - set(EXPECTED_AFFIXES)),
+                sorted(set(EXPECTED_AFFIXES) - set(affixes))))
+
+    # 位阶 affixChance 表（供 minTierIndex 衔接校验）
+    chance_by_index = {}
+    for i, rank in enumerate(RANKS):
+        node = tiers.get(f"MMT_Tier_{rank}")
+        if node is not None:
+            chance_by_index[i] = float(child_text(node, "affixChance") or "0")
+
+    groups: dict[str, int] = {}
+    for name, node in affixes.items():
+        weight = float(child_text(node, "weight") or "0")
+        if weight <= 0:
+            fail(f"{name} weight 必须 > 0")
+        gate = int(child_text(node, "minTierIndex") or "-1")
+        if gate < 5 or gate > 8:
+            fail(f"{name} minTierIndex 必须 ∈ [5,8]（词缀 A 段起出现），实际 {gate}")
+        elif chance_by_index.get(gate, 0.0) <= 0:
+            fail(f"{name} minTierIndex={gate} 对应位阶 {RANKS[gate]} affixChance 为 0，词缀永不出现")
+        group = child_text(node, "conflictGroup")
+        if group not in VALID_GROUPS:
+            fail(f"{name} conflictGroup 非法: {group}")
+        groups[group] = groups.get(group, 0) + 1
+        reward = float(child_text(node, "rewardFactor") or "0")
+        if reward < 1.0:
+            fail(f"{name} rewardFactor 必须 ≥ 1，实际 {reward}")
+        color = child_text(node, "hexColor")
+        if not HEX_RE.match(color or ""):
+            fail(f"{name} hexColor 应为 #RRGGBB 格式: {color}")
+        kind = child_text(node, "effectKind")
+        if kind not in VALID_KINDS:
+            fail(f"{name} effectKind 非法: {kind}")
+            continue
+        # 字段-类型一致性
+        if kind == "Trigger":
+            hp = float(child_text(node, "triggerHpPct") or "0")
+            if hp <= 0 or hp >= 1:
+                fail(f"{name} Trigger 需 triggerHpPct ∈ (0,1)，实际 {hp}")
+        elif kind == "Sustain":
+            if not any(node.findtext(f) for f in ("regenAmount", "leechFactor", "thornsFactor")):
+                fail(f"{name} Sustain 需 regenAmount/leechFactor/thornsFactor 至少其一")
+        elif kind == "Aura":
+            if float(child_text(node, "auraRadius") or "0") <= 0:
+                fail(f"{name} Aura 需 auraRadius > 0")
+            ref = child_text(node, "auraHediffDefName")
+            if ref not in hediffs:
+                fail(f"{name} auraHediffDefName 引用不存在的 HediffDef: {ref}")
+        elif kind == "Skill":
+            ref = child_text(node, "grantAbilityDefName")
+            if ref not in abilities:
+                fail(f"{name} grantAbilityDefName 引用不存在的 AbilityDef: {ref}")
+        # Stat/Trigger 至少带一个属性
+        if kind in ("Stat", "Trigger") and node.find("statFactors") is None and node.find("statOffsets") is None:
+            fail(f"{name} {kind} 词缀应带 statFactors 或 statOffsets")
+
+    # 互斥组至少 2 条候选才有互斥意义（skill 组为预留扩展位，允许单条）
+    for group, count in groups.items():
+        if count < 2 and group != "skill":
+            fail(f"conflictGroup={group} 只有 {count} 条词缀，互斥无意义")
+
+    # BossRank Hediff：5 档 minSeverity 5~9 连续
+    rank_node = bossrank.get("MMT_BossRank")
+    if rank_node is None:
+        fail("缺少 MMT_BossRank HediffDef")
+    else:
+        severities = [int(s) for s in re.findall(r"<minSeverity>(\d+)</minSeverity>",
+                                                 re.search(r"<defName>MMT_BossRank</defName>.*?</HediffDef>",
+                                                           _read(BOSSRANK_XML), re.S).group(0))]
+        if severities != [5, 6, 7, 8, 9]:
+            fail(f"MMT_BossRank stage minSeverity 应为 5~9 连续，实际 {severities}")
+    world = bossrank.get("MMT_WorldBoss")
+    if world is None:
+        fail("缺少 MMT_WorldBoss HediffDef")
+    else:
+        if child_text(world, "hediffClass") != "MyModeTest.Hediff_MMTWorldBoss":
+            fail("MMT_WorldBoss hediffClass 应为 MyModeTest.Hediff_MMTWorldBoss")
+        comp_cls = [li.attrib.get("Class", "") for li in world.findall("comps/li")]
+        if "MyModeTest.HediffCompProperties_BossPhase" not in comp_cls:
+            fail("MMT_WorldBoss 缺少 HediffCompProperties_BossPhase")
+
+    # 词缀宿主 Hediff + 光环 buff
+    host = hediffs.get("MMT_EliteAffix")
+    if host is None:
+        fail("缺少 MMT_EliteAffix HediffDef")
+    elif child_text(host, "hediffClass") != "MyModeTest.Hediff_MMT_Affix":
+        fail("MMT_EliteAffix hediffClass 应为 MyModeTest.Hediff_MMT_Affix")
+    for aura in ("MMT_EliteAuraWarCry", "MMT_EliteAuraHardSkin"):
+        node = hediffs.get(aura)
+        if node is None:
+            fail(f"缺少光环 buff {aura}")
+            continue
+        comp_cls = [li.attrib.get("Class", "") for li in node.findall("comps/li")]
+        if "MyModeTest.HediffCompProperties_TimedExpire" not in comp_cls:
+            fail(f"{aura} 缺少 HediffCompProperties_TimedExpire（光环需短时效刷新）")
+
+    # 唤雷技能：图标贴图存在
+    storm = abilities.get("MMT_Affix_ChainLightning")
+    if storm is None:
+        fail("缺少 AbilityDef MMT_Affix_ChainLightning")
+    else:
+        icon = child_text(storm, "iconPath")
+        if icon and not Path(f"1.7/Textures/{icon}.png").exists():
+            fail(f"MMT_Affix_ChainLightning 图标贴图缺失 {icon}")
+
+    # Boss 血条 HUD 贴图：词缀图标（命名映射 defName 后缀）+ 段位徽章 + 框体 + 阶段徽记
+    for name in affixes:
+        icon = HUD_TEX_DIR / (name.replace("MMT_Affix_", "MMT_AffixIcon_") + ".png")
+        if not icon.exists():
+            fail(f"词缀图标贴图缺失 {icon}")
+    for badge in ("MMT_TierBadge_A", "MMT_TierBadge_S", "MMT_TierBadge_SS",
+                  "MMT_TierBadge_SSS", "MMT_TierBadge_World",
+                  "MMT_BossBar_Frame", "MMT_PhasePip"):
+        if not (HUD_TEX_DIR / f"{badge}.png").exists():
+            fail(f"HUD 贴图缺失 {badge}.png")
+
+    # EliteAffix.cs 关键实现接线
+    cs = _read(AFFIX_CS)
+    for token in ("MMT_EliteAffixDef", "Hediff_MMT_Affix",
+                  "HediffComp_EliteTrigger", "HediffComp_EliteAura", "HediffComp_EliteRegen",
+                  "HediffComp_TimedExpire", "Patch_EliteAffixSustain",
+                  "ApplyBossRank", "ApplyEliteGuard", "RollAffixes", "ApplyAffix",
+                  "KillRewardFactor", "DropAffixLoot", "AffixPrefix",
+                  "HealWorstInjury", "BossRankOf"):
+        if token not in cs:
+            fail(f"EliteAffix.cs 缺少: {token}")
+
+    # BossHud.cs 贴图加载/缺图回退接线
+    hud = _read(HUD_CS)
+    for token in ("ContentFinder<Texture2D>", "BadgeForRank", "AffixIcon",
+                  "FrameTex", "PipTex", "MMT_BossBar_Frame", "MMT_TierBadge_",
+                  "MMT_PhasePip", "MMT_AffixIcon_", "TierColor"):
+        if token not in hud:
+            fail(f"BossHud.cs 缺少: {token}")
+
+    print("elite_affixes: OK")
+
+
+SUITES = {"elite_affixes": validate_elite_affixes}

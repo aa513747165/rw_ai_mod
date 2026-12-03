@@ -118,8 +118,7 @@ namespace MyModeTest
             SitePartDef trial = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_TrainingGround");
             if (home != null && trial != null)
             {
-                ScanTier tier2 = CompDeepSpaceScanner.GetTierConfig(2);
-                trialSite = DungeonSiteGen.GenerateDungeonSite(home, trial, 2, 1.2f, tier2.threatFactor, "试炼场（军械库线索）");
+                trialSite = DungeonSiteGen.GenerateDungeonSite(home, trial, 2, 1.2f, "试炼场（军械库线索）");
             }
             Find.LetterStack.ReceiveLetter("远古军械库：信号截获",
                 "深空扫描的数据流中隐藏着一段加密信号——一座远古军械库的坐标残片。\n\n"
@@ -165,8 +164,7 @@ namespace MyModeTest
             SitePartDef lair = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_BossLair");
             if (homeMap != null && lair != null)
             {
-                ScanTier tier3 = CompDeepSpaceScanner.GetTierConfig(3);
-                bossSite = DungeonSiteGen.GenerateDungeonSite(homeMap, lair, 3, 2.0f, tier3.threatFactor, "远古守卫巢穴（军械库）");
+                bossSite = DungeonSiteGen.GenerateDungeonSite(homeMap, lair, 3, 2.0f, "远古守卫巢穴（军械库）");
             }
             if (bossSite == null)
             {

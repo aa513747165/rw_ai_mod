@@ -1,5 +1,7 @@
 # MMT 魔法面板 × Mana Odyssey 软兼容接入设计
 
+> **2026-12-03 追加（法阵仪式，已实施）**：凭证的「魔核突破」「调谐亲和槽」不再即时生效，改在新建「魔法阵」建筑（`MMT_ManaCircle`，3×3 可通行，建筑分类 MMT_Magic，研究 MMT_Research_ManaRitual）上举行仪式——点击指令后小人自动走到法阵中心（`JobDriver_ManaCircleRitual`），法阵双环反向旋转+呼吸发光（comp PostDraw 水平 quad 自绘），小人走**原版飞行逻辑**悬浮（「仪式升腾」hediff 提供 `MaxFlightTime` stat（人类基础值 0）→ `pawn.flight.StartFlying()`，起飞 50 tick 曲线、悬浮阴影、结束/中断 `ForceLand()` 降落全走 `Pawn_FlightTracker` 原生状态机；2026-12-03 二轮修订，取代初版 DrawPos postfix 补丁方案）+ 粒子环绕，仪式时长结束才调用原 `DoBreakthrough`/`DoTune`（成功才扣凭证，中断零损失）。高阶位按魔核阶带要求法阵**固定槽位**上的仪式构件（机制仿聚能发电机点火充能装置：`PlaceWorker_RitualSocket` 限制构件只能安放在槽位格）——目标阶 3 起四角仪式烛台×4、9 起四边中点魔晶立柱×4、15 起南北双极圣辉水晶塔×2，槽位偏移全走 XML `socketGroups`。校验套件 `tools/validate/mana_ritual.py`。
+>
 > **2026-12-02 修订（面板路由/法术点/升阶三条需求，已实施，`validate_new.py all` 绿）**：
 > 1. **觉醒后不再隐藏历练标签**：`ITab_Pawn_Progress.IsVisible` 隐藏逻辑删除，历练页签与 MO Mana 页签并存；历练 gizmo/页签按钮恒开 MMT 历练天赋树窗口（**不再路由 MO 魔法面板**），亲和觉醒成功后也不再关窗跳图鉴（`TalentTreeUtil.Unlock` 路由段删除）。MO 图鉴/亲和树经觉醒后放行的 MO Mana 页签进入（`ManaColonistRng.ItabVisiblePostfix` 逻辑不变：AttunedCount>0 才显示）。
 > 2. **历练亲和树（MMTGeneral MO 镜像）整体移除**：删除 `ManaTreeInject.cs`/`ManaTreeSync.cs`、生成物 `MMT_MagicTree_General.xml`/`MMT_Spells_General.xml`/`MMT_Hediffs_ManaSpells.xml`、Keyed `MO_Affinity_MMTGeneral`（文件删）、映射表 `moSpells` 段与生成器镜像产出；4 个历练法术（ManaBolt/Aegis/Hone/ManaLance）随镜像一并删除。本文 §六（「一棵树，两种渲染」）自此**作废**，历练天赋树只走 MMT 自有窗口渲染。§一需求 6 的「法师 → MO 魔法面板」路由同步作废。

@@ -208,7 +208,7 @@ Perk = HediffDef（单 stage + statOffsets/statFactors），选择 UI：有可�
 
 | 据点 | defName | 威胁系数 | 守卫 | 奖励 |
 |---|---|---|---|---|
-| 试炼场 | MMT_SitePart_TrainingGround | ×1.2 | 宿主派系小队 | 随机强化/附魔装备箱（tier 1）×1–2 + 历练书（使用品 +500 XP）×1 |
+| 试炼场 | MMT_SitePart_TrainingGround | ×1.2 | 宿主派系小队 | 随机强化/附魔装备箱（tier 1）×1–2 + 历练书（使用品 +800 XP）×1~2 |
 | 职业圣殿 | MMT_SitePart_ClassShrine | ×1.4 | 宿主派系小队 | 职业凭证碎片×1–2（3 碎片合成 1 凭证，配方在工作台）+ 装备箱（tier 2） |
 | 远古守卫巢穴 | MMT_SitePart_BossLair | ×2.0 | **Boss 池化选取（§3.2，可多只）+ 宿主派系护卫** | 档位奖励池（dungeon 文档 §3.2）+ 任务链空投（§3.3） |
 

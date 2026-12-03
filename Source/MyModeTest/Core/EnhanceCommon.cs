@@ -86,6 +86,8 @@ namespace MyModeTest
     {
         /// <summary>已安装附魔词条（模块物品 def，只读）。</summary>
         IReadOnlyList<ThingDef> Enchants { get; }
+        /// <summary>各词条的品质掷点乘数（与 Enchants 同序，只读；旧档词条为 1.0）。</summary>
+        IReadOnlyList<float> EnchantRolls { get; }
         /// <summary>附魔槽位数。</summary>
         int EnchantSlots { get; }
         /// <summary>本装备接受的模块槽位类别（WeaponEnchant / ApparelEnchant）。</summary>
@@ -266,6 +268,44 @@ namespace MyModeTest
         {
             return def.defName != null && def.defName.StartsWith("MMT_")
                 || def.modContentPack != null && def.modContentPack.IsCoreMod;
+        }
+    }
+
+    /// <summary>
+    /// 附魔品质掷点：安装词条时按装备当前品质掷一次乘数（定死、随词条持久化），
+    /// 词条全部效果值（含代价项）统一 × 该乘数；品质低于一般的装备禁止附魔。
+    /// 重铸升品质不重掷，重附魔才重 roll。运行时仅 GetEffectSum 每条效果多 1 次乘法，几乎零开销。
+    /// </summary>
+    public static class EnchantQualityRoll
+    {
+        /// <summary>乘数区间表（索引 = (int)QualityCategory）：一般 0.5~1.0 / 良好 0.8~1.2 / 极佳 1.0~1.5 / 大师 1.0~2.0；劣质/较差不可附魔（占位 -1）。</summary>
+        private static readonly float[] MinRoll = { -1f, -1f, 0.5f, 0.8f, 1.0f, 1.0f };
+        private static readonly float[] MaxRoll = { -1f, -1f, 1.0f, 1.2f, 1.5f, 2.0f };
+
+        /// <summary>传奇品质固定乘数（不掷点，恒满值）。</summary>
+        public const float LegendaryRoll = 2f;
+
+        /// <summary>装备是否允许附魔：品质需 ≥ 一般；无品质 Comp 按一般对待（允许）。</summary>
+        public static bool QualityAllows(Thing equipment)
+        {
+            QualityCategory q;
+            if (equipment == null || !equipment.TryGetQuality(out q))
+                return true;
+            return q >= QualityCategory.Normal;
+        }
+
+        /// <summary>按装备当前品质掷一次附魔乘数（传奇固定 2.0；保留两位小数便于显示；无品质 Comp 按一般区间）。</summary>
+        public static float RollMultiplier(Thing equipment)
+        {
+            QualityCategory q = QualityCategory.Normal;
+            if (equipment != null)
+                equipment.TryGetQuality(out q);
+            if (q == QualityCategory.Legendary)
+                return LegendaryRoll;
+            int i = (int)q;
+            if (i < (int)QualityCategory.Normal || i >= MinRoll.Length)
+                return 1f; // 劣质/较差本不可附魔，兜底 ×1.0
+            return Mathf.Round(Rand.Range(MinRoll[i], MaxRoll[i]) * 100f) / 100f;
         }
     }
 

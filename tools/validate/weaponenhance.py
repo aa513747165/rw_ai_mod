@@ -23,14 +23,23 @@ ALLOY_XML1 = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_AdvancedAlloys.xml
 ALLOY_XML2 = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Metal.xml"
 EXPLORATION_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Exploration.xml"
 
-# 重铸合金轮替池（与强化台建筑 Def / ReforgeUtil.DefaultAlloyDefNames 保持一致）
-REFORGE_ALLOYS = [
-    "MMT_LeadBar", "MMT_AluminiumBar", "MMT_FerrosiliconAlloy",
-    "MMT_NickelBar", "MMT_Cobalt", "MMT_Chromium",
-    "MMT_Tungsten", "MMT_Titanium", "MMT_SteelBar", "MMT_DepletedUranium",
-    "MMT_StelliteAlloy", "MMT_NitinolAlloy", "MMT_PobediteAlloy",
-    "MMT_CupronickelAlloy", "MMT_AlnicoAlloy",
-]
+# 重铸材料池（与强化台建筑 Def / ReforgeUtil 内置默认池保持一致）：
+# 品质提升按三档——一般→良好 基础池 / 良好→极佳 进阶池 / 极佳→大师 远古合金；武器合金、护甲织物
+REFORGE_POOLS = {
+    "reforgeAlloyDefsBasic": ["MMT_SteelBar", "MMT_FerrosiliconAlloy", "MMT_LeadBar", "MMT_AluminiumBar"],
+    "reforgeAlloyDefsAdvanced": ["MMT_ReinforcedGlass", "MMT_NickelBar", "MMT_Cobalt", "MMT_Chromium"],
+    "reforgeFabricDefsBasic": ["Cloth", "MMT_Flaxcloth", "MMT_HempCloth"],
+    "reforgeFabricDefsAdvanced": ["MMT_Velour", "Synthread"],
+}
+REFORGE_COUNTS = {
+    "reforgeAlloyCountBasic": "10",
+    "reforgeAlloyCountAdvanced": "10",
+    "reforgeFabricCountBasic": "10",
+    "reforgeFabricCountAdvanced": "10",
+}
+
+TEXTILES_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Textiles.xml"
+GLASS_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Glass.xml"
 
 MODULE_DEFS = [
     "MMT_WeaponModSharp", "MMT_WeaponModAccurate", "MMT_WeaponModSwift", "MMT_WeaponModPierce",
@@ -107,7 +116,7 @@ MODULE_KEYS = {
 def validate_weaponenhance() -> None:
     require_files([BENCH_XML, MODULES_XML, RECIPES_XML, OIL_XML, PATCH_XML, JOBS_XML, HEDIFF_XML,
                    SHIELD1_XML, SHIELD2_XML, CS_WEAPON, CS_COMMON, CS_REFORGE,
-                   ALLOY_XML1, ALLOY_XML2, EXPLORATION_XML])
+                   ALLOY_XML1, ALLOY_XML2, EXPLORATION_XML, TEXTILES_XML, GLASS_XML])
 
     # ---- 强化台建筑 ----
     benches = def_map(parse_xml(BENCH_XML))
@@ -126,24 +135,29 @@ def validate_weaponenhance() -> None:
     comp_classes = [li.attrib.get("Class", "") for li in bench.findall("comps/li")]
     if "MyModeTest.CompProperties_WeaponEnhanceBench" not in comp_classes:
         fail("强化台缺少 CompProperties_WeaponEnhanceBench")
-    # ---- 重铸（品质线）参数：合金轮替池 ×10 / 远古合金 ×5，成功率 50%/30%/10% ----
+    # ---- 重铸（品质线）参数：品质三档材料池（基础/进阶 ×10，合金/织物）/ 极佳→大师远古合金 ×5，成功率 50%/30%/10% ----
     bench_comp = None
     for li in bench.findall("comps/li"):
         if li.attrib.get("Class", "") == "MyModeTest.CompProperties_WeaponEnhanceBench":
             bench_comp = li
-    if bench_comp is None or bench_comp.find("reforgeAlloyDefs") is None:
-        fail("强化台 comp 缺少重铸配置 reforgeAlloyDefs")
+    if bench_comp is None or bench_comp.find("reforgeAlloyDefsBasic") is None:
+        fail("强化台 comp 缺少重铸配置 reforgeAlloyDefsBasic")
     else:
-        alloy_pool = [li.text for li in bench_comp.findall("reforgeAlloyDefs/li")]
-        if alloy_pool != REFORGE_ALLOYS:
-            fail(f"重铸合金轮替池应为 {REFORGE_ALLOYS}，实际 {alloy_pool}")
-        # 轮替池每个 def 必须真实存在（高级合金链 + 金属链资源文件）
-        alloy_defs = def_map(parse_xml(ALLOY_XML1))
-        alloy_defs.update(def_map(parse_xml(ALLOY_XML2)))
-        for name in REFORGE_ALLOYS:
-            if name not in alloy_defs:
-                fail(f"重铸合金池 {name} 在资源 Def 中不存在")
-        assert_equal(child_text(bench_comp, "reforgeAlloyCount"), "10", "重铸合金数量")
+        for tag, expected in REFORGE_POOLS.items():
+            actual = [li.text for li in bench_comp.findall(tag + "/li")]
+            if actual != expected:
+                fail(f"{tag} 应为 {expected}，实际 {actual}")
+        for tag, expected in REFORGE_COUNTS.items():
+            assert_equal(child_text(bench_comp, tag), expected, tag)
+        # 池内每个 MMT_ def 必须真实存在（合金链 + 玻璃链 + 织物链资源文件；原版 def 不在本仓校验范围）
+        known = def_map(parse_xml(ALLOY_XML1))
+        known.update(def_map(parse_xml(ALLOY_XML2)))
+        known.update(def_map(parse_xml(GLASS_XML)))
+        known.update(def_map(parse_xml(TEXTILES_XML)))
+        for names in REFORGE_POOLS.values():
+            for name in names:
+                if name.startswith("MMT_") and name not in known:
+                    fail(f"重铸材料池 {name} 在资源 Def 中不存在")
         assert_equal(child_text(bench_comp, "reforgeAncientAlloy"), "MMT_AncientAlloy", "重铸远古合金 def")
         assert_equal(child_text(bench_comp, "reforgeAncientAlloyCount"), "5", "重铸远古合金数量")
         assert_equal(child_text(bench_comp, "reforgeRateToGood"), "0.5", "一般→良好成功率")
@@ -249,20 +263,25 @@ def validate_weaponenhance() -> None:
         if token not in cs:
             fail(f"WeaponEnhance.cs 缺少: {token}")
     # 重铸入口接线（WeaponEnhance.cs 侧）
-    for token in ("reforgeAlloyDefs", "reforgeAncientAlloy", "reforgeRateToGood",
+    for token in ("reforgeAlloyDefsBasic", "reforgeAlloyDefsAdvanced",
+                  "reforgeFabricDefsBasic", "reforgeFabricDefsAdvanced",
+                  "reforgeAncientAlloy", "reforgeRateToGood",
                   "OrderReforge", "MMT_ReforgeGear", "ReforgeUtil", "BenchProps"):
         if token not in cs:
             fail(f"WeaponEnhance.cs 缺少重铸接线: {token}")
     # 重铸核心实现（Reforge.cs 侧）
     reforge_cs = Path(CS_REFORGE).read_text(encoding="utf-8")
     for token in ("ReforgeUtil", "JobDriver_ReforgeGear", "QualityCategory.Masterwork",
-                  "SetQuality", "DefaultAlloyDefNames", "重铸成功", "重铸失败"):
+                  "SetQuality", "DefaultAlloyBasicNames", "DefaultAlloyAdvancedNames",
+                  "DefaultFabricBasicNames", "DefaultFabricAdvancedNames",
+                  "MaterialOptions", "IsApparel", "重铸成功", "重铸失败"):
         if token not in reforge_cs:
             fail(f"Reforge.cs 缺少: {token}")
-    # 默认合金池与 XML 保持一致
-    for name in REFORGE_ALLOYS:
-        if f'"{name}"' not in reforge_cs:
-            fail(f"Reforge.cs 默认合金池缺少 {name}")
+    # 默认材料池与 XML 保持一致
+    for names in REFORGE_POOLS.values():
+        for name in names:
+            if f'"{name}"' not in reforge_cs:
+                fail(f"Reforge.cs 默认材料池缺少 {name}")
     settings = Path("Source/MyModeTest/Core/MMTSettings.cs").read_text(encoding="utf-8")
     for token in ("weaponHazardEffects", "enableWeaponExplode", "enableWeaponGuaranteedHit",
                   "enableWeaponMending", "enableWeaponSkillExp",

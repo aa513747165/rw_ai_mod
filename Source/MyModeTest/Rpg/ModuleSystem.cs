@@ -180,6 +180,31 @@ namespace MyModeTest
         public const string ApparelHealingFactor = "ApparelHealingFactor";
         /// <summary>免疫速度加成（乘法，0.15 = ×1.15）。免疫。</summary>
         public const string ApparelImmunitySpeed = "ApparelImmunitySpeed";
+
+        // ---- MO 魔法属性词条键（Mana Odyssey 软兼容；武器/防具附魔共用，pawn 维度合计，
+        //      消费端 Patch_ApparelEnhanceStats 的 MO 分支，StatDef 按 defName 惰性解析、MO 缺席静默失效） ----
+        /// <summary>施法速度加成（乘法，0.08 = ×1.08；MO_CastSpeed）。迅咒。</summary>
+        public const string MoCastSpeed = "MoCastSpeed";
+        /// <summary>法术效能加成（乘法，0.06 = ×1.06；MO_SpellPotency）。强效。</summary>
+        public const string MoSpellPotency = "MoSpellPotency";
+        /// <summary>魔法伤害加成（乘法，0.08 = ×1.08；MO_MagicDamage）。奥能。</summary>
+        public const string MoMagicDamage = "MoMagicDamage";
+        /// <summary>施法距离加成（乘法，0.08 = ×1.08；MO_CastRange）。延程。</summary>
+        public const string MoCastRange = "MoCastRange";
+        /// <summary>魔力消耗系数（乘法，负值省魔，-0.06 = ×0.94；MO_ManaCostFactor）。节魔。</summary>
+        public const string MoManaCostFactor = "MoManaCostFactor";
+        /// <summary>法术冷却系数（乘法，负值减冷却，-0.06 = ×0.94；MO_CooldownFactor）。凝神。</summary>
+        public const string MoCooldownFactor = "MoCooldownFactor";
+        /// <summary>魔力上限加成（加法，15 = +15 点；MO_ManaReserve 为点数制）。蓄魔。</summary>
+        public const string MoManaReserve = "MoManaReserve";
+        /// <summary>魔力恢复加成（乘法，0.15 = ×1.15；MO_ManaRegen）。回魔。</summary>
+        public const string MoManaRegen = "MoManaRegen";
+        /// <summary>召唤强度加成（乘法，0.08 = ×1.08；MO_SummonPower）。统御。</summary>
+        public const string MoSummonPower = "MoSummonPower";
+        /// <summary>法术打击加成（乘法，0.10 = ×1.10；MO_SpellStrikeDamage）。触法。</summary>
+        public const string MoSpellStrikeDamage = "MoSpellStrikeDamage";
+        /// <summary>法术代价系数（乘法，负值减代价，-0.08 = ×0.92；MO_SpellPrice）。替偿。</summary>
+        public const string MoSpellPrice = "MoSpellPrice";
     }
 
     /// <summary>设备侧槽位上限条目：key 对应物品扩展的 slotKey。</summary>

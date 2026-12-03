@@ -1,8 +1,9 @@
 # MMT 副本/据点生成设计方案
 
 > 手工维护的设计文档（非脚本生成物）。副本/据点生成专项设计：难度分层、敌人类型、物品奖励、地图建筑。
-> 状态：**已实现**（v1：三档扫描/派系守卫/分档奖励池/程序化布局/设置与校验；任务链三幕已实现（`mmt-rpg-design.md` §3.3）；
-> v2：Boss 改为池化选取——原版/Mod 全库 Boss 按财富预算抽选、可多只，见 §4.7）。
+> 状态：**已实现**（v1：五档扫描（段位门控）/派系守卫/分档奖励池/程序化布局/设置与校验；任务链三幕已实现（`mmt-rpg-design.md` §3.3）；
+> v2：Boss 改为池化选取——原版/Mod 全库 Boss 按财富预算抽选、可多只，见 §4.7；
+> v3：威胁/段位/Boss 预算/精英词缀接入 EDL 难度体系，见 `mmt-progression-difficulty-design.md` §4，本文 §1.1/§1.2 已同步）。
 > 本文是 `mmt-rpg-design.md` §3（支柱三）的展开与细化，遵循其 §0 硬性规则；稀有度掷点 `Roll(tier)`、Boss 掉落表、任务链三幕等以 rpg 文档为准，本文不重复定义。
 
 ## 0. 跨 Mod 兼容总原则（全文最高优先级）
@@ -19,26 +20,33 @@
 
 ## 1. 难度分层（扫描时选档）
 
-### 1.1 三档难度
+### 1.1 五档难度（段位门控）
 
-深空扫描仪 gizmo 从单一按钮改为 FloatMenu 选档，玩家主动选择挑战强度：
+深空扫描仪 gizmo 从单一按钮改为 FloatMenu 选档，玩家主动选择挑战强度。IV/V 档为难度体系扩展（`mmt-progression-difficulty-design.md` §4），按殖民地段位（EDL 位阶）解锁：
 
-| 档位 | label | 声纳模块 | 扫描天数系数 | 档位威胁系数 | 奖励稀有度地板 |
+| 档位 | label | 声纳模块 | 扫描天数系数 | 解锁段位（minTierIndex） | 装备品质地板 |
 |---|---|---|---|---|---|
-| I | 浅层扫描 | ×1 | ×1.0 | ×1.0 | 精良 ~ 稀有 |
-| II | 深层扫描 | ×2 | ×1.5 | ×1.6 | 稀有 ~ 史诗 |
-| III | 全域扫描 | ×3 | ×2.0 | ×2.5 | 史诗 ~ 传说 |
+| I | 浅层扫描 | ×1 | ×1.0 | F（0） | 良好 ~ 极佳 |
+| II | 深层扫描 | ×2 | ×1.5 | D（2） | 极佳 ~ 大师 |
+| III | 全域扫描 | ×3 | ×2.0 | B（4） | 大师 ~ 传奇 |
+| IV | 深渊扫描 | ×5 | ×2.8 | S（6） | 大师 ~ 传奇 |
+| V | 绝境扫描 | ×7 | ×3.5 | SS（7） | 传奇 ~ 传奇 |
 
-- 蓄电规则不变（充满后一次清空）；声纳模块数与扫描天数系数写入 `CompProperties_DeepSpaceScanner` 的 XML 字段（如 `tierCosts` 列表），C# 只读表。
-- **Boss 巢穴（`MMT_SitePart_BossLair`）低概率进扫描随机池**（权重 4/104 ≈ 3.8%，类型系数 ×2.0，档位系数正常乘算），受 `bossEncountersEnabled` 设置门控（`requiresBossEncounters` 条目字段）；Dev 模式扫描仪 gizmo 仍可直接生成验收。
+- 蓄电规则不变（充满后一次清空）；声纳模块数、扫描天数系数与 `minTierIndex` 段位门控写入 `CompProperties_DeepSpaceScanner` 的 XML `scanTiers` 列表，C# 只读表；未达段位的档位在 FloatMenu 中灰显并提示所需位阶。
+- 档位不再自带威胁系数：威胁统一走 §1.2 的段位公式（选档菜单实时显示当前威胁乘区）。
+- **Boss 巢穴（`MMT_SitePart_BossLair`）低概率进扫描随机池**（权重 4/104 ≈ 3.8%，类型系数 ×2.0），受 `bossEncountersEnabled` 设置门控（`requiresBossEncounters` 条目字段）；Dev 模式扫描仪 gizmo 仍可直接生成验收。
 
-### 1.2 威胁点公式
+### 1.2 威胁点公式（EDL 段位驱动）
 
 ```
-threatPoints = clamp(基地财富 / 100, 800, 5000) × 据点类型系数 × 档位系数
+threatPoints = BaseThreatPoints(homeMap) × 据点类型系数 × (0.7 × 段位威胁系数 + 0.3)
+BaseThreatPoints = clamp(基地财富 / 100, 800, 5000)   （财富基线，保留原财富缩放）
+段位威胁系数 = ProgressionProfile 位阶表 threatFactor（F 0.5 → SSS 2.8）
 ```
 
 - 据点类型系数沿用 rpg 文档 §3.1：试炼场 ×1.2 / 职业圣殿 ×1.4 / Boss 巢穴 ×2.0（既有三类探索据点 ×0.5/×1/×1.6 不变，视为零档资源点）。
+- **Boss 预算**额外乘位阶表 `bossBudgetFactor`（F=0 不出 Boss，SSS ×2.6），守卫落位按位阶掷精英词缀（`eliteGuardChance`）。
+- **队伍快照**：建点时把当时段位打包进 `Site.randomValue`（`PackRandomValue(tier, snapshotTier) = tier + 段位×100`），进入地图时按快照段位结算难度与奖励，防止"低段位建点、高段位进图"或反向刷奖；旧存档（randomValue<100）回退当前殖民地段位。
 - 财富缩放走原版 `wealthWatcher` 机制：修改财富计算或袭击强度的 mod 自动生效，无需特例适配。
 - 选档即玩家对"威胁 ↑ ⇄ 奖励 ↑"的主动权衡，符合 rpg 文档 §0"正面/主动触发型默认开"的规则。
 
@@ -93,9 +101,9 @@ Boss 巢穴护卫经 `PawnGroupMakerParms` 传宿主派系抽组；Boss 本体�
 
 | 档位 | 装备箱 | MMT 自产材料 | 消耗品 | 凭证类 |
 |---|---|---|---|---|
-| I | 精良~稀有随机词条装备 ×1 | 远古合金 ×10~15 | 历练书（+500 XP）×1 | — |
-| II | 稀有~史诗随机词条装备 ×1~2 | 远古合金 ×8~12 + 远古碎晶 ×4~6 | 历练书 ×1~2 | 职业凭证碎片 ×1~2（职业圣殿必出） |
-| III | 史诗~传说随机词条装备 ×2 | 远古碎晶 ×6~10 + 远古合金 ×5~8 | 历练书 ×2 | 职业凭证碎片 ×2~3（职业圣殿必出） |
+| I | 精良~稀有随机词条装备 ×1 | 远古合金 ×10~15 | 历练书（+800 XP）×1~2 | — |
+| II | 稀有~史诗随机词条装备 ×1~2 | 远古合金 ×8~12 + 远古碎晶 ×4~6 | 历练书 ×2~3 | 职业凭证碎片 ×1~2（职业圣殿必出） |
+| III | 史诗~传说随机词条装备 ×2 | 远古碎晶 ×6~10 + 远古合金 ×5~8 | 历练书 ×3~4 | 职业凭证碎片 ×2~3（职业圣殿必出） |
 
 - 装备箱武器从玩家科技等级可用的 weaponTags 池抽（沿用 `PawnWeaponGenerator` 技术等级过滤思路），防具同理；稀有度按 §1.3 地板掷点。
 - Boss 巢穴高档奖励由档位奖励池承担（III 档装备箱 ×2 + 远古碎晶/凭证碎片，见各 SitePartDef XML）；任务链第三幕的空投奖励（传说装备/凭证/数据核心）为任务奖励，与巢穴战利品叠加（rpg 文档 §3.3）。
@@ -219,13 +227,13 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
 |---|---|---|---|
 | 副本派系黑名单 | dungeonFactionBlacklist | "" | defName 逗号分隔（rpg 文档已有） |
 | 副本炮塔黑名单 | dungeonTurretBlacklist | "" | defName 逗号分隔，排除个别不平衡的 mod 炮塔（§4.4） |
-| 档位成本倍率 | dungeonTierCostFactor | 1.0 | 0.5–3，整体缩放三档声纳模块/扫描天数成本 |
+| 档位成本倍率 | dungeonTierCostFactor | 1.0 | 0.5–3，整体缩放五档声纳模块/扫描天数成本 |
 
 其余开关（`rpgQuestsEnabled`、`bossEncountersEnabled`、`ExplorationSitesEnabled`）沿用既有定义，不重复新增。
 
 ### 5.2 校验（`tools/validate/rpg_quests.py` 追加）
 
-- 三档成本表字段完整（模块数 > 0、系数递增）；
+- 五档成本表字段完整（模块数 > 0、天数递增、minTierIndex 段位门控递增）；
 - 奖励池条目 defName 有效、`minTier` ∈ {1,2,3}；
 - `DungeonLayoutExtension` 引用的建筑 defName 在原版 + MMT 白名单内；
 - 黑名单设置读取正确（rpg 文档 §3.4 已有）。
@@ -258,7 +266,7 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   与 lootTier 1/2/3 一起写在扫描仪 comp 的 `scanTiers` XML 里；
 - **炮塔供电**：布局完成后调用原版 `GenStep_Power`（与原版任务据点同机制，自动接发电机+电池+电缆）；
 - **守卫 lord**：`LordJob_SitePawns`（原版任务据点守卫 lord：驻守 + 受击/超时后转反攻）；
-- **历练书**：服用式使用品（右键"研读"，`IngestionOutcomeDoer_GiveProgressXp`，+500 XP）；
+- **历练书**：服用式使用品（右键"研读"，`IngestionOutcomeDoer_GiveProgressXp`，+800 XP）；
 - **凭证碎片配方**：`MMT_CraftClassToken`（3 碎片 → 1 凭证）挂装备强化台（MMT_WeaponEnhanceBench）；
 - **贴图**：3 个据点世界图标 + 历练书/凭证碎片物品图标已生成（PIL 代码绘制）；
   Boss 用池内原版/Mod 单位原生贴图，无新增需求（后续自建 Boss 再按 `.claude/skills/rw-texture-design/SKILL.md` 写贴图元素描述）；

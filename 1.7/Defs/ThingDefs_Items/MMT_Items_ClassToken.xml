@@ -8,17 +8,20 @@
     <max>25</max>
   </OrderedTakeGroupDef>
 
-  <!-- 职业凭证 → 亲和调谐凭证（mmt-mo-magic-panel-design.md §九，需求 5；2026-12-02 追加魔核突破用途）：
+  <!-- 职业凭证 → 亲和调谐凭证（mmt-mo-magic-panel-design.md §九，需求 5；2026-12-02 追加魔核突破用途；
+       2026-12-03 改法阵仪式）：
        ROM 职业体系移除后改作魔法耗材，随身携带后选中小人点指令栏，一物两用——
        ①「调谐亲和槽」：消耗 1 个 +1 格 MO 亲和槽（上限 +3，CompProperties_ManaSlotTune）；
        ②「魔核突破」：魔核当前阶位经验满槽后消耗 1 个突破升一阶（CompProperties_ManaBreakthrough，
        MO 自动升阶已被 ManaStageGate 门禁锁死，升阶只能走这里）。
+       两个用途都须在「魔法阵」建筑上举行仪式（ManaRitualCircle.cs）：点击后小人自动走到法阵中心，
+       仪式时长结束才消耗凭证生效；高阶位还要求法阵槽位上安放对应仪式构件。
        来源：副本据点掉落（职业圣殿/Boss 巢穴）、凭证碎片 3 合 1（MMT_CraftClassToken，装备强化台）、
        公会狩猎委托 A 级以上奖励、远古军械库任务链奖励。 -->
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_ClassToken</defName>
     <label>亲和调谐凭证</label>
-    <description>记载着古老魔力回路的秘典，封面烫印的纹章会与持有者的魔核共鸣。随身携带后选中殖民者点指令栏：「调谐亲和槽」消耗 1 个为魔核扩展一格亲和槽（最多扩展 3 格），从而调和更多魔法亲和；「魔核突破」在魔核当前阶位经验积满后消耗 1 个突破到下一阶位。</description>
+    <description>记载着古老魔力回路的秘典，封面烫印的纹章会与持有者的魔核共鸣。随身携带后选中殖民者点指令栏，小人会自动前往魔法阵举行仪式：「调谐亲和槽」消耗 1 个为魔核扩展一格亲和槽（最多扩展 3 格），从而调和更多魔法亲和；「魔核突破」在魔核当前阶位经验积满后消耗 1 个突破到下一阶位。仪式完成才消耗凭证；高阶位魔核的仪式还要求法阵周围的槽位上安放对应的仪式构件。</description>
     <graphicData>
       <texPath>Things/Item/MMT/MMT_ClassToken</texPath>
       <graphicClass>Graphic_Single</graphicClass>

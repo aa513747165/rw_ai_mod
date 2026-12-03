@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 副本奖励物品（mmt-dungeon-design.md §3.2）：
-       历练书 = 副本消耗品奖励（研读 +500 历练 XP）；职业凭证碎片 = 3 合 1 职业凭证（MMT_CraftClassToken）。 -->
+       历练书 = 副本消耗品奖励（研读 +800 历练 XP）；职业凭证碎片 = 3 合 1 职业凭证（MMT_CraftClassToken）。 -->
 
-  <!-- 历练书：服用式使用品（右键"研读"），+500 历练 XP（IngestionOutcomeDoer_GiveProgressXp） -->
+  <!-- 历练书：服用式使用品（右键"研读"），+800 历练 XP（IngestionOutcomeDoer_GiveProgressXp） -->
   <ThingDef ParentName="DrugBase">
     <defName>MMT_XpBook</defName>
     <label>历练书</label>
-    <description>记载着远古战士实战心得的手抄本，字里行间仿佛仍有刀光剑影。通读一遍即可获得 500 点历练经验。</description>
+    <description>记载着远古战士实战心得的手抄本，字里行间仿佛仍有刀光剑影。通读一遍即可获得 800 点历练经验。</description>
     <graphicData>
       <texPath>Things/Item/MMT/MMT_XpBook</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -35,7 +35,7 @@
       <ingestReportString>正在研读{0}。</ingestReportString>
       <outcomeDoers>
         <li Class="MyModeTest.IngestionOutcomeDoer_GiveProgressXp">
-          <xpAmount>500</xpAmount>
+          <xpAmount>800</xpAmount>
         </li>
       </outcomeDoers>
     </ingestible>

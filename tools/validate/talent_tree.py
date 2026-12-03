@@ -200,8 +200,8 @@ def validate_talent_tree():
         if token not in quest_cs:
             fail(f"GuildQuest.cs 缺少: {token}")
     progress_cs = _read(PROGRESS_CS)
-    if "public const int MaxLevel = 1000;" not in progress_cs:
-        fail("CompPawnProgress.MaxLevel 应为 1000（历练池长线）")
+    if "public const int MaxLevel = 200;" not in progress_cs:
+        fail("CompPawnProgress.MaxLevel 应为 200（难度设计 §6.4 方案 B）")
     for field in ("talentPoints", "unlockedTalents", "perkMigrated"):
         if field not in progress_cs:
             fail(f"CompPawnProgress 缺少字段 {field}")

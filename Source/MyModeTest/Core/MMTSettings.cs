@@ -147,6 +147,12 @@ namespace MyModeTest
         /// <summary>玩家自建副本蓝图（跨存档全局；恢复默认设置不清除——蓝图是内容不是调参）。</summary>
         public List<DungeonBlueprint> dungeonBlueprints = new List<DungeonBlueprint>();
 
+        // —— 统一难度体系（mmt-progression-difficulty-design.md §7.1） ——
+        /// <summary>难度权重·等级占比（0.3-1.0；默认 0.7 = 等级 7 : 财富 3，1.0 = 纯等级，0.3 = 等级 3 : 财富 7）。</summary>
+        public float difficultyLevelWeight = 0.7f;
+        /// <summary>难度系数总倍率（0.5-2）：整体缩放 EDL（委托/副本/Boss 难度）。</summary>
+        public float difficultyFactor = 1f;
+
         /// <summary>当前生效的设置实例（Mod 构造时注入）。</summary>
         public static MMTSettings Instance
         {
@@ -372,6 +378,20 @@ namespace MyModeTest
             get { return Instance != null ? Mathf.Clamp(Instance.dungeonTierCostFactor, 0.5f, 3f) : 1f; }
         }
 
+        // —— 统一难度体系便捷读取 ——
+
+        /// <summary>难度权重·等级占比（0.3-1.0 钳制，默认 0.7）。</summary>
+        public static float DifficultyLevelWeight
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.difficultyLevelWeight, 0.3f, 1f) : 0.7f; }
+        }
+
+        /// <summary>难度系数总倍率（0.5-2 钳制，默认 1）。</summary>
+        public static float DifficultyFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.difficultyFactor, 0.5f, 2f) : 1f; }
+        }
+
         // 黑名单解析缓存：按 raw 字符串变化自动失效重解析（避免每次查询都 Split+建集合）
         private static string factionBlacklistRaw;
         private static HashSet<string> factionBlacklistSet;
@@ -487,6 +507,8 @@ namespace MyModeTest
             dungeonFactionBlacklist = "";
             dungeonTurretBlacklist = "";
             dungeonTierCostFactor = 1f;
+            difficultyLevelWeight = 0.7f;
+            difficultyFactor = 1f;
         }
 
         public override void ExposeData()
@@ -547,6 +569,8 @@ namespace MyModeTest
             Scribe_Values.Look(ref dungeonFactionBlacklist, "dungeonFactionBlacklist", "");
             Scribe_Values.Look(ref dungeonTurretBlacklist, "dungeonTurretBlacklist", "");
             Scribe_Values.Look(ref dungeonTierCostFactor, "dungeonTierCostFactor", 1f);
+            Scribe_Values.Look(ref difficultyLevelWeight, "difficultyLevelWeight", 0.7f);
+            Scribe_Values.Look(ref difficultyFactor, "difficultyFactor", 1f);
             Scribe_Collections.Look(ref dungeonBlueprints, "dungeonBlueprints", LookMode.Deep);
             if (dungeonBlueprints == null)
                 dungeonBlueprints = new List<DungeonBlueprint>();

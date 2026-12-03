@@ -15,4 +15,11 @@
       <li>MyModeTest.Designator_RecallTeleport</li>
     </specialDesignatorClasses>
   </DesignationCategoryDef>
+
+  <!-- MMT 魔法：魔法阵与仪式构件（Mana Odyssey 联动） -->
+  <DesignationCategoryDef>
+    <defName>MMT_Magic</defName>
+    <label>MMT 魔法</label>
+    <order>370</order>
+  </DesignationCategoryDef>
 </Defs>
