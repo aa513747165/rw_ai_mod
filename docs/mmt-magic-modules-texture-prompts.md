@@ -1,7 +1,7 @@
 # MMT MO 魔法附魔模块贴图提示词
 
 11 个 MO 魔法属性附魔模块（`1.7/Defs/ThingDefs_Items/MMT_Items_MagicModules.xml`，Mana Odyssey 软兼容）。
-当前 `1.7/Textures/Things/Item/MMT/MagicMod/` 下为 Pillow 占位图（芯片底座+主题色符文），终稿 AI 出图后**同名覆盖**，Def 零改动。
+`1.7/Textures/Things/Item/MMT/MagicMod/` 下贴图已于 2026-12-03 由 AI 终稿同名覆盖（原为 Pillow 占位图），Def 零改动。
 
 ## 统一风格约束
 
@@ -62,4 +62,4 @@
 
 ## 出图状态
 
-- [ ] 全部 11 枚：当前为 Pillow 占位图（2026-12-03），待 AI 终稿同名覆盖。
+- [x] 全部 11 枚：AI 终稿已于 2026-12-03 同名覆盖（来源 `Kimi_Agent_图像生成插件 (11)/MMT_MagicMod/`，128×128 RGBA，校验通过）。
