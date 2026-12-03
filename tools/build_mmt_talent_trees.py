@@ -12,10 +12,13 @@
   - 1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml（全部节点被动 Hediff）
   - 1.7/Textures/UI/TalentTree/（Isekai 授权贴图：节点形状/图标/UI 底图/世界图标）
 
-树结构硬约束（生成时校验；原为 MO 镜像正确性前提，2026-12-02 镜像移除后保留为布局规范）：
+树结构硬约束（生成时校验；原为 MO 镜像正确性前提，2026-12-02 镜像移除后保留布局相关的两条）：
   - 纯树：连线数 = 节点数 - 1 且全连通；
-  - 单向攀爬：离 G_Start 远的一端 y 严格更小；
-  - moAffinity 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋）。
+  - moAffinity 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋）；
+  - 支路深度：G_Start 到每个 moAffinity 觉醒节点的路径上至少有 6 个中间节点。
+
+2026-12-03：历练树重设计为散状星座布局（17 条亲和主题支路从 G_Start 放射），
+删除「单向攀爬（y 严格递减）」校验（该约束仅为已移除的 MO 镜像服务）。
 
 2026-12-02：MO 镜像（MMT_MagicTree_General.xml，affinity=MMTGeneral）随「历练亲和树」
 需求整体移除，映射表 moSpells 段同步删除；历练天赋树只走 MMT 自有窗口渲染。
@@ -238,8 +241,7 @@ def build_general(mapping, perks):
 
 
 def check_tree_structure(g, ids):
-    """纯树 + 单向攀爬 + 觉醒叶子的结构硬约束（MO 镜像正确性前提）。"""
-    pos = {n["nodeId"]: (float(n["x"]), float(n["y"])) for n in g["nodes"]}
+    """纯树 + 觉醒叶子 + 支路深度的结构硬约束（散状星座布局，无坐标方向约束）。"""
     adj = {}
     for conn in g["connections"]:
         a, _, b = conn.partition("~")
@@ -261,7 +263,7 @@ def check_tree_structure(g, ids):
                 queue.append(v)
     if len(seen) != len(ids):
         err("通用树不连通: " + ", ".join(sorted(set(ids) - seen)))
-    # 单向攀爬：离 G_Start 远的一端 y 严格更小
+    # 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋），且支路中间节点 >= 6
     child_of = {}
     for conn in g["connections"]:
         a, _, b = conn.partition("~")
@@ -269,12 +271,14 @@ def check_tree_structure(g, ids):
             continue
         parent, child = (a, b) if depth[a] < depth[b] else (b, a)
         child_of[child] = parent
-        if pos[child][1] >= pos[parent][1] - 0.05:
-            err("连线未向上: %s（父 y=%.1f 子 y=%.1f）" % (conn, pos[parent][1], pos[child][1]))
-    # 觉醒节点必须是叶子（亲和槽门禁不能阻塞主链天赋）
     for n in g["nodes"]:
-        if n.get("moAffinity") and n["nodeId"] in child_of.values():
+        if not n.get("moAffinity"):
+            continue
+        if n["nodeId"] in child_of.values():
             err("觉醒节点不是叶子: " + n["nodeId"])
+        # depth = 边数；中间节点数 = depth - 1（不含 G_Start 与觉醒节点本身）
+        if depth.get(n["nodeId"], 0) - 1 < 6:
+            err("觉醒节点支路中间节点不足 6 个: %s（路径深度 %d）" % (n["nodeId"], depth.get(n["nodeId"], -1)))
 
 
 def copy_isekai_textures(check_only=False):

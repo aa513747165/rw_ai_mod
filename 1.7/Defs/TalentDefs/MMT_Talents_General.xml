@@ -4,7 +4,7 @@
   <MyModeTest.MMT_TalentTreeDef>
     <defName>MMT_TalentTree_General</defName>
     <label>通用天赋</label>
-    <description>历练者的共通修行。五条支路通往不同的成长方向：战斗、灵能、生产、生存、社交。</description>
+    <description>历练者的共通修行。十七条支路呈星座状自中心放射，各自沿主题修行至少六阶，最终通往一种魔法亲和的觉醒（需安装 Mana Odyssey）。</description>
     <treeKind>General</treeKind>
     <nodes>
       <li>
@@ -24,32 +24,43 @@
         <description>近战命中 +2。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/hand-fist</icon>
-        <x>6.8</x>
-        <y>-2</y>
+        <x>2</x>
+        <y>-0.18</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C1</hediff>
       </li>
       <li>
-        <nodeId>G_C2</nodeId>
-        <label>基础射击</label>
-        <description>射击精度 ×1.03。</description>
+        <nodeId>G_FR1</nodeId>
+        <label>燃血战意</label>
+        <description>战意如火，射击精度 ×1.03。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/crosshairs</icon>
-        <x>6.8</x>
-        <y>-3.4</y>
+        <x>3.45</x>
+        <y>0.18</y>
         <cost>1</cost>
-        <hediff>MMT_Talent_G_C2</hediff>
+        <hediff>MMT_Talent_G_FR1</hediff>
       </li>
       <li>
-        <nodeId>G_Veteran</nodeId>
-        <label>老兵</label>
-        <description>身经百战：射击精度提升 5%。</description>
+        <nodeId>G_FR2</nodeId>
+        <label>火候掌控</label>
+        <description>瞄准延迟 ×0.97。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/burst</icon>
+        <x>4.9</x>
+        <y>-0.18</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_FR2</hediff>
+      </li>
+      <li>
+        <nodeId>G_Chef</nodeId>
+        <label>厨师</label>
+        <description>烹饪速度 ×1.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/medal</icon>
-        <x>6</x>
-        <y>-4.8</y>
+        <x>6.35</x>
+        <y>0.18</y>
         <cost>1</cost>
-        <hediff>MMT_Perk_Veteran</hediff>
+        <hediff>MMT_Perk_Chef</hediff>
       </li>
       <li>
         <nodeId>G_Brawler</nodeId>
@@ -57,65 +68,142 @@
         <description>近战命中 +5，近战闪避 +3。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/hand-fist</icon>
-        <x>5.4</x>
-        <y>-6.2</y>
+        <x>7.8</x>
+        <y>-0.18</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Brawler</hediff>
       </li>
       <li>
-        <nodeId>G_C3</nodeId>
-        <label>卸力</label>
-        <description>近战闪避 +2。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/shield</icon>
-        <x>7.6</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_C3</hediff>
-      </li>
-      <li>
-        <nodeId>G_Tough</nodeId>
-        <label>坚韧</label>
-        <description>疼痛休克阈值 +0.08。</description>
+        <nodeId>G_FR3</nodeId>
+        <label>烈焰淬体</label>
+        <description>烈焰淬炼的躯体。热能护甲 +4%。</description>
         <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/shield</icon>
-        <x>6.6</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_Tough</hediff>
-      </li>
-      <li>
-        <nodeId>G_Fleet</nodeId>
-        <label>神行</label>
-        <description>移动速度 +0.15。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/shoe-prints</icon>
-        <x>7.4</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_Fleet</hediff>
-      </li>
-      <li>
-        <nodeId>G_C4</nodeId>
-        <label>硬皮</label>
-        <description>利器护甲 +3%。</description>
-        <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/shield-halved</icon>
-        <x>6.6</x>
-        <y>-7.6</y>
+        <x>9.25</x>
+        <y>0.18</y>
         <cost>1</cost>
-        <hediff>MMT_Talent_G_C4</hediff>
+        <hediff>MMT_Talent_G_FR3</hediff>
       </li>
       <li>
-        <nodeId>G_FastHeal</nodeId>
-        <label>快速恢复</label>
-        <description>伤势愈合速度 ×1.2。</description>
+        <nodeId>G_MO_Fire</nodeId>
+        <label>火焰亲和</label>
+        <description>「火焰」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/heart</icon>
-        <x>6.6</x>
-        <y>-9</y>
+        <icon>UI/TalentTree/Icons/explosion</icon>
+        <x>10.7</x>
+        <y>0</y>
+        <cost>2</cost>
+        <moAffinity>Fire</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_C2</nodeId>
+        <label>基础射击</label>
+        <description>射击精度 ×1.03。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/crosshairs</icon>
+        <x>2.63</x>
+        <y>0.83</y>
         <cost>1</cost>
-        <hediff>MMT_Perk_FastHeal</hediff>
+        <hediff>MMT_Talent_G_C2</hediff>
+      </li>
+      <li>
+        <nodeId>G_EX1</nodeId>
+        <label>爆点预判</label>
+        <description>射击精度 ×1.03。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/crosshairs</icon>
+        <x>3.85</x>
+        <y>1.69</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_EX1</hediff>
+      </li>
+      <li>
+        <nodeId>G_EX2</nodeId>
+        <label>冲击蓄势</label>
+        <description>灵能熵上限 +6。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>5.33</x>
+        <y>1.87</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_EX2</hediff>
+      </li>
+      <li>
+        <nodeId>G_EX3</nodeId>
+        <label>破片横扫</label>
+        <description>近战命中 +2。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/burst</icon>
+        <x>6.56</x>
+        <y>2.73</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_EX3</hediff>
+      </li>
+      <li>
+        <nodeId>G_Veteran</nodeId>
+        <label>老兵</label>
+        <description>身经百战：射击精度提升 5%。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/medal</icon>
+        <x>8.04</x>
+        <y>2.92</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Veteran</hediff>
+      </li>
+      <li>
+        <nodeId>G_EX4</nodeId>
+        <label>毁灭韵律</label>
+        <description>灵能熵上限 +8，瞄准延迟 ×0.98。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/explosion</icon>
+        <x>9.26</x>
+        <y>3.78</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_EX4</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Explosion</nodeId>
+        <label>爆裂亲和</label>
+        <description>「爆裂」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/burst</icon>
+        <x>10.68</x>
+        <y>4.14</y>
+        <cost>3</cost>
+        <moAffinity>Explosion</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_LI1</nodeId>
+        <label>静电感应</label>
+        <description>灵能敏感度 ×1.04。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>1.6</x>
+        <y>1.21</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_LI1</hediff>
+      </li>
+      <li>
+        <nodeId>G_LI2</nodeId>
+        <label>疾电反射</label>
+        <description>瞄准延迟 ×0.97。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/bolt</icon>
+        <x>2.43</x>
+        <y>2.46</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_LI2</hediff>
+      </li>
+      <li>
+        <nodeId>G_LI3</nodeId>
+        <label>雷光步</label>
+        <description>移动速度 ×1.03。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/person-running</icon>
+        <x>3.74</x>
+        <y>3.17</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_LI3</hediff>
       </li>
       <li>
         <nodeId>G_BattleSense</nodeId>
@@ -123,10 +211,54 @@
         <description>近战闪避 +5。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/bullseye</icon>
-        <x>8.4</x>
-        <y>-6.2</y>
+        <x>4.57</x>
+        <y>4.41</y>
         <cost>1</cost>
         <hediff>MMT_Perk_BattleSense</hediff>
+      </li>
+      <li>
+        <nodeId>G_LI4</nodeId>
+        <label>弧光充能</label>
+        <description>灵能熵恢复速度 ×1.08。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/bolt</icon>
+        <x>5.89</x>
+        <y>5.12</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_LI4</hediff>
+      </li>
+      <li>
+        <nodeId>G_LI5</nodeId>
+        <label>雷霆打击</label>
+        <description>射击精度 ×1.04。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/bolt</icon>
+        <x>6.71</x>
+        <y>6.36</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_LI5</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Lightning</nodeId>
+        <label>雷霆亲和</label>
+        <description>「雷霆」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/bolt</icon>
+        <x>7.91</x>
+        <y>7.21</y>
+        <cost>3</cost>
+        <moAffinity>Lightning</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_C3</nodeId>
+        <label>卸力</label>
+        <description>近战闪避 +2。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>1.39</x>
+        <y>2.38</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_C3</hediff>
       </li>
       <li>
         <nodeId>G_C5</nodeId>
@@ -134,21 +266,76 @@
         <description>移动速度 ×1.03。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/person-running</icon>
-        <x>6.6</x>
-        <y>-10.4</y>
+        <x>1.71</x>
+        <y>3.84</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_C5</hediff>
       </li>
       <li>
-        <nodeId>G_P1</nodeId>
-        <label>灵能觉醒</label>
-        <description>灵能敏感度 ×1.04。</description>
+        <nodeId>G_WI1</nodeId>
+        <label>顺风而行</label>
+        <description>移动速度 ×1.03。</description>
         <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>1.2</x>
-        <y>-2</y>
+        <icon>UI/TalentTree/Icons/shoe-prints</icon>
+        <x>2.68</x>
+        <y>4.98</y>
         <cost>1</cost>
-        <hediff>MMT_Talent_G_P1</hediff>
+        <hediff>MMT_Talent_G_WI1</hediff>
+      </li>
+      <li>
+        <nodeId>G_Fleet</nodeId>
+        <label>神行</label>
+        <description>移动速度 +0.15。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shoe-prints</icon>
+        <x>3</x>
+        <y>6.44</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Fleet</hediff>
+      </li>
+      <li>
+        <nodeId>G_WI2</nodeId>
+        <label>风袭先机</label>
+        <description>瞄准延迟 ×0.96。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/feather-pointed</icon>
+        <x>3.97</x>
+        <y>7.57</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WI2</hediff>
+      </li>
+      <li>
+        <nodeId>G_WI3</nodeId>
+        <label>流风身法</label>
+        <description>近战闪避 +3。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/ghost</icon>
+        <x>4.3</x>
+        <y>9.03</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WI3</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Wind</nodeId>
+        <label>疾风亲和</label>
+        <description>「疾风」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/feather-pointed</icon>
+        <x>5.1</x>
+        <y>10.25</y>
+        <cost>2</cost>
+        <moAffinity>Wind</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_CL1</nodeId>
+        <label>云息入眠</label>
+        <description>如云般安眠。精神崩溃阈值 -2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/bed</icon>
+        <x>0.36</x>
+        <y>1.97</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_CL1</hediff>
       </li>
       <li>
         <nodeId>G_P2</nodeId>
@@ -156,10 +343,549 @@
         <description>灵能熵恢复速度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>1.2</x>
-        <y>-3.4</y>
+        <x>0.14</x>
+        <y>3.45</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P2</hediff>
+      </li>
+      <li>
+        <nodeId>G_P6</nodeId>
+        <label>循环吐纳</label>
+        <description>灵能熵恢复速度 ×1.1。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>0.63</x>
+        <y>4.86</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_P6</hediff>
+      </li>
+      <li>
+        <nodeId>G_DeepSleep</nodeId>
+        <label>深眠</label>
+        <description>休息效率 ×1.1。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/bed</icon>
+        <x>0.41</x>
+        <y>6.34</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_DeepSleep</hediff>
+      </li>
+      <li>
+        <nodeId>G_CL2</nodeId>
+        <label>云端冥思</label>
+        <description>冥想集中获取 ×1.08。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/ghost</icon>
+        <x>0.9</x>
+        <y>7.75</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_CL2</hediff>
+      </li>
+      <li>
+        <nodeId>G_CL3</nodeId>
+        <label>踏云而行</label>
+        <description>移动速度 ×1.04。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shoe-prints</icon>
+        <x>0.67</x>
+        <y>9.23</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_CL3</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Cloud</nodeId>
+        <label>云雾亲和</label>
+        <description>「云雾」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/ghost</icon>
+        <x>0.99</x>
+        <y>10.65</y>
+        <cost>3</cost>
+        <moAffinity>Cloud</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_IC1</nodeId>
+        <label>寒息护体</label>
+        <description>毒性抗性 +5%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>-0.58</x>
+        <y>2.69</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_IC1</hediff>
+      </li>
+      <li>
+        <nodeId>G_S3</nodeId>
+        <label>节食</label>
+        <description>移动速度 ×1.02，疼痛休克阈值 +2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shoe-prints</icon>
+        <x>-1.32</x>
+        <y>3.99</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_S3</hediff>
+      </li>
+      <li>
+        <nodeId>G_IC2</nodeId>
+        <label>霜甲</label>
+        <description>钝器护甲 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-1.37</x>
+        <y>5.48</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_IC2</hediff>
+      </li>
+      <li>
+        <nodeId>G_IC3</nodeId>
+        <label>冰固心智</label>
+        <description>精神崩溃阈值 -2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>-2.12</x>
+        <y>6.78</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_IC3</hediff>
+      </li>
+      <li>
+        <nodeId>G_IC4</nodeId>
+        <label>寒潭蓄力</label>
+        <description>灵能熵上限 +8。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>-2.17</x>
+        <y>8.27</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_IC4</hediff>
+      </li>
+      <li>
+        <nodeId>G_IC5</nodeId>
+        <label>冰封领域</label>
+        <description>近战闪避 +3。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-2.91</x>
+        <y>9.57</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_IC5</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Ice</nodeId>
+        <label>寒冰亲和</label>
+        <description>「寒冰」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>-3.13</x>
+        <y>11.01</y>
+        <cost>3</cost>
+        <moAffinity>Ice</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_S1</nodeId>
+        <label>硬撑</label>
+        <description>免疫获取速度 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-1.06</x>
+        <y>1.7</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_S1</hediff>
+      </li>
+      <li>
+        <nodeId>G_WA1</nodeId>
+        <label>清泉涤荡</label>
+        <description>医疗质量 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-2.22</x>
+        <y>2.64</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WA1</hediff>
+      </li>
+      <li>
+        <nodeId>G_WA2</nodeId>
+        <label>润泽愈合</label>
+        <description>伤势愈合速度 ×1.08。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-2.81</x>
+        <y>4.02</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WA2</hediff>
+      </li>
+      <li>
+        <nodeId>G_WA3</nodeId>
+        <label>静水流深</label>
+        <description>精神崩溃阈值 -2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>-3.97</x>
+        <y>4.96</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WA3</hediff>
+      </li>
+      <li>
+        <nodeId>G_WA4</nodeId>
+        <label>净化之触</label>
+        <description>毒性抗性 +5%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>-4.56</x>
+        <y>6.33</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WA4</hediff>
+      </li>
+      <li>
+        <nodeId>G_WA5</nodeId>
+        <label>生命泉涌</label>
+        <description>免疫获取速度 ×1.08，医疗质量 ×1.04。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-5.72</x>
+        <y>7.27</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WA5</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Water</nodeId>
+        <label>流水亲和</label>
+        <description>「流水」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-6.45</x>
+        <y>8.54</y>
+        <cost>2</cost>
+        <moAffinity>Water</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_W3</nodeId>
+        <label>园艺巧手</label>
+        <description>种植速度 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/feather-pointed</icon>
+        <x>-2.24</x>
+        <y>1.6</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_W3</hediff>
+      </li>
+      <li>
+        <nodeId>G_L4</nodeId>
+        <label>亲和动物</label>
+        <description>驯服动物成功率 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/paw</icon>
+        <x>-3.67</x>
+        <y>2.06</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_L4</hediff>
+      </li>
+      <li>
+        <nodeId>G_Farmer</nodeId>
+        <label>农夫</label>
+        <description>种植速度 ×1.15。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/paw</icon>
+        <x>-4.71</x>
+        <y>3.13</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Farmer</hediff>
+      </li>
+      <li>
+        <nodeId>G_WO1</nodeId>
+        <label>野性呼唤</label>
+        <description>训练动物成功率 ×1.08。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/paw</icon>
+        <x>-6.13</x>
+        <y>3.58</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WO1</hediff>
+      </li>
+      <li>
+        <nodeId>G_EfficientGut</nodeId>
+        <label>大胃王</label>
+        <description>饥饿速度 ×0.85。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-7.17</x>
+        <y>4.65</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_EfficientGut</hediff>
+      </li>
+      <li>
+        <nodeId>G_WO2</nodeId>
+        <label>丛林庇佑</label>
+        <description>免疫获取速度 ×1.08。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/paw</icon>
+        <x>-8.6</x>
+        <y>5.11</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_WO2</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Wood</nodeId>
+        <label>林木亲和</label>
+        <description>「林木」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/paw</icon>
+        <x>-9.73</x>
+        <y>6.03</y>
+        <cost>3</cost>
+        <moAffinity>Wood</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_C4</nodeId>
+        <label>硬皮</label>
+        <description>利器护甲 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>-1.93</x>
+        <y>0.54</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_C4</hediff>
+      </li>
+      <li>
+        <nodeId>G_IronBody</nodeId>
+        <label>铁人</label>
+        <description>免疫获得速度 ×1.15。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-3.42</x>
+        <y>0.46</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_IronBody</hediff>
+      </li>
+      <li>
+        <nodeId>G_Tough</nodeId>
+        <label>坚韧</label>
+        <description>疼痛休克阈值 +0.08。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-4.78</x>
+        <y>1.08</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Tough</hediff>
+      </li>
+      <li>
+        <nodeId>G_EA1</nodeId>
+        <label>大地壁垒</label>
+        <description>钝器护甲 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-6.27</x>
+        <y>0.99</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_EA1</hediff>
+      </li>
+      <li>
+        <nodeId>G_Builder</nodeId>
+        <label>建筑师</label>
+        <description>建造速度 ×1.15。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-7.63</x>
+        <y>1.61</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Builder</hediff>
+      </li>
+      <li>
+        <nodeId>G_PackMule</nodeId>
+        <label>驮兽</label>
+        <description>负重 +20。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shoe-prints</icon>
+        <x>-9.13</x>
+        <y>1.52</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_PackMule</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Earth</nodeId>
+        <label>大地亲和</label>
+        <description>「大地」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-10.52</x>
+        <y>1.97</y>
+        <cost>2</cost>
+        <moAffinity>Earth</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_W2</nodeId>
+        <label>熟练工</label>
+        <description>普通劳动速度 ×1.03。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-2.74</x>
+        <y>-0.33</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_W2</hediff>
+      </li>
+      <li>
+        <nodeId>G_Miner</nodeId>
+        <label>矿工</label>
+        <description>采矿速度 ×1.15，采矿产出 ×1.1。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/dumbbell</icon>
+        <x>-4.1</x>
+        <y>-0.95</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Miner</hediff>
+      </li>
+      <li>
+        <nodeId>G_Deft</nodeId>
+        <label>巧手</label>
+        <description>全局工作速度 ×1.08。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-5.59</x>
+        <y>-0.86</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_Deft</hediff>
+      </li>
+      <li>
+        <nodeId>G_ME1</nodeId>
+        <label>百炼成钢</label>
+        <description>利器护甲 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>-6.95</x>
+        <y>-1.48</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_ME1</hediff>
+      </li>
+      <li>
+        <nodeId>G_ME2</nodeId>
+        <label>锋刃打磨</label>
+        <description>近战命中 +2。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/khanda</icon>
+        <x>-8.44</x>
+        <y>-1.39</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_ME2</hediff>
+      </li>
+      <li>
+        <nodeId>G_Masterwork</nodeId>
+        <label>工匠大师</label>
+        <description>制作成品 10% 概率品质 +1 档（高阶强化，消耗 2 点）。</description>
+        <nodeType>Keystone</nodeType>
+        <icon>UI/TalentTree/Icons/crown</icon>
+        <x>-9.8</x>
+        <y>-2.01</y>
+        <cost>2</cost>
+        <hediff>MMT_Perk_Masterwork</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Metal</nodeId>
+        <label>金属亲和</label>
+        <description>「金属」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-11.26</x>
+        <y>-2.1</y>
+        <cost>3</cost>
+        <moAffinity>Metal</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_W1</nodeId>
+        <label>勤劳</label>
+        <description>全局工作速度 ×1.03。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-1.8</x>
+        <y>-0.9</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_W1</hediff>
+      </li>
+      <li>
+        <nodeId>G_TI1</nodeId>
+        <label>时光加速</label>
+        <description>移动速度 ×1.03。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/person-running</icon>
+        <x>-2.84</x>
+        <y>-1.97</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_TI1</hediff>
+      </li>
+      <li>
+        <nodeId>G_TI2</nodeId>
+        <label>刹那先机</label>
+        <description>瞄准延迟 ×0.96。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/medal</icon>
+        <x>-4.26</x>
+        <y>-2.43</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_TI2</hediff>
+      </li>
+      <li>
+        <nodeId>G_TI3</nodeId>
+        <label>高效学习</label>
+        <description>全球学习系数 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>-5.3</x>
+        <y>-3.5</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_TI3</hediff>
+      </li>
+      <li>
+        <nodeId>G_TI4</nodeId>
+        <label>岁月沉淀</label>
+        <description>研究速度 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/medal</icon>
+        <x>-6.73</x>
+        <y>-3.95</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_TI4</hediff>
+      </li>
+      <li>
+        <nodeId>G_TI5</nodeId>
+        <label>时间富翁</label>
+        <description>全局工作速度 ×1.04。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/gavel</icon>
+        <x>-7.77</x>
+        <y>-5.02</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_TI5</hediff>
+      </li>
+      <li>
+        <nodeId>G_TI6</nodeId>
+        <label>时之枢纽</label>
+        <description>移动速度 ×1.03，瞄准延迟 ×0.98。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/medal</icon>
+        <x>-9.19</x>
+        <y>-5.48</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_TI6</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Time</nodeId>
+        <label>时光亲和</label>
+        <description>「时光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/medal</icon>
+        <x>-10.33</x>
+        <y>-6.4</y>
+        <cost>4</cost>
+        <moAffinity>Time</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_P1</nodeId>
+        <label>灵能觉醒</label>
+        <description>灵能敏感度 ×1.04。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>-1.8</x>
+        <y>-2.09</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_P1</hediff>
       </li>
       <li>
         <nodeId>G_P3</nodeId>
@@ -167,8 +893,8 @@
         <description>灵能熵上限 +6。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>0.4</x>
-        <y>-4.8</y>
+        <x>-2.39</x>
+        <y>-3.46</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P3</hediff>
       </li>
@@ -178,8 +904,8 @@
         <description>冥想集中获取 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>2</x>
-        <y>-4.8</y>
+        <x>-3.55</x>
+        <y>-4.4</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P4</hediff>
       </li>
@@ -189,153 +915,10 @@
         <description>灵能熵上限 +12。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>0.4</x>
-        <y>-6.2</y>
+        <x>-4.14</x>
+        <y>-5.77</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_P5</hediff>
-      </li>
-      <li>
-        <nodeId>G_P6</nodeId>
-        <label>循环吐纳</label>
-        <description>灵能熵恢复速度 ×1.1。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>2</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_P6</hediff>
-      </li>
-      <li>
-        <nodeId>G_P7</nodeId>
-        <label>精神敏锐</label>
-        <description>灵能敏感度 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-0.2</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_P7</hediff>
-      </li>
-      <li>
-        <nodeId>G_P8</nodeId>
-        <label>心灵蓄水池</label>
-        <description>灵能熵上限 +8。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>2.5</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_P8</hediff>
-      </li>
-      <li>
-        <nodeId>G_P9</nodeId>
-        <label>灵能回流</label>
-        <description>灵能熵恢复速度 ×1.1。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>0.9</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_P9</hediff>
-      </li>
-      <li>
-        <nodeId>G_P10</nodeId>
-        <label>深度冥想</label>
-        <description>冥想集中获取 ×1.1。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>3.3</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_P10</hediff>
-      </li>
-      <li>
-        <nodeId>G_P11</nodeId>
-        <label>灵能核心</label>
-        <description>灵能熵上限 +16。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/star</icon>
-        <x>1.2</x>
-        <y>-9</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_P11</hediff>
-      </li>
-      <li>
-        <nodeId>G_W1</nodeId>
-        <label>勤劳</label>
-        <description>全局工作速度 ×1.03。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-7.2</x>
-        <y>-2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_W1</hediff>
-      </li>
-      <li>
-        <nodeId>G_Deft</nodeId>
-        <label>巧手</label>
-        <description>全局工作速度 ×1.08。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-8</x>
-        <y>-3.4</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_Deft</hediff>
-      </li>
-      <li>
-        <nodeId>G_Miner</nodeId>
-        <label>矿工</label>
-        <description>采矿速度 ×1.15，采矿产出 ×1.1。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/dumbbell</icon>
-        <x>-6.4</x>
-        <y>-3.4</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_Miner</hediff>
-      </li>
-      <li>
-        <nodeId>G_W2</nodeId>
-        <label>熟练工</label>
-        <description>普通劳动速度 ×1.03。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-8</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_W2</hediff>
-      </li>
-      <li>
-        <nodeId>G_Farmer</nodeId>
-        <label>农夫</label>
-        <description>种植速度 ×1.15。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/paw</icon>
-        <x>-8.8</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_Farmer</hediff>
-      </li>
-      <li>
-        <nodeId>G_Builder</nodeId>
-        <label>建筑师</label>
-        <description>建造速度 ×1.15。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-6.4</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_Builder</hediff>
-      </li>
-      <li>
-        <nodeId>G_W3</nodeId>
-        <label>园艺巧手</label>
-        <description>种植速度 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/feather-pointed</icon>
-        <x>-8.8</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_W3</hediff>
       </li>
       <li>
         <nodeId>G_Scholar</nodeId>
@@ -343,32 +926,21 @@
         <description>研究速度 ×1.15。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-8</x>
-        <y>-9</y>
+        <x>-5.3</x>
+        <y>-6.71</y>
         <cost>1</cost>
         <hediff>MMT_Perk_Scholar</hediff>
       </li>
       <li>
-        <nodeId>G_Chef</nodeId>
-        <label>厨师</label>
-        <description>烹饪速度 ×1.15。</description>
+        <nodeId>G_P10</nodeId>
+        <label>深度冥想</label>
+        <description>冥想集中获取 ×1.1。</description>
         <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/medal</icon>
-        <x>-6.6</x>
-        <y>-6.2</y>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>-5.88</x>
+        <y>-8.09</y>
         <cost>1</cost>
-        <hediff>MMT_Perk_Chef</hediff>
-      </li>
-      <li>
-        <nodeId>G_Masterwork</nodeId>
-        <label>工匠大师</label>
-        <description>制作成品 10% 概率品质 +1 档（高阶强化，消耗 2 点）。</description>
-        <nodeType>Keystone</nodeType>
-        <icon>UI/TalentTree/Icons/crown</icon>
-        <x>-7.2</x>
-        <y>-10.4</y>
-        <cost>2</cost>
-        <hediff>MMT_Perk_Masterwork</hediff>
+        <hediff>MMT_Talent_G_P10</hediff>
       </li>
       <li>
         <nodeId>G_W4</nodeId>
@@ -376,329 +948,10 @@
         <description>研究速度 ×1.05。</description>
         <nodeType>Minor</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-8.8</x>
-        <y>-10.4</y>
+        <x>-7.04</x>
+        <y>-9.03</y>
         <cost>1</cost>
         <hediff>MMT_Talent_G_W4</hediff>
-      </li>
-      <li>
-        <nodeId>G_S1</nodeId>
-        <label>硬撑</label>
-        <description>免疫获取速度 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/heart</icon>
-        <x>-4</x>
-        <y>-2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_S1</hediff>
-      </li>
-      <li>
-        <nodeId>G_IronBody</nodeId>
-        <label>铁人</label>
-        <description>免疫获得速度 ×1.15。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/shield</icon>
-        <x>-4.6</x>
-        <y>-3.4</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_IronBody</hediff>
-      </li>
-      <li>
-        <nodeId>G_S2</nodeId>
-        <label>抗毒体质</label>
-        <description>毒性抗性 +5%。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/shield-halved</icon>
-        <x>-3.4</x>
-        <y>-3.4</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_S2</hediff>
-      </li>
-      <li>
-        <nodeId>G_EfficientGut</nodeId>
-        <label>大胃王</label>
-        <description>饥饿速度 ×0.85。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/heart</icon>
-        <x>-4.6</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_EfficientGut</hediff>
-      </li>
-      <li>
-        <nodeId>G_DeepSleep</nodeId>
-        <label>深眠</label>
-        <description>休息效率 ×1.1。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/bed</icon>
-        <x>-3.4</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_DeepSleep</hediff>
-      </li>
-      <li>
-        <nodeId>G_S3</nodeId>
-        <label>节食</label>
-        <description>移动速度 ×1.02，疼痛休克阈值 +2%。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/shoe-prints</icon>
-        <x>-3</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_S3</hediff>
-      </li>
-      <li>
-        <nodeId>G_MindWall</nodeId>
-        <label>心灵壁垒</label>
-        <description>心灵敏感度 ×0.85（受心灵影响更小）。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-4.6</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_MindWall</hediff>
-      </li>
-      <li>
-        <nodeId>G_GritMind</nodeId>
-        <label>抗压</label>
-        <description>精神崩溃阈值 -0.04。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/star</icon>
-        <x>-3</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_GritMind</hediff>
-      </li>
-      <li>
-        <nodeId>G_PackMule</nodeId>
-        <label>驮兽</label>
-        <description>负重 +20。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/shoe-prints</icon>
-        <x>-4.6</x>
-        <y>-9</y>
-        <cost>1</cost>
-        <hediff>MMT_Perk_PackMule</hediff>
-      </li>
-      <li>
-        <nodeId>G_S4</nodeId>
-        <label>忍痛</label>
-        <description>疼痛休克阈值 +3%。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/shield</icon>
-        <x>-4.6</x>
-        <y>-7.6</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_S4</hediff>
-      </li>
-      <li>
-        <nodeId>G_L1</nodeId>
-        <label>健谈</label>
-        <description>社交影响 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/handshake</icon>
-        <x>4</x>
-        <y>-2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_L1</hediff>
-      </li>
-      <li>
-        <nodeId>G_L2</nodeId>
-        <label>讨价还价</label>
-        <description>贸易价格改善 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/handshake</icon>
-        <x>4</x>
-        <y>-3.4</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_L2</hediff>
-      </li>
-      <li>
-        <nodeId>G_L3</nodeId>
-        <label>谈判专家</label>
-        <description>谈判能力 ×1.08。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/trophy</icon>
-        <x>3.4</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_L3</hediff>
-      </li>
-      <li>
-        <nodeId>G_L4</nodeId>
-        <label>亲和动物</label>
-        <description>驯服动物成功率 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/paw</icon>
-        <x>4.6</x>
-        <y>-4.8</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_L4</hediff>
-      </li>
-      <li>
-        <nodeId>G_L5</nodeId>
-        <label>执法者</label>
-        <description>逮捕成功率 ×1.05。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>4.6</x>
-        <y>-6.2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_L5</hediff>
-      </li>
-      <li>
-        <nodeId>G_MO0</nodeId>
-        <label>奥术启蒙</label>
-        <description>推开魔法世界的大门。灵能敏感度 ×1.03。解锁后可沿扇形支路定向调和十七种魔法亲和（需安装 Mana Odyssey）。</description>
-        <nodeType>Minor</nodeType>
-        <icon>UI/TalentTree/Icons/star</icon>
-        <x>-1.2</x>
-        <y>-2</y>
-        <cost>1</cost>
-        <hediff>MMT_Talent_G_MO0</hediff>
-      </li>
-      <li>
-        <nodeId>G_MO_Fire</nodeId>
-        <label>火焰亲和</label>
-        <description>「火焰」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/explosion</icon>
-        <x>5.6</x>
-        <y>-7.4</y>
-        <cost>2</cost>
-        <moAffinity>Fire</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Water</nodeId>
-        <label>流水亲和</label>
-        <description>「流水」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/heart</icon>
-        <x>-2.4</x>
-        <y>-4.8</y>
-        <cost>2</cost>
-        <moAffinity>Water</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Earth</nodeId>
-        <label>大地亲和</label>
-        <description>「大地」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/shield</icon>
-        <x>-6.4</x>
-        <y>-7.8</y>
-        <cost>2</cost>
-        <moAffinity>Earth</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Wind</nodeId>
-        <label>疾风亲和</label>
-        <description>「疾风」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/feather-pointed</icon>
-        <x>3.4</x>
-        <y>-6.2</y>
-        <cost>2</cost>
-        <moAffinity>Wind</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Wood</nodeId>
-        <label>林木亲和</label>
-        <description>「林木」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/paw</icon>
-        <x>-9.6</x>
-        <y>-9</y>
-        <cost>3</cost>
-        <moAffinity>Wood</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Lightning</nodeId>
-        <label>雷霆亲和</label>
-        <description>「雷霆」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/bolt</icon>
-        <x>2.6</x>
-        <y>-5.4</y>
-        <cost>3</cost>
-        <moAffinity>Lightning</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Cloud</nodeId>
-        <label>云雾亲和</label>
-        <description>「云雾」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/ghost</icon>
-        <x>4.6</x>
-        <y>-7.6</y>
-        <cost>3</cost>
-        <moAffinity>Cloud</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Explosion</nodeId>
-        <label>爆裂亲和</label>
-        <description>「爆裂」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/burst</icon>
-        <x>8.6</x>
-        <y>-7.8</y>
-        <cost>3</cost>
-        <moAffinity>Explosion</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Metal</nodeId>
-        <label>金属亲和</label>
-        <description>「金属」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/gavel</icon>
-        <x>-7.2</x>
-        <y>-11.8</y>
-        <cost>3</cost>
-        <moAffinity>Metal</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Ice</nodeId>
-        <label>寒冰亲和</label>
-        <description>「寒冰」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/shield-halved</icon>
-        <x>-5.5</x>
-        <y>-7.9</y>
-        <cost>3</cost>
-        <moAffinity>Ice</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Blood</nodeId>
-        <label>鲜血亲和</label>
-        <description>「鲜血」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/khanda</icon>
-        <x>8.2</x>
-        <y>-9.2</y>
-        <cost>3</cost>
-        <moAffinity>Blood</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Light</nodeId>
-        <label>圣光亲和</label>
-        <description>「圣光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/crown</icon>
-        <x>-1.8</x>
-        <y>-3.4</y>
-        <cost>4</cost>
-        <moAffinity>Light</moAffinity>
-      </li>
-      <li>
-        <nodeId>G_MO_Dark</nodeId>
-        <label>黑暗亲和</label>
-        <description>「黑暗」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
-        <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/chess-knight</icon>
-        <x>-0.6</x>
-        <y>-3.4</y>
-        <cost>4</cost>
-        <moAffinity>Dark</moAffinity>
       </li>
       <li>
         <nodeId>G_MO_Star</nodeId>
@@ -706,21 +959,263 @@
         <description>「星辰」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/star</icon>
-        <x>-0.2</x>
-        <y>-9</y>
+        <x>-7.77</x>
+        <y>-10.29</y>
         <cost>4</cost>
         <moAffinity>Star</moAffinity>
       </li>
       <li>
-        <nodeId>G_MO_Time</nodeId>
-        <label>时光亲和</label>
-        <description>「时光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeId>G_L1</nodeId>
+        <label>健谈</label>
+        <description>社交影响 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/handshake</icon>
+        <x>-0.72</x>
+        <y>-1.87</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_L1</hediff>
+      </li>
+      <li>
+        <nodeId>G_HO1</nodeId>
+        <label>圣光抚慰</label>
+        <description>精神崩溃阈值 -2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-0.77</x>
+        <y>-3.37</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_HO1</hediff>
+      </li>
+      <li>
+        <nodeId>G_HO2</nodeId>
+        <label>治愈之手</label>
+        <description>医疗质量 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-1.51</x>
+        <y>-4.66</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_HO2</hediff>
+      </li>
+      <li>
+        <nodeId>G_L3</nodeId>
+        <label>谈判专家</label>
+        <description>谈判能力 ×1.08。</description>
         <nodeType>Notable</nodeType>
-        <icon>UI/TalentTree/Icons/medal</icon>
-        <x>3.3</x>
-        <y>-9</y>
+        <icon>UI/TalentTree/Icons/trophy</icon>
+        <x>-1.56</x>
+        <y>-6.16</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_L3</hediff>
+      </li>
+      <li>
+        <nodeId>G_HO3</nodeId>
+        <label>光辉痊愈</label>
+        <description>伤势愈合速度 ×1.08。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>-2.31</x>
+        <y>-7.45</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_HO3</hediff>
+      </li>
+      <li>
+        <nodeId>G_L2</nodeId>
+        <label>讨价还价</label>
+        <description>贸易价格改善 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/handshake</icon>
+        <x>-2.36</x>
+        <y>-8.95</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_L2</hediff>
+      </li>
+      <li>
+        <nodeId>G_HO4</nodeId>
+        <label>神圣感召</label>
+        <description>社交影响 ×1.06，免疫获取速度 ×1.05。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/crown</icon>
+        <x>-3.1</x>
+        <y>-10.24</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_HO4</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Light</nodeId>
+        <label>圣光亲和</label>
+        <description>「圣光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/crown</icon>
+        <x>-3.33</x>
+        <y>-11.69</y>
         <cost>4</cost>
-        <moAffinity>Time</moAffinity>
+        <moAffinity>Light</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_P7</nodeId>
+        <label>精神敏锐</label>
+        <description>灵能敏感度 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>0.07</x>
+        <y>-2.75</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_P7</hediff>
+      </li>
+      <li>
+        <nodeId>G_DA1</nodeId>
+        <label>影中独行</label>
+        <description>近战闪避 +2。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/ghost</icon>
+        <x>0.57</x>
+        <y>-4.17</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DA1</hediff>
+      </li>
+      <li>
+        <nodeId>G_S2</nodeId>
+        <label>抗毒体质</label>
+        <description>毒性抗性 +5%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield-halved</icon>
+        <x>0.34</x>
+        <y>-5.64</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_S2</hediff>
+      </li>
+      <li>
+        <nodeId>G_DA2</nodeId>
+        <label>暗影帷幕</label>
+        <description>精神崩溃阈值 -2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/ghost</icon>
+        <x>0.83</x>
+        <y>-7.05</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DA2</hediff>
+      </li>
+      <li>
+        <nodeId>G_P8</nodeId>
+        <label>心灵蓄水池</label>
+        <description>灵能熵上限 +8。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>0.61</x>
+        <y>-8.53</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_P8</hediff>
+      </li>
+      <li>
+        <nodeId>G_DA3</nodeId>
+        <label>深渊凝视</label>
+        <description>灵能敏感度 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/chess-knight</icon>
+        <x>1.1</x>
+        <y>-9.94</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DA3</hediff>
+      </li>
+      <li>
+        <nodeId>G_DA4</nodeId>
+        <label>虚无吞噬</label>
+        <description>灵能熵上限 +10。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/chess-knight</icon>
+        <x>0.88</x>
+        <y>-11.42</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DA4</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Dark</nodeId>
+        <label>黑暗亲和</label>
+        <description>「黑暗」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/chess-knight</icon>
+        <x>1.19</x>
+        <y>-12.84</y>
+        <cost>4</cost>
+        <moAffinity>Dark</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_S4</nodeId>
+        <label>忍痛</label>
+        <description>疼痛休克阈值 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>0.73</x>
+        <y>-1.87</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_S4</hediff>
+      </li>
+      <li>
+        <nodeId>G_DE1</nodeId>
+        <label>亡者气息</label>
+        <description>毒性抗性 +5%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/skull</icon>
+        <x>1.7</x>
+        <y>-3.01</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DE1</hediff>
+      </li>
+      <li>
+        <nodeId>G_DE2</nodeId>
+        <label>凋零免疫</label>
+        <description>免疫获取速度 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/skull</icon>
+        <x>2.02</x>
+        <y>-4.47</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DE2</hediff>
+      </li>
+      <li>
+        <nodeId>G_GritMind</nodeId>
+        <label>抗压</label>
+        <description>精神崩溃阈值 -0.04。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/star</icon>
+        <x>2.99</x>
+        <y>-5.6</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_GritMind</hediff>
+      </li>
+      <li>
+        <nodeId>G_DE3</nodeId>
+        <label>死寂心灵</label>
+        <description>灵能敏感度 ×1.05。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/skull</icon>
+        <x>3.32</x>
+        <y>-7.06</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DE3</hediff>
+      </li>
+      <li>
+        <nodeId>G_DE4</nodeId>
+        <label>痛苦汲取</label>
+        <description>疼痛休克阈值 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/skull</icon>
+        <x>4.28</x>
+        <y>-8.2</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DE4</hediff>
+      </li>
+      <li>
+        <nodeId>G_DE5</nodeId>
+        <label>不朽之躯</label>
+        <description>免疫获取速度 ×1.05，疼痛休克阈值 +2%。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/skull</icon>
+        <x>4.61</x>
+        <y>-9.66</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_DE5</hediff>
       </li>
       <li>
         <nodeId>G_MO_Death</nodeId>
@@ -728,10 +1223,164 @@
         <description>「死亡」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/skull</icon>
-        <x>6.6</x>
-        <y>-11.8</y>
+        <x>5.42</x>
+        <y>-10.88</y>
         <cost>4</cost>
         <moAffinity>Death</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_BL1</nodeId>
+        <label>血色活力</label>
+        <description>伤势愈合速度 ×1.08。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>1.91</x>
+        <y>-1.99</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_BL1</hediff>
+      </li>
+      <li>
+        <nodeId>G_FastHeal</nodeId>
+        <label>快速恢复</label>
+        <description>伤势愈合速度 ×1.2。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>3.23</x>
+        <y>-2.7</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_FastHeal</hediff>
+      </li>
+      <li>
+        <nodeId>G_BL2</nodeId>
+        <label>强韧血脉</label>
+        <description>免疫获取速度 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>4.05</x>
+        <y>-3.94</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_BL2</hediff>
+      </li>
+      <li>
+        <nodeId>G_BL3</nodeId>
+        <label>痛觉钝化</label>
+        <description>疼痛休克阈值 +3%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/khanda</icon>
+        <x>5.37</x>
+        <y>-4.65</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_BL3</hediff>
+      </li>
+      <li>
+        <nodeId>G_BL4</nodeId>
+        <label>鲜血医术</label>
+        <description>医疗质量 ×1.06。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/heart</icon>
+        <x>6.2</x>
+        <y>-5.89</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_BL4</hediff>
+      </li>
+      <li>
+        <nodeId>G_BL5</nodeId>
+        <label>绯红之躯</label>
+        <description>疼痛休克阈值 +2%，伤势愈合速度 ×1.06。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/khanda</icon>
+        <x>7.51</x>
+        <y>-6.6</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_BL5</hediff>
+      </li>
+      <li>
+        <nodeId>G_MO_Blood</nodeId>
+        <label>鲜血亲和</label>
+        <description>「鲜血」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/khanda</icon>
+        <x>8.46</x>
+        <y>-7.71</y>
+        <cost>3</cost>
+        <moAffinity>Blood</moAffinity>
+      </li>
+      <li>
+        <nodeId>G_AM1</nodeId>
+        <label>法术警觉</label>
+        <description>灵能敏感度 ×1.04。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>1.8</x>
+        <y>-0.89</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_AM1</hediff>
+      </li>
+      <li>
+        <nodeId>G_P9</nodeId>
+        <label>灵能回流</label>
+        <description>灵能熵恢复速度 ×1.1。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>3.28</x>
+        <y>-1.08</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_P9</hediff>
+      </li>
+      <li>
+        <nodeId>G_MindWall</nodeId>
+        <label>心灵壁垒</label>
+        <description>心灵敏感度 ×0.85（受心灵影响更小）。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>4.5</x>
+        <y>-1.94</y>
+        <cost>1</cost>
+        <hediff>MMT_Perk_MindWall</hediff>
+      </li>
+      <li>
+        <nodeId>G_AM2</nodeId>
+        <label>抗魔体质</label>
+        <description>毒性抗性 +5%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>5.99</x>
+        <y>-2.13</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_AM2</hediff>
+      </li>
+      <li>
+        <nodeId>G_AM3</nodeId>
+        <label>空无心境</label>
+        <description>精神崩溃阈值 -2%。</description>
+        <nodeType>Minor</nodeType>
+        <icon>UI/TalentTree/Icons/brain</icon>
+        <x>7.21</x>
+        <y>-2.99</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_AM3</hediff>
+      </li>
+      <li>
+        <nodeId>G_P11</nodeId>
+        <label>灵能核心</label>
+        <description>灵能熵上限 +16。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/star</icon>
+        <x>8.69</x>
+        <y>-3.17</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_P11</hediff>
+      </li>
+      <li>
+        <nodeId>G_AM4</nodeId>
+        <label>静默领域</label>
+        <description>灵能熵恢复速度 ×1.08，精神崩溃阈值 -1%。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/shield</icon>
+        <x>9.91</x>
+        <y>-4.03</y>
+        <cost>1</cost>
+        <hediff>MMT_Talent_G_AM4</hediff>
       </li>
       <li>
         <nodeId>G_MO_AntiMagic</nodeId>
@@ -739,79 +1388,138 @@
         <description>「反魔法」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。</description>
         <nodeType>Notable</nodeType>
         <icon>UI/TalentTree/Icons/brain</icon>
-        <x>-4.6</x>
-        <y>-10.4</y>
+        <x>11.33</x>
+        <y>-4.39</y>
         <cost>4</cost>
         <moAffinity>AntiMagic</moAffinity>
       </li>
     </nodes>
     <connections>
-      <li>G_Start~G_W1</li>
-      <li>G_Start~G_S1</li>
-      <li>G_Start~G_MO0</li>
-      <li>G_Start~G_P1</li>
-      <li>G_Start~G_L1</li>
       <li>G_Start~G_C1</li>
-      <li>G_W1~G_Deft</li>
-      <li>G_W1~G_Miner</li>
-      <li>G_Deft~G_W2</li>
-      <li>G_Miner~G_Builder</li>
-      <li>G_W2~G_Farmer</li>
-      <li>G_Builder~G_Chef</li>
-      <li>G_Farmer~G_W3</li>
-      <li>G_W3~G_Scholar</li>
-      <li>G_Scholar~G_W4</li>
-      <li>G_Scholar~G_Masterwork</li>
-      <li>G_Chef~G_MO_Earth</li>
-      <li>G_W3~G_MO_Wood</li>
+      <li>G_C1~G_FR1</li>
+      <li>G_FR1~G_FR2</li>
+      <li>G_FR2~G_Chef</li>
+      <li>G_Chef~G_Brawler</li>
+      <li>G_Brawler~G_FR3</li>
+      <li>G_FR3~G_MO_Fire</li>
+      <li>G_Start~G_C2</li>
+      <li>G_C2~G_EX1</li>
+      <li>G_EX1~G_EX2</li>
+      <li>G_EX2~G_EX3</li>
+      <li>G_EX3~G_Veteran</li>
+      <li>G_Veteran~G_EX4</li>
+      <li>G_EX4~G_MO_Explosion</li>
+      <li>G_Start~G_LI1</li>
+      <li>G_LI1~G_LI2</li>
+      <li>G_LI2~G_LI3</li>
+      <li>G_LI3~G_BattleSense</li>
+      <li>G_BattleSense~G_LI4</li>
+      <li>G_LI4~G_LI5</li>
+      <li>G_LI5~G_MO_Lightning</li>
+      <li>G_Start~G_C3</li>
+      <li>G_C3~G_C5</li>
+      <li>G_C5~G_WI1</li>
+      <li>G_WI1~G_Fleet</li>
+      <li>G_Fleet~G_WI2</li>
+      <li>G_WI2~G_WI3</li>
+      <li>G_WI3~G_MO_Wind</li>
+      <li>G_Start~G_CL1</li>
+      <li>G_CL1~G_P2</li>
+      <li>G_P2~G_P6</li>
+      <li>G_P6~G_DeepSleep</li>
+      <li>G_DeepSleep~G_CL2</li>
+      <li>G_CL2~G_CL3</li>
+      <li>G_CL3~G_MO_Cloud</li>
+      <li>G_Start~G_IC1</li>
+      <li>G_IC1~G_S3</li>
+      <li>G_S3~G_IC2</li>
+      <li>G_IC2~G_IC3</li>
+      <li>G_IC3~G_IC4</li>
+      <li>G_IC4~G_IC5</li>
+      <li>G_IC5~G_MO_Ice</li>
+      <li>G_Start~G_S1</li>
+      <li>G_S1~G_WA1</li>
+      <li>G_WA1~G_WA2</li>
+      <li>G_WA2~G_WA3</li>
+      <li>G_WA3~G_WA4</li>
+      <li>G_WA4~G_WA5</li>
+      <li>G_WA5~G_MO_Water</li>
+      <li>G_Start~G_W3</li>
+      <li>G_W3~G_L4</li>
+      <li>G_L4~G_Farmer</li>
+      <li>G_Farmer~G_WO1</li>
+      <li>G_WO1~G_EfficientGut</li>
+      <li>G_EfficientGut~G_WO2</li>
+      <li>G_WO2~G_MO_Wood</li>
+      <li>G_Start~G_C4</li>
+      <li>G_C4~G_IronBody</li>
+      <li>G_IronBody~G_Tough</li>
+      <li>G_Tough~G_EA1</li>
+      <li>G_EA1~G_Builder</li>
+      <li>G_Builder~G_PackMule</li>
+      <li>G_PackMule~G_MO_Earth</li>
+      <li>G_Start~G_W2</li>
+      <li>G_W2~G_Miner</li>
+      <li>G_Miner~G_Deft</li>
+      <li>G_Deft~G_ME1</li>
+      <li>G_ME1~G_ME2</li>
+      <li>G_ME2~G_Masterwork</li>
       <li>G_Masterwork~G_MO_Metal</li>
-      <li>G_S1~G_IronBody</li>
-      <li>G_S1~G_S2</li>
-      <li>G_IronBody~G_EfficientGut</li>
-      <li>G_S2~G_DeepSleep</li>
-      <li>G_EfficientGut~G_MindWall</li>
-      <li>G_DeepSleep~G_S3</li>
-      <li>G_MindWall~G_S4</li>
-      <li>G_S3~G_GritMind</li>
-      <li>G_S4~G_PackMule</li>
-      <li>G_S2~G_MO_Water</li>
-      <li>G_MindWall~G_MO_Ice</li>
-      <li>G_PackMule~G_MO_AntiMagic</li>
-      <li>G_MO0~G_MO_Light</li>
-      <li>G_MO0~G_MO_Dark</li>
-      <li>G_P1~G_P2</li>
-      <li>G_P2~G_P3</li>
-      <li>G_P2~G_P4</li>
-      <li>G_P3~G_P5</li>
-      <li>G_P4~G_P6</li>
-      <li>G_P5~G_P7</li>
-      <li>G_P5~G_P9</li>
-      <li>G_P6~G_P8</li>
-      <li>G_P6~G_P10</li>
-      <li>G_P9~G_P11</li>
-      <li>G_P4~G_MO_Lightning</li>
-      <li>G_P7~G_MO_Star</li>
-      <li>G_P10~G_MO_Time</li>
-      <li>G_L1~G_L2</li>
-      <li>G_L2~G_L3</li>
-      <li>G_L2~G_L4</li>
-      <li>G_L4~G_L5</li>
-      <li>G_L3~G_MO_Wind</li>
-      <li>G_L5~G_MO_Cloud</li>
-      <li>G_C1~G_C2</li>
-      <li>G_C2~G_Veteran</li>
-      <li>G_C2~G_C3</li>
-      <li>G_Veteran~G_Brawler</li>
-      <li>G_Veteran~G_Tough</li>
-      <li>G_C3~G_Fleet</li>
-      <li>G_C3~G_BattleSense</li>
-      <li>G_Tough~G_C4</li>
-      <li>G_C4~G_FastHeal</li>
-      <li>G_FastHeal~G_C5</li>
-      <li>G_Tough~G_MO_Fire</li>
-      <li>G_Fleet~G_MO_Explosion</li>
-      <li>G_BattleSense~G_MO_Blood</li>
-      <li>G_C5~G_MO_Death</li>
+      <li>G_Start~G_W1</li>
+      <li>G_W1~G_TI1</li>
+      <li>G_TI1~G_TI2</li>
+      <li>G_TI2~G_TI3</li>
+      <li>G_TI3~G_TI4</li>
+      <li>G_TI4~G_TI5</li>
+      <li>G_TI5~G_TI6</li>
+      <li>G_TI6~G_MO_Time</li>
+      <li>G_Start~G_P1</li>
+      <li>G_P1~G_P3</li>
+      <li>G_P3~G_P4</li>
+      <li>G_P4~G_P5</li>
+      <li>G_P5~G_Scholar</li>
+      <li>G_Scholar~G_P10</li>
+      <li>G_P10~G_W4</li>
+      <li>G_W4~G_MO_Star</li>
+      <li>G_Start~G_L1</li>
+      <li>G_L1~G_HO1</li>
+      <li>G_HO1~G_HO2</li>
+      <li>G_HO2~G_L3</li>
+      <li>G_L3~G_HO3</li>
+      <li>G_HO3~G_L2</li>
+      <li>G_L2~G_HO4</li>
+      <li>G_HO4~G_MO_Light</li>
+      <li>G_Start~G_P7</li>
+      <li>G_P7~G_DA1</li>
+      <li>G_DA1~G_S2</li>
+      <li>G_S2~G_DA2</li>
+      <li>G_DA2~G_P8</li>
+      <li>G_P8~G_DA3</li>
+      <li>G_DA3~G_DA4</li>
+      <li>G_DA4~G_MO_Dark</li>
+      <li>G_Start~G_S4</li>
+      <li>G_S4~G_DE1</li>
+      <li>G_DE1~G_DE2</li>
+      <li>G_DE2~G_GritMind</li>
+      <li>G_GritMind~G_DE3</li>
+      <li>G_DE3~G_DE4</li>
+      <li>G_DE4~G_DE5</li>
+      <li>G_DE5~G_MO_Death</li>
+      <li>G_Start~G_BL1</li>
+      <li>G_BL1~G_FastHeal</li>
+      <li>G_FastHeal~G_BL2</li>
+      <li>G_BL2~G_BL3</li>
+      <li>G_BL3~G_BL4</li>
+      <li>G_BL4~G_BL5</li>
+      <li>G_BL5~G_MO_Blood</li>
+      <li>G_Start~G_AM1</li>
+      <li>G_AM1~G_P9</li>
+      <li>G_P9~G_MindWall</li>
+      <li>G_MindWall~G_AM2</li>
+      <li>G_AM2~G_AM3</li>
+      <li>G_AM3~G_P11</li>
+      <li>G_P11~G_AM4</li>
+      <li>G_AM4~G_MO_AntiMagic</li>
     </connections>
   </MyModeTest.MMT_TalentTreeDef>
 </Defs>

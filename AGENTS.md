@@ -42,7 +42,7 @@ python tools/validate_new.py <链名>                       # 新链单套件
 生成器脚本（产出的 XML/md 均为**生成物**，要改就改映射表/脚本重跑）：
 - `build_mmt_weapons_from_hsk.py`：HSK/CE → MMT 武器 Def；人工覆盖在 `tools/data/mmt_weapon_mapping.json`；`--write`/`--check`。
 - `build_mmt_bionics_from_hsk.py`：HSK → 仿生链全套 Def+贴图。
-- `build_mmt_talent_trees.py`：天赋树（通用历练树=单向攀爬纯树，含 MO 亲和觉醒节点）；人工维护点 `tools/data/mmt_talent_tree_mapping.json`；`--check` 幂等校验。（MO 镜像 `MMT_MagicTree_General.xml` 与 moSpells 已于 2026-12-02 随历练亲和树整体移除。）
+- `build_mmt_talent_trees.py`：天赋树（通用历练树=散状星座布局：17 条亲和主题支路自 G_Start 放射，每支路 ≥6 个主题中间节点后接 MO 亲和觉醒叶子）；人工维护点 `tools/data/mmt_talent_tree_mapping.json`；`--check` 幂等校验。（MO 镜像 `MMT_MagicTree_General.xml` 与 moSpells 已于 2026-12-02 随历练亲和树整体移除。）
 - `apply_research_layout.py`：一次性研究坐标重排工具。
 
 ## 测试策略

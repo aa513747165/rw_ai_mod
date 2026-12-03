@@ -8,7 +8,7 @@
 2. mapping JSON 的 moAffinity 节点：key 全在 17 个 MO 基础亲和白名单、不与 perk/effects 共存、
    nodeId 前缀 G_MO_、cost 2..4；moSpells 段已随历练亲和树移除（不得再出现）；
 3. 生成物 MMT_Talents_General.xml 的 moAffinity 标签集合与 mapping 一致；
-4. 连线完整性：G_MO0 存在且 17 个亲和节点均有邻接线；
+4. 连线完整性：17 个亲和节点均有邻接线，且各支路中间节点 >= 6（散状星座布局，2026-12-03 起 G_MO0 中枢节点取消）；
 5. 历练亲和树（MMTGeneral MO 镜像）移除扫描：Source/1.7/1.7 Languages 中无 MMTGeneral /
    ManaTreeInject / ManaTreeSync / MO_Affinity_MMTGeneral 残留，镜像三件套文件不存在；
 6. ROM 残留扫描：1.7/Defs 与 Source 无 MMT_Abilities_RoM/MMT_Hediffs_RoMClasses/PawnClass 等引用。
@@ -110,18 +110,28 @@ def validate_mana_bridge() -> None:
     if gen_mo != sorted(mo_nodes.values()):
         fail(f"生成物 moAffinity 与 mapping 不一致：{gen_mo} vs {sorted(mo_nodes.values())}（需重跑生成器）")
 
-    # 4. 连线完整性：G_MO0 存在且 17 个亲和节点均有邻接线
+    # 4. 连线完整性：17 个亲和节点均有邻接线，且支路中间节点 >= 6（散状星座布局，2026-12-03）
     node_ids = {n["nodeId"] for n in g["nodes"]}
-    if "G_MO0" not in node_ids:
-        fail("通用树缺少亲和觉醒入口 G_MO0（奥术启蒙）")
-    adj = set()
+    adj = {}
     for conn in g["connections"]:
         a, _, b = conn.partition("~")
-        adj.add(a)
-        adj.add(b)
+        adj.setdefault(a, []).append(b)
+        adj.setdefault(b, []).append(a)
     for nid in mo_nodes:
         if nid not in adj:
             fail(f"{nid}: 亲和节点无邻接线")
+    # 支路深度：从 G_Start BFS，觉醒节点深度-1 = 中间节点数
+    depth = {"G_Start": 0}
+    queue = ["G_Start"]
+    while queue:
+        cur = queue.pop(0)
+        for nxt in adj.get(cur, []):
+            if nxt not in depth:
+                depth[nxt] = depth[cur] + 1
+                queue.append(nxt)
+    for nid in mo_nodes:
+        if depth.get(nid, 0) - 1 < 6:
+            fail(f"{nid}: 支路中间节点不足 6 个（路径深度 {depth.get(nid, -1)}）")
 
     # 5. 历练亲和树移除扫描（2026-12-02：MMTGeneral 镜像已整体下线）
     for rel in REMOVED_FILES:

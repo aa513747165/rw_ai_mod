@@ -1,9 +1,9 @@
 {
-  "_comment": "MMT 天赋树映射表（唯一人工维护点，tools/build_mmt_talent_trees.py 消费）。generalTree 全手工布局；perk 节点复用既有 perk Hediff；effects 节点由生成器自动产出 MMT_Talent_<nodeId> Hediff。families 段为家族树主题配置存档——ROM 职业体系移除后生成器暂不消费（家族树主题重构为后续待办，见 docs/mmt-mo-magic-panel-design.md）。",
+  "_comment": "MMT 天赋树映射表（唯一人工维护点，tools/build_mmt_talent_trees.py 消费）。generalTree 为散状星座布局：17 条亲和主题支路从 G_Start 放射，每条 >=6 个中间节点（原初六系 7 个），末端为 moAffinity 觉醒叶子；perk 节点复用既有 perk Hediff；effects 节点由生成器产出 MMT_Talent_<nodeId> Hediff。families 段为家族树主题配置存档——ROM 职业体系移除后生成器暂不消费（家族树主题重构为后续待办，见 docs/mmt-mo-magic-panel-design.md）。",
   "generalTree": {
     "defName": "MMT_TalentTree_General",
     "label": "通用天赋",
-    "description": "历练者的共通修行。五条支路通往不同的成长方向：战斗、灵能、生产、生存、社交。",
+    "description": "历练者的共通修行。十七条支路呈星座状自中心放射，各自沿主题修行至少六阶，最终通往一种魔法亲和的觉醒（需安装 Mana Odyssey）。",
     "nodes": [
       {
         "nodeId": "G_Start",
@@ -26,8 +26,8 @@
         "description": "近战命中 +2。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/hand-fist",
-        "x": 6.8,
-        "y": -2,
+        "x": 2.0,
+        "y": -0.18,
         "effects": {
           "statOffsets": {
             "MeleeHitChance": 2
@@ -35,13 +35,82 @@
         }
       },
       {
+        "nodeId": "G_FR1",
+        "label": "燃血战意",
+        "description": "战意如火，射击精度 ×1.03。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/crosshairs",
+        "effects": {
+          "statFactors": {
+            "ShootingAccuracyPawn": 1.03
+          }
+        },
+        "x": 3.45,
+        "y": 0.18
+      },
+      {
+        "nodeId": "G_FR2",
+        "label": "火候掌控",
+        "description": "瞄准延迟 ×0.97。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/burst",
+        "effects": {
+          "statFactors": {
+            "AimingDelayFactor": 0.97
+          }
+        },
+        "x": 4.9,
+        "y": -0.18
+      },
+      {
+        "nodeId": "G_Chef",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/medal",
+        "x": 6.35,
+        "y": 0.18,
+        "perk": "MMT_Perk_Chef"
+      },
+      {
+        "nodeId": "G_Brawler",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/hand-fist",
+        "x": 7.8,
+        "y": -0.18,
+        "perk": "MMT_Perk_Brawler"
+      },
+      {
+        "nodeId": "G_FR3",
+        "label": "烈焰淬体",
+        "description": "烈焰淬炼的躯体。热能护甲 +4%。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "effects": {
+          "statOffsets": {
+            "ArmorRating_Heat": 0.04
+          }
+        },
+        "x": 9.25,
+        "y": 0.18
+      },
+      {
+        "nodeId": "G_MO_Fire",
+        "label": "火焰亲和",
+        "description": "「火焰」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/explosion",
+        "x": 10.7,
+        "y": 0.0,
+        "cost": 2,
+        "moAffinity": "Fire"
+      },
+      {
         "nodeId": "G_C2",
         "label": "基础射击",
         "description": "射击精度 ×1.03。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/crosshairs",
-        "x": 6.8,
-        "y": -3.4,
+        "x": 2.63,
+        "y": 0.83,
         "effects": {
           "statFactors": {
             "ShootingAccuracyPawn": 1.03
@@ -49,20 +118,171 @@
         }
       },
       {
+        "nodeId": "G_EX1",
+        "label": "爆点预判",
+        "description": "射击精度 ×1.03。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/crosshairs",
+        "effects": {
+          "statFactors": {
+            "ShootingAccuracyPawn": 1.03
+          }
+        },
+        "x": 3.85,
+        "y": 1.69
+      },
+      {
+        "nodeId": "G_EX2",
+        "label": "冲击蓄势",
+        "description": "灵能熵上限 +6。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statOffsets": {
+            "PsychicEntropyMax": 6
+          }
+        },
+        "x": 5.33,
+        "y": 1.87
+      },
+      {
+        "nodeId": "G_EX3",
+        "label": "破片横扫",
+        "description": "近战命中 +2。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/burst",
+        "effects": {
+          "statOffsets": {
+            "MeleeHitChance": 2
+          }
+        },
+        "x": 6.56,
+        "y": 2.73
+      },
+      {
         "nodeId": "G_Veteran",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/medal",
-        "x": 6.0,
-        "y": -4.8,
+        "x": 8.04,
+        "y": 2.92,
         "perk": "MMT_Perk_Veteran"
       },
       {
-        "nodeId": "G_Brawler",
+        "nodeId": "G_EX4",
+        "label": "毁灭韵律",
+        "description": "灵能熵上限 +8，瞄准延迟 ×0.98。",
         "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/hand-fist",
-        "x": 5.4,
-        "y": -6.2,
-        "perk": "MMT_Perk_Brawler"
+        "icon": "UI/TalentTree/Icons/explosion",
+        "effects": {
+          "statOffsets": {
+            "PsychicEntropyMax": 8
+          },
+          "statFactors": {
+            "AimingDelayFactor": 0.98
+          }
+        },
+        "x": 9.26,
+        "y": 3.78
+      },
+      {
+        "nodeId": "G_MO_Explosion",
+        "label": "爆裂亲和",
+        "description": "「爆裂」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/burst",
+        "x": 10.68,
+        "y": 4.14,
+        "cost": 3,
+        "moAffinity": "Explosion"
+      },
+      {
+        "nodeId": "G_LI1",
+        "label": "静电感应",
+        "description": "灵能敏感度 ×1.04。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statFactors": {
+            "PsychicSensitivity": 1.04
+          }
+        },
+        "x": 1.6,
+        "y": 1.21
+      },
+      {
+        "nodeId": "G_LI2",
+        "label": "疾电反射",
+        "description": "瞄准延迟 ×0.97。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/bolt",
+        "effects": {
+          "statFactors": {
+            "AimingDelayFactor": 0.97
+          }
+        },
+        "x": 2.43,
+        "y": 2.46
+      },
+      {
+        "nodeId": "G_LI3",
+        "label": "雷光步",
+        "description": "移动速度 ×1.03。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/person-running",
+        "effects": {
+          "statFactors": {
+            "MoveSpeed": 1.03
+          }
+        },
+        "x": 3.74,
+        "y": 3.17
+      },
+      {
+        "nodeId": "G_BattleSense",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/bullseye",
+        "x": 4.57,
+        "y": 4.41,
+        "perk": "MMT_Perk_BattleSense"
+      },
+      {
+        "nodeId": "G_LI4",
+        "label": "弧光充能",
+        "description": "灵能熵恢复速度 ×1.08。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/bolt",
+        "effects": {
+          "statFactors": {
+            "PsychicEntropyRecoveryRate": 1.08
+          }
+        },
+        "x": 5.89,
+        "y": 5.12
+      },
+      {
+        "nodeId": "G_LI5",
+        "label": "雷霆打击",
+        "description": "射击精度 ×1.04。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/bolt",
+        "effects": {
+          "statFactors": {
+            "ShootingAccuracyPawn": 1.04
+          }
+        },
+        "x": 6.71,
+        "y": 6.36
+      },
+      {
+        "nodeId": "G_MO_Lightning",
+        "label": "雷霆亲和",
+        "description": "「雷霆」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/bolt",
+        "x": 7.91,
+        "y": 7.21,
+        "cost": 3,
+        "moAffinity": "Lightning"
       },
       {
         "nodeId": "G_C3",
@@ -70,8 +290,8 @@
         "description": "近战闪避 +2。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/shield",
-        "x": 7.6,
-        "y": -4.8,
+        "x": 1.39,
+        "y": 2.38,
         "effects": {
           "statOffsets": {
             "MeleeDodgeChance": 2
@@ -79,59 +299,13 @@
         }
       },
       {
-        "nodeId": "G_Tough",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/shield",
-        "x": 6.6,
-        "y": -6.2,
-        "perk": "MMT_Perk_Tough"
-      },
-      {
-        "nodeId": "G_Fleet",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/shoe-prints",
-        "x": 7.4,
-        "y": -6.2,
-        "perk": "MMT_Perk_Fleet"
-      },
-      {
-        "nodeId": "G_C4",
-        "label": "硬皮",
-        "description": "利器护甲 +3%。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/shield-halved",
-        "x": 6.6,
-        "y": -7.6,
-        "effects": {
-          "statOffsets": {
-            "ArmorRating_Sharp": 0.03
-          }
-        }
-      },
-      {
-        "nodeId": "G_FastHeal",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/heart",
-        "x": 6.6,
-        "y": -9.0,
-        "perk": "MMT_Perk_FastHeal"
-      },
-      {
-        "nodeId": "G_BattleSense",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/bullseye",
-        "x": 8.4,
-        "y": -6.2,
-        "perk": "MMT_Perk_BattleSense"
-      },
-      {
         "nodeId": "G_C5",
         "label": "战场机动",
         "description": "移动速度 ×1.03。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/person-running",
-        "x": 6.6,
-        "y": -10.4,
+        "x": 1.71,
+        "y": 3.84,
         "effects": {
           "statFactors": {
             "MoveSpeed": 1.03
@@ -139,18 +313,79 @@
         }
       },
       {
-        "nodeId": "G_P1",
-        "label": "灵能觉醒",
-        "description": "灵能敏感度 ×1.04。",
+        "nodeId": "G_WI1",
+        "label": "顺风而行",
+        "description": "移动速度 ×1.03。",
         "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/brain",
-        "x": 1.2,
-        "y": -2,
+        "icon": "UI/TalentTree/Icons/shoe-prints",
         "effects": {
           "statFactors": {
-            "PsychicSensitivity": 1.04
+            "MoveSpeed": 1.03
           }
-        }
+        },
+        "x": 2.68,
+        "y": 4.98
+      },
+      {
+        "nodeId": "G_Fleet",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shoe-prints",
+        "x": 3.0,
+        "y": 6.44,
+        "perk": "MMT_Perk_Fleet"
+      },
+      {
+        "nodeId": "G_WI2",
+        "label": "风袭先机",
+        "description": "瞄准延迟 ×0.96。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/feather-pointed",
+        "effects": {
+          "statFactors": {
+            "AimingDelayFactor": 0.96
+          }
+        },
+        "x": 3.97,
+        "y": 7.57
+      },
+      {
+        "nodeId": "G_WI3",
+        "label": "流风身法",
+        "description": "近战闪避 +3。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/ghost",
+        "effects": {
+          "statOffsets": {
+            "MeleeDodgeChance": 3
+          }
+        },
+        "x": 4.3,
+        "y": 9.03
+      },
+      {
+        "nodeId": "G_MO_Wind",
+        "label": "疾风亲和",
+        "description": "「疾风」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/feather-pointed",
+        "x": 5.1,
+        "y": 10.25,
+        "cost": 2,
+        "moAffinity": "Wind"
+      },
+      {
+        "nodeId": "G_CL1",
+        "label": "云息入眠",
+        "description": "如云般安眠。精神崩溃阈值 -2%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/bed",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.02
+          }
+        },
+        "x": 0.36,
+        "y": 1.97
       },
       {
         "nodeId": "G_P2",
@@ -158,11 +393,622 @@
         "description": "灵能熵恢复速度 ×1.05。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": 1.2,
-        "y": -3.4,
+        "x": 0.14,
+        "y": 3.45,
         "effects": {
           "statFactors": {
             "PsychicEntropyRecoveryRate": 1.05
+          }
+        }
+      },
+      {
+        "nodeId": "G_P6",
+        "label": "循环吐纳",
+        "description": "灵能熵恢复速度 ×1.1。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/brain",
+        "x": 0.63,
+        "y": 4.86,
+        "effects": {
+          "statFactors": {
+            "PsychicEntropyRecoveryRate": 1.1
+          }
+        }
+      },
+      {
+        "nodeId": "G_DeepSleep",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/bed",
+        "x": 0.41,
+        "y": 6.34,
+        "perk": "MMT_Perk_DeepSleep"
+      },
+      {
+        "nodeId": "G_CL2",
+        "label": "云端冥思",
+        "description": "冥想集中获取 ×1.08。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/ghost",
+        "effects": {
+          "statFactors": {
+            "MeditationFocusGain": 1.08
+          }
+        },
+        "x": 0.9,
+        "y": 7.75
+      },
+      {
+        "nodeId": "G_CL3",
+        "label": "踏云而行",
+        "description": "移动速度 ×1.04。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shoe-prints",
+        "effects": {
+          "statFactors": {
+            "MoveSpeed": 1.04
+          }
+        },
+        "x": 0.67,
+        "y": 9.23
+      },
+      {
+        "nodeId": "G_MO_Cloud",
+        "label": "云雾亲和",
+        "description": "「云雾」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/ghost",
+        "x": 0.99,
+        "y": 10.65,
+        "cost": 3,
+        "moAffinity": "Cloud"
+      },
+      {
+        "nodeId": "G_IC1",
+        "label": "寒息护体",
+        "description": "毒性抗性 +5%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "effects": {
+          "statOffsets": {
+            "ToxicResistance": 0.05
+          }
+        },
+        "x": -0.58,
+        "y": 2.69
+      },
+      {
+        "nodeId": "G_S3",
+        "label": "节食",
+        "description": "移动速度 ×1.02，疼痛休克阈值 +2%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shoe-prints",
+        "x": -1.32,
+        "y": 3.99,
+        "effects": {
+          "statFactors": {
+            "MoveSpeed": 1.02
+          },
+          "statOffsets": {
+            "PainShockThreshold": 0.02
+          }
+        }
+      },
+      {
+        "nodeId": "G_IC2",
+        "label": "霜甲",
+        "description": "钝器护甲 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield",
+        "effects": {
+          "statOffsets": {
+            "ArmorRating_Blunt": 0.03
+          }
+        },
+        "x": -1.37,
+        "y": 5.48
+      },
+      {
+        "nodeId": "G_IC3",
+        "label": "冰固心智",
+        "description": "精神崩溃阈值 -2%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.02
+          }
+        },
+        "x": -2.12,
+        "y": 6.78
+      },
+      {
+        "nodeId": "G_IC4",
+        "label": "寒潭蓄力",
+        "description": "灵能熵上限 +8。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "effects": {
+          "statOffsets": {
+            "PsychicEntropyMax": 8
+          }
+        },
+        "x": -2.17,
+        "y": 8.27
+      },
+      {
+        "nodeId": "G_IC5",
+        "label": "冰封领域",
+        "description": "近战闪避 +3。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield",
+        "effects": {
+          "statOffsets": {
+            "MeleeDodgeChance": 3
+          }
+        },
+        "x": -2.91,
+        "y": 9.57
+      },
+      {
+        "nodeId": "G_MO_Ice",
+        "label": "寒冰亲和",
+        "description": "「寒冰」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "x": -3.13,
+        "y": 11.01,
+        "cost": 3,
+        "moAffinity": "Ice"
+      },
+      {
+        "nodeId": "G_S1",
+        "label": "硬撑",
+        "description": "免疫获取速度 ×1.05。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
+        "x": -1.06,
+        "y": 1.7,
+        "effects": {
+          "statFactors": {
+            "ImmunityGainSpeed": 1.05
+          }
+        }
+      },
+      {
+        "nodeId": "G_WA1",
+        "label": "清泉涤荡",
+        "description": "医疗质量 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statFactors": {
+            "MedicalTendQuality": 1.06
+          }
+        },
+        "x": -2.22,
+        "y": 2.64
+      },
+      {
+        "nodeId": "G_WA2",
+        "label": "润泽愈合",
+        "description": "伤势愈合速度 ×1.08。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statFactors": {
+            "InjuryHealingFactor": 1.08
+          }
+        },
+        "x": -2.81,
+        "y": 4.02
+      },
+      {
+        "nodeId": "G_WA3",
+        "label": "静水流深",
+        "description": "精神崩溃阈值 -2%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.02
+          }
+        },
+        "x": -3.97,
+        "y": 4.96
+      },
+      {
+        "nodeId": "G_WA4",
+        "label": "净化之触",
+        "description": "毒性抗性 +5%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "effects": {
+          "statOffsets": {
+            "ToxicResistance": 0.05
+          }
+        },
+        "x": -4.56,
+        "y": 6.33
+      },
+      {
+        "nodeId": "G_WA5",
+        "label": "生命泉涌",
+        "description": "免疫获取速度 ×1.08，医疗质量 ×1.04。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statFactors": {
+            "ImmunityGainSpeed": 1.08,
+            "MedicalTendQuality": 1.04
+          }
+        },
+        "x": -5.72,
+        "y": 7.27
+      },
+      {
+        "nodeId": "G_MO_Water",
+        "label": "流水亲和",
+        "description": "「流水」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/heart",
+        "x": -6.45,
+        "y": 8.54,
+        "cost": 2,
+        "moAffinity": "Water"
+      },
+      {
+        "nodeId": "G_W3",
+        "label": "园艺巧手",
+        "description": "种植速度 ×1.05。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/feather-pointed",
+        "x": -2.24,
+        "y": 1.6,
+        "effects": {
+          "statFactors": {
+            "PlantWorkSpeed": 1.05
+          }
+        }
+      },
+      {
+        "nodeId": "G_L4",
+        "label": "亲和动物",
+        "description": "驯服动物成功率 ×1.05。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/paw",
+        "x": -3.67,
+        "y": 2.06,
+        "effects": {
+          "statFactors": {
+            "TameAnimalChance": 1.05
+          }
+        }
+      },
+      {
+        "nodeId": "G_Farmer",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/paw",
+        "x": -4.71,
+        "y": 3.13,
+        "perk": "MMT_Perk_Farmer"
+      },
+      {
+        "nodeId": "G_WO1",
+        "label": "野性呼唤",
+        "description": "训练动物成功率 ×1.08。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/paw",
+        "effects": {
+          "statFactors": {
+            "TrainAnimalChance": 1.08
+          }
+        },
+        "x": -6.13,
+        "y": 3.58
+      },
+      {
+        "nodeId": "G_EfficientGut",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/heart",
+        "x": -7.17,
+        "y": 4.65,
+        "perk": "MMT_Perk_EfficientGut"
+      },
+      {
+        "nodeId": "G_WO2",
+        "label": "丛林庇佑",
+        "description": "免疫获取速度 ×1.08。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/paw",
+        "effects": {
+          "statFactors": {
+            "ImmunityGainSpeed": 1.08
+          }
+        },
+        "x": -8.6,
+        "y": 5.11
+      },
+      {
+        "nodeId": "G_MO_Wood",
+        "label": "林木亲和",
+        "description": "「林木」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/paw",
+        "x": -9.73,
+        "y": 6.03,
+        "cost": 3,
+        "moAffinity": "Wood"
+      },
+      {
+        "nodeId": "G_C4",
+        "label": "硬皮",
+        "description": "利器护甲 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "x": -1.93,
+        "y": 0.54,
+        "effects": {
+          "statOffsets": {
+            "ArmorRating_Sharp": 0.03
+          }
+        }
+      },
+      {
+        "nodeId": "G_IronBody",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield",
+        "x": -3.42,
+        "y": 0.46,
+        "perk": "MMT_Perk_IronBody"
+      },
+      {
+        "nodeId": "G_Tough",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield",
+        "x": -4.78,
+        "y": 1.08,
+        "perk": "MMT_Perk_Tough"
+      },
+      {
+        "nodeId": "G_EA1",
+        "label": "大地壁垒",
+        "description": "钝器护甲 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield",
+        "effects": {
+          "statOffsets": {
+            "ArmorRating_Blunt": 0.03
+          }
+        },
+        "x": -6.27,
+        "y": 0.99
+      },
+      {
+        "nodeId": "G_Builder",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/gavel",
+        "x": -7.63,
+        "y": 1.61,
+        "perk": "MMT_Perk_Builder"
+      },
+      {
+        "nodeId": "G_PackMule",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shoe-prints",
+        "x": -9.13,
+        "y": 1.52,
+        "perk": "MMT_Perk_PackMule"
+      },
+      {
+        "nodeId": "G_MO_Earth",
+        "label": "大地亲和",
+        "description": "「大地」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield",
+        "x": -10.52,
+        "y": 1.97,
+        "cost": 2,
+        "moAffinity": "Earth"
+      },
+      {
+        "nodeId": "G_W2",
+        "label": "熟练工",
+        "description": "普通劳动速度 ×1.03。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/gavel",
+        "x": -2.74,
+        "y": -0.33,
+        "effects": {
+          "statFactors": {
+            "GeneralLaborSpeed": 1.03
+          }
+        }
+      },
+      {
+        "nodeId": "G_Miner",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/dumbbell",
+        "x": -4.1,
+        "y": -0.95,
+        "perk": "MMT_Perk_Miner"
+      },
+      {
+        "nodeId": "G_Deft",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/gavel",
+        "x": -5.59,
+        "y": -0.86,
+        "perk": "MMT_Perk_Deft"
+      },
+      {
+        "nodeId": "G_ME1",
+        "label": "百炼成钢",
+        "description": "利器护甲 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield",
+        "effects": {
+          "statOffsets": {
+            "ArmorRating_Sharp": 0.03
+          }
+        },
+        "x": -6.95,
+        "y": -1.48
+      },
+      {
+        "nodeId": "G_ME2",
+        "label": "锋刃打磨",
+        "description": "近战命中 +2。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/khanda",
+        "effects": {
+          "statOffsets": {
+            "MeleeHitChance": 2
+          }
+        },
+        "x": -8.44,
+        "y": -1.39
+      },
+      {
+        "nodeId": "G_Masterwork",
+        "nodeType": "Keystone",
+        "icon": "UI/TalentTree/Icons/crown",
+        "x": -9.8,
+        "y": -2.01,
+        "cost": 2,
+        "perk": "MMT_Perk_Masterwork"
+      },
+      {
+        "nodeId": "G_MO_Metal",
+        "label": "金属亲和",
+        "description": "「金属」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/gavel",
+        "x": -11.26,
+        "y": -2.1,
+        "cost": 3,
+        "moAffinity": "Metal"
+      },
+      {
+        "nodeId": "G_W1",
+        "label": "勤劳",
+        "description": "全局工作速度 ×1.03。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/gavel",
+        "x": -1.8,
+        "y": -0.9,
+        "effects": {
+          "statFactors": {
+            "WorkSpeedGlobal": 1.03
+          }
+        }
+      },
+      {
+        "nodeId": "G_TI1",
+        "label": "时光加速",
+        "description": "移动速度 ×1.03。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/person-running",
+        "effects": {
+          "statFactors": {
+            "MoveSpeed": 1.03
+          }
+        },
+        "x": -2.84,
+        "y": -1.97
+      },
+      {
+        "nodeId": "G_TI2",
+        "label": "刹那先机",
+        "description": "瞄准延迟 ×0.96。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/medal",
+        "effects": {
+          "statFactors": {
+            "AimingDelayFactor": 0.96
+          }
+        },
+        "x": -4.26,
+        "y": -2.43
+      },
+      {
+        "nodeId": "G_TI3",
+        "label": "高效学习",
+        "description": "全球学习系数 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statFactors": {
+            "GlobalLearningFactor": 1.06
+          }
+        },
+        "x": -5.3,
+        "y": -3.5
+      },
+      {
+        "nodeId": "G_TI4",
+        "label": "岁月沉淀",
+        "description": "研究速度 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/medal",
+        "effects": {
+          "statFactors": {
+            "ResearchSpeed": 1.06
+          }
+        },
+        "x": -6.73,
+        "y": -3.95
+      },
+      {
+        "nodeId": "G_TI5",
+        "label": "时间富翁",
+        "description": "全局工作速度 ×1.04。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/gavel",
+        "effects": {
+          "statFactors": {
+            "WorkSpeedGlobal": 1.04
+          }
+        },
+        "x": -7.77,
+        "y": -5.02
+      },
+      {
+        "nodeId": "G_TI6",
+        "label": "时之枢纽",
+        "description": "移动速度 ×1.03，瞄准延迟 ×0.98。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/medal",
+        "effects": {
+          "statFactors": {
+            "MoveSpeed": 1.03,
+            "AimingDelayFactor": 0.98
+          }
+        },
+        "x": -9.19,
+        "y": -5.48
+      },
+      {
+        "nodeId": "G_MO_Time",
+        "label": "时光亲和",
+        "description": "「时光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/medal",
+        "x": -10.33,
+        "y": -6.4,
+        "cost": 4,
+        "moAffinity": "Time"
+      },
+      {
+        "nodeId": "G_P1",
+        "label": "灵能觉醒",
+        "description": "灵能敏感度 ×1.04。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "x": -1.8,
+        "y": -2.09,
+        "effects": {
+          "statFactors": {
+            "PsychicSensitivity": 1.04
           }
         }
       },
@@ -172,8 +1018,8 @@
         "description": "灵能熵上限 +6。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": 0.4,
-        "y": -4.8,
+        "x": -2.39,
+        "y": -3.46,
         "effects": {
           "statOffsets": {
             "PsychicEntropyMax": 6
@@ -186,8 +1032,8 @@
         "description": "冥想集中获取 ×1.05。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": 2.0,
-        "y": -4.8,
+        "x": -3.55,
+        "y": -4.4,
         "effects": {
           "statFactors": {
             "MeditationFocusGain": 1.05
@@ -200,8 +1046,8 @@
         "description": "灵能熵上限 +12。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": 0.4,
-        "y": -6.2,
+        "x": -4.14,
+        "y": -5.77,
         "effects": {
           "statOffsets": {
             "PsychicEntropyMax": 12
@@ -209,60 +1055,12 @@
         }
       },
       {
-        "nodeId": "G_P6",
-        "label": "循环吐纳",
-        "description": "灵能熵恢复速度 ×1.1。",
+        "nodeId": "G_Scholar",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": 2.0,
-        "y": -6.2,
-        "effects": {
-          "statFactors": {
-            "PsychicEntropyRecoveryRate": 1.1
-          }
-        }
-      },
-      {
-        "nodeId": "G_P7",
-        "label": "精神敏锐",
-        "description": "灵能敏感度 ×1.05。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/brain",
-        "x": -0.2,
-        "y": -7.6,
-        "effects": {
-          "statFactors": {
-            "PsychicSensitivity": 1.05
-          }
-        }
-      },
-      {
-        "nodeId": "G_P8",
-        "label": "心灵蓄水池",
-        "description": "灵能熵上限 +8。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/brain",
-        "x": 2.5,
-        "y": -7.6,
-        "effects": {
-          "statOffsets": {
-            "PsychicEntropyMax": 8
-          }
-        }
-      },
-      {
-        "nodeId": "G_P9",
-        "label": "灵能回流",
-        "description": "灵能熵恢复速度 ×1.1。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/brain",
-        "x": 0.9,
-        "y": -7.6,
-        "effects": {
-          "statFactors": {
-            "PsychicEntropyRecoveryRate": 1.1
-          }
-        }
+        "x": -5.3,
+        "y": -6.71,
+        "perk": "MMT_Perk_Scholar"
       },
       {
         "nodeId": "G_P10",
@@ -270,8 +1068,8 @@
         "description": "冥想集中获取 ×1.1。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": 3.3,
-        "y": -7.6,
+        "x": -5.88,
+        "y": -8.09,
         "effects": {
           "statFactors": {
             "MeditationFocusGain": 1.1
@@ -279,126 +1077,13 @@
         }
       },
       {
-        "nodeId": "G_P11",
-        "label": "灵能核心",
-        "description": "灵能熵上限 +16。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/star",
-        "x": 1.2,
-        "y": -9.0,
-        "effects": {
-          "statOffsets": {
-            "PsychicEntropyMax": 16
-          }
-        }
-      },
-      {
-        "nodeId": "G_W1",
-        "label": "勤劳",
-        "description": "全局工作速度 ×1.03。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/gavel",
-        "x": -7.2,
-        "y": -2,
-        "effects": {
-          "statFactors": {
-            "WorkSpeedGlobal": 1.03
-          }
-        }
-      },
-      {
-        "nodeId": "G_Deft",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/gavel",
-        "x": -8.0,
-        "y": -3.4,
-        "perk": "MMT_Perk_Deft"
-      },
-      {
-        "nodeId": "G_Miner",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/dumbbell",
-        "x": -6.4,
-        "y": -3.4,
-        "perk": "MMT_Perk_Miner"
-      },
-      {
-        "nodeId": "G_W2",
-        "label": "熟练工",
-        "description": "普通劳动速度 ×1.03。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/gavel",
-        "x": -8.0,
-        "y": -4.8,
-        "effects": {
-          "statFactors": {
-            "GeneralLaborSpeed": 1.03
-          }
-        }
-      },
-      {
-        "nodeId": "G_Farmer",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/paw",
-        "x": -8.8,
-        "y": -6.2,
-        "perk": "MMT_Perk_Farmer"
-      },
-      {
-        "nodeId": "G_Builder",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/gavel",
-        "x": -6.4,
-        "y": -4.8,
-        "perk": "MMT_Perk_Builder"
-      },
-      {
-        "nodeId": "G_W3",
-        "label": "园艺巧手",
-        "description": "种植速度 ×1.05。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/feather-pointed",
-        "x": -8.8,
-        "y": -7.6,
-        "effects": {
-          "statFactors": {
-            "PlantWorkSpeed": 1.05
-          }
-        }
-      },
-      {
-        "nodeId": "G_Scholar",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/brain",
-        "x": -8.0,
-        "y": -9.0,
-        "perk": "MMT_Perk_Scholar"
-      },
-      {
-        "nodeId": "G_Chef",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/medal",
-        "x": -6.6,
-        "y": -6.2,
-        "perk": "MMT_Perk_Chef"
-      },
-      {
-        "nodeId": "G_Masterwork",
-        "nodeType": "Keystone",
-        "icon": "UI/TalentTree/Icons/crown",
-        "x": -7.2,
-        "y": -10.4,
-        "cost": 2,
-        "perk": "MMT_Perk_Masterwork"
-      },
-      {
         "nodeId": "G_W4",
         "label": "博闻强记",
         "description": "研究速度 ×1.05。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": -8.8,
-        "y": -10.4,
+        "x": -7.04,
+        "y": -9.03,
         "effects": {
           "statFactors": {
             "ResearchSpeed": 1.05
@@ -406,111 +1091,15 @@
         }
       },
       {
-        "nodeId": "G_S1",
-        "label": "硬撑",
-        "description": "免疫获取速度 ×1.05。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/heart",
-        "x": -4.0,
-        "y": -2,
-        "effects": {
-          "statFactors": {
-            "ImmunityGainSpeed": 1.05
-          }
-        }
-      },
-      {
-        "nodeId": "G_IronBody",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/shield",
-        "x": -4.6,
-        "y": -3.4,
-        "perk": "MMT_Perk_IronBody"
-      },
-      {
-        "nodeId": "G_S2",
-        "label": "抗毒体质",
-        "description": "毒性抗性 +5%。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/shield-halved",
-        "x": -3.4,
-        "y": -3.4,
-        "effects": {
-          "statOffsets": {
-            "ToxicResistance": 0.05
-          }
-        }
-      },
-      {
-        "nodeId": "G_EfficientGut",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/heart",
-        "x": -4.6,
-        "y": -4.8,
-        "perk": "MMT_Perk_EfficientGut"
-      },
-      {
-        "nodeId": "G_DeepSleep",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/bed",
-        "x": -3.4,
-        "y": -4.8,
-        "perk": "MMT_Perk_DeepSleep"
-      },
-      {
-        "nodeId": "G_S3",
-        "label": "节食",
-        "description": "移动速度 ×1.02，疼痛休克阈值 +2%。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/shoe-prints",
-        "x": -3.0,
-        "y": -6.2,
-        "effects": {
-          "statFactors": {
-            "MoveSpeed": 1.02
-          },
-          "statOffsets": {
-            "PainShockThreshold": 0.02
-          }
-        }
-      },
-      {
-        "nodeId": "G_MindWall",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/brain",
-        "x": -4.6,
-        "y": -6.2,
-        "perk": "MMT_Perk_MindWall"
-      },
-      {
-        "nodeId": "G_GritMind",
+        "nodeId": "G_MO_Star",
+        "label": "星辰亲和",
+        "description": "「星辰」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/star",
-        "x": -3.0,
-        "y": -7.6,
-        "perk": "MMT_Perk_GritMind"
-      },
-      {
-        "nodeId": "G_PackMule",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/shoe-prints",
-        "x": -4.6,
-        "y": -9.0,
-        "perk": "MMT_Perk_PackMule"
-      },
-      {
-        "nodeId": "G_S4",
-        "label": "忍痛",
-        "description": "疼痛休克阈值 +3%。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/shield",
-        "x": -4.6,
-        "y": -7.6,
-        "effects": {
-          "statOffsets": {
-            "PainShockThreshold": 0.03
-          }
-        }
+        "x": -7.77,
+        "y": -10.29,
+        "cost": 4,
+        "moAffinity": "Star"
       },
       {
         "nodeId": "G_L1",
@@ -518,8 +1107,8 @@
         "description": "社交影响 ×1.05。",
         "nodeType": "Minor",
         "icon": "UI/TalentTree/Icons/handshake",
-        "x": 4.0,
-        "y": -2,
+        "x": -0.72,
+        "y": -1.87,
         "effects": {
           "statFactors": {
             "SocialImpact": 1.05
@@ -527,18 +1116,32 @@
         }
       },
       {
-        "nodeId": "G_L2",
-        "label": "讨价还价",
-        "description": "贸易价格改善 ×1.05。",
+        "nodeId": "G_HO1",
+        "label": "圣光抚慰",
+        "description": "精神崩溃阈值 -2%。",
         "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/handshake",
-        "x": 4.0,
-        "y": -3.4,
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.02
+          }
+        },
+        "x": -0.77,
+        "y": -3.37
+      },
+      {
+        "nodeId": "G_HO2",
+        "label": "治愈之手",
+        "description": "医疗质量 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
         "effects": {
           "statFactors": {
-            "TradePriceImprovement": 1.05
+            "MedicalTendQuality": 1.06
           }
-        }
+        },
+        "x": -1.51,
+        "y": -4.66
       },
       {
         "nodeId": "G_L3",
@@ -546,8 +1149,8 @@
         "description": "谈判能力 ×1.08。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/trophy",
-        "x": 3.4,
-        "y": -4.8,
+        "x": -1.56,
+        "y": -6.16,
         "effects": {
           "statFactors": {
             "NegotiationAbility": 1.08
@@ -555,168 +1158,47 @@
         }
       },
       {
-        "nodeId": "G_L4",
-        "label": "亲和动物",
-        "description": "驯服动物成功率 ×1.05。",
+        "nodeId": "G_HO3",
+        "label": "光辉痊愈",
+        "description": "伤势愈合速度 ×1.08。",
         "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/paw",
-        "x": 4.6,
-        "y": -4.8,
-        "effects": {
-          "statFactors": {
-            "TameAnimalChance": 1.05
-          }
-        }
-      },
-      {
-        "nodeId": "G_L5",
-        "label": "执法者",
-        "description": "逮捕成功率 ×1.05。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/gavel",
-        "x": 4.6,
-        "y": -6.2,
-        "effects": {
-          "statFactors": {
-            "ArrestSuccessChance": 1.05
-          }
-        }
-      },
-      {
-        "nodeId": "G_MO0",
-        "label": "奥术启蒙",
-        "description": "推开魔法世界的大门。灵能敏感度 ×1.03。解锁后可沿扇形支路定向调和十七种魔法亲和（需安装 Mana Odyssey）。",
-        "nodeType": "Minor",
-        "icon": "UI/TalentTree/Icons/star",
-        "x": -1.2,
-        "y": -2,
-        "cost": 1,
-        "effects": {
-          "statFactors": {
-            "PsychicSensitivity": 1.03
-          }
-        }
-      },
-      {
-        "nodeId": "G_MO_Fire",
-        "label": "火焰亲和",
-        "description": "「火焰」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/explosion",
-        "x": 5.6,
-        "y": -7.4,
-        "cost": 2,
-        "moAffinity": "Fire"
-      },
-      {
-        "nodeId": "G_MO_Water",
-        "label": "流水亲和",
-        "description": "「流水」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/heart",
-        "x": -2.4,
-        "y": -4.8,
-        "cost": 2,
-        "moAffinity": "Water"
+        "effects": {
+          "statFactors": {
+            "InjuryHealingFactor": 1.08
+          }
+        },
+        "x": -2.31,
+        "y": -7.45
       },
       {
-        "nodeId": "G_MO_Earth",
-        "label": "大地亲和",
-        "description": "「大地」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/shield",
-        "x": -6.4,
-        "y": -7.8,
-        "cost": 2,
-        "moAffinity": "Earth"
+        "nodeId": "G_L2",
+        "label": "讨价还价",
+        "description": "贸易价格改善 ×1.05。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/handshake",
+        "x": -2.36,
+        "y": -8.95,
+        "effects": {
+          "statFactors": {
+            "TradePriceImprovement": 1.05
+          }
+        }
       },
       {
-        "nodeId": "G_MO_Wind",
-        "label": "疾风亲和",
-        "description": "「疾风」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeId": "G_HO4",
+        "label": "神圣感召",
+        "description": "社交影响 ×1.06，免疫获取速度 ×1.05。",
         "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/feather-pointed",
-        "x": 3.4,
-        "y": -6.2,
-        "cost": 2,
-        "moAffinity": "Wind"
-      },
-      {
-        "nodeId": "G_MO_Wood",
-        "label": "林木亲和",
-        "description": "「林木」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/paw",
-        "x": -9.6,
-        "y": -9.0,
-        "cost": 3,
-        "moAffinity": "Wood"
-      },
-      {
-        "nodeId": "G_MO_Lightning",
-        "label": "雷霆亲和",
-        "description": "「雷霆」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/bolt",
-        "x": 2.6,
-        "y": -5.4,
-        "cost": 3,
-        "moAffinity": "Lightning"
-      },
-      {
-        "nodeId": "G_MO_Cloud",
-        "label": "云雾亲和",
-        "description": "「云雾」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/ghost",
-        "x": 4.6,
-        "y": -7.6,
-        "cost": 3,
-        "moAffinity": "Cloud"
-      },
-      {
-        "nodeId": "G_MO_Explosion",
-        "label": "爆裂亲和",
-        "description": "「爆裂」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/burst",
-        "x": 8.6,
-        "y": -7.8,
-        "cost": 3,
-        "moAffinity": "Explosion"
-      },
-      {
-        "nodeId": "G_MO_Metal",
-        "label": "金属亲和",
-        "description": "「金属」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/gavel",
-        "x": -7.2,
-        "y": -11.8,
-        "cost": 3,
-        "moAffinity": "Metal"
-      },
-      {
-        "nodeId": "G_MO_Ice",
-        "label": "寒冰亲和",
-        "description": "「寒冰」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/shield-halved",
-        "x": -5.5,
-        "y": -7.9,
-        "cost": 3,
-        "moAffinity": "Ice"
-      },
-      {
-        "nodeId": "G_MO_Blood",
-        "label": "鲜血亲和",
-        "description": "「鲜血」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/khanda",
-        "x": 8.2,
-        "y": -9.2,
-        "cost": 3,
-        "moAffinity": "Blood"
+        "icon": "UI/TalentTree/Icons/crown",
+        "effects": {
+          "statFactors": {
+            "SocialImpact": 1.06,
+            "ImmunityGainSpeed": 1.05
+          }
+        },
+        "x": -3.1,
+        "y": -10.24
       },
       {
         "nodeId": "G_MO_Light",
@@ -724,10 +1206,108 @@
         "description": "「圣光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/crown",
-        "x": -1.8,
-        "y": -3.4,
+        "x": -3.33,
+        "y": -11.69,
         "cost": 4,
         "moAffinity": "Light"
+      },
+      {
+        "nodeId": "G_P7",
+        "label": "精神敏锐",
+        "description": "灵能敏感度 ×1.05。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "x": 0.07,
+        "y": -2.75,
+        "effects": {
+          "statFactors": {
+            "PsychicSensitivity": 1.05
+          }
+        }
+      },
+      {
+        "nodeId": "G_DA1",
+        "label": "影中独行",
+        "description": "近战闪避 +2。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/ghost",
+        "effects": {
+          "statOffsets": {
+            "MeleeDodgeChance": 2
+          }
+        },
+        "x": 0.57,
+        "y": -4.17
+      },
+      {
+        "nodeId": "G_S2",
+        "label": "抗毒体质",
+        "description": "毒性抗性 +5%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield-halved",
+        "x": 0.34,
+        "y": -5.64,
+        "effects": {
+          "statOffsets": {
+            "ToxicResistance": 0.05
+          }
+        }
+      },
+      {
+        "nodeId": "G_DA2",
+        "label": "暗影帷幕",
+        "description": "精神崩溃阈值 -2%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/ghost",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.02
+          }
+        },
+        "x": 0.83,
+        "y": -7.05
+      },
+      {
+        "nodeId": "G_P8",
+        "label": "心灵蓄水池",
+        "description": "灵能熵上限 +8。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "x": 0.61,
+        "y": -8.53,
+        "effects": {
+          "statOffsets": {
+            "PsychicEntropyMax": 8
+          }
+        }
+      },
+      {
+        "nodeId": "G_DA3",
+        "label": "深渊凝视",
+        "description": "灵能敏感度 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/chess-knight",
+        "effects": {
+          "statFactors": {
+            "PsychicSensitivity": 1.06
+          }
+        },
+        "x": 1.1,
+        "y": -9.94
+      },
+      {
+        "nodeId": "G_DA4",
+        "label": "虚无吞噬",
+        "description": "灵能熵上限 +10。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/chess-knight",
+        "effects": {
+          "statOffsets": {
+            "PsychicEntropyMax": 10
+          }
+        },
+        "x": 0.88,
+        "y": -11.42
       },
       {
         "nodeId": "G_MO_Dark",
@@ -735,32 +1315,105 @@
         "description": "「黑暗」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/chess-knight",
-        "x": -0.6,
-        "y": -3.4,
+        "x": 1.19,
+        "y": -12.84,
         "cost": 4,
         "moAffinity": "Dark"
       },
       {
-        "nodeId": "G_MO_Star",
-        "label": "星辰亲和",
-        "description": "「星辰」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
-        "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/star",
-        "x": -0.2,
-        "y": -9.0,
-        "cost": 4,
-        "moAffinity": "Star"
+        "nodeId": "G_S4",
+        "label": "忍痛",
+        "description": "疼痛休克阈值 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield",
+        "x": 0.73,
+        "y": -1.87,
+        "effects": {
+          "statOffsets": {
+            "PainShockThreshold": 0.03
+          }
+        }
       },
       {
-        "nodeId": "G_MO_Time",
-        "label": "时光亲和",
-        "description": "「时光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeId": "G_DE1",
+        "label": "亡者气息",
+        "description": "毒性抗性 +5%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/skull",
+        "effects": {
+          "statOffsets": {
+            "ToxicResistance": 0.05
+          }
+        },
+        "x": 1.7,
+        "y": -3.01
+      },
+      {
+        "nodeId": "G_DE2",
+        "label": "凋零免疫",
+        "description": "免疫获取速度 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/skull",
+        "effects": {
+          "statFactors": {
+            "ImmunityGainSpeed": 1.06
+          }
+        },
+        "x": 2.02,
+        "y": -4.47
+      },
+      {
+        "nodeId": "G_GritMind",
         "nodeType": "Notable",
-        "icon": "UI/TalentTree/Icons/medal",
-        "x": 3.3,
-        "y": -9.0,
-        "cost": 4,
-        "moAffinity": "Time"
+        "icon": "UI/TalentTree/Icons/star",
+        "x": 2.99,
+        "y": -5.6,
+        "perk": "MMT_Perk_GritMind"
+      },
+      {
+        "nodeId": "G_DE3",
+        "label": "死寂心灵",
+        "description": "灵能敏感度 ×1.05。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/skull",
+        "effects": {
+          "statFactors": {
+            "PsychicSensitivity": 1.05
+          }
+        },
+        "x": 3.32,
+        "y": -7.06
+      },
+      {
+        "nodeId": "G_DE4",
+        "label": "痛苦汲取",
+        "description": "疼痛休克阈值 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/skull",
+        "effects": {
+          "statOffsets": {
+            "PainShockThreshold": 0.03
+          }
+        },
+        "x": 4.28,
+        "y": -8.2
+      },
+      {
+        "nodeId": "G_DE5",
+        "label": "不朽之躯",
+        "description": "免疫获取速度 ×1.05，疼痛休克阈值 +2%。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/skull",
+        "effects": {
+          "statOffsets": {
+            "PainShockThreshold": 0.02
+          },
+          "statFactors": {
+            "ImmunityGainSpeed": 1.05
+          }
+        },
+        "x": 4.61,
+        "y": -9.66
       },
       {
         "nodeId": "G_MO_Death",
@@ -768,10 +1421,197 @@
         "description": "「死亡」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/skull",
-        "x": 6.6,
-        "y": -11.8,
+        "x": 5.42,
+        "y": -10.88,
         "cost": 4,
         "moAffinity": "Death"
+      },
+      {
+        "nodeId": "G_BL1",
+        "label": "血色活力",
+        "description": "伤势愈合速度 ×1.08。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statFactors": {
+            "InjuryHealingFactor": 1.08
+          }
+        },
+        "x": 1.91,
+        "y": -1.99
+      },
+      {
+        "nodeId": "G_FastHeal",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/heart",
+        "x": 3.23,
+        "y": -2.7,
+        "perk": "MMT_Perk_FastHeal"
+      },
+      {
+        "nodeId": "G_BL2",
+        "label": "强韧血脉",
+        "description": "免疫获取速度 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statFactors": {
+            "ImmunityGainSpeed": 1.06
+          }
+        },
+        "x": 4.05,
+        "y": -3.94
+      },
+      {
+        "nodeId": "G_BL3",
+        "label": "痛觉钝化",
+        "description": "疼痛休克阈值 +3%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/khanda",
+        "effects": {
+          "statOffsets": {
+            "PainShockThreshold": 0.03
+          }
+        },
+        "x": 5.37,
+        "y": -4.65
+      },
+      {
+        "nodeId": "G_BL4",
+        "label": "鲜血医术",
+        "description": "医疗质量 ×1.06。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/heart",
+        "effects": {
+          "statFactors": {
+            "MedicalTendQuality": 1.06
+          }
+        },
+        "x": 6.2,
+        "y": -5.89
+      },
+      {
+        "nodeId": "G_BL5",
+        "label": "绯红之躯",
+        "description": "疼痛休克阈值 +2%，伤势愈合速度 ×1.06。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/khanda",
+        "effects": {
+          "statOffsets": {
+            "PainShockThreshold": 0.02
+          },
+          "statFactors": {
+            "InjuryHealingFactor": 1.06
+          }
+        },
+        "x": 7.51,
+        "y": -6.6
+      },
+      {
+        "nodeId": "G_MO_Blood",
+        "label": "鲜血亲和",
+        "description": "「鲜血」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/khanda",
+        "x": 8.46,
+        "y": -7.71,
+        "cost": 3,
+        "moAffinity": "Blood"
+      },
+      {
+        "nodeId": "G_AM1",
+        "label": "法术警觉",
+        "description": "灵能敏感度 ×1.04。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statFactors": {
+            "PsychicSensitivity": 1.04
+          }
+        },
+        "x": 1.8,
+        "y": -0.89
+      },
+      {
+        "nodeId": "G_P9",
+        "label": "灵能回流",
+        "description": "灵能熵恢复速度 ×1.1。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/brain",
+        "x": 3.28,
+        "y": -1.08,
+        "effects": {
+          "statFactors": {
+            "PsychicEntropyRecoveryRate": 1.1
+          }
+        }
+      },
+      {
+        "nodeId": "G_MindWall",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/brain",
+        "x": 4.5,
+        "y": -1.94,
+        "perk": "MMT_Perk_MindWall"
+      },
+      {
+        "nodeId": "G_AM2",
+        "label": "抗魔体质",
+        "description": "毒性抗性 +5%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/shield",
+        "effects": {
+          "statOffsets": {
+            "ToxicResistance": 0.05
+          }
+        },
+        "x": 5.99,
+        "y": -2.13
+      },
+      {
+        "nodeId": "G_AM3",
+        "label": "空无心境",
+        "description": "精神崩溃阈值 -2%。",
+        "nodeType": "Minor",
+        "icon": "UI/TalentTree/Icons/brain",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.02
+          }
+        },
+        "x": 7.21,
+        "y": -2.99
+      },
+      {
+        "nodeId": "G_P11",
+        "label": "灵能核心",
+        "description": "灵能熵上限 +16。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/star",
+        "x": 8.69,
+        "y": -3.17,
+        "effects": {
+          "statOffsets": {
+            "PsychicEntropyMax": 16
+          }
+        }
+      },
+      {
+        "nodeId": "G_AM4",
+        "label": "静默领域",
+        "description": "灵能熵恢复速度 ×1.08，精神崩溃阈值 -1%。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/shield",
+        "effects": {
+          "statOffsets": {
+            "MentalBreakThreshold": -0.01
+          },
+          "statFactors": {
+            "PsychicEntropyRecoveryRate": 1.08
+          }
+        },
+        "x": 9.91,
+        "y": -4.03
       },
       {
         "nodeId": "G_MO_AntiMagic",
@@ -779,79 +1619,138 @@
         "description": "「反魔法」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。",
         "nodeType": "Notable",
         "icon": "UI/TalentTree/Icons/brain",
-        "x": -4.6,
-        "y": -10.4,
+        "x": 11.33,
+        "y": -4.39,
         "cost": 4,
         "moAffinity": "AntiMagic"
       }
     ],
     "connections": [
-      "G_Start~G_W1",
-      "G_Start~G_S1",
-      "G_Start~G_MO0",
-      "G_Start~G_P1",
-      "G_Start~G_L1",
       "G_Start~G_C1",
-      "G_W1~G_Deft",
-      "G_W1~G_Miner",
-      "G_Deft~G_W2",
-      "G_Miner~G_Builder",
-      "G_W2~G_Farmer",
-      "G_Builder~G_Chef",
-      "G_Farmer~G_W3",
-      "G_W3~G_Scholar",
-      "G_Scholar~G_W4",
-      "G_Scholar~G_Masterwork",
-      "G_Chef~G_MO_Earth",
-      "G_W3~G_MO_Wood",
+      "G_C1~G_FR1",
+      "G_FR1~G_FR2",
+      "G_FR2~G_Chef",
+      "G_Chef~G_Brawler",
+      "G_Brawler~G_FR3",
+      "G_FR3~G_MO_Fire",
+      "G_Start~G_C2",
+      "G_C2~G_EX1",
+      "G_EX1~G_EX2",
+      "G_EX2~G_EX3",
+      "G_EX3~G_Veteran",
+      "G_Veteran~G_EX4",
+      "G_EX4~G_MO_Explosion",
+      "G_Start~G_LI1",
+      "G_LI1~G_LI2",
+      "G_LI2~G_LI3",
+      "G_LI3~G_BattleSense",
+      "G_BattleSense~G_LI4",
+      "G_LI4~G_LI5",
+      "G_LI5~G_MO_Lightning",
+      "G_Start~G_C3",
+      "G_C3~G_C5",
+      "G_C5~G_WI1",
+      "G_WI1~G_Fleet",
+      "G_Fleet~G_WI2",
+      "G_WI2~G_WI3",
+      "G_WI3~G_MO_Wind",
+      "G_Start~G_CL1",
+      "G_CL1~G_P2",
+      "G_P2~G_P6",
+      "G_P6~G_DeepSleep",
+      "G_DeepSleep~G_CL2",
+      "G_CL2~G_CL3",
+      "G_CL3~G_MO_Cloud",
+      "G_Start~G_IC1",
+      "G_IC1~G_S3",
+      "G_S3~G_IC2",
+      "G_IC2~G_IC3",
+      "G_IC3~G_IC4",
+      "G_IC4~G_IC5",
+      "G_IC5~G_MO_Ice",
+      "G_Start~G_S1",
+      "G_S1~G_WA1",
+      "G_WA1~G_WA2",
+      "G_WA2~G_WA3",
+      "G_WA3~G_WA4",
+      "G_WA4~G_WA5",
+      "G_WA5~G_MO_Water",
+      "G_Start~G_W3",
+      "G_W3~G_L4",
+      "G_L4~G_Farmer",
+      "G_Farmer~G_WO1",
+      "G_WO1~G_EfficientGut",
+      "G_EfficientGut~G_WO2",
+      "G_WO2~G_MO_Wood",
+      "G_Start~G_C4",
+      "G_C4~G_IronBody",
+      "G_IronBody~G_Tough",
+      "G_Tough~G_EA1",
+      "G_EA1~G_Builder",
+      "G_Builder~G_PackMule",
+      "G_PackMule~G_MO_Earth",
+      "G_Start~G_W2",
+      "G_W2~G_Miner",
+      "G_Miner~G_Deft",
+      "G_Deft~G_ME1",
+      "G_ME1~G_ME2",
+      "G_ME2~G_Masterwork",
       "G_Masterwork~G_MO_Metal",
-      "G_S1~G_IronBody",
-      "G_S1~G_S2",
-      "G_IronBody~G_EfficientGut",
-      "G_S2~G_DeepSleep",
-      "G_EfficientGut~G_MindWall",
-      "G_DeepSleep~G_S3",
-      "G_MindWall~G_S4",
-      "G_S3~G_GritMind",
-      "G_S4~G_PackMule",
-      "G_S2~G_MO_Water",
-      "G_MindWall~G_MO_Ice",
-      "G_PackMule~G_MO_AntiMagic",
-      "G_MO0~G_MO_Light",
-      "G_MO0~G_MO_Dark",
-      "G_P1~G_P2",
-      "G_P2~G_P3",
-      "G_P2~G_P4",
-      "G_P3~G_P5",
-      "G_P4~G_P6",
-      "G_P5~G_P7",
-      "G_P5~G_P9",
-      "G_P6~G_P8",
-      "G_P6~G_P10",
-      "G_P9~G_P11",
-      "G_P4~G_MO_Lightning",
-      "G_P7~G_MO_Star",
-      "G_P10~G_MO_Time",
-      "G_L1~G_L2",
-      "G_L2~G_L3",
-      "G_L2~G_L4",
-      "G_L4~G_L5",
-      "G_L3~G_MO_Wind",
-      "G_L5~G_MO_Cloud",
-      "G_C1~G_C2",
-      "G_C2~G_Veteran",
-      "G_C2~G_C3",
-      "G_Veteran~G_Brawler",
-      "G_Veteran~G_Tough",
-      "G_C3~G_Fleet",
-      "G_C3~G_BattleSense",
-      "G_Tough~G_C4",
-      "G_C4~G_FastHeal",
-      "G_FastHeal~G_C5",
-      "G_Tough~G_MO_Fire",
-      "G_Fleet~G_MO_Explosion",
-      "G_BattleSense~G_MO_Blood",
-      "G_C5~G_MO_Death"
+      "G_Start~G_W1",
+      "G_W1~G_TI1",
+      "G_TI1~G_TI2",
+      "G_TI2~G_TI3",
+      "G_TI3~G_TI4",
+      "G_TI4~G_TI5",
+      "G_TI5~G_TI6",
+      "G_TI6~G_MO_Time",
+      "G_Start~G_P1",
+      "G_P1~G_P3",
+      "G_P3~G_P4",
+      "G_P4~G_P5",
+      "G_P5~G_Scholar",
+      "G_Scholar~G_P10",
+      "G_P10~G_W4",
+      "G_W4~G_MO_Star",
+      "G_Start~G_L1",
+      "G_L1~G_HO1",
+      "G_HO1~G_HO2",
+      "G_HO2~G_L3",
+      "G_L3~G_HO3",
+      "G_HO3~G_L2",
+      "G_L2~G_HO4",
+      "G_HO4~G_MO_Light",
+      "G_Start~G_P7",
+      "G_P7~G_DA1",
+      "G_DA1~G_S2",
+      "G_S2~G_DA2",
+      "G_DA2~G_P8",
+      "G_P8~G_DA3",
+      "G_DA3~G_DA4",
+      "G_DA4~G_MO_Dark",
+      "G_Start~G_S4",
+      "G_S4~G_DE1",
+      "G_DE1~G_DE2",
+      "G_DE2~G_GritMind",
+      "G_GritMind~G_DE3",
+      "G_DE3~G_DE4",
+      "G_DE4~G_DE5",
+      "G_DE5~G_MO_Death",
+      "G_Start~G_BL1",
+      "G_BL1~G_FastHeal",
+      "G_FastHeal~G_BL2",
+      "G_BL2~G_BL3",
+      "G_BL3~G_BL4",
+      "G_BL4~G_BL5",
+      "G_BL5~G_MO_Blood",
+      "G_Start~G_AM1",
+      "G_AM1~G_P9",
+      "G_P9~G_MindWall",
+      "G_MindWall~G_AM2",
+      "G_AM2~G_AM3",
+      "G_AM3~G_P11",
+      "G_P11~G_AM4",
+      "G_AM4~G_MO_AntiMagic"
     ]
   },
   "families": {

@@ -32,6 +32,51 @@
     </stages>
   </HediffDef>
   <HediffDef>
+    <defName>MMT_Talent_G_FR1</defName>
+    <label>燃血战意</label>
+    <description>战意如火，射击精度 ×1.03。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ShootingAccuracyPawn>1.03</ShootingAccuracyPawn>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_FR2</defName>
+    <label>火候掌控</label>
+    <description>瞄准延迟 ×0.97。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <AimingDelayFactor>0.97</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_FR3</defName>
+    <label>烈焰淬体</label>
+    <description>烈焰淬炼的躯体。热能护甲 +4%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Heat>0.04</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
     <defName>MMT_Talent_G_C2</defName>
     <label>基础射击</label>
     <description>射击精度 ×1.03。</description>
@@ -42,6 +87,144 @@
         <becomeVisible>false</becomeVisible>
         <statFactors>
           <ShootingAccuracyPawn>1.03</ShootingAccuracyPawn>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_EX1</defName>
+    <label>爆点预判</label>
+    <description>射击精度 ×1.03。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ShootingAccuracyPawn>1.03</ShootingAccuracyPawn>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_EX2</defName>
+    <label>冲击蓄势</label>
+    <description>灵能熵上限 +6。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PsychicEntropyMax>6</PsychicEntropyMax>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_EX3</defName>
+    <label>破片横扫</label>
+    <description>近战命中 +2。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MeleeHitChance>2</MeleeHitChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_EX4</defName>
+    <label>毁灭韵律</label>
+    <description>灵能熵上限 +8，瞄准延迟 ×0.98。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PsychicEntropyMax>8</PsychicEntropyMax>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.98</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_LI1</defName>
+    <label>静电感应</label>
+    <description>灵能敏感度 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicSensitivity>1.04</PsychicSensitivity>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_LI2</defName>
+    <label>疾电反射</label>
+    <description>瞄准延迟 ×0.97。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <AimingDelayFactor>0.97</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_LI3</defName>
+    <label>雷光步</label>
+    <description>移动速度 ×1.03。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MoveSpeed>1.03</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_LI4</defName>
+    <label>弧光充能</label>
+    <description>灵能熵恢复速度 ×1.08。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicEntropyRecoveryRate>1.08</PsychicEntropyRecoveryRate>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_LI5</defName>
+    <label>雷霆打击</label>
+    <description>射击精度 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ShootingAccuracyPawn>1.04</ShootingAccuracyPawn>
         </statFactors>
       </li>
     </stages>
@@ -62,21 +245,6 @@
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_C4</defName>
-    <label>硬皮</label>
-    <description>利器护甲 +3%。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statOffsets>
-          <ArmorRating_Sharp>0.03</ArmorRating_Sharp>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
     <defName>MMT_Talent_G_C5</defName>
     <label>战场机动</label>
     <description>移动速度 ×1.03。</description>
@@ -92,17 +260,62 @@
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_P1</defName>
-    <label>灵能觉醒</label>
-    <description>灵能敏感度 ×1.04。</description>
+    <defName>MMT_Talent_G_WI1</defName>
+    <label>顺风而行</label>
+    <description>移动速度 ×1.03。</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <stages>
       <li>
         <becomeVisible>false</becomeVisible>
         <statFactors>
-          <PsychicSensitivity>1.04</PsychicSensitivity>
+          <MoveSpeed>1.03</MoveSpeed>
         </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WI2</defName>
+    <label>风袭先机</label>
+    <description>瞄准延迟 ×0.96。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <AimingDelayFactor>0.96</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WI3</defName>
+    <label>流风身法</label>
+    <description>近战闪避 +3。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MeleeDodgeChance>3</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_CL1</defName>
+    <label>云息入眠</label>
+    <description>如云般安眠。精神崩溃阈值 -2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+        </statOffsets>
       </li>
     </stages>
   </HediffDef>
@@ -117,6 +330,491 @@
         <becomeVisible>false</becomeVisible>
         <statFactors>
           <PsychicEntropyRecoveryRate>1.05</PsychicEntropyRecoveryRate>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_P6</defName>
+    <label>循环吐纳</label>
+    <description>灵能熵恢复速度 ×1.1。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicEntropyRecoveryRate>1.1</PsychicEntropyRecoveryRate>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_CL2</defName>
+    <label>云端冥思</label>
+    <description>冥想集中获取 ×1.08。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MeditationFocusGain>1.08</MeditationFocusGain>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_CL3</defName>
+    <label>踏云而行</label>
+    <description>移动速度 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MoveSpeed>1.04</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_IC1</defName>
+    <label>寒息护体</label>
+    <description>毒性抗性 +5%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ToxicResistance>0.05</ToxicResistance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_S3</defName>
+    <label>节食</label>
+    <description>移动速度 ×1.02，疼痛休克阈值 +2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PainShockThreshold>0.02</PainShockThreshold>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>1.02</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_IC2</defName>
+    <label>霜甲</label>
+    <description>钝器护甲 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Blunt>0.03</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_IC3</defName>
+    <label>冰固心智</label>
+    <description>精神崩溃阈值 -2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_IC4</defName>
+    <label>寒潭蓄力</label>
+    <description>灵能熵上限 +8。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PsychicEntropyMax>8</PsychicEntropyMax>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_IC5</defName>
+    <label>冰封领域</label>
+    <description>近战闪避 +3。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MeleeDodgeChance>3</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_S1</defName>
+    <label>硬撑</label>
+    <description>免疫获取速度 ×1.05。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ImmunityGainSpeed>1.05</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WA1</defName>
+    <label>清泉涤荡</label>
+    <description>医疗质量 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MedicalTendQuality>1.06</MedicalTendQuality>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WA2</defName>
+    <label>润泽愈合</label>
+    <description>伤势愈合速度 ×1.08。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <InjuryHealingFactor>1.08</InjuryHealingFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WA3</defName>
+    <label>静水流深</label>
+    <description>精神崩溃阈值 -2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WA4</defName>
+    <label>净化之触</label>
+    <description>毒性抗性 +5%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ToxicResistance>0.05</ToxicResistance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WA5</defName>
+    <label>生命泉涌</label>
+    <description>免疫获取速度 ×1.08，医疗质量 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ImmunityGainSpeed>1.08</ImmunityGainSpeed>
+          <MedicalTendQuality>1.04</MedicalTendQuality>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_W3</defName>
+    <label>园艺巧手</label>
+    <description>种植速度 ×1.05。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PlantWorkSpeed>1.05</PlantWorkSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_L4</defName>
+    <label>亲和动物</label>
+    <description>驯服动物成功率 ×1.05。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <TameAnimalChance>1.05</TameAnimalChance>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WO1</defName>
+    <label>野性呼唤</label>
+    <description>训练动物成功率 ×1.08。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <TrainAnimalChance>1.08</TrainAnimalChance>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_WO2</defName>
+    <label>丛林庇佑</label>
+    <description>免疫获取速度 ×1.08。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ImmunityGainSpeed>1.08</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_C4</defName>
+    <label>硬皮</label>
+    <description>利器护甲 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Sharp>0.03</ArmorRating_Sharp>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_EA1</defName>
+    <label>大地壁垒</label>
+    <description>钝器护甲 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Blunt>0.03</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_W2</defName>
+    <label>熟练工</label>
+    <description>普通劳动速度 ×1.03。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <GeneralLaborSpeed>1.03</GeneralLaborSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_ME1</defName>
+    <label>百炼成钢</label>
+    <description>利器护甲 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Sharp>0.03</ArmorRating_Sharp>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_ME2</defName>
+    <label>锋刃打磨</label>
+    <description>近战命中 +2。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MeleeHitChance>2</MeleeHitChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_W1</defName>
+    <label>勤劳</label>
+    <description>全局工作速度 ×1.03。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <WorkSpeedGlobal>1.03</WorkSpeedGlobal>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_TI1</defName>
+    <label>时光加速</label>
+    <description>移动速度 ×1.03。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MoveSpeed>1.03</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_TI2</defName>
+    <label>刹那先机</label>
+    <description>瞄准延迟 ×0.96。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <AimingDelayFactor>0.96</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_TI3</defName>
+    <label>高效学习</label>
+    <description>全球学习系数 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <GlobalLearningFactor>1.06</GlobalLearningFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_TI4</defName>
+    <label>岁月沉淀</label>
+    <description>研究速度 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ResearchSpeed>1.06</ResearchSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_TI5</defName>
+    <label>时间富翁</label>
+    <description>全局工作速度 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <WorkSpeedGlobal>1.04</WorkSpeedGlobal>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_TI6</defName>
+    <label>时之枢纽</label>
+    <description>移动速度 ×1.03，瞄准延迟 ×0.98。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MoveSpeed>1.03</MoveSpeed>
+          <AimingDelayFactor>0.98</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_P1</defName>
+    <label>灵能觉醒</label>
+    <description>灵能敏感度 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicSensitivity>1.04</PsychicSensitivity>
         </statFactors>
       </li>
     </stages>
@@ -167,66 +865,6 @@
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_P6</defName>
-    <label>循环吐纳</label>
-    <description>灵能熵恢复速度 ×1.1。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <PsychicEntropyRecoveryRate>1.1</PsychicEntropyRecoveryRate>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_P7</defName>
-    <label>精神敏锐</label>
-    <description>灵能敏感度 ×1.05。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <PsychicSensitivity>1.05</PsychicSensitivity>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_P8</defName>
-    <label>心灵蓄水池</label>
-    <description>灵能熵上限 +8。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statOffsets>
-          <PsychicEntropyMax>8</PsychicEntropyMax>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_P9</defName>
-    <label>灵能回流</label>
-    <description>灵能熵恢复速度 ×1.1。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <PsychicEntropyRecoveryRate>1.1</PsychicEntropyRecoveryRate>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
     <defName>MMT_Talent_G_P10</defName>
     <label>深度冥想</label>
     <description>冥想集中获取 ×1.1。</description>
@@ -237,66 +875,6 @@
         <becomeVisible>false</becomeVisible>
         <statFactors>
           <MeditationFocusGain>1.1</MeditationFocusGain>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_P11</defName>
-    <label>灵能核心</label>
-    <description>灵能熵上限 +16。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statOffsets>
-          <PsychicEntropyMax>16</PsychicEntropyMax>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_W1</defName>
-    <label>勤劳</label>
-    <description>全局工作速度 ×1.03。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <WorkSpeedGlobal>1.03</WorkSpeedGlobal>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_W2</defName>
-    <label>熟练工</label>
-    <description>普通劳动速度 ×1.03。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <GeneralLaborSpeed>1.03</GeneralLaborSpeed>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_W3</defName>
-    <label>园艺巧手</label>
-    <description>种植速度 ×1.05。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <PlantWorkSpeed>1.05</PlantWorkSpeed>
         </statFactors>
       </li>
     </stages>
@@ -317,69 +895,6 @@
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_S1</defName>
-    <label>硬撑</label>
-    <description>免疫获取速度 ×1.05。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statFactors>
-          <ImmunityGainSpeed>1.05</ImmunityGainSpeed>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_S2</defName>
-    <label>抗毒体质</label>
-    <description>毒性抗性 +5%。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statOffsets>
-          <ToxicResistance>0.05</ToxicResistance>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_S3</defName>
-    <label>节食</label>
-    <description>移动速度 ×1.02，疼痛休克阈值 +2%。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statOffsets>
-          <PainShockThreshold>0.02</PainShockThreshold>
-        </statOffsets>
-        <statFactors>
-          <MoveSpeed>1.02</MoveSpeed>
-        </statFactors>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
-    <defName>MMT_Talent_G_S4</defName>
-    <label>忍痛</label>
-    <description>疼痛休克阈值 +3%。</description>
-    <isBad>false</isBad>
-    <everCurableByItem>false</everCurableByItem>
-    <stages>
-      <li>
-        <becomeVisible>false</becomeVisible>
-        <statOffsets>
-          <PainShockThreshold>0.03</PainShockThreshold>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-  <HediffDef>
     <defName>MMT_Talent_G_L1</defName>
     <label>健谈</label>
     <description>社交影响 ×1.05。</description>
@@ -395,16 +910,31 @@
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_L2</defName>
-    <label>讨价还价</label>
-    <description>贸易价格改善 ×1.05。</description>
+    <defName>MMT_Talent_G_HO1</defName>
+    <label>圣光抚慰</label>
+    <description>精神崩溃阈值 -2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_HO2</defName>
+    <label>治愈之手</label>
+    <description>医疗质量 ×1.06。</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <stages>
       <li>
         <becomeVisible>false</becomeVisible>
         <statFactors>
-          <TradePriceImprovement>1.05</TradePriceImprovement>
+          <MedicalTendQuality>1.06</MedicalTendQuality>
         </statFactors>
       </li>
     </stages>
@@ -425,46 +955,416 @@
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_L4</defName>
-    <label>亲和动物</label>
-    <description>驯服动物成功率 ×1.05。</description>
+    <defName>MMT_Talent_G_HO3</defName>
+    <label>光辉痊愈</label>
+    <description>伤势愈合速度 ×1.08。</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <stages>
       <li>
         <becomeVisible>false</becomeVisible>
         <statFactors>
-          <TameAnimalChance>1.05</TameAnimalChance>
+          <InjuryHealingFactor>1.08</InjuryHealingFactor>
         </statFactors>
       </li>
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_L5</defName>
-    <label>执法者</label>
-    <description>逮捕成功率 ×1.05。</description>
+    <defName>MMT_Talent_G_L2</defName>
+    <label>讨价还价</label>
+    <description>贸易价格改善 ×1.05。</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <stages>
       <li>
         <becomeVisible>false</becomeVisible>
         <statFactors>
-          <ArrestSuccessChance>1.05</ArrestSuccessChance>
+          <TradePriceImprovement>1.05</TradePriceImprovement>
         </statFactors>
       </li>
     </stages>
   </HediffDef>
   <HediffDef>
-    <defName>MMT_Talent_G_MO0</defName>
-    <label>奥术启蒙</label>
-    <description>推开魔法世界的大门。灵能敏感度 ×1.03。解锁后可沿扇形支路定向调和十七种魔法亲和（需安装 Mana Odyssey）。</description>
+    <defName>MMT_Talent_G_HO4</defName>
+    <label>神圣感召</label>
+    <description>社交影响 ×1.06，免疫获取速度 ×1.05。</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <stages>
       <li>
         <becomeVisible>false</becomeVisible>
         <statFactors>
-          <PsychicSensitivity>1.03</PsychicSensitivity>
+          <SocialImpact>1.06</SocialImpact>
+          <ImmunityGainSpeed>1.05</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_P7</defName>
+    <label>精神敏锐</label>
+    <description>灵能敏感度 ×1.05。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicSensitivity>1.05</PsychicSensitivity>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DA1</defName>
+    <label>影中独行</label>
+    <description>近战闪避 +2。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MeleeDodgeChance>2</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_S2</defName>
+    <label>抗毒体质</label>
+    <description>毒性抗性 +5%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ToxicResistance>0.05</ToxicResistance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DA2</defName>
+    <label>暗影帷幕</label>
+    <description>精神崩溃阈值 -2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_P8</defName>
+    <label>心灵蓄水池</label>
+    <description>灵能熵上限 +8。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PsychicEntropyMax>8</PsychicEntropyMax>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DA3</defName>
+    <label>深渊凝视</label>
+    <description>灵能敏感度 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicSensitivity>1.06</PsychicSensitivity>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DA4</defName>
+    <label>虚无吞噬</label>
+    <description>灵能熵上限 +10。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PsychicEntropyMax>10</PsychicEntropyMax>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_S4</defName>
+    <label>忍痛</label>
+    <description>疼痛休克阈值 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PainShockThreshold>0.03</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DE1</defName>
+    <label>亡者气息</label>
+    <description>毒性抗性 +5%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ToxicResistance>0.05</ToxicResistance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DE2</defName>
+    <label>凋零免疫</label>
+    <description>免疫获取速度 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ImmunityGainSpeed>1.06</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DE3</defName>
+    <label>死寂心灵</label>
+    <description>灵能敏感度 ×1.05。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicSensitivity>1.05</PsychicSensitivity>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DE4</defName>
+    <label>痛苦汲取</label>
+    <description>疼痛休克阈值 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PainShockThreshold>0.03</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_DE5</defName>
+    <label>不朽之躯</label>
+    <description>免疫获取速度 ×1.05，疼痛休克阈值 +2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PainShockThreshold>0.02</PainShockThreshold>
+        </statOffsets>
+        <statFactors>
+          <ImmunityGainSpeed>1.05</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_BL1</defName>
+    <label>血色活力</label>
+    <description>伤势愈合速度 ×1.08。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <InjuryHealingFactor>1.08</InjuryHealingFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_BL2</defName>
+    <label>强韧血脉</label>
+    <description>免疫获取速度 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <ImmunityGainSpeed>1.06</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_BL3</defName>
+    <label>痛觉钝化</label>
+    <description>疼痛休克阈值 +3%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PainShockThreshold>0.03</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_BL4</defName>
+    <label>鲜血医术</label>
+    <description>医疗质量 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <MedicalTendQuality>1.06</MedicalTendQuality>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_BL5</defName>
+    <label>绯红之躯</label>
+    <description>疼痛休克阈值 +2%，伤势愈合速度 ×1.06。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PainShockThreshold>0.02</PainShockThreshold>
+        </statOffsets>
+        <statFactors>
+          <InjuryHealingFactor>1.06</InjuryHealingFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_AM1</defName>
+    <label>法术警觉</label>
+    <description>灵能敏感度 ×1.04。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicSensitivity>1.04</PsychicSensitivity>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_P9</defName>
+    <label>灵能回流</label>
+    <description>灵能熵恢复速度 ×1.1。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statFactors>
+          <PsychicEntropyRecoveryRate>1.1</PsychicEntropyRecoveryRate>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_AM2</defName>
+    <label>抗魔体质</label>
+    <description>毒性抗性 +5%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <ToxicResistance>0.05</ToxicResistance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_AM3</defName>
+    <label>空无心境</label>
+    <description>精神崩溃阈值 -2%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.02</MentalBreakThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_P11</defName>
+    <label>灵能核心</label>
+    <description>灵能熵上限 +16。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <PsychicEntropyMax>16</PsychicEntropyMax>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Talent_G_AM4</defName>
+    <label>静默领域</label>
+    <description>灵能熵恢复速度 ×1.08，精神崩溃阈值 -1%。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MentalBreakThreshold>-0.01</MentalBreakThreshold>
+        </statOffsets>
+        <statFactors>
+          <PsychicEntropyRecoveryRate>1.08</PsychicEntropyRecoveryRate>
         </statFactors>
       </li>
     </stages>
