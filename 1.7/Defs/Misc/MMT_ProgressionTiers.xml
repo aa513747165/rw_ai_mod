@@ -28,7 +28,7 @@
     <defName>MMT_Tier_E</defName>
     <label>E 级</label>
     <tierIndex>1</tierIndex>
-    <minEDL>2</minEDL>
+    <minEDL>4</minEDL>
     <combatPowerRange>35~60</combatPowerRange>
     <threatFactor>0.7</threatFactor>
     <bossBudgetFactor>0.3</bossBudgetFactor>
@@ -46,7 +46,7 @@
     <defName>MMT_Tier_D</defName>
     <label>D 级</label>
     <tierIndex>2</tierIndex>
-    <minEDL>5</minEDL>
+    <minEDL>11</minEDL>
     <combatPowerRange>55~85</combatPowerRange>
     <threatFactor>0.9</threatFactor>
     <bossBudgetFactor>0.6</bossBudgetFactor>
@@ -65,7 +65,7 @@
     <defName>MMT_Tier_C</defName>
     <label>C 级</label>
     <tierIndex>3</tierIndex>
-    <minEDL>10</minEDL>
+    <minEDL>21</minEDL>
     <combatPowerRange>80~115</combatPowerRange>
     <threatFactor>1.1</threatFactor>
     <bossBudgetFactor>0.9</bossBudgetFactor>
@@ -83,7 +83,7 @@
     <defName>MMT_Tier_B</defName>
     <label>B 级</label>
     <tierIndex>4</tierIndex>
-    <minEDL>16</minEDL>
+    <minEDL>34</minEDL>
     <combatPowerRange>110~155</combatPowerRange>
     <threatFactor>1.35</threatFactor>
     <bossBudgetFactor>1.2</bossBudgetFactor>
@@ -102,7 +102,7 @@
     <defName>MMT_Tier_A</defName>
     <label>A 级</label>
     <tierIndex>5</tierIndex>
-    <minEDL>24</minEDL>
+    <minEDL>51</minEDL>
     <combatPowerRange>150~230</combatPowerRange>
     <threatFactor>1.6</threatFactor>
     <bossBudgetFactor>1.5</bossBudgetFactor>
@@ -121,7 +121,7 @@
     <defName>MMT_Tier_S</defName>
     <label>S 级</label>
     <tierIndex>6</tierIndex>
-    <minEDL>34</minEDL>
+    <minEDL>72</minEDL>
     <combatPowerRange>220~320</combatPowerRange>
     <threatFactor>1.9</threatFactor>
     <bossBudgetFactor>1.8</bossBudgetFactor>
@@ -140,7 +140,7 @@
     <defName>MMT_Tier_SS</defName>
     <label>SS 级</label>
     <tierIndex>7</tierIndex>
-    <minEDL>46</minEDL>
+    <minEDL>98</minEDL>
     <combatPowerRange>300~620</combatPowerRange>
     <threatFactor>2.3</threatFactor>
     <bossBudgetFactor>2.2</bossBudgetFactor>
@@ -159,7 +159,7 @@
     <defName>MMT_Tier_SSS</defName>
     <label>SSS 级</label>
     <tierIndex>8</tierIndex>
-    <minEDL>60</minEDL>
+    <minEDL>127</minEDL>
     <combatPowerRange>600~100000</combatPowerRange>
     <threatFactor>2.8</threatFactor>
     <bossBudgetFactor>2.6</bossBudgetFactor>

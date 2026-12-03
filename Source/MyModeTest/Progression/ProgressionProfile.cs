@@ -63,10 +63,10 @@ namespace MyModeTest
     /// <summary>统一难度锚（EDL）与位阶查表入口。</summary>
     public static class ProgressionProfile
     {
-        /// <summary>财富映射渐近上限（§2.2：Lv_wealth = 60 × W / (W + 150万)）。</summary>
-        public const float WealthLevelCap = 60f;
+        /// <summary>财富映射渐近上限（§2.2：Lv_wealth = 150 × W / (W + 200万)；200 万 → 75 级）。</summary>
+        public const float WealthLevelCap = 150f;
 
-        private const float WealthLevelHalf = 1500000f;
+        private const float WealthLevelHalf = 2000000f;
 
         // ---- 位阶表（XML 优先，缺失回退内置默认；数值唯一权威是 XML） ----
 
@@ -95,14 +95,14 @@ namespace MyModeTest
             (int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite)[] rows =
             {
                 (0, 0f, 0f, 40f, 0.5f, 0f, 200f, 50, 0, 0, 0f, 0, 0, 0f),
-                (1, 2f, 35f, 60f, 0.7f, 0.3f, 800f, 90, 0, 0, 0f, 0, 0, 0f),
-                (2, 5f, 55f, 85f, 0.9f, 0.6f, 1800f, 162, 0, 0, 0f, 0, 0, 0f),
-                (3, 10f, 80f, 115f, 1.1f, 0.9f, 3200f, 292, 0, 0, 0f, 0, 0, 0f),
-                (4, 16f, 110f, 155f, 1.35f, 1.2f, 5000f, 525, 2, 0, 0f, 0, 0, 0f),
-                (5, 24f, 150f, 230f, 1.6f, 1.5f, 7200f, 945, 3, 1, 0.3f, 1, 1, 0.1f),
-                (6, 34f, 220f, 320f, 1.9f, 1.8f, 9800f, 1701, 4, 1, 0.5f, 1, 2, 0.2f),
-                (7, 46f, 300f, 620f, 2.3f, 2.2f, 12800f, 3062, 5, 1, 0.75f, 2, 2, 0.3f),
-                (8, 60f, 600f, 100000f, 2.8f, 2.6f, 16200f, 5511, 6, 1, 1f, 2, 3, 0.4f),
+                (1, 4f, 35f, 60f, 0.7f, 0.3f, 800f, 90, 0, 0, 0f, 0, 0, 0f),
+                (2, 11f, 55f, 85f, 0.9f, 0.6f, 1800f, 162, 0, 0, 0f, 0, 0, 0f),
+                (3, 21f, 80f, 115f, 1.1f, 0.9f, 3200f, 292, 0, 0, 0f, 0, 0, 0f),
+                (4, 34f, 110f, 155f, 1.35f, 1.2f, 5000f, 525, 2, 0, 0f, 0, 0, 0f),
+                (5, 51f, 150f, 230f, 1.6f, 1.5f, 7200f, 945, 3, 1, 0.3f, 1, 1, 0.1f),
+                (6, 72f, 220f, 320f, 1.9f, 1.8f, 9800f, 1701, 4, 1, 0.5f, 1, 2, 0.2f),
+                (7, 98f, 300f, 620f, 2.3f, 2.2f, 12800f, 3062, 5, 1, 0.75f, 2, 2, 0.3f),
+                (8, 127f, 600f, 100000f, 2.8f, 2.6f, 16200f, 5511, 6, 1, 1f, 2, 3, 0.4f),
             };
             List<MMT_ProgressionTierDef> list = new List<MMT_ProgressionTierDef>();
             foreach ((int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite) r in rows)
@@ -194,7 +194,7 @@ namespace MyModeTest
             return Mathf.Max(n > 0 ? sum / n : 1f, maxLevel * 0.75f);
         }
 
-        // ---- 财富锚（§2.2：渐近曲线封顶 60） ----
+        // ---- 财富锚（§2.2：渐近曲线封顶 150，半饱和点 200 万） ----
 
         public static float WealthLevel(float wealth)
         {
