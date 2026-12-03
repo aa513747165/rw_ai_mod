@@ -174,44 +174,127 @@ namespace MyModeTest
             });
             int overflow = Mathf.Max(0, visible.Count - MaxBars);
 
-            float width = 420f;
+            // 框体贴图 512×64（8:1），按等比定高，避免拉伸压扁
+            float width = 464f;
             float x = (UI.screenWidth - width) / 2f;
-            float y = 8f;
+            float y = TopY();
+            float step = width * FrameTexHeight / FrameTexWidth + 6f;
+            Color oldColor = GUI.color;
             GameFont oldFont = Text.Font;
             int shown = Mathf.Min(visible.Count, MaxBars);
             for (int i = 0; i < shown; i++)
             {
                 DrawBar(visible[i], x, y, width, overflow > 0 && i == shown - 1 ? overflow : 0);
-                y += 34f;
+                y += step;
             }
+            GUI.color = oldColor;
             Text.Font = oldFont;
+            Text.Anchor = TextAnchor.UpperLeft;
         }
 
-        /// <summary>绘制单条血条：段位徽章 → 词缀图标 → 名称 → HP 填充 → 数值 → 阶段徽记 → 框体盖顶。
-        /// 左 34px 留给徽章，右 28px 留给阶段徽记；各贴图缺图时逐项回退纯色绘制。</summary>
+        /// <summary>框体贴图资源宽高比（512×64）。</summary>
+        private const float FrameTexWidth = 512f;
+        private const float FrameTexHeight = 64f;
+
+        /// <summary>血条顶端 Y：避开顶部殖民者头像栏（取其所有条目底端 + 间距；栏隐藏/无条目时贴屏幕顶）。</summary>
+        private static float TopY()
+        {
+            ColonistBar colonistBar = Find.ColonistBar;
+            if (colonistBar != null && colonistBar.DrawLocs.Count > 0)
+            {
+                float bottom = 0f;
+                foreach (Vector2 loc in colonistBar.DrawLocs)
+                {
+                    bottom = Mathf.Max(bottom, loc.y);
+                }
+                // Size 已含头像 + 名字标签（48×scale），再加组框外扩与间距
+                return bottom + colonistBar.Size.y + 10f;
+            }
+            return 8f;
+        }
+
+        /// <summary>带黑色投影的文字（深色框体上白字可读性）。</summary>
+        private static void ShadowLabel(Rect rect, string text, TextAnchor anchor)
+        {
+            Text.Anchor = anchor;
+            GUI.color = new Color(0f, 0f, 0f, 0.85f);
+            Widgets.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), text);
+            GUI.color = Color.white;
+            Widgets.Label(rect, text);
+            Text.Anchor = TextAnchor.UpperLeft;
+        }
+
+        /// <summary>按部位求和的具体血量（原版只有汇总百分比；Boss 血条要显示数值）。</summary>
+        private static void GetHpNumbers(Pawn pawn, out float cur, out float max)
+        {
+            cur = 0f;
+            max = 0f;
+            BodyDef body = pawn.RaceProps?.body;
+            if (body == null)
+            {
+                return;
+            }
+            HediffSet hediffSet = pawn.health.hediffSet;
+            List<BodyPartRecord> parts = body.AllParts;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                max += parts[i].def.GetMaxHealth(pawn);
+                cur += hediffSet.GetPartHealth(parts[i]);
+            }
+        }
+
+        /// <summary>绘制单条血条：HP 填充铺满框体内槽，名称+词缀图标居左、数值居右叠在槽上，
+        /// 段位徽章叠左盖帽、世界 Boss 阶段徽记叠右盖帽，框体最后盖顶（边框压住填充溢出的边角）。
+        /// 内槽比例按 512×64 框体实测：透明内腔 x 38..473、y 17..47。</summary>
         private void DrawBar(Pawn pawn, float x, float y, float width, int overflow)
         {
-            Rect bar = new Rect(x, y, width, 30f);
-            Widgets.DrawBoxSolid(bar, new Color(0f, 0f, 0f, 0.6f));
+            float height = width * FrameTexHeight / FrameTexWidth;
+            Rect bar = new Rect(x, y, width, height);
+            // 框体缺席时回退暗色底
+            if (FrameTex == null)
+            {
+                Widgets.DrawBoxSolid(bar, new Color(0f, 0f, 0f, 0.6f));
+            }
+            // ---- HP 内槽（略大于透明内腔，溢出部分由最后盖顶的框体边框压住，保证 100% 时真正填满）----
+            float hp = pawn.health.summaryHealth.SummaryHealthPercent;
+            Rect slot = new Rect(bar.x + bar.width * 0.07f, bar.y + height * 0.25f,
+                bar.width * 0.86f, height * 0.5f);
+            Widgets.DrawBoxSolid(slot, new Color(0.08f, 0f, 0f, 0.8f));
+            if (hp > 0f)
+            {
+                Rect fill = new Rect(slot.x, slot.y, slot.width * hp, slot.height);
+                Widgets.DrawBoxSolid(fill, new Color(0.55f, 0.05f, 0.05f, 1f));
+                // 上半提亮模拟渐变
+                Widgets.DrawBoxSolid(new Rect(fill.x, fill.y, fill.width, fill.height / 2f),
+                    new Color(0.85f, 0.2f, 0.15f, 0.9f));
+            }
+            // ---- 段位徽章叠左盖帽（无段位/缺图时不画，不留色块）----
             int rank = EliteAffixUtil.BossRankOf(pawn);
-            // 段位徽章（缺图回退段位色块）
-            Rect badgeRect = new Rect(bar.x + 2f, bar.y + 1f, 28f, 28f);
             Texture2D badge = BadgeForRank(rank);
+            float textLeft = slot.x + 8f;
             if (badge != null)
             {
+                float badgeSize = height * 0.95f;
+                Rect badgeRect = new Rect(bar.x + bar.width * 0.037f - badgeSize / 2f,
+                    bar.y + (height - badgeSize) / 2f, badgeSize, badgeSize);
                 GUI.DrawTexture(badgeRect, badge);
+                textLeft = Mathf.Max(textLeft, badgeRect.xMax + 2f);
             }
-            else
-            {
-                Widgets.DrawBoxSolid(badgeRect, TierColor(rank));
-            }
-            float cursor = bar.x + 34f;
-            // 词缀图标（缺图回退词缀色块，最多 4 个防超宽）
+            float textRight = slot.xMax - 6f;
+            // ---- 名称（词缀前缀 + 物种名）居左叠在槽上 ----
+            string name = EliteAffixUtil.AffixPrefix(pawn) + pawn.LabelShortCap;
+            Hediff_MMTWorldBoss worldBoss = pawn.health?.hediffSet?.GetFirstHediffOfDef(
+                DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss")) as Hediff_MMTWorldBoss;
+            Text.Font = GameFont.Small;
+            ShadowLabel(new Rect(textLeft, slot.y, textRight - textLeft, slot.height), name, TextAnchor.MiddleLeft);
+            // ---- 词缀图标紧随名称右侧（最多 4 个防超宽）----
             List<MMT_EliteAffixDef> affixes = EliteAffixUtil.AffixesOf(pawn);
             int tagCount = Mathf.Min(affixes.Count, 4);
-            for (int i = 0; i < tagCount; i++)
+            float iconSize = slot.height - 8f;
+            float cursor = textLeft + Text.CalcSize(name).x + 6f;
+            for (int i = 0; i < tagCount && cursor + iconSize <= textRight - 150f; i++)
             {
-                Rect icon = new Rect(cursor, bar.y + 1f, 13f, 13f);
+                Rect icon = new Rect(cursor, slot.y + 4f, iconSize, iconSize);
                 Texture2D affixTex = AffixIcon(affixes[i]);
                 if (affixTex != null)
                 {
@@ -221,52 +304,38 @@ namespace MyModeTest
                 {
                     Widgets.DrawBoxSolid(icon, affixes[i].AffixColor);
                 }
-                cursor += 15f;
+                cursor += iconSize + 2f;
             }
-            // 名称：词缀前缀 + 物种名（世界 Boss 阶段标记走右端徽记，不再拼后缀）
-            string name = EliteAffixUtil.AffixPrefix(pawn) + pawn.LabelShortCap;
-            Hediff_MMTWorldBoss worldBoss = pawn.health?.hediffSet?.GetFirstHediffOfDef(
-                DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss")) as Hediff_MMTWorldBoss;
-            Text.Font = GameFont.Tiny;
-            Widgets.Label(new Rect(cursor, bar.y + 1f, bar.x + bar.width - 28f - cursor, 14f), name);
-            // HP 填充条（口径 = 原版汇总血量 summaryHealth）
-            float hp = pawn.health.summaryHealth.SummaryHealthPercent;
-            Rect hpRect = new Rect(bar.x + 34f, bar.y + 17f, bar.width - 62f, 9f);
-            Widgets.DrawBoxSolid(hpRect, new Color(0.15f, 0f, 0f, 0.9f));
-            if (hp > 0f)
-            {
-                Widgets.DrawBoxSolid(new Rect(hpRect.x, hpRect.y, hpRect.width * hp, hpRect.height),
-                    new Color(0.75f, 0.1f, 0.1f, 1f));
-            }
-            string hpText = (hp * 100f).ToString("F0") + "%";
+            // ---- HP 具体数值居右（当前/上限 按部位求和；括号附原版汇总百分比）----
+            GetHpNumbers(pawn, out float curHp, out float maxHp);
+            string hpText = maxHp > 0f
+                ? Mathf.RoundToInt(curHp).ToString("N0") + " / " + Mathf.RoundToInt(maxHp).ToString("N0")
+                    + "  (" + (hp * 100f).ToString("F0") + "%)"
+                : (hp * 100f).ToString("F0") + "%";
             if (overflow > 0)
             {
                 hpText += "  +" + overflow;
             }
-            Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(new Rect(hpRect.x, hpRect.y - 2f, hpRect.width, hpRect.height + 2f), hpText);
-            Text.Anchor = TextAnchor.UpperLeft;
-            // 世界 Boss 阶段徽记（缺图回退文本）
+            ShadowLabel(new Rect(textLeft, slot.y, textRight - textLeft, slot.height), hpText, TextAnchor.MiddleRight);
+            // ---- 世界 Boss 阶段徽记叠右盖帽（缺图回退文本）----
             if (worldBoss != null)
             {
-                Rect pip = new Rect(bar.x + bar.width - 24f, bar.y + 5f, 20f, 20f);
+                float pipSize = height * 0.62f;
+                Rect pip = new Rect(bar.x + bar.width * 0.963f - pipSize / 2f,
+                    bar.y + (height - pipSize) / 2f, pipSize, pipSize);
                 Texture2D pipTexNow = PipTex;
                 if (pipTexNow != null)
                 {
                     GUI.DrawTexture(pip, pipTexNow);
                 }
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(pip, pipTexNow != null
-                    ? worldBoss.CurrentPhase.ToString()
-                    : "P" + worldBoss.CurrentPhase);
-                Text.Anchor = TextAnchor.UpperLeft;
+                ShadowLabel(pip, pipTexNow != null ? worldBoss.CurrentPhase.ToString() : "P" + worldBoss.CurrentPhase,
+                    TextAnchor.MiddleCenter);
             }
-            // 框体贴图盖在最上层（内部透明，HP 与文字透出；缺图保持纯色观感）
+            // ---- 框体贴图盖在最上层（内部透明，HP 与文字透出；边框压住填充溢出）----
             if (FrameTex != null)
             {
                 GUI.DrawTexture(bar, FrameTex);
             }
-            Text.Font = GameFont.Small;
         }
 
         /// <summary>段位色（A 金 / S 橙 / SS 红 / SSS 紫 / 世界 Boss 彩虹 / 回退灰）。</summary>
