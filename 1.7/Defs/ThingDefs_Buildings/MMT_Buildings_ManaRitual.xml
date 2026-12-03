@@ -19,17 +19,25 @@
       <drawSize>(3,3)</drawSize>
     </graphicData>
     <size>(3,3)</size>
-    <passability>Passable</passability>
+    <!-- 1.7 Traversability 只有 Standable/PassThroughOnly/Impassable，旧值 Passable 已废 -->
+    <passability>Standable</passability>
     <pathCost>10</pathCost>
     <fillPercent>0.05</fillPercent>
     <designationCategory>MMT_Magic</designationCategory>
     <rotatable>false</rotatable>
     <tickerType>Normal</tickerType>
+    <!-- 双环旋转/呼吸光晕全靠 comp PostDraw 每帧绘制；BuildingBase 默认 MapMeshOnly
+         会把贴图烘焙进静态网格、PostDraw 不被调用，特效全灭，必须 MapMeshAndRealTime（同集控枢纽） -->
+    <drawerType>MapMeshAndRealTime</drawerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsFurniture</li>
+    </thingCategories>
     <statBases>
       <WorkToBuild>3000</WorkToBuild>
       <MaxHitPoints>200</MaxHitPoints>
+      <Mass>30</Mass>
       <Flammability>0</Flammability>
       <Beauty>6</Beauty>
     </statBases>
@@ -109,16 +117,21 @@
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <size>(1,1)</size>
-    <passability>Impassable</passability>
+    <!-- 低矮构件用 PassThroughOnly（同原版落地灯/柱子），Impassable+fill<1 会触发可射穿红字 -->
+    <passability>PassThroughOnly</passability>
     <fillPercent>0.25</fillPercent>
     <designationCategory>MMT_Magic</designationCategory>
     <rotatable>false</rotatable>
     <tickerType>Never</tickerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsFurniture</li>
+    </thingCategories>
     <statBases>
       <WorkToBuild>600</WorkToBuild>
       <MaxHitPoints>80</MaxHitPoints>
+      <Mass>4</Mass>
       <Flammability>0.5</Flammability>
       <Beauty>4</Beauty>
     </statBases>
@@ -148,16 +161,20 @@
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <size>(1,1)</size>
-    <passability>Impassable</passability>
+    <passability>PassThroughOnly</passability>
     <fillPercent>0.4</fillPercent>
     <designationCategory>MMT_Magic</designationCategory>
     <rotatable>false</rotatable>
     <tickerType>Never</tickerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsFurniture</li>
+    </thingCategories>
     <statBases>
       <WorkToBuild>1200</WorkToBuild>
       <MaxHitPoints>150</MaxHitPoints>
+      <Mass>8</Mass>
       <Flammability>0</Flammability>
       <Beauty>8</Beauty>
     </statBases>
@@ -188,16 +205,20 @@
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <size>(1,1)</size>
-    <passability>Impassable</passability>
+    <passability>PassThroughOnly</passability>
     <fillPercent>0.45</fillPercent>
     <designationCategory>MMT_Magic</designationCategory>
     <rotatable>false</rotatable>
     <tickerType>Never</tickerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsFurniture</li>
+    </thingCategories>
     <statBases>
       <WorkToBuild>2400</WorkToBuild>
       <MaxHitPoints>220</MaxHitPoints>
+      <Mass>12</Mass>
       <Flammability>0</Flammability>
       <Beauty>14</Beauty>
     </statBases>

@@ -216,6 +216,18 @@ namespace MyModeTest
             return dir.Length > 0 ? dir + "侧" : "中心";
         }
 
+        /// <summary>逐次 DrawMesh 传色块（共享缓存材质直接改 color 会同帧互覆，必须用 MPB）。</summary>
+        private static readonly MaterialPropertyBlock Mpb = new MaterialPropertyBlock();
+
+        /// <summary>画一块水平特效面片（quad 保持水平遵守渲染硬约束，仅绕竖直轴旋转）。</summary>
+        private static void DrawQuad(Material mat, Vector3 pos, float angleDeg, float size, Color color)
+        {
+            Mpb.SetColor(ShaderPropertyIDs.Color, color);
+            Graphics.DrawMesh(MeshPool.plane10,
+                Matrix4x4.TRS(pos, Quaternion.Euler(0f, angleDeg, 0f), new Vector3(size, 1f, size)),
+                mat, 0, null, 0, Mpb);
+        }
+
         /// <summary>双环反向旋转 + 呼吸发光（真实时间驱动；水平 quad，遵守渲染硬约束）。</summary>
         public override void PostDraw()
         {
@@ -239,32 +251,26 @@ namespace MyModeTest
             center.y = AltitudeLayer.BuildingOnTop.AltitudeFor() + 0.05f;
 
             // 呼吸光晕（最底层，整片柔光）
-            glowMat.color = new Color(glow.r, glow.g, glow.b, alphaCap * (0.6f + 0.4f * breath));
-            Graphics.DrawMesh(MeshPool.plane10,
-                Matrix4x4.TRS(center, Quaternion.identity, new Vector3(Props.glowSize, 1f, Props.glowSize)), glowMat, 0);
+            DrawQuad(glowMat, center, 0f, Props.glowSize,
+                new Color(glow.r, glow.g, glow.b, alphaCap * (0.6f + 0.4f * breath)));
 
             // 外环顺时针 / 内环逆时针
             float spin = active ? Props.ritualSpinDegPerSec : Props.idleSpinDegPerSec;
             float ringAlpha = alphaCap * (0.75f + 0.25f * breath);
             float outerAngle = (time * spin) % 360f;
-            ringOuterMat.color = new Color(1f, 1f, 1f, ringAlpha);
-            Graphics.DrawMesh(MeshPool.plane10,
-                Matrix4x4.TRS(center, Quaternion.Euler(0f, outerAngle, 0f), new Vector3(Props.ringOuterSize, 1f, Props.ringOuterSize)), ringOuterMat, 0);
+            DrawQuad(ringOuterMat, center, outerAngle, Props.ringOuterSize, new Color(1f, 1f, 1f, ringAlpha));
             float innerAngle = (-time * spin * 1.6f) % 360f;
-            ringInnerMat.color = new Color(1f, 1f, 1f, ringAlpha);
             Vector3 innerPos = center;
             innerPos.y += 0.05f;
-            Graphics.DrawMesh(MeshPool.plane10,
-                Matrix4x4.TRS(innerPos, Quaternion.Euler(0f, innerAngle, 0f), new Vector3(Props.ringInnerSize, 1f, Props.ringInnerSize)), ringInnerMat, 0);
+            DrawQuad(ringInnerMat, innerPos, innerAngle, Props.ringInnerSize, new Color(1f, 1f, 1f, ringAlpha));
 
             // 仪式中头顶高亮脉冲（MoteOverhead 层，盖过小人，增强仪式感）
             if (active)
             {
                 Vector3 top = center;
                 top.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-                glowMat.color = new Color(glow.r, glow.g, glow.b, Props.ritualGlowAlpha * 0.45f * (0.5f + 0.5f * breath));
-                Graphics.DrawMesh(MeshPool.plane10,
-                    Matrix4x4.TRS(top, Quaternion.identity, new Vector3(Props.ringInnerSize * 0.7f, 1f, Props.ringInnerSize * 0.7f)), glowMat, 0);
+                DrawQuad(glowMat, top, 0f, Props.ringInnerSize * 0.7f,
+                    new Color(glow.r, glow.g, glow.b, Props.ritualGlowAlpha * 0.45f * (0.5f + 0.5f * breath)));
             }
         }
 
@@ -589,8 +595,42 @@ namespace MyModeTest
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
-            // 法阵 passability=Passable，中心格可站
+            // 法阵 passability=Standable，中心格可站
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.OnCell);
+
+            // 挪到阵心：实测对 3×3 建筑 GotoThing(OnCell) 会把整个占地当终点区域，
+            // 小人停在最先走到的盘面格（偏一边）；这里再按格子目标精确走到中心格，
+            // 保证浮空时人在法阵正中央。中心格被占/不通就保持原格（仍在盘面上），
+            // 不启动路径即可，PatherArrival 会在下一 tick 直接放行
+            Toil goCenter = ToilMaker.MakeToil("ManaCircleRitualGoCenter");
+            goCenter.initAction = delegate
+            {
+                Building c = Circle;
+                if (c == null || pawn.Position == c.Position) return;
+                if (!pawn.Map.reachability.CanReach(pawn.Position, c.Position, PathEndMode.OnCell,
+                        TraverseParms.For(pawn))) return;
+                pawn.pather.StartPath(c.Position, PathEndMode.OnCell);
+            };
+            goCenter.defaultCompleteMode = ToilCompleteMode.PatherArrival;
+            yield return goCenter;
+
+            // 到位校验：确认真的站上法阵（3×3 占地内都算，整个盘面都是仪式区域，实测寻路
+            // 未必精确落在阵心格），否则终止作业（可重试），不放任法阵外的错位仪式；
+            // 失败消息带实际坐标便于排查
+            Toil atCenter = ToilMaker.MakeToil("ManaCircleRitualAtCenter");
+            atCenter.initAction = delegate
+            {
+                Building c = Circle;
+                if (c == null || !c.OccupiedRect().Contains(pawn.Position))
+                {
+                    Messages.Message("未能走上魔法阵，仪式取消（小人 " + pawn.Position + " / 法阵 "
+                        + (c != null ? c.Position.ToString() : "null") + "，盘面被挡住或路径不通）",
+                        new LookTargets(pawn), MessageTypeDefOf.RejectInput, false);
+                    pawn.jobs.EndCurrentJob(JobCondition.Incompletable);
+                }
+            };
+            atCenter.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return atCenter;
 
             CompManaRitualCircle comp = Comp;
             int duration = Kind == ManaRitualKind.Tune

@@ -11,8 +11,14 @@
     <isBad>false</isBad>
     <initialSeverity>1</initialSeverity>
     <maxSeverity>1</maxSeverity>
-    <statOffsets>
-      <MaxFlightTime>300</MaxFlightTime>
-    </statOffsets>
+    <!-- HediffDef 顶层没有 statOffsets 字段，属性偏移必须放进 stages -->
+    <stages>
+      <li>
+        <becomeVisible>true</becomeVisible>
+        <statOffsets>
+          <MaxFlightTime>300</MaxFlightTime>
+        </statOffsets>
+      </li>
+    </stages>
   </HediffDef>
 </Defs>

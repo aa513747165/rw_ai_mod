@@ -81,8 +81,9 @@ def validate_mana_ritual() -> None:
     if circle is not None:
         if circle.findtext("designationCategory") != "MMT_Magic":
             fail("MMT_ManaCircle designationCategory 应为 MMT_Magic")
-        if (circle.findtext("passability") or "") != "Passable":
-            fail("MMT_ManaCircle 应可通行（passability=Passable，小人站中心格）")
+        # 1.7 Traversability 合法值仅 Standable/PassThroughOnly/Impassable，旧值 Passable 已废
+        if (circle.findtext("passability") or "") != "Standable":
+            fail("MMT_ManaCircle 应可通行（passability=Standable，小人站中心格）")
         comp = None
         for li in circle.iter("li"):
             if li.get("Class") == "MyModeTest.CompProperties_ManaRitualCircle":
