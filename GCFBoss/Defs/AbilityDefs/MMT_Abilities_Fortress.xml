@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 钢铁环垒 P3 专属技能：核心主光束（SkillFX 持续射线桶 CompProperties_MMTBeam）。
+       效果设计卡：青色粗光柱自核心射向目标，柱宽 1.2 格（width）、射程 30（range）、
+       持续 300 tick 引导（durationTicks）、每 10 tick 6 点 Burn、不点燃（igniteChance=0）；
+       不旋转、平躺光柱（headVertical=false）；发射头/尾复用现有 SkillBeam 素材。
+       纯 CD 路线（同其余 Boss 技能）：cooldownTicksRange 1800（30s）控节奏。 -->
+  <AbilityDef>
+    <defName>MMT_Fortress_CoreBeam</defName>
+    <label>核心主光束</label>
+    <description>要塞核心将聚变能量汇聚成一道持续的青色光束，扫过之处寸草不生。</description>
+    <iconPath>Things/Projectile/LaserRay</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>29.9</range>
+      <soundCast>Shot_ChargeBlaster</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>true</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBeam">
+        <texPath>Things/Mote/MMT_SkillBeam</texPath>
+        <tint>(0.4, 0.9, 1, 1)</tint>
+        <width>1.2</width>
+        <muzzleOffset>1.6</muzzleOffset>
+        <headTexPath>Things/Mote/MMT_SkillBeam_Head</headTexPath>
+        <tailTexPath>Things/Mote/MMT_SkillBeam_Tail</tailTexPath>
+        <headSize>2.0</headSize>
+        <tailSize>2.0</tailSize>
+        <range>30</range>
+        <durationTicks>300</durationTicks>
+        <damageDefName>Burn</damageDefName>
+        <damage>6</damage>
+        <damageIntervalTicks>10</damageIntervalTicks>
+        <armorPenetration>0.5</armorPenetration>
+        <igniteChance>0</igniteChance>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

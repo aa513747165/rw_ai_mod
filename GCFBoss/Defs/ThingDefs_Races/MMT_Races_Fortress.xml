@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 钢铁环垒（GCF 三阶段固定要塞 Boss，仅 GCF 激活时经 LoadFolders 条件挂载加载）：
+       完全站桩的环形机械要塞（MoveSpeed 0.3 仅技术兜底，规避零移速下 GCF 部位战斗
+       未验证行为；turnSpeed 保留原地转向），无近战、无碾压，tools 清空，
+       全部输出为 rig 部位远程 partAttacks + P3 主光束技能。
+       三阶段变形：血条打空不死→满血复活换 rig（外环→井阵→核心），转阶段爆炸+EMP，
+       P3 死亡终爆。护盾 Comp 仅 P3 rig 下生效（activeRigDefName 联动）。 -->
+
+  <ThingDef ParentName="BasePawn">
+    <defName>MMT_GiantFortress</defName>
+    <label>钢铁环垒</label>
+    <description>环世界轨道上坠落的三层机械要塞残骸，至今仍执行着上古的防御协议。外层环形防御墙搭载双联机关枪阵，墙破则露出满载的导弹井阵，井尽则直面过载的聚变核心——多方位激光与能量护盾是它最后的獠牙。</description>
+    <statBases>
+      <Mass>600</Mass>
+      <MoveSpeed>0.3</MoveSpeed>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-60</ComfyTemperatureMin>
+      <ComfyTemperatureMax>300</ComfyTemperatureMax>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+      <ToxicResistance>1</ToxicResistance>
+      <PsychicSensitivity>0</PsychicSensitivity>
+      <Wildness>1</Wildness>
+      <MeatAmount>0</MeatAmount>
+      <LeatherAmount>0</LeatherAmount>
+    </statBases>
+    <tradeability>None</tradeability>
+    <race>
+      <body>MMT_GiantFortressBody</body>
+      <thinkTreeMain>MMT_GiantFortress</thinkTreeMain>
+      <thinkTreeConstant>MMT_FireElementalConstant</thinkTreeConstant>
+      <renderTree>GCF_GiantSkeletalRenderTree</renderTree>
+      <intelligence>ToolUser</intelligence>
+      <fleshType>Insectoid</fleshType>
+      <alwaysViolent>true</alwaysViolent>
+      <hasGenders>false</hasGenders>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <trainability>None</trainability>
+      <herdAnimal>false</herdAnimal>
+      <baseBodySize>5.0</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <bleedRateFactor>0</bleedRateFactor>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+      <soundMeleeDodge>Pawn_MeleeDodge</soundMeleeDodge>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+        </li>
+      </lifeStageAges>
+    </race>
+    <tools Inherit="False" />
+    <comps>
+      <li Class="GiantCreatureFramework.CompProperties_GiantRig">
+        <rigDef>MMT_FortressRig_P1</rigDef>
+      </li>
+      <li Class="GiantCreatureFramework.CompProperties_GiantPhaseTransform">
+        <triggerSummaryHealthThreshold>0.04</triggerSummaryHealthThreshold>
+        <minStageDwellTicks>240</minStageDwellTicks>
+        <finalMeltdownRadius>9</finalMeltdownRadius>
+        <finalMeltdownDamage>70</finalMeltdownDamage>
+        <stages>
+          <!-- P1 外环壁垒：完整环墙，机枪主输出+长 CD 导弹 -->
+          <li>
+            <stageId>P1</stageId>
+            <stageLabelKey>MMT_Fortress_Stage_P1</stageLabelKey>
+            <rigDef>MMT_FortressRig_P1</rigDef>
+            <morphOutToNextClip>MMT_Fortress_Anim_MorphOut</morphOutToNextClip>
+            <bodySizeFactor>1.0</bodySizeFactor>
+            <healthScaleFactor>1.0</healthScaleFactor>
+            <reactorGlowColor>(0.9, 0.5, 0.15, 1)</reactorGlowColor>
+            <baseGlowIntensity>1.0</baseGlowIntensity>
+            <transitionEmpDamage>40</transitionEmpDamage>
+            <transitionBlastRadius>5.5</transitionBlastRadius>
+            <transitionBlastDamage>24</transitionBlastDamage>
+          </li>
+          <!-- P2 导弹井阵：外环残骸，导弹频繁齐射 -->
+          <li>
+            <stageId>P2</stageId>
+            <stageLabelKey>MMT_Fortress_Stage_P2</stageLabelKey>
+            <rigDef>MMT_FortressRig_P2</rigDef>
+            <morphOutToNextClip>MMT_Fortress_Anim_MorphOut</morphOutToNextClip>
+            <morphInFromPrevClip>MMT_Fortress_Anim_MorphIn</morphInFromPrevClip>
+            <bodySizeFactor>0.95</bodySizeFactor>
+            <healthScaleFactor>1.1</healthScaleFactor>
+            <reactorGlowColor>(1, 0.6, 0.15, 1)</reactorGlowColor>
+            <baseGlowIntensity>1.4</baseGlowIntensity>
+            <transitionEmpDamage>60</transitionEmpDamage>
+            <transitionBlastRadius>6.2</transitionBlastRadius>
+            <transitionBlastDamage>30</transitionBlastDamage>
+          </li>
+          <!-- P3 核心过载：核心暴露更脆，多方位激光+主光束+护盾，死亡终爆 -->
+          <li>
+            <stageId>P3</stageId>
+            <stageLabelKey>MMT_Fortress_Stage_P3</stageLabelKey>
+            <rigDef>MMT_FortressRig_P3</rigDef>
+            <morphInFromPrevClip>MMT_Fortress_Anim_MorphIn</morphInFromPrevClip>
+            <bodySizeFactor>0.8</bodySizeFactor>
+            <healthScaleFactor>1.2</healthScaleFactor>
+            <armorSharpOffset>-0.15</armorSharpOffset>
+            <armorBluntOffset>-0.15</armorBluntOffset>
+            <reactorGlowColor>(0.3, 0.9, 1, 1)</reactorGlowColor>
+            <baseGlowIntensity>2.0</baseGlowIntensity>
+            <stageAbilities>
+              <li>MMT_Fortress_CoreBeam</li>
+            </stageAbilities>
+            <transitionEmpDamage>60</transitionEmpDamage>
+            <transitionBlastRadius>6.2</transitionBlastRadius>
+            <transitionBlastDamage>30</transitionBlastDamage>
+          </li>
+        </stages>
+      </li>
+      <!-- 能量护盾：仅 P3（核心暴露）生效；吸收伤害→破碎→瘫痪→回充 -->
+      <li Class="MyModeTest.CompProperties_MMTBossShield">
+        <maxShield>600</maxShield>
+        <regenDelayTicks>600</regenDelayTicks>
+        <regenPerSecond>60</regenPerSecond>
+        <breakDownticks>900</breakDownticks>
+        <activeRigDefName>MMT_FortressRig_P3</activeRigDefName>
+        <shieldTexPath>Things/Mote/MMT_FortressShieldRing</shieldTexPath>
+        <shieldMoteScale>4.5</shieldMoteScale>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossGiantFortress</defName>
+    <label>钢铁环垒</label>
+    <race>MMT_GiantFortress</race>
+    <combatPower>950</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <!-- 技能不由 PawnKindDef 授予：阶段变形 comp 按 stageAbilities 动态注入/移除 -->
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/GiantFortress/FortressOuter</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>7.0</drawSize>
+          <shadowData>
+            <volume>(3.2, 1.2, 3.2)</volume>
+            <offset>(0, 0, -0.3)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/GiantFortress/FortressOuter</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>7.0</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <!-- ========== 弹体（贴图复用 1.7 主资源） ========== -->
+
+  <!-- 机枪弹：高速小弹 -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>MMT_Bullet_FortressMG</defName>
+    <label>要塞机枪弹</label>
+    <graphicData>
+      <texPath>Things/Projectile/50CalRound</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>10</damageAmountBase>
+      <armorPenetrationBase>0.15</armorPenetrationBase>
+      <speed>70</speed>
+    </projectile>
+  </ThingDef>
+
+  <!-- 导弹：高爆范围伤害 -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>MMT_Bullet_FortressMissile</defName>
+    <label>要塞战术导弹</label>
+    <graphicData>
+      <texPath>Things/Projectile/130mmRocket</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>30</damageAmountBase>
+      <explosionRadius>2.9</explosionRadius>
+      <speed>24</speed>
+    </projectile>
+  </ThingDef>
+
+  <!-- 激光束弹：青色能量束 -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>MMT_Bullet_FortressLaser</defName>
+    <label>要塞激光束</label>
+    <graphicData>
+      <texPath>Things/Projectile/LaserRay</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Burn</damageDef>
+      <damageAmountBase>14</damageAmountBase>
+      <armorPenetrationBase>0.6</armorPenetrationBase>
+      <speed>90</speed>
+    </projectile>
+  </ThingDef>
+</Defs>

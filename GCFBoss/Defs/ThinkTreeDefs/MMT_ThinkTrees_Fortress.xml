@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 钢铁环垒 ThinkTree：主光束技能节点（P3 才由阶段 comp 注入，未持有时静默跳过）
+       → GCF 部位战斗走位（驱动机枪/导弹/激光 partAttacks；MoveSpeed 0.3 兜底，
+       设计上站桩开火）→ 游走兜底。结构仿 MMT_GiantFireColossus。 -->
+
+  <ThinkTreeDef>
+    <defName>MMT_GiantFortress</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree">
+          <treeDef>Despawned</treeDef>
+        </li>
+        <li Class="ThinkNode_Subtree">
+          <treeDef>Downed</treeDef>
+        </li>
+        <li Class="ThinkNode_Subtree">
+          <treeDef>LordDuty</treeDef>
+        </li>
+        <!-- 核心主光束：P3 长 CD 主力技能 -->
+        <li Class="JobGiver_AIAbilityFight">
+          <targetAcquireRadius>65</targetAcquireRadius>
+          <targetKeepRadius>72</targetKeepRadius>
+          <ability>MMT_Fortress_CoreBeam</ability>
+        </li>
+        <!-- GCF 部位战斗：机枪/导弹/激光部位武器 -->
+        <li Class="GiantCreatureFramework.JobGiver_GiantPartCombatPositioning">
+          <targetAcquireRadius>58</targetAcquireRadius>
+          <targetKeepRadius>70</targetKeepRadius>
+        </li>
+        <li Class="JobGiver_WanderAnywhere">
+          <maxDanger>Deadly</maxDanger>
+          <ticksBetweenWandersRange>120~240</ticksBetweenWandersRange>
+        </li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+</Defs>

@@ -1,0 +1,909 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 钢铁环垒三阶段骨架（GCF GiantRigDef）。固定要塞：无走/转动画、无近战、无碾压，
+       全部输出为部位远程 partAttacks（机枪/导弹/激光）。
+       三 rig 根节点统一 nodeId=hull（贴图随阶段换：FortressOuter→FortressMid→FortressCore），
+       变形/倒地/死亡动画只动 root 故可共享。
+       贴图坐标：512×512 画布左上角原点；pivotPixel=自身旋转中心，parentSocketPixel=父件连接点
+       （按占位图标定，终稿贴图后需复核）。部位朝前=屏幕北（12 点）。
+       P2 导弹"齐射"=4 井同相位（initialPhaseOffset01=0）同 CD 自然齐发，不依赖 weaponEmitters。 -->
+
+  <!-- ========== P1 外环壁垒：完整环墙 + 双机枪（主输出） + 4 井长 CD 导弹 + 旋转雷达 ========== -->
+  <GiantCreatureFramework.GiantRigDef>
+    <defName>MMT_FortressRig_P1</defName>
+    <label>钢铁环垒·外环壁垒骨架</label>
+    <painImmune>true</painImmune>
+    <onlyDieWhenCoreDestroyed>true</onlyDieWhenCoreDestroyed>
+
+    <turnSpeedDegPerTick>0.8</turnSpeedDegPerTick>
+    <hitCoverageThreshold>0.08</hitCoverageThreshold>
+    <collisionCoverageThreshold>0.50</collisionCoverageThreshold>
+    <collisionPathCost>10000</collisionPathCost>
+    <coreClearanceRadius>1</coreClearanceRadius>
+    <footprintUpdateIntervalTicks>2</footprintUpdateIntervalTicks>
+    <portraitScaleFactor>0.30</portraitScaleFactor>
+
+    <crushBuildingsAndTerrain>false</crushBuildingsAndTerrain>
+
+    <downedAnim>MMT_Fortress_Anim_Downed</downedAnim>
+    <deathAnim>MMT_Fortress_Anim_Death</deathAnim>
+
+    <nodes>
+      <!-- 根：完整环形要塞整盘 -->
+      <li>
+        <nodeId>hull</nodeId>
+        <label>环形要塞主体</label>
+        <texPath>Things/Pawn/GiantFortress/FortressOuter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(7.0, 7.0)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <layerOffset>0</layerOffset>
+        <linkedBodyPart>MMT_FortressOuterWall</linkedBodyPart>
+        <hideWhenMissing>false</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>true</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <damageMultiplier>0.60</damageMultiplier>
+        <armorMultiplier>1.60</armorMultiplier>
+        <deflectChance>0.20</deflectChance>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+      </li>
+
+      <!-- 左机枪炮塔（isTurret 瞄准 + 炮管后坐） -->
+      <li>
+        <nodeId>mg_turret_left</nodeId>
+        <label>左侧机关枪炮塔</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/Turret</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.8, 1.8)</drawSize>
+        <pivotPixel>(256, 333)</pivotPixel>
+        <parentSocketPixel>(116, 232)</parentSocketPixel>
+        <baseAngle>0</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressTurret</linkedBodyPart>
+        <linkedBodyPartCustomLabel>左侧机关枪炮塔</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>160</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.8</aimAtTargetWeight>
+        <aimMaxAngle>75</aimMaxAngle>
+        <turretRecoil>
+          <distanceCells>0.18</distanceCells>
+          <kickTicks>2</kickTicks>
+          <recoveryTicks>8</recoveryTicks>
+        </turretRecoil>
+        <muzzlePixel>(256, 35)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.0</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_mg_left</attackId>
+            <label>左舷机关枪</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMG</projectileDef>
+            <warmupTime>0.5</warmupTime>
+            <cooldownTime>2.2</cooldownTime>
+            <burstShotCount>8</burstShotCount>
+            <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
+            <range>28</range>
+            <arcReference>HullHeading</arcReference>
+            <sectorCenterDeg>-90</sectorCenterDeg>
+            <sectorHalfAngleDeg>100</sectorHalfAngleDeg>
+            <accuracyShort>0.80</accuracyShort>
+            <accuracyMedium>0.72</accuracyMedium>
+            <accuracyLong>0.60</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MGFireLeft</attackAnim>
+            <soundCast>Shot_Minigun</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+
+      <!-- 右机枪炮塔 -->
+      <li>
+        <nodeId>mg_turret_right</nodeId>
+        <label>右侧机关枪炮塔</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/Turret</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.8, 1.8)</drawSize>
+        <pivotPixel>(256, 333)</pivotPixel>
+        <parentSocketPixel>(396, 232)</parentSocketPixel>
+        <baseAngle>0</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressTurret</linkedBodyPart>
+        <linkedBodyPartCustomLabel>右侧机关枪炮塔</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>160</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.8</aimAtTargetWeight>
+        <aimMaxAngle>75</aimMaxAngle>
+        <turretRecoil>
+          <distanceCells>0.18</distanceCells>
+          <kickTicks>2</kickTicks>
+          <recoveryTicks>8</recoveryTicks>
+        </turretRecoil>
+        <muzzlePixel>(256, 35)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.0</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_mg_right</attackId>
+            <label>右舷机关枪</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMG</projectileDef>
+            <warmupTime>0.5</warmupTime>
+            <cooldownTime>2.2</cooldownTime>
+            <initialPhaseOffset01>0.5</initialPhaseOffset01>
+            <burstShotCount>8</burstShotCount>
+            <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
+            <range>28</range>
+            <arcReference>HullHeading</arcReference>
+            <sectorCenterDeg>90</sectorCenterDeg>
+            <sectorHalfAngleDeg>100</sectorHalfAngleDeg>
+            <accuracyShort>0.80</accuracyShort>
+            <accuracyMedium>0.72</accuracyMedium>
+            <accuracyLong>0.60</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MGFireRight</attackAnim>
+            <soundCast>Shot_Minigun</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+
+      <!-- 导弹井×4（P1 闭合贴图，长 CD 威慑射击，相位错开） -->
+      <li>
+        <nodeId>silo_nw</nodeId>
+        <label>西北导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloClosed</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.5, 1.5)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <parentSocketPixel>(170, 155)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>西北导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(256, 256)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_nw</attackId>
+            <label>导弹发射·西北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>1.2</warmupTime>
+            <cooldownTime>15</cooldownTime>
+            <initialPhaseOffset01>0.0</initialPhaseOffset01>
+            <burstShotCount>1</burstShotCount>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.5</forcedMissRadius>
+            <selectionWeight>0.7</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>silo_ne</nodeId>
+        <label>东北导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloClosed</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.5, 1.5)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <parentSocketPixel>(342, 155)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>东北导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(256, 256)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_ne</attackId>
+            <label>导弹发射·东北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>1.2</warmupTime>
+            <cooldownTime>15</cooldownTime>
+            <initialPhaseOffset01>0.25</initialPhaseOffset01>
+            <burstShotCount>1</burstShotCount>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.5</forcedMissRadius>
+            <selectionWeight>0.7</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>silo_sw</nodeId>
+        <label>西南导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloClosed</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.5, 1.5)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <parentSocketPixel>(170, 358)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>西南导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(256, 256)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_sw</attackId>
+            <label>导弹发射·西南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>1.2</warmupTime>
+            <cooldownTime>15</cooldownTime>
+            <initialPhaseOffset01>0.5</initialPhaseOffset01>
+            <burstShotCount>1</burstShotCount>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.5</forcedMissRadius>
+            <selectionWeight>0.7</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>silo_se</nodeId>
+        <label>东南导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloClosed</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.5, 1.5)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <parentSocketPixel>(342, 358)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>东南导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(256, 256)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_se</attackId>
+            <label>导弹发射·东南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>1.2</warmupTime>
+            <cooldownTime>15</cooldownTime>
+            <initialPhaseOffset01>0.75</initialPhaseOffset01>
+            <burstShotCount>1</burstShotCount>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.5</forcedMissRadius>
+            <selectionWeight>0.7</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+
+      <!-- 雷达（装饰旋转，不挂 BodyPart） -->
+      <li>
+        <nodeId>radar</nodeId>
+        <label>警戒雷达</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/Radar</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 336)</pivotPixel>
+        <parentSocketPixel>(256, 80)</parentSocketPixel>
+        <layerOffset>3</layerOffset>
+        <hideWhenMissing>false</hideWhenMissing>
+        <contributesToHitbox>false</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <continuousSpinDegPerTick>0.4</continuousSpinDegPerTick>
+      </li>
+    </nodes>
+  </GiantCreatureFramework.GiantRigDef>
+
+  <!-- ========== P2 导弹井阵：外环残骸 + 4 井全开频繁齐射（同相位=齐射） ========== -->
+  <GiantCreatureFramework.GiantRigDef>
+    <defName>MMT_FortressRig_P2</defName>
+    <label>钢铁环垒·导弹井阵骨架</label>
+    <painImmune>true</painImmune>
+    <onlyDieWhenCoreDestroyed>true</onlyDieWhenCoreDestroyed>
+
+    <turnSpeedDegPerTick>0.8</turnSpeedDegPerTick>
+    <hitCoverageThreshold>0.08</hitCoverageThreshold>
+    <collisionCoverageThreshold>0.50</collisionCoverageThreshold>
+    <collisionPathCost>10000</collisionPathCost>
+    <coreClearanceRadius>1</coreClearanceRadius>
+    <footprintUpdateIntervalTicks>2</footprintUpdateIntervalTicks>
+    <portraitScaleFactor>0.30</portraitScaleFactor>
+
+    <crushBuildingsAndTerrain>false</crushBuildingsAndTerrain>
+
+    <downedAnim>MMT_Fortress_Anim_Downed</downedAnim>
+    <deathAnim>MMT_Fortress_Anim_Death</deathAnim>
+
+    <nodes>
+      <li>
+        <nodeId>hull</nodeId>
+        <label>要塞残骸主体</label>
+        <texPath>Things/Pawn/GiantFortress/FortressMid</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(6.2, 6.2)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <layerOffset>0</layerOffset>
+        <linkedBodyPart>MMT_FortressOuterWall</linkedBodyPart>
+        <hideWhenMissing>false</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>true</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <damageMultiplier>0.80</damageMultiplier>
+        <armorMultiplier>1.20</armorMultiplier>
+        <deflectChance>0.10</deflectChance>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+      </li>
+
+      <!-- 导弹井×4（开启贴图，CD 4s 双发，全井同相位=齐射） -->
+      <li>
+        <nodeId>silo_nw</nodeId>
+        <label>西北导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloOpen</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.6, 1.6)</drawSize>
+        <pivotPixel>(256, 235)</pivotPixel>
+        <parentSocketPixel>(170, 155)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>西北导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(255, 220)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_nw</attackId>
+            <label>导弹齐射·西北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>0.9</warmupTime>
+            <cooldownTime>4</cooldownTime>
+            <initialPhaseOffset01>0.0</initialPhaseOffset01>
+            <burstShotCount>2</burstShotCount>
+            <ticksBetweenBurstShots>10</ticksBetweenBurstShots>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.0</forcedMissRadius>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>silo_ne</nodeId>
+        <label>东北导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloOpen</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.6, 1.6)</drawSize>
+        <pivotPixel>(256, 235)</pivotPixel>
+        <parentSocketPixel>(342, 155)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>东北导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(255, 220)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_ne</attackId>
+            <label>导弹齐射·东北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>0.9</warmupTime>
+            <cooldownTime>4</cooldownTime>
+            <initialPhaseOffset01>0.0</initialPhaseOffset01>
+            <burstShotCount>2</burstShotCount>
+            <ticksBetweenBurstShots>10</ticksBetweenBurstShots>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.0</forcedMissRadius>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>silo_sw</nodeId>
+        <label>西南导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloOpen</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.6, 1.6)</drawSize>
+        <pivotPixel>(256, 235)</pivotPixel>
+        <parentSocketPixel>(170, 358)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>西南导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(255, 220)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_sw</attackId>
+            <label>导弹齐射·西南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>0.9</warmupTime>
+            <cooldownTime>4</cooldownTime>
+            <initialPhaseOffset01>0.0</initialPhaseOffset01>
+            <burstShotCount>2</burstShotCount>
+            <ticksBetweenBurstShots>10</ticksBetweenBurstShots>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.0</forcedMissRadius>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>silo_se</nodeId>
+        <label>东南导弹发射井</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/SiloOpen</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.6, 1.6)</drawSize>
+        <pivotPixel>(256, 235)</pivotPixel>
+        <parentSocketPixel>(342, 358)</parentSocketPixel>
+        <layerOffset>1</layerOffset>
+        <linkedBodyPart>MMT_FortressSilo</linkedBodyPart>
+        <linkedBodyPartCustomLabel>东南导弹发射井</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <muzzlePixel>(255, 220)</muzzlePixel>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>1.2</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_missile_se</attackId>
+            <label>导弹齐射·东南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressMissile</projectileDef>
+            <warmupTime>0.9</warmupTime>
+            <cooldownTime>4</cooldownTime>
+            <initialPhaseOffset01>0.0</initialPhaseOffset01>
+            <burstShotCount>2</burstShotCount>
+            <ticksBetweenBurstShots>10</ticksBetweenBurstShots>
+            <minRange>8</minRange>
+            <range>40</range>
+            <sectorHalfAngleDeg>180</sectorHalfAngleDeg>
+            <forcedMissRadius>2.0</forcedMissRadius>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_MissileLaunch</attackAnim>
+            <soundCast>Mortar_LaunchA</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+
+    </nodes>
+  </GiantCreatureFramework.GiantRigDef>
+
+  <!-- ========== P3 核心过载：核心暴露（青色反应堆辉光+护盾主题） + 6 门激光 360° 分扇区 ========== -->
+  <GiantCreatureFramework.GiantRigDef>
+    <defName>MMT_FortressRig_P3</defName>
+    <label>钢铁环垒·核心过载骨架</label>
+    <painImmune>true</painImmune>
+    <onlyDieWhenCoreDestroyed>true</onlyDieWhenCoreDestroyed>
+    <vfxPaletteTheme>ProtossShieldPlasma</vfxPaletteTheme>
+
+    <turnSpeedDegPerTick>0.8</turnSpeedDegPerTick>
+    <hitCoverageThreshold>0.08</hitCoverageThreshold>
+    <collisionCoverageThreshold>0.50</collisionCoverageThreshold>
+    <collisionPathCost>10000</collisionPathCost>
+    <coreClearanceRadius>1</coreClearanceRadius>
+    <footprintUpdateIntervalTicks>2</footprintUpdateIntervalTicks>
+    <portraitScaleFactor>0.30</portraitScaleFactor>
+
+    <crushBuildingsAndTerrain>false</crushBuildingsAndTerrain>
+
+    <downedAnim>MMT_Fortress_Anim_Downed</downedAnim>
+    <deathAnim>MMT_Fortress_Anim_Death</deathAnim>
+
+    <nodes>
+      <!-- 根：核心平台（致命核心暴露） -->
+      <li>
+        <nodeId>hull</nodeId>
+        <label>要塞核心平台</label>
+        <texPath>Things/Pawn/GiantFortress/FortressCore</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(4.0, 4.0)</drawSize>
+        <pivotPixel>(256, 256)</pivotPixel>
+        <layerOffset>0</layerOffset>
+        <linkedBodyPart>MMT_FortressCore</linkedBodyPart>
+        <hideWhenMissing>false</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>true</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <damageMultiplier>1.20</damageMultiplier>
+        <armorMultiplier>0.90</armorMultiplier>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <isReactorCoreBone>true</isReactorCoreBone>
+        <persistentVfxPreset>ReactorCoreGlow</persistentVfxPreset>
+        <persistentVfxPixel>(256, 256)</persistentVfxPixel>
+        <persistentVfxIntervalTicks>16</persistentVfxIntervalTicks>
+        <persistentVfxScale>1.4</persistentVfxScale>
+      </li>
+
+      <!-- 激光发射器×6：六边形分布，各朝外 60° 间隔，分扇区错相齐射 -->
+      <li>
+        <nodeId>laser_n</nodeId>
+        <label>激光发射器·北</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/LaserEmitter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 287)</pivotPixel>
+        <parentSocketPixel>(255, 99)</parentSocketPixel>
+        <baseAngle>0</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressLaser</linkedBodyPart>
+        <linkedBodyPartCustomLabel>激光发射器·北</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>60</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <aimMaxAngle>30</aimMaxAngle>
+        <muzzlePixel>(256, 82)</muzzlePixel>
+        <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>0.9</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_laser_n</attackId>
+            <label>激光束·北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressLaser</projectileDef>
+            <warmupTime>0.6</warmupTime>
+            <cooldownTime>3</cooldownTime>
+            <initialPhaseOffset01>0.0</initialPhaseOffset01>
+            <burstShotCount>3</burstShotCount>
+            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <minRange>2</minRange>
+            <range>34</range>
+            <arcReference>BoneWorldAngle</arcReference>
+            <sectorCenterDeg>0</sectorCenterDeg>
+            <sectorHalfAngleDeg>50</sectorHalfAngleDeg>
+            <accuracyShort>0.86</accuracyShort>
+            <accuracyMedium>0.80</accuracyMedium>
+            <accuracyLong>0.70</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
+            <soundCast>Shot_ChargeBlaster</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>laser_ne</nodeId>
+        <label>激光发射器·东北</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/LaserEmitter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 287)</pivotPixel>
+        <parentSocketPixel>(393, 179)</parentSocketPixel>
+        <baseAngle>60</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressLaser</linkedBodyPart>
+        <linkedBodyPartCustomLabel>激光发射器·东北</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>60</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <aimMaxAngle>30</aimMaxAngle>
+        <muzzlePixel>(256, 82)</muzzlePixel>
+        <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>0.9</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_laser_ne</attackId>
+            <label>激光束·东北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressLaser</projectileDef>
+            <warmupTime>0.6</warmupTime>
+            <cooldownTime>3</cooldownTime>
+            <initialPhaseOffset01>0.17</initialPhaseOffset01>
+            <burstShotCount>3</burstShotCount>
+            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <minRange>2</minRange>
+            <range>34</range>
+            <arcReference>BoneWorldAngle</arcReference>
+            <sectorCenterDeg>0</sectorCenterDeg>
+            <sectorHalfAngleDeg>50</sectorHalfAngleDeg>
+            <accuracyShort>0.86</accuracyShort>
+            <accuracyMedium>0.80</accuracyMedium>
+            <accuracyLong>0.70</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
+            <soundCast>Shot_ChargeBlaster</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>laser_se</nodeId>
+        <label>激光发射器·东南</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/LaserEmitter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 287)</pivotPixel>
+        <parentSocketPixel>(394, 328)</parentSocketPixel>
+        <baseAngle>120</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressLaser</linkedBodyPart>
+        <linkedBodyPartCustomLabel>激光发射器·东南</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>60</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <aimMaxAngle>30</aimMaxAngle>
+        <muzzlePixel>(256, 82)</muzzlePixel>
+        <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>0.9</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_laser_se</attackId>
+            <label>激光束·东南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressLaser</projectileDef>
+            <warmupTime>0.6</warmupTime>
+            <cooldownTime>3</cooldownTime>
+            <initialPhaseOffset01>0.33</initialPhaseOffset01>
+            <burstShotCount>3</burstShotCount>
+            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <minRange>2</minRange>
+            <range>34</range>
+            <arcReference>BoneWorldAngle</arcReference>
+            <sectorCenterDeg>0</sectorCenterDeg>
+            <sectorHalfAngleDeg>50</sectorHalfAngleDeg>
+            <accuracyShort>0.86</accuracyShort>
+            <accuracyMedium>0.80</accuracyMedium>
+            <accuracyLong>0.70</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
+            <soundCast>Shot_ChargeBlaster</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>laser_s</nodeId>
+        <label>激光发射器·南</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/LaserEmitter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 287)</pivotPixel>
+        <parentSocketPixel>(255, 400)</parentSocketPixel>
+        <baseAngle>180</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressLaser</linkedBodyPart>
+        <linkedBodyPartCustomLabel>激光发射器·南</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>60</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <aimMaxAngle>30</aimMaxAngle>
+        <muzzlePixel>(256, 82)</muzzlePixel>
+        <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>0.9</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_laser_s</attackId>
+            <label>激光束·南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressLaser</projectileDef>
+            <warmupTime>0.6</warmupTime>
+            <cooldownTime>3</cooldownTime>
+            <initialPhaseOffset01>0.5</initialPhaseOffset01>
+            <burstShotCount>3</burstShotCount>
+            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <minRange>2</minRange>
+            <range>34</range>
+            <arcReference>BoneWorldAngle</arcReference>
+            <sectorCenterDeg>0</sectorCenterDeg>
+            <sectorHalfAngleDeg>50</sectorHalfAngleDeg>
+            <accuracyShort>0.86</accuracyShort>
+            <accuracyMedium>0.80</accuracyMedium>
+            <accuracyLong>0.70</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
+            <soundCast>Shot_ChargeBlaster</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>laser_sw</nodeId>
+        <label>激光发射器·西南</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/LaserEmitter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 287)</pivotPixel>
+        <parentSocketPixel>(116, 328)</parentSocketPixel>
+        <baseAngle>240</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressLaser</linkedBodyPart>
+        <linkedBodyPartCustomLabel>激光发射器·西南</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>60</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <aimMaxAngle>30</aimMaxAngle>
+        <muzzlePixel>(256, 82)</muzzlePixel>
+        <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>0.9</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_laser_sw</attackId>
+            <label>激光束·西南</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressLaser</projectileDef>
+            <warmupTime>0.6</warmupTime>
+            <cooldownTime>3</cooldownTime>
+            <initialPhaseOffset01>0.67</initialPhaseOffset01>
+            <burstShotCount>3</burstShotCount>
+            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <minRange>2</minRange>
+            <range>34</range>
+            <arcReference>BoneWorldAngle</arcReference>
+            <sectorCenterDeg>0</sectorCenterDeg>
+            <sectorHalfAngleDeg>50</sectorHalfAngleDeg>
+            <accuracyShort>0.86</accuracyShort>
+            <accuracyMedium>0.80</accuracyMedium>
+            <accuracyLong>0.70</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
+            <soundCast>Shot_ChargeBlaster</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+      <li>
+        <nodeId>laser_nw</nodeId>
+        <label>激光发射器·西北</label>
+        <parentId>hull</parentId>
+        <texPath>Things/Pawn/GiantFortress/LaserEmitter</texPath>
+        <textureResolution>512</textureResolution>
+        <drawSize>(1.2, 1.2)</drawSize>
+        <pivotPixel>(256, 287)</pivotPixel>
+        <parentSocketPixel>(118, 179)</parentSocketPixel>
+        <baseAngle>300</baseAngle>
+        <layerOffset>2</layerOffset>
+        <linkedBodyPart>MMT_FortressLaser</linkedBodyPart>
+        <linkedBodyPartCustomLabel>激光发射器·西北</linkedBodyPartCustomLabel>
+        <hideWhenMissing>true</hideWhenMissing>
+        <contributesToHitbox>true</contributesToHitbox>
+        <contributesToCollision>false</contributesToCollision>
+        <alphaThreshold>32</alphaThreshold>
+        <isTurret>true</isTurret>
+        <maxTurretAimAngleDeg>60</maxTurretAimAngleDeg>
+        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <aimMaxAngle>30</aimMaxAngle>
+        <muzzlePixel>(256, 82)</muzzlePixel>
+        <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
+        <hitVfxPreset>PlasmaFlash</hitVfxPreset>
+        <severVfxPreset>MechExplosion</severVfxPreset>
+        <severVfxScale>0.9</severVfxScale>
+        <partAttacks>
+          <li>
+            <attackId>fortress_laser_nw</attackId>
+            <label>激光束·西北</label>
+            <kind>Ranged</kind>
+            <projectileDef>MMT_Bullet_FortressLaser</projectileDef>
+            <warmupTime>0.6</warmupTime>
+            <cooldownTime>3</cooldownTime>
+            <initialPhaseOffset01>0.83</initialPhaseOffset01>
+            <burstShotCount>3</burstShotCount>
+            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <minRange>2</minRange>
+            <range>34</range>
+            <arcReference>BoneWorldAngle</arcReference>
+            <sectorCenterDeg>0</sectorCenterDeg>
+            <sectorHalfAngleDeg>50</sectorHalfAngleDeg>
+            <accuracyShort>0.86</accuracyShort>
+            <accuracyMedium>0.80</accuracyMedium>
+            <accuracyLong>0.70</accuracyLong>
+            <selectionWeight>1.0</selectionWeight>
+            <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
+            <soundCast>Shot_ChargeBlaster</soundCast>
+          </li>
+        </partAttacks>
+      </li>
+    </nodes>
+  </GiantCreatureFramework.GiantRigDef>
+</Defs>

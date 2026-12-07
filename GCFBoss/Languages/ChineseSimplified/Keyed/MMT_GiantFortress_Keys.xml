@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 钢铁环垒阶段名（GCF 阶段变形 comp 的 stageLabelKey，显示在查看面板） -->
+  <MMT_Fortress_Stage_P1>第一阶段·外环壁垒</MMT_Fortress_Stage_P1>
+  <MMT_Fortress_Stage_P2>第二阶段·导弹井阵</MMT_Fortress_Stage_P2>
+  <MMT_Fortress_Stage_P3>第三阶段·核心过载</MMT_Fortress_Stage_P3>
+</LanguageData>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 钢铁环垒入 Boss 池：登记进 BossLair 据点白名单（本文件随 GCFBoss 条件文件夹
+       仅在 GCF 激活时加载，无需 MayRequire）。
+       Boss 召唤器无需补丁：白名单之外自动扫描 isFighter 且 combatPower ≥ 150 的单位，
+       钢铁环垒 combatPower 950 自动入选。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/SitePartDef[defName="MMT_SitePart_BossLair"]/modExtensions/li[@Class="MyModeTest.DungeonLayoutExtension"]/bossPawnKindDefNames</xpath>
+    <value>
+      <li>MMT_BossGiantFortress</li>
+    </value>
+  </Operation>
+</Patch>

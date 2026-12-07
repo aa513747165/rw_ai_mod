@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 钢铁环垒护盾受击环 mote：护盾 Comp（MyModeTest.CompProperties_MMTBossShield）
+       吸收伤害时经 MoteMaker.MakeStaticMote 在要塞中心生成，贴图自带青色故染色用白色。 -->
+  <ThingDef ParentName="MoteBase">
+    <defName>MMT_Mote_FortressShieldRing</defName>
+    <label>要塞护盾环</label>
+    <thingClass>Mote</thingClass>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Mote/MMT_FortressShieldRing</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>
