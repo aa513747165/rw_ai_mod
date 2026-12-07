@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 钢铁环垒（GCF 三阶段固定要塞 Boss，仅 GCF 激活时经 LoadFolders 条件挂载加载）：
-       完全站桩的环形机械要塞（MoveSpeed 0.3 仅技术兜底，规避零移速下 GCF 部位战斗
-       未验证行为；turnSpeed 保留原地转向），无近战、无碾压，tools 清空，
-       全部输出为 rig 部位远程 partAttacks + P3 主光束技能。
+       完全站桩的环形机械要塞（MoveSpeed=0 物理锁死位移：GCF 走位 JobGiver 仍会尝试发 Goto，
+       但零移速下 pather 永不前进；rig 关 rushWhenEnemyFar + ThinkTree 去游走节点兜底），
+       全武器组 isTurret+maxTurretAimAngleDeg=180（GCF 判定全回转炮塔→永不请求转船体），
+       无近战、无碾压，tools 清空，全部输出为 rig 部位远程 partAttacks + P3 主光束技能。
        三阶段变形：血条打空不死→满血复活换 rig（外环→井阵→核心），转阶段爆炸+EMP，
        P3 死亡终爆。护盾 Comp 仅 P3 rig 下生效（activeRigDefName 联动）。 -->
 
@@ -13,7 +14,7 @@
     <description>环世界轨道上坠落的三层机械要塞残骸，至今仍执行着上古的防御协议。外层环形防御墙搭载双联机关枪阵，墙破则露出满载的导弹井阵，井尽则直面过载的聚变核心——多方位激光与能量护盾是它最后的獠牙。</description>
     <statBases>
       <Mass>600</Mass>
-      <MoveSpeed>0.3</MoveSpeed>
+      <MoveSpeed>0</MoveSpeed>
       <Flammability>0</Flammability>
       <ComfyTemperatureMin>-60</ComfyTemperatureMin>
       <ComfyTemperatureMax>300</ComfyTemperatureMax>
@@ -178,19 +179,27 @@
     </projectile>
   </ThingDef>
 
-  <!-- 导弹：高爆范围伤害 -->
+  <!-- 导弹：迫击炮式高空抛射+范围爆炸（Projectile_Explosive + flyOverhead，仿原版
+       Bullet_Shell_HighExplosive；普通 Bullet 类不处理 explosionRadius，必须用本类） -->
   <ThingDef ParentName="BaseBullet">
     <defName>MMT_Bullet_FortressMissile</defName>
     <label>要塞战术导弹</label>
     <graphicData>
       <texPath>Things/Projectile/130mmRocket</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
     </graphicData>
+    <thingClass>Projectile_Explosive</thingClass>
     <projectile>
       <damageDef>Bomb</damageDef>
       <damageAmountBase>30</damageAmountBase>
       <explosionRadius>2.9</explosionRadius>
+      <flyOverhead>true</flyOverhead>
       <speed>24</speed>
+      <soundExplode>MortarBomb_Explode</soundExplode>
+      <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
+      <soundAmbient>MortarRound_Ambient</soundAmbient>
+      <preExplosionSpawnSingleThingDef>Filth_BlastMark</preExplosionSpawnSingleThingDef>
     </projectile>
   </ThingDef>
 

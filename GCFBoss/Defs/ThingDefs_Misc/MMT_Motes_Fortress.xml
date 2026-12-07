@@ -5,7 +5,15 @@
   <ThingDef ParentName="MoteBase">
     <defName>MMT_Mote_FortressShieldRing</defName>
     <label>要塞护盾环</label>
-    <thingClass>Mote</thingClass>
+    <!-- 1.7 中 Verse.Mote 已是抽象类（ThingMaker 反射实例化会炸 MissingMethodException），
+         必须用具体子类；静态不动只淡出的 mote 用 MoteThrown（默认零速度即停住）。
+         且必须显式给 <mote> 属性块：Mote.Tick 首行即读 def.mote.realTime，缺省为 null 每 tick NRE。 -->
+    <thingClass>MoteThrown</thingClass>
+    <mote>
+      <fadeInTime>0.05</fadeInTime>
+      <solidTime>0.10</solidTime>
+      <fadeOutTime>0.45</fadeOutTime>
+    </mote>
     <altitudeLayer>MoteOverhead</altitudeLayer>
     <graphicData>
       <texPath>Things/Mote/MMT_FortressShieldRing</texPath>

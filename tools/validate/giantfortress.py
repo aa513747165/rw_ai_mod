@@ -166,11 +166,20 @@ def validate_giantfortress() -> None:
             if anim not in rig_xml:
                 fail(f"{rig_name} 未引用 {anim}")
 
-    # P1 机枪节点必须 isTurret 且左右各一；P3 六门激光扇区全覆盖
+    # 全武器组必须 isTurret 且 maxTurretAimAngleDeg>=175（GCF ShouldRotateHullTowardTarget
+    # 仅在此条件下不请求转船体——固定要塞船体永不旋转的前提）
     p1_xml = ET.tostring(rigs["MMT_FortressRig_P1"], encoding="unicode")
-    if p1_xml.count("<isTurret>true</isTurret>") != 2:
-        fail("P1 必须有且仅有 2 门 isTurret 机枪")
+    p2_xml = ET.tostring(rigs["MMT_FortressRig_P2"], encoding="unicode")
     p3_xml = ET.tostring(rigs["MMT_FortressRig_P3"], encoding="unicode")
+    # P1：2 机枪 + 4 井 = 6；P2：4 井 = 4；P3：6 激光 = 6
+    for rig_name, want in (("MMT_FortressRig_P1", 6), ("MMT_FortressRig_P2", 4), ("MMT_FortressRig_P3", 6)):
+        xml = {"MMT_FortressRig_P1": p1_xml, "MMT_FortressRig_P2": p2_xml, "MMT_FortressRig_P3": p3_xml}[rig_name]
+        if xml.count("<isTurret>true</isTurret>") != want:
+            fail(f"{rig_name} 必须有 {want} 个 isTurret 武器节点（全回转=船体不转的前提）")
+        if xml.count("<maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>") != want:
+            fail(f"{rig_name} 必须有 {want} 个 maxTurretAimAngleDeg=180")
+        if xml.count("<rushWhenEnemyFar>false</rushWhenEnemyFar>") != 1:
+            fail(f"{rig_name} 必须关闭 rushWhenEnemyFar（固定要塞不走位）")
     if p3_xml.count("fortress_laser_") != 6:
         fail("P3 必须有 6 门激光部位攻击")
 
@@ -182,7 +191,7 @@ def validate_giantfortress() -> None:
     race_node = race.find("race")
     assert_equal(child_text(race_node, "renderTree"), "GCF_GiantSkeletalRenderTree", "GCF 渲染树")
     assert_equal(child_text(race_node, "body"), "MMT_GiantFortressBody", "自定义解剖")
-    assert_equal(child_text(race.find("statBases"), "MoveSpeed"), "0.3", "极低速兜底")
+    assert_equal(child_text(race.find("statBases"), "MoveSpeed"), "0", "零移速站桩锁死")
     assert_equal(child_text(race.find("statBases"), "Flammability"), "0", "免疫点燃")
 
     comps = race.find("comps")
@@ -246,15 +255,29 @@ def validate_giantfortress() -> None:
                 and "public string " + field not in cs):
             fail(f"BossShield.cs 缺少护盾字段 {field}")
 
-    # ---- 护盾 mote Def ----
+    # ---- 护盾 mote Def：1.7 必须具体 Mote 子类 + 显式 <mote> 属性块（否则每 tick NRE）----
     motes = def_map(parse_xml(MOTES_XML))
     if SHIELD_MOTE not in motes:
         fail(f"缺少 mote ThingDef {SHIELD_MOTE}")
+    else:
+        mote_def = motes[SHIELD_MOTE]
+        tc = child_text(mote_def, "thingClass")
+        if tc in ("Mote", ""):
+            fail(f"{SHIELD_MOTE} thingClass={tc} 非法：1.7 中 Verse.Mote 是抽象类")
+        if mote_def.find("mote") is None:
+            fail(f"{SHIELD_MOTE} 缺少 <mote> 属性块（Mote.Tick 读 def.mote 会 NRE）")
 
-    # ---- 弹体 ----
+    # ---- 弹体：导弹必须 Projectile_Explosive + flyOverhead（迫击炮式范围爆炸）----
     for proj in PROJECTILES:
         if proj not in races:
             fail(f"缺少弹体 ThingDef {proj}")
+    missile = races.get("MMT_Bullet_FortressMissile")
+    if missile is not None:
+        assert_equal(child_text(missile, "thingClass"), "Projectile_Explosive", "导弹弹体类")
+        proj_props = missile.find("projectile")
+        assert_equal(child_text(proj_props, "flyOverhead"), "true", "导弹高空抛射")
+        if child_text(proj_props, "explosionRadius") is None:
+            fail("导弹缺少 explosionRadius")
 
     # ---- 主光束技能：MMTBeam 桶 + 纯 CD ----
     beam = abilities.get(BEAM_ABILITY)
