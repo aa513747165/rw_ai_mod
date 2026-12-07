@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 熔核巨像解剖（GCF 巨兽，仅 GCF 激活时经 LoadFolders 条件挂载加载）：
+       部件非活体岩石构装（alive=false、0 流血、无永久伤），核心躯干 + 熔核之心为致命件，
+       双臂可断（断臂=封对应拳的部位攻击）。结构仿 GCF_Body_MechScorpion。 -->
+
+  <BodyPartGroupDef>
+    <defName>MMT_FireColossusLeftFistGroup</defName>
+    <label>熔岩左拳</label>
+  </BodyPartGroupDef>
+
+  <BodyPartGroupDef>
+    <defName>MMT_FireColossusRightFistGroup</defName>
+    <label>熔岩右拳</label>
+  </BodyPartGroupDef>
+
+  <BodyPartGroupDef>
+    <defName>MMT_FireColossusHeadSlamGroup</defName>
+    <label>岩颅头槌</label>
+  </BodyPartGroupDef>
+
+  <!-- 基准血量对照 GCF 机械蝎（1.0x Diabolus 级），实际血量经 baseHealthScale 5.5 放大 -->
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusTorso</defName>
+    <label>熔核躯干</label>
+    <hitPoints>80</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+  </BodyPartDef>
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusCore</defName>
+    <label>熔核之心</label>
+    <hitPoints>50</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>true</alive>
+    <bleedRate>0</bleedRate>
+  </BodyPartDef>
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusHead</defName>
+    <label>黑曜岩颅</label>
+    <hitPoints>40</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+  </BodyPartDef>
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusArm</defName>
+    <label>熔岩巨臂</label>
+    <hitPoints>45</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+    <tags>
+      <li>ManipulationLimbCore</li>
+    </tags>
+  </BodyPartDef>
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusFist</defName>
+    <label>熔岩巨拳</label>
+    <hitPoints>30</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+    <tags>
+      <li>ManipulationLimbSegment</li>
+    </tags>
+  </BodyPartDef>
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusLeg</defName>
+    <label>黑曜石柱腿</label>
+    <hitPoints>50</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+    <tags>
+      <li>MovingLimbCore</li>
+    </tags>
+  </BodyPartDef>
+
+  <BodyPartDef>
+    <defName>MMT_FireColossusFoot</defName>
+    <label>熔岩巨足</label>
+    <hitPoints>25</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <solid>true</solid>
+    <alive>false</alive>
+    <bleedRate>0</bleedRate>
+  </BodyPartDef>
+
+  <BodyDef>
+    <defName>MMT_GiantFireColossusBody</defName>
+    <label>熔核巨像躯体</label>
+    <corePart>
+      <def>MMT_FireColossusTorso</def>
+      <coverage>1.0</coverage>
+      <height>Middle</height>
+      <parts>
+        <li>
+          <def>MMT_FireColossusCore</def>
+          <customLabel>熔核之心</customLabel>
+          <coverage>0.06</coverage>
+          <depth>Inside</depth>
+        </li>
+        <li>
+          <def>MMT_FireColossusHead</def>
+          <customLabel>黑曜岩颅</customLabel>
+          <coverage>0.10</coverage>
+          <height>Top</height>
+          <groups>
+            <li>MMT_FireColossusHeadSlamGroup</li>
+          </groups>
+        </li>
+        <li>
+          <def>MMT_FireColossusArm</def>
+          <customLabel>熔岩左臂</customLabel>
+          <coverage>0.14</coverage>
+          <height>Middle</height>
+          <groups>
+            <li>MMT_FireColossusLeftFistGroup</li>
+          </groups>
+          <parts>
+            <li>
+              <def>MMT_FireColossusFist</def>
+              <customLabel>熔岩左拳</customLabel>
+              <coverage>0.35</coverage>
+              <groups>
+                <li>MMT_FireColossusLeftFistGroup</li>
+              </groups>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MMT_FireColossusArm</def>
+          <customLabel>熔岩右臂</customLabel>
+          <coverage>0.14</coverage>
+          <height>Middle</height>
+          <groups>
+            <li>MMT_FireColossusRightFistGroup</li>
+          </groups>
+          <parts>
+            <li>
+              <def>MMT_FireColossusFist</def>
+              <customLabel>熔岩右拳</customLabel>
+              <coverage>0.35</coverage>
+              <groups>
+                <li>MMT_FireColossusRightFistGroup</li>
+              </groups>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MMT_FireColossusLeg</def>
+          <customLabel>黑曜石左腿</customLabel>
+          <coverage>0.13</coverage>
+          <height>Bottom</height>
+          <parts>
+            <li>
+              <def>MMT_FireColossusFoot</def>
+              <customLabel>熔岩左足</customLabel>
+              <coverage>0.30</coverage>
+              <height>Bottom</height>
+            </li>
+          </parts>
+        </li>
+        <li>
+          <def>MMT_FireColossusLeg</def>
+          <customLabel>黑曜石右腿</customLabel>
+          <coverage>0.13</coverage>
+          <height>Bottom</height>
+          <parts>
+            <li>
+              <def>MMT_FireColossusFoot</def>
+              <customLabel>熔岩右足</customLabel>
+              <coverage>0.30</coverage>
+              <height>Bottom</height>
+            </li>
+          </parts>
+        </li>
+      </parts>
+    </corePart>
+  </BodyDef>
+</Defs>

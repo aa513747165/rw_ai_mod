@@ -33,6 +33,8 @@
     <li>Ludeon.RimWorld.Ideology</li>
     <li>Ludeon.RimWorld.Anomaly</li>
     <li>brrainz.harmony</li>
+    <!-- GCF 为可选软依赖（GCFBoss 条件挂载），仅排序提示 -->
+    <li>sanguo.giantcreatureframework</li>
   </loadAfter>
   <description>参考 HSK 资源生产流程实现的独立资源生产 Mod。含 RPG 内容包：装备随机强化/附魔、历练/Perk、RoM（A RimWorld of Magic，已获授权使用其贴图与音效，仅作设计参照、不依赖其程序集/Def）全职业复刻的职业系统。</description>
 </ModMetaData>

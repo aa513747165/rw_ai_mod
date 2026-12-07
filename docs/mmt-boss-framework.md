@@ -110,8 +110,11 @@ AbilityDef（纯 CD）→ PawnKindDef.abilities（1.7 原生授予）→ ThinkTr
   （狂暴/不屈/坚韧/迅捷/再生/吸血/荆棘/督战/庇佑/唤雷），五型 effectKind
   （Stat/Trigger/Sustain/Aura/Skill），互斥组 + 权重抽选，多条乘算 `rewardFactor` 加击杀 XP 与
   词缀掉落；副本精英守卫按位阶 `eliteGuardChance` 掷 1 条。词缀名前前缀（AffixPrefix）进单位名。
-- **Boss 血条 HUD**（`BossHud.cs`）：屏幕顶部居中最多 5 条（超出「+N」），段位色 + 词缀标签，
-  60tick 扫描注册，combatPower≥150 回退识别。
+- **Boss 血条 HUD**（`BossHud.cs`）：屏幕顶部居中最多 5 条（超出「+N」），视觉移植自 GCF
+  GiantBossHealthBarHUD 纯代码绘制方案（装甲框体/刻度凹槽/标题牌匾/滞后血条/进退场动画/
+  可展开部位树抽屉，原版解剖树通用化、断肢置灰、点击选中跳镜头），保留 MMT 段位徽章/词缀图标/
+  阶段徽记贴图；60tick 扫描注册，combatPower≥150 回退识别。GCF 自带血条经
+  `Patches/GcfBossBarSuppression.cs` 屏蔽，游戏内只显示本 HUD。
 - **世界 Boss**（`WorldBoss.cs` + `MMT_SitePart_WorldBoss`）：SSS 段位解锁，年度兜底事件 +
   委托池低权重触发；P1/P2/P3 阶段化（60% 大招+召唤波、30% 狂暴），渲染放大 ×1.5，
   固定 3 条词缀，死亡顶格奖励（传奇装备×2 + 凭证 + 结晶×6）。

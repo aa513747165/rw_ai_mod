@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 熔核巨像骨骼动画（GCF GiantAnimDef，6 节点：torso/head/arm_left/arm_right/leg_left/leg_right）。
+       纯旋转钉关节关键帧（攻击动画允许躯干 offset 位移，变形动画严格纯旋转以过
+       ValidateExtraClipRigidAndChildOffsets 校验）。正角=顺时针；腿部 + 为前摆。
+       easing 可用：Linear / Sine / SmoothStep / EaseOutQuad / EaseInQuad / EaseOutBack。 -->
+
+  <!-- 1. 行走（56t 循环）：对侧腿交替前摆，手臂反向摆动，躯干微晃 -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_Walk</defName>
+    <label>行走</label>
+    <durationTicks>56</durationTicks>
+    <loop>true</loop>
+    <blendInTicks>6</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><easing>Sine</easing></li>
+        <li><tick>14</tick><angle>2.2</angle><easing>Sine</easing></li>
+        <li><tick>28</tick><angle>0</angle><easing>Sine</easing></li>
+        <li><tick>42</tick><angle>-2.2</angle><easing>Sine</easing></li>
+        <li><tick>56</tick><angle>0</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>11</angle><easing>Sine</easing></li>
+        <li><tick>28</tick><angle>-11</angle><easing>Sine</easing></li>
+        <li><tick>56</tick><angle>11</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>-11</angle><easing>Sine</easing></li>
+        <li><tick>28</tick><angle>11</angle><easing>Sine</easing></li>
+        <li><tick>56</tick><angle>-11</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>-8</angle><easing>Sine</easing></li>
+        <li><tick>28</tick><angle>8</angle><easing>Sine</easing></li>
+        <li><tick>56</tick><angle>-8</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>8</angle><easing>Sine</easing></li>
+        <li><tick>28</tick><angle>-8</angle><easing>Sine</easing></li>
+        <li><tick>56</tick><angle>8</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><easing>Sine</easing></li>
+        <li><tick>14</tick><angle>1.5</angle><easing>Sine</easing></li>
+        <li><tick>28</tick><angle>0</angle><easing>Sine</easing></li>
+        <li><tick>42</tick><angle>-1.5</angle><easing>Sine</easing></li>
+        <li><tick>56</tick><angle>0</angle><easing>Sine</easing></li>
+      </keyframes></li>
+    </tracks>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 2. 原地左转（44t 循环）：外侧（右）腿大步、内侧（左）腿小步 -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_TurnLeft</defName>
+    <label>左转</label>
+    <durationTicks>44</durationTicks>
+    <loop>true</loop>
+    <blendInTicks>6</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>-3</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>0</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>6</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>-6</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>6</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>13</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>-4</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>13</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>-5</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>5</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>-5</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>6</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>-6</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>6</angle><easing>Sine</easing></li>
+      </keyframes></li>
+    </tracks>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 3. 原地右转（左转镜像） -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_TurnRight</defName>
+    <label>右转</label>
+    <durationTicks>44</durationTicks>
+    <loop>true</loop>
+    <blendInTicks>6</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>3</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>0</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>-6</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>6</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>-6</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>-13</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>4</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>-13</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>5</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>-5</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>5</angle><easing>Sine</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>-6</angle><easing>Sine</easing></li>
+        <li><tick>22</tick><angle>6</angle><easing>Sine</easing></li>
+        <li><tick>44</tick><angle>-6</angle><easing>Sine</easing></li>
+      </keyframes></li>
+    </tracks>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 4. 左拳重击（34t 单发，16t 命中）：拧腰蓄力→挥拳砸地，落点震屏 -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_PunchLeft</defName>
+    <label>左拳重击</label>
+    <durationTicks>34</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>4</blendInTicks>
+    <triggerToolTag>MMT_FireColossusLeftFistGroup</triggerToolTag>
+    <impactTick>16</impactTick>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><offset>(0, 0)</offset></li>
+        <li><tick>9</tick><angle>-9</angle><offset>(-0.10, -0.30)</offset><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>12</angle><offset>(0.12, 0.55)</offset><easing>EaseOutBack</easing></li>
+        <li><tick>34</tick><angle>0</angle><offset>(0, 0)</offset><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>9</tick><angle>-55</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>30</angle><easing>EaseOutBack</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>10</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>-6</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>6</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>9</tick><angle>-4</angle><easing>SmoothStep</easing></li>
+        <li><tick>16</tick><angle>5</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+    </tracks>
+    <events>
+      <li><tick>16</tick><boneId>arm_left</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.1</scale><cameraShake>0.18</cameraShake></li>
+    </events>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 5. 右拳重击（左拳镜像） -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_PunchRight</defName>
+    <label>右拳重击</label>
+    <durationTicks>34</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>4</blendInTicks>
+    <triggerToolTag>MMT_FireColossusRightFistGroup</triggerToolTag>
+    <impactTick>16</impactTick>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><offset>(0, 0)</offset></li>
+        <li><tick>9</tick><angle>9</angle><offset>(0.10, -0.30)</offset><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>-12</angle><offset>(-0.12, 0.55)</offset><easing>EaseOutBack</easing></li>
+        <li><tick>34</tick><angle>0</angle><offset>(0, 0)</offset><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>9</tick><angle>55</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>-30</angle><easing>EaseOutBack</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>-10</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>6</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>-6</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>9</tick><angle>4</angle><easing>SmoothStep</easing></li>
+        <li><tick>16</tick><angle>-5</angle><easing>SmoothStep</easing></li>
+        <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+    </tracks>
+    <events>
+      <li><tick>16</tick><boneId>arm_right</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.1</scale><cameraShake>0.18</cameraShake></li>
+    </events>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 6. 熔核冲撞（32t 单发，16t 命中）：后仰蓄力→整体前撞 -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_Ram</defName>
+    <label>熔核冲撞</label>
+    <durationTicks>32</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>3</blendInTicks>
+    <triggerToolTag>MMT_FireColossusHeadSlamGroup</triggerToolTag>
+    <impactTick>16</impactTick>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><offset>(0, 0)</offset></li>
+        <li><tick>8</tick><angle>-3</angle><offset>(0, -0.55)</offset><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>4</angle><offset>(0, 1.25)</offset><easing>EaseOutBack</easing></li>
+        <li><tick>24</tick><angle>1</angle><offset>(0, 0.30)</offset><easing>SmoothStep</easing></li>
+        <li><tick>32</tick><angle>0</angle><offset>(0, 0)</offset><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>8</tick><angle>8</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>-10</angle><easing>EaseOutBack</easing></li>
+        <li><tick>32</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>8</tick><angle>-14</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>10</angle><easing>EaseOutBack</easing></li>
+        <li><tick>32</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>8</tick><angle>14</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>16</tick><angle>-10</angle><easing>EaseOutBack</easing></li>
+        <li><tick>32</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>-5</angle><easing>SmoothStep</easing></li>
+        <li><tick>32</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>16</tick><angle>5</angle><easing>SmoothStep</easing></li>
+        <li><tick>32</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+    </tracks>
+    <events>
+      <li><tick>16</tick><boneId>torso</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.2</scale><cameraShake>0.2</cameraShake></li>
+    </events>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 7. 倒地（60t 单发）：躯干后倾下沉、四肢摊开（阶段变形拦截致死，常规难以见到） -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_Downed</defName>
+    <label>倒地</label>
+    <durationTicks>60</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>14</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><offset>(0, 0)</offset></li>
+        <li><tick>60</tick><angle>-12</angle><offset>(0, -0.35)</offset><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>60</tick><angle>18</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>60</tick><angle>-18</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>60</tick><angle>14</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>60</tick><angle>-14</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>60</tick><angle>-10</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+    </tracks>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 8. 死亡（54t 单发）：熔核失控闪光→整体前倾崩塌，落地重震（紧接阶段 Comp 的终爆） -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_Death</defName>
+    <label>死亡崩塌</label>
+    <durationTicks>54</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>6</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle><offset>(0, 0)</offset><easing>SmoothStep</easing></li>
+        <li><tick>12</tick><angle>-5</angle><offset>(0, -0.15)</offset><easing>EaseOutQuad</easing></li>
+        <li><tick>36</tick><angle>14</angle><offset>(0, 0.45)</offset><easing>EaseInQuad</easing></li>
+        <li><tick>54</tick><angle>13</angle><offset>(0, 0.42)</offset><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>12</tick><angle>-30</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>54</tick><angle>8</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>12</tick><angle>30</angle><easing>EaseOutQuad</easing></li>
+        <li><tick>54</tick><angle>-8</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>36</tick><angle>18</angle><easing>EaseInQuad</easing></li>
+        <li><tick>54</tick><angle>16</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>36</tick><angle>-18</angle><easing>EaseInQuad</easing></li>
+        <li><tick>54</tick><angle>-16</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>36</tick><angle>16</angle><easing>EaseInQuad</easing></li>
+        <li><tick>54</tick><angle>15</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+    </tracks>
+    <events>
+      <li><tick>12</tick><boneId>torso</boneId><vfxPreset>PlasmaBurst</vfxPreset><scale>1.1</scale></li>
+      <li><tick>36</tick><boneId>torso</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.3</scale><cameraShake>0.25</cameraShake></li>
+    </events>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 9. 变形·收（42t 单发，纯旋转）：蜷缩蓄能——腿内收、躯干前倾、双臂抱胸 -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_MorphOut</defName>
+    <label>变形蓄能</label>
+    <durationTicks>42</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>6</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>42</tick><angle>8</angle><easing>EaseInQuad</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>42</tick><angle>16</angle><easing>EaseInQuad</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>42</tick><angle>-16</angle><easing>EaseInQuad</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>42</tick><angle>-50</angle><easing>EaseInQuad</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>42</tick><angle>50</angle><easing>EaseInQuad</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>0</angle></li>
+        <li><tick>42</tick><angle>10</angle><easing>EaseInQuad</easing></li>
+      </keyframes></li>
+    </tracks>
+  </GiantCreatureFramework.GiantAnimDef>
+
+  <!-- 10. 变形·放（42t 单发，纯旋转）：自蜷缩态爆发展开，24t 怒吼冲击波 -->
+  <GiantCreatureFramework.GiantAnimDef>
+    <defName>MMT_GiantFire_Anim_MorphIn</defName>
+    <label>变形展开</label>
+    <durationTicks>42</durationTicks>
+    <loop>false</loop>
+    <blendInTicks>6</blendInTicks>
+    <tracks>
+      <li><nodeId>torso</nodeId><keyframes>
+        <li><tick>0</tick><angle>8</angle></li>
+        <li><tick>24</tick><angle>-4</angle><easing>EaseOutBack</easing></li>
+        <li><tick>42</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>16</angle></li>
+        <li><tick>24</tick><angle>-4</angle><easing>EaseOutBack</easing></li>
+        <li><tick>42</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>leg_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>-16</angle></li>
+        <li><tick>24</tick><angle>4</angle><easing>EaseOutBack</easing></li>
+        <li><tick>42</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_left</nodeId><keyframes>
+        <li><tick>0</tick><angle>-50</angle></li>
+        <li><tick>24</tick><angle>28</angle><easing>EaseOutBack</easing></li>
+        <li><tick>42</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>arm_right</nodeId><keyframes>
+        <li><tick>0</tick><angle>50</angle></li>
+        <li><tick>24</tick><angle>-28</angle><easing>EaseOutBack</easing></li>
+        <li><tick>42</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+      <li><nodeId>head</nodeId><keyframes>
+        <li><tick>0</tick><angle>10</angle></li>
+        <li><tick>24</tick><angle>-5</angle><easing>EaseOutBack</easing></li>
+        <li><tick>42</tick><angle>0</angle><easing>SmoothStep</easing></li>
+      </keyframes></li>
+    </tracks>
+    <events>
+      <li><tick>24</tick><boneId>torso</boneId><vfxPreset>RoarShockwave</vfxPreset><scale>1.3</scale><cameraShake>0.3</cameraShake></li>
+    </events>
+  </GiantCreatureFramework.GiantAnimDef>
+</Defs>

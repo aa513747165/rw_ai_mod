@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 熔核巨像（GCF 三阶段巨兽 Boss，仅 GCF 激活时经 LoadFolders 条件挂载加载）：
+       种族设定沿用熔火元素领主（免疫点燃/耐火 1.0/虫族血肉风味/alwaysViolent），
+       渲染树换 GCF 骨骼渲染树，GCF 框架禁止巨兽持械，tools 清空、近战全部由
+       GiantRigDef 的 partAttacks（双拳+冲撞）承担。
+       三阶段变形 CompProperties_GiantPhaseTransform：血条打空不死→满血复活进下一阶段
+       （拦截致死/倒地、换 rig/技能组/体型/辉光），转阶段放烈焰爆炸波（EMP=0），
+       P3 死亡触发熔核终爆。阶段名经 stageLabelKey 走 Keyed 翻译显示在查看面板。 -->
+
+  <ThingDef ParentName="BasePawn">
+    <defName>MMT_GiantFireColossus</defName>
+    <label>熔核巨像</label>
+    <description>元素位面深处走出的远古熔岩巨像，熔火元素领主的真正姿态。黑曜岩甲之下是永不熄灭的熔核之心——每击碎它一次，它就挣脱一层桎梏，以更炽烈、更庞大的姿态重新站起。击碎岩甲、直面裂甲、然后在熔核暴走的烈焰中活下来。</description>
+    <statBases>
+      <Mass>400</Mass>
+      <MoveSpeed>3.0</MoveSpeed>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-30</ComfyTemperatureMin>
+      <ComfyTemperatureMax>300</ComfyTemperatureMax>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.35</ArmorRating_Blunt>
+      <ArmorRating_Heat>1.0</ArmorRating_Heat>
+      <ToxicResistance>1</ToxicResistance>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <Wildness>1</Wildness>
+      <MeatAmount>0</MeatAmount>
+      <LeatherAmount>0</LeatherAmount>
+    </statBases>
+    <tradeability>None</tradeability>
+    <race>
+      <body>MMT_GiantFireColossusBody</body>
+      <thinkTreeMain>MMT_GiantFireColossus</thinkTreeMain>
+      <thinkTreeConstant>MMT_FireElementalConstant</thinkTreeConstant>
+      <renderTree>GCF_GiantSkeletalRenderTree</renderTree>
+      <intelligence>ToolUser</intelligence>
+      <fleshType>Insectoid</fleshType>
+      <alwaysViolent>true</alwaysViolent>
+      <hasGenders>false</hasGenders>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <trainability>None</trainability>
+      <herdAnimal>false</herdAnimal>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>5.5</baseHealthScale>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <bleedRateFactor>0.2</bleedRateFactor>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+      <soundMeleeDodge>Pawn_MeleeDodge</soundMeleeDodge>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+        </li>
+      </lifeStageAges>
+    </race>
+    <tools Inherit="False" />
+    <comps>
+      <li Class="GiantCreatureFramework.CompProperties_GiantRig">
+        <rigDef>MMT_GiantFireRig_P1</rigDef>
+      </li>
+      <li Class="GiantCreatureFramework.CompProperties_GiantPhaseTransform">
+        <triggerSummaryHealthThreshold>0.04</triggerSummaryHealthThreshold>
+        <minStageDwellTicks>240</minStageDwellTicks>
+        <finalMeltdownRadius>8.5</finalMeltdownRadius>
+        <finalMeltdownDamage>65</finalMeltdownDamage>
+        <stages>
+          <!-- P1 岩甲巨人：完整岩甲，召唤+火柱 -->
+          <li>
+            <stageId>P1</stageId>
+            <stageLabelKey>MMT_GFC_Stage_P1</stageLabelKey>
+            <rigDef>MMT_GiantFireRig_P1</rigDef>
+            <morphOutToNextClip>MMT_GiantFire_Anim_MorphOut</morphOutToNextClip>
+            <bodySizeFactor>1.0</bodySizeFactor>
+            <healthScaleFactor>1.0</healthScaleFactor>
+            <moveSpeedOffset>0</moveSpeedOffset>
+            <meleeDamageFactor>1.0</meleeDamageFactor>
+            <reactorGlowColor>(1, 0.35, 0.1, 1)</reactorGlowColor>
+            <baseGlowIntensity>1.15</baseGlowIntensity>
+            <stageAbilities>
+              <li>MMT_BossFire_SummonLesser</li>
+              <li>MMT_BossFire_FlamePillar</li>
+            </stageAbilities>
+            <transitionEmpDamage>0</transitionEmpDamage>
+            <transitionBlastDamage>0</transitionBlastDamage>
+          </li>
+          <!-- P2 裂甲熔流：甲壳崩裂熔岩外溢，体型放大、提速、加火雨，入场烈焰波 -->
+          <li>
+            <stageId>P2</stageId>
+            <stageLabelKey>MMT_GFC_Stage_P2</stageLabelKey>
+            <rigDef>MMT_GiantFireRig_P2</rigDef>
+            <morphOutToNextClip>MMT_GiantFire_Anim_MorphOut</morphOutToNextClip>
+            <morphInFromPrevClip>MMT_GiantFire_Anim_MorphIn</morphInFromPrevClip>
+            <bodySizeFactor>1.18</bodySizeFactor>
+            <healthScaleFactor>1.1</healthScaleFactor>
+            <moveSpeedOffset>0.5</moveSpeedOffset>
+            <meleeDamageFactor>1.2</meleeDamageFactor>
+            <armorSharpOffset>-0.10</armorSharpOffset>
+            <armorBluntOffset>-0.10</armorBluntOffset>
+            <reactorGlowColor>(1, 0.6, 0.15, 1)</reactorGlowColor>
+            <baseGlowIntensity>1.6</baseGlowIntensity>
+            <stageAbilities>
+              <li>MMT_BossFire_SummonLesser</li>
+              <li>MMT_BossFire_FlamePillar</li>
+              <li>MMT_BossFire_FireRain</li>
+            </stageAbilities>
+            <transitionEmpDamage>0</transitionEmpDamage>
+            <transitionBlastRadius>5.5</transitionBlastRadius>
+            <transitionBlastDamage>26</transitionBlastDamage>
+          </li>
+          <!-- P3 熔核暴走：白炽熔核彻底失控，最大最快最脆，加熔核新星，死亡终爆 -->
+          <li>
+            <stageId>P3</stageId>
+            <stageLabelKey>MMT_GFC_Stage_P3</stageLabelKey>
+            <rigDef>MMT_GiantFireRig_P3</rigDef>
+            <morphInFromPrevClip>MMT_GiantFire_Anim_MorphIn</morphInFromPrevClip>
+            <bodySizeFactor>1.38</bodySizeFactor>
+            <healthScaleFactor>1.25</healthScaleFactor>
+            <moveSpeedOffset>1.0</moveSpeedOffset>
+            <meleeDamageFactor>1.4</meleeDamageFactor>
+            <armorSharpOffset>-0.20</armorSharpOffset>
+            <armorBluntOffset>-0.20</armorBluntOffset>
+            <reactorGlowColor>(1, 0.9, 0.5, 1)</reactorGlowColor>
+            <baseGlowIntensity>2.1</baseGlowIntensity>
+            <stageAbilities>
+              <li>MMT_BossFire_SummonLesser</li>
+              <li>MMT_BossFire_FlamePillar</li>
+              <li>MMT_BossFire_FireRain</li>
+              <li>MMT_BossFire_MagmaNova</li>
+            </stageAbilities>
+            <transitionEmpDamage>0</transitionEmpDamage>
+            <transitionBlastRadius>6.2</transitionBlastRadius>
+            <transitionBlastDamage>32</transitionBlastDamage>
+          </li>
+        </stages>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossGiantFireColossus</defName>
+    <label>熔核巨像</label>
+    <race>MMT_GiantFireColossus</race>
+    <combatPower>900</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <!-- 技能不由 PawnKindDef 授予：阶段变形 comp 按 stageAbilities 动态注入/移除 -->
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/GiantFireColossus/Torso</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>4.2</drawSize>
+          <shadowData>
+            <volume>(1.9, 1.2, 1.6)</volume>
+            <offset>(0, 0, -0.3)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/GiantFireColossus/Torso</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <drawSize>4.2</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

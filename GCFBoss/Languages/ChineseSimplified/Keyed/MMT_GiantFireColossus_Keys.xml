@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 熔核巨像阶段名（GCF 阶段变形 comp 的 stageLabelKey，显示在查看面板） -->
+  <MMT_GFC_Stage_P1>第一阶段·岩甲巨人</MMT_GFC_Stage_P1>
+  <MMT_GFC_Stage_P2>第二阶段·裂甲熔流</MMT_GFC_Stage_P2>
+  <MMT_GFC_Stage_P3>第三阶段·熔核暴走</MMT_GFC_Stage_P3>
+</LanguageData>

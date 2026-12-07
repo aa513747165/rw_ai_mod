@@ -277,9 +277,9 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 **绘制**（`MapComponentOnGUI`，纯 Unity GUI 绘制，无 Window 对象、不进窗口栈）：
 
 - 位置：屏幕顶部居中，单条 420×30（随 UI scale 缩放），多条竖排间距 4；
-- 每条内容：段位徽章（贴图，缺图回退段位色块）→ 词缀图标（贴图，缺图回退 §5.2 各词缀 hexColor 色块）→ 名称（词缀前缀 + 物种名，如「狂暴的·熔火元素领主」）→ HP 填充条 → 数值（百分比，读 `pawn.health.summaryHealth`，与原版汇总血量口径一致）→ 世界 Boss 阶段徽记（P1/P2/P3 贴图+数字，缺图回退文本）→ 金属框体贴图盖顶（内部透明）；
+- 每条内容（2026-12-07 改版，视觉移植自 GCF GiantBossHealthBarHUD 纯代码绘制方案，MIT 许可）：标题牌匾（词缀前缀 + 物种名，如「狂暴的·熔火元素领主」，右侧接词缀图标）→ 中轴分隔线 → 装甲框体（双侧端盖+多层描边+四角括号）→ 滞后血条（受击残留缓追）→ 分层 HP 填充（健康绿/受伤黄/濒死红三段）→ 25%/50%/75% 刻度凹槽 → HP 数值居中（按部位求和 当前/上限 + 汇总百分比，读 `pawn.health.summaryHealth`；GCF 巨兽该值即 GCF 同步血量）→ 段位徽章叠左端盖（缺图不画）→ 世界 Boss 阶段徽记叠右端盖（P1/P2/P3 贴图+数字，缺图回退文本）→ 右侧 [+] 展开按钮（部位树抽屉：原版解剖树层级缩进、每部位一条子血条带滞后层、断肢置灰、超 12 行滚动）→ 进/退场 EaseOutCubic 展开收起动画；
 - 段位色沿用位阶表（A 金 / S 橙 / SS 红 / SSS 紫 / 世界 Boss 彩虹描边）；
-- 交互（backlog）：点击血条选中该 Boss 并镜头跳转。
+- 交互（已实施）：点击血条选中该 Boss 并镜头跳转，[+] 按钮展开/收起部位抽屉（Tick 音效）。
 
 **兼容与边界**：
 
@@ -287,7 +287,7 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 - 对已有内容零侵入：追踪键就是 §5.1 的 hediff；§5.1 未实施前可用「敌对且 combatPower ≥ `BossPool.AutoScanMinCombatPower`(150)」作为回退识别——HUD 可以先独立上线，后接缩放与词缀；
 - 性能：每 60 tick 一次全图扫描（据点图 pawn 量级 < 200）+ 每帧至多 5 条 GUI 矩形，开销可忽略。
 
-**贴图方案（2026-12-03 已出图并接入）**：血条贴图落盘 `1.7/Textures/UI/BossHud/`（框体 `MMT_BossBar_Frame` + 段位徽章 5 枚 + 词缀图标 10 枚 + 阶段徽记 `MMT_PhasePip`，命名映射 `MMT_Affix_X`→`MMT_AffixIcon_X`），`BossHud.cs` 逐项懒加载（`ContentFinder`），**任一贴图缺失即回退纯色绘制**（`Widgets.DrawBoxSolid` 段位色块/词缀色块 + `Widgets.Label` 阶段文本，与零贴图首版观感一致），贴图迭代不会破坏兼容。世界 Boss 专用框体 `MMT_BossBar_Frame_WorldBoss` 尚未出图，当前复用通用框体。AI 出图提示词与验收清单见 [`docs/mmt-boss-hud-texture-prompts.md`](mmt-boss-hud-texture-prompts.md)。
+**贴图方案（2026-12-07 改版后）**：血条框体已改为纯代码绘制的装甲框体（移植自 GCF GiantBossHealthBarHUD，MIT 许可，其本体无任何血条贴图资产），`MMT_BossBar_Frame` 不再被引用；仍在用的贴图：段位徽章 5 枚 + 词缀图标 10 枚 + 阶段徽记 `MMT_PhasePip`，落盘 `1.7/Textures/UI/BossHud/`（命名映射 `MMT_Affix_X`→`MMT_AffixIcon_X`），`BossHud.cs` 逐项懒加载（`ContentFinder`），缺图回退纯色/不画。AI 出图提示词与验收清单见 [`docs/mmt-boss-hud-texture-prompts.md`](mmt-boss-hud-texture-prompts.md)（其中框体与世界 Boss 专用框体两节已随改版作废）。
 
 ### 5.5 与普通袭击的关系（建议，可选）
 

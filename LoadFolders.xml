@@ -2,5 +2,7 @@
 <loadFolders>
   <v1.7>
     <li>1.7</li>
+    <!-- GCF 巨兽 Boss（熔核巨像）全套 Def/贴图，仅 Giant Creature Framework 激活时加载 -->
+    <li IfModActive="sanguo.giantcreatureframework">GCFBoss</li>
   </v1.7>
 </loadFolders>

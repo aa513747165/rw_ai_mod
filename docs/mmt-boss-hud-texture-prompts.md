@@ -1,6 +1,7 @@
 # MMT Boss 血条 HUD — AI 出图提示词集（喂图模型用）
 
 > **状态**：2026-12-03 已出图并接入（除世界 Boss 专用框体外全部落地，BossHud.cs 已接线 `1.7/Textures/UI/BossHud/`，缺图回退纯色）。词缀图标按落地 defName 改名：Vampire→`MMT_AffixIcon_Leech`、Aegis→`MMT_AffixIcon_HardSkin`、Thunder→`MMT_AffixIcon_StormCaller`；框体实际出图为科幻风单张 `MMT_BossBar_Frame_SciFi`，落盘改名 `MMT_BossBar_Frame`（用户选定稿，风格与本文档"做旧金属"约束有偏差，后续可按 §一 提示词重出覆盖同名文件）。
+> **2026-12-07 改版注记**：血条框体已改为移植自 GCF GiantBossHealthBarHUD 的纯代码绘制装甲框体，`MMT_BossBar_Frame` 不再被代码引用，§一（框体）与 §世界 Boss 专用框体两节提示词随之作废；段位徽章/词缀图标/阶段徽记贴图仍在用，提示词继续有效。
 > 与 `mmt-skillfx-texture-prompts.md`、`mmt-dungeon-texture-prompts.md` 同格式。
 > 用法：**完整提示词 = 全局风格前缀 + 条目提示词 + 负面词**。生图前先让 AI 详述贴图元素再生成（AGENTS.md 约定）。
 > 落盘路径统一 `1.7/Textures/UI/BossHud/`，实施时先用 Pillow 占位图让功能跑通，AI 终稿直接覆盖同名文件（Def/代码零改动）。

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 熔核巨像 P3 专属技能：熔核新星（SkillFX 新星环桶 CompProperties_MMTNova）。
+       效果设计卡：白炽冲击环自巨像脚下扩散至直径 14 格（maxRadius=7），扩散速度 4 格/s，
+       不旋转（径向扩散）；波峰最亮，通过后 1.2 格拖尾；命中判定带 ±0.6 格（bandWidth=1.2），
+       每目标只命中一次；敌方 22 点 Flame（点燃友军小火元素免疫故无妨），友方（召唤物）4 点治疗。
+       贴图复用 MMT_NovaRing 白图圆环染熔岩橙 (1,0.55,0.2)，18 tick 整体淡出自毁。
+       纯 CD 路线（同其余火系 Boss 技能）：无灵能父类，cooldownTicksRange 控节奏。 -->
+  <AbilityDef>
+    <defName>MMT_BossFire_MagmaNova</defName>
+    <label>熔核新星</label>
+    <description>熔核之心超负荷搏动，以巨像为中心炸开一圈白炽的烈焰冲击波，吞没周围的一切敌人。</description>
+    <iconPath>UI/RoM/sunfire</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>1500</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.2</warmupTime>
+      <range>24.9</range>
+      <soundCast>MMT_FireBurn</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTNova">
+        <maxRadius>7</maxRadius>
+        <cellsPerSecond>4</cellsPerSecond>
+        <bandWidth>1.2</bandWidth>
+        <damageDefName>Flame</damageDefName>
+        <damage>22</damage>
+        <armorPenetration>0.2</armorPenetration>
+        <healAmount>4</healAmount>
+        <hitOnce>true</hitOnce>
+        <fadeOutTicks>18</fadeOutTicks>
+        <texPath>Things/Mote/MMT_NovaRing</texPath>
+        <tint>(1, 0.55, 0.2)</tint>
+        <soundDefName>MMT_FireWooshSD</soundDefName>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

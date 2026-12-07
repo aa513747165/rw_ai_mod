@@ -37,6 +37,8 @@ namespace MyModeTest
             ManaPointsBridge.TryPatch(harmony);
             // MO 锻造台过滤：殖民者锻造自定义法术时，亲和选项与外观图标条只列出已学习的
             ManaForgeFilter.TryPatch(harmony);
+            // GCF 自带 Boss 血条屏蔽（未安装 GCF 时静默跳过）：游戏内只显示 MMT BossHud
+            GcfBossBarSuppression.TryPatch(harmony);
         }
 
         public override string SettingsCategory()
