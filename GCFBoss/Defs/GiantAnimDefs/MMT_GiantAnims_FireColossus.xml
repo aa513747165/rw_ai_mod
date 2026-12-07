@@ -166,9 +166,7 @@
         <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
       </keyframes></li>
     </tracks>
-    <events>
-      <li><tick>16</tick><boneId>arm_left</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.1</scale><cameraShake>0.18</cameraShake></li>
-    </events>
+    <!-- 近战 attackAnim 禁止 <events>（GCF 校验硬性规则，命中 VFX/震屏不能挂在近战动画上） -->
   </GiantCreatureFramework.GiantAnimDef>
 
   <!-- 5. 右拳重击（左拳镜像） -->
@@ -215,9 +213,7 @@
         <li><tick>34</tick><angle>0</angle><easing>SmoothStep</easing></li>
       </keyframes></li>
     </tracks>
-    <events>
-      <li><tick>16</tick><boneId>arm_right</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.1</scale><cameraShake>0.18</cameraShake></li>
-    </events>
+    <!-- 近战 attackAnim 禁止 <events>（同上） -->
   </GiantCreatureFramework.GiantAnimDef>
 
   <!-- 6. 熔核冲撞（32t 单发，16t 命中）：后仰蓄力→整体前撞 -->
@@ -266,9 +262,7 @@
         <li><tick>32</tick><angle>0</angle><easing>SmoothStep</easing></li>
       </keyframes></li>
     </tracks>
-    <events>
-      <li><tick>16</tick><boneId>torso</boneId><vfxPreset>HeavyGroundSlam</vfxPreset><scale>1.2</scale><cameraShake>0.2</cameraShake></li>
-    </events>
+    <!-- 近战 attackAnim 禁止 <events>（同上） -->
   </GiantCreatureFramework.GiantAnimDef>
 
   <!-- 7. 倒地（60t 单发）：躯干后倾下沉、四肢摊开（阶段变形拦截致死，常规难以见到） -->

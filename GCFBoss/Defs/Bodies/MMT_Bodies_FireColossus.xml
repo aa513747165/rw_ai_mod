@@ -20,6 +20,8 @@
   </BodyPartGroupDef>
 
   <!-- 基准血量对照 GCF 机械蝎（1.0x Diabolus 级），实际血量经 baseHealthScale 5.5 放大 -->
+  <!-- frostbiteVulnerability=2 仿原版机械体部件：BodyDef 校验要求至少一个部件可被冻伤，
+       舒适温域 -30~300 下实际不会触发 -->
 
   <BodyPartDef>
     <defName>MMT_FireColossusTorso</defName>
@@ -30,6 +32,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -41,6 +44,7 @@
     <solid>true</solid>
     <alive>true</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -52,6 +56,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -63,6 +68,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
     <tags>
       <li>ManipulationLimbCore</li>
     </tags>
@@ -77,6 +83,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
     <tags>
       <li>ManipulationLimbSegment</li>
     </tags>
@@ -91,6 +98,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
     <tags>
       <li>MovingLimbCore</li>
     </tags>
@@ -105,6 +113,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyDef>

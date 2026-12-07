@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- GCF 骨骼绑定注入：三个火系 Boss 技能定义在主链 1.7/Defs（与火元素 Boss 共用，
+       不能硬写 GCF 程序集类型，否则 GCF 缺席时整档加载报错），故用补丁在 GCF 激活时
+       （本目录经 LoadFolders 条件挂载才加载）向其 comps 追加骨骼绑定。
+       GCF 校验：巨兽阶段技能必须声明 CompProperties_AbilityRequiresGiantBone，
+       requiredBoneIds 须为该阶段 rig 的有效 nodeId；三阶段 rig 统一以 torso 为根骨
+       （熔核之心供能）。CompAbilityEffect_RequiresGiantBone 对非巨兽（无 CompGiantRig）
+       恒放行，火元素 Boss 原有用法不受影响。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/AbilityDef[defName="MMT_BossFire_SummonLesser"]/comps</xpath>
+    <value>
+      <li Class="GiantCreatureFramework.CompProperties_AbilityRequiresGiantBone">
+        <requiredBoneIds>
+          <li>torso</li>
+        </requiredBoneIds>
+        <organLabel>熔核之心</organLabel>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/AbilityDef[defName="MMT_BossFire_FlamePillar"]/comps</xpath>
+    <value>
+      <li Class="GiantCreatureFramework.CompProperties_AbilityRequiresGiantBone">
+        <requiredBoneIds>
+          <li>torso</li>
+        </requiredBoneIds>
+        <organLabel>熔核之心</organLabel>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/AbilityDef[defName="MMT_BossFire_FireRain"]/comps</xpath>
+    <value>
+      <li Class="GiantCreatureFramework.CompProperties_AbilityRequiresGiantBone">
+        <requiredBoneIds>
+          <li>torso</li>
+        </requiredBoneIds>
+        <organLabel>熔核之心</organLabel>
+      </li>
+    </value>
+  </Operation>
+</Patch>

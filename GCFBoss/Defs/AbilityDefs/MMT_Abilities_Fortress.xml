@@ -31,6 +31,13 @@
       </targetParams>
     </verbProperties>
     <comps>
+      <!-- GCF 校验要求：巨兽阶段技能必须声明骨骼绑定（P3 根骨 hull=要塞核心平台） -->
+      <li Class="GiantCreatureFramework.CompProperties_AbilityRequiresGiantBone">
+        <requiredBoneIds>
+          <li>hull</li>
+        </requiredBoneIds>
+        <organLabel>要塞核心</organLabel>
+      </li>
       <li Class="MyModeTest.CompProperties_MMTBeam">
         <texPath>Things/Mote/MMT_SkillBeam</texPath>
         <tint>(0.4, 0.9, 1, 1)</tint>

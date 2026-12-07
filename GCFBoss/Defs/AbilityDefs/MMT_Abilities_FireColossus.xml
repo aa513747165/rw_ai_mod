@@ -32,6 +32,13 @@
       </targetParams>
     </verbProperties>
     <comps>
+      <!-- GCF 校验要求：巨兽阶段技能必须声明骨骼绑定（根骨 torso=熔核之心供能） -->
+      <li Class="GiantCreatureFramework.CompProperties_AbilityRequiresGiantBone">
+        <requiredBoneIds>
+          <li>torso</li>
+        </requiredBoneIds>
+        <organLabel>熔核之心</organLabel>
+      </li>
       <li Class="MyModeTest.CompProperties_MMTNova">
         <maxRadius>7</maxRadius>
         <cellsPerSecond>4</cellsPerSecond>

@@ -4,7 +4,9 @@
        部件为非活体机械构装（alive=false、0 流血、0 永久伤），要塞核心为唯一活体致命件
        （depth=Inside，P3 才暴露为可击节点）。炮塔/发射井/激光发射器可断，
        断件=封对应部位武器。结构仿 MMT_GiantFireColossusBody。
-       基准血量对照熔核巨像，实际血量经 baseHealthScale 6.0 放大。 -->
+       基准血量对照熔核巨像，实际血量经 baseHealthScale 6.0 放大。
+       frostbiteVulnerability=2 仿原版机械体部件：BodyDef 校验要求至少一个部件可被冻伤，
+       舒适温域 -60~300 下实际不会触发。 -->
 
   <BodyPartDef>
     <defName>MMT_FortressOuterWall</defName>
@@ -15,6 +17,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -26,6 +29,7 @@
     <solid>true</solid>
     <alive>true</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -37,6 +41,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -48,6 +53,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyPartDef>
@@ -59,6 +65,7 @@
     <solid>true</solid>
     <alive>false</alive>
     <bleedRate>0</bleedRate>
+    <frostbiteVulnerability>2</frostbiteVulnerability>
   </BodyPartDef>
 
   <BodyDef>
@@ -74,6 +81,46 @@
           <customLabel>要塞核心</customLabel>
           <coverage>0.05</coverage>
           <depth>Inside</depth>
+          <!-- 激光发射器必须嵌在核心内：P3 骨架 hull 骨挂 MMT_FortressCore，
+               GCF 校验要求可断子骨（hideWhenMissing）的部件严格嵌套于父骨部件 -->
+          <parts>
+            <li>
+              <def>MMT_FortressLaser</def>
+              <customLabel>激光发射器·北</customLabel>
+              <coverage>0.03</coverage>
+              <height>Top</height>
+            </li>
+            <li>
+              <def>MMT_FortressLaser</def>
+              <customLabel>激光发射器·东北</customLabel>
+              <coverage>0.03</coverage>
+              <height>Top</height>
+            </li>
+            <li>
+              <def>MMT_FortressLaser</def>
+              <customLabel>激光发射器·东南</customLabel>
+              <coverage>0.03</coverage>
+              <height>Top</height>
+            </li>
+            <li>
+              <def>MMT_FortressLaser</def>
+              <customLabel>激光发射器·南</customLabel>
+              <coverage>0.03</coverage>
+              <height>Top</height>
+            </li>
+            <li>
+              <def>MMT_FortressLaser</def>
+              <customLabel>激光发射器·西南</customLabel>
+              <coverage>0.03</coverage>
+              <height>Top</height>
+            </li>
+            <li>
+              <def>MMT_FortressLaser</def>
+              <customLabel>激光发射器·西北</customLabel>
+              <coverage>0.03</coverage>
+              <height>Top</height>
+            </li>
+          </parts>
         </li>
         <li>
           <def>MMT_FortressTurret</def>
@@ -110,42 +157,6 @@
           <customLabel>东南导弹发射井</customLabel>
           <coverage>0.06</coverage>
           <height>Middle</height>
-        </li>
-        <li>
-          <def>MMT_FortressLaser</def>
-          <customLabel>激光发射器·北</customLabel>
-          <coverage>0.03</coverage>
-          <height>Top</height>
-        </li>
-        <li>
-          <def>MMT_FortressLaser</def>
-          <customLabel>激光发射器·东北</customLabel>
-          <coverage>0.03</coverage>
-          <height>Top</height>
-        </li>
-        <li>
-          <def>MMT_FortressLaser</def>
-          <customLabel>激光发射器·东南</customLabel>
-          <coverage>0.03</coverage>
-          <height>Top</height>
-        </li>
-        <li>
-          <def>MMT_FortressLaser</def>
-          <customLabel>激光发射器·南</customLabel>
-          <coverage>0.03</coverage>
-          <height>Top</height>
-        </li>
-        <li>
-          <def>MMT_FortressLaser</def>
-          <customLabel>激光发射器·西南</customLabel>
-          <coverage>0.03</coverage>
-          <height>Top</height>
-        </li>
-        <li>
-          <def>MMT_FortressLaser</def>
-          <customLabel>激光发射器·西北</customLabel>
-          <coverage>0.03</coverage>
-          <height>Top</height>
         </li>
       </parts>
     </corePart>
