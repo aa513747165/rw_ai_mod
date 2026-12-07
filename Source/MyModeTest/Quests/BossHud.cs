@@ -547,6 +547,8 @@ namespace MyModeTest
             if (!string.IsNullOrEmpty(displayTitle))
             {
                 Text.Font = barH >= 22f ? GameFont.Medium : GameFont.Small;
+                // 锚点须在投影绘制前设好（GCF 原版顺序）：否则投影按 UpperLeft 画到牌匾左上，变成重影副标题
+                Text.Anchor = TextAnchor.MiddleCenter;
                 float plaqueHalfW = Mathf.Min(trackW * 0.40f, Mathf.Max(68f, Text.CalcSize(displayTitle).x * 0.5f + 24f));
                 plaqueHalfW = Mathf.Round(plaqueHalfW);
                 Rect plaqueRect = new Rect(axisX - plaqueHalfW, titleRect.y + 1f, plaqueHalfW * 2f,
@@ -556,7 +558,6 @@ namespace MyModeTest
                 GUI.color = new Color(0f, 0f, 0f, 0.86f * alpha);
                 Widgets.Label(new Rect(titleRect.x + 1f, titleRect.y + 1f, titleRect.width, titleRect.height), displayTitle);
                 GUI.color = new Color(TextColor.r, TextColor.g, TextColor.b, TextColor.a * alpha);
-                Text.Anchor = TextAnchor.MiddleCenter;
                 Widgets.Label(titleRect, displayTitle);
                 Text.Anchor = TextAnchor.UpperLeft;
 
