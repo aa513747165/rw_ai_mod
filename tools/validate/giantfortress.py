@@ -36,9 +36,13 @@ MOTES_XML = "GCFBoss/Defs/ThingDefs_Misc/MMT_Motes_Fortress.xml"
 PATCH_XML = "GCFBoss/Patches/MMT_Patches_Fortress.xml"
 KEYED_XML = "GCFBoss/Languages/ChineseSimplified/Keyed/MMT_GiantFortress_Keys.xml"
 SHIELD_CS = "Source/MyModeTest/Quests/BossShield.cs"
+PROJ_CS = "Source/MyModeTest/Quests/FortressProjectiles.cs"
+IMMOBILE_CS = "Source/MyModeTest/Patches/ImmobilePawn.cs"
+KNOCKBACK_CS = "Source/MyModeTest/SkillFX/SkillKnockback.cs"
 LOADFOLDERS_XML = "LoadFolders.xml"
 TEX_DIR = "GCFBoss/Textures/Things/Pawn/GiantFortress"
 SHIELD_MOTE_TEX = "1.7/Textures/Things/Mote/MMT_FortressShieldRing.png"
+MISSILE_TEX = "GCFBoss/Textures/Things/Projectile/MMT_FortressMissile.png"
 
 RACE = "MMT_GiantFortress"
 KIND = "MMT_BossGiantFortress"
@@ -76,7 +80,8 @@ SHIELD_FIELDS = ("maxShield", "regenDelayTicks", "regenPerSecond", "breakDowntic
 
 def validate_giantfortress() -> None:
     require_files([BODIES_XML, RIGS_XML, ANIMS_XML, RACES_XML, TREES_XML, ABILITIES_XML,
-                   MOTES_XML, PATCH_XML, KEYED_XML, SHIELD_CS, LOADFOLDERS_XML])
+                   MOTES_XML, PATCH_XML, KEYED_XML, SHIELD_CS, PROJ_CS, IMMOBILE_CS,
+                   KNOCKBACK_CS, LOADFOLDERS_XML])
 
     # ---- 条件挂载 ----
     lf = read_text(LOADFOLDERS_XML)
@@ -267,17 +272,60 @@ def validate_giantfortress() -> None:
         if mote_def.find("mote") is None:
             fail(f"{SHIELD_MOTE} 缺少 <mote> 属性块（Mote.Tick 读 def.mote 会 NRE）")
 
-    # ---- 弹体：导弹必须 Projectile_Explosive + flyOverhead（迫击炮式范围爆炸）----
+    # ---- 真正的不动：DefModExtension_MMTImmobile 标记 + 锁死补丁 + 击退免疫 ----
+    # （MoveSpeed=0 在 1.7 只是 450 tick/格慢爬，不是不动）
+    race_def = races.get(RACE)
+    if race_def is None:
+        fail(f"缺少 ThingDef {RACE}")
+    elif "DefModExtension_MMTImmobile" not in ET.tostring(race_def, encoding="unicode"):
+        fail(f"{RACE} 未挂 DefModExtension_MMTImmobile（位移锁死标记）")
+    immobile_cs = read_text(IMMOBILE_CS)
+    for token in ("class DefModExtension_MMTImmobile", "TicksPerMoveCardinal",
+                  "TicksPerMoveDiagonal", "MMTImmobileUtil"):
+        if token not in immobile_cs:
+            fail(f"ImmobilePawn.cs 缺少 {token}")
+    if "MMTImmobileUtil.IsImmobile" not in read_text(KNOCKBACK_CS):
+        fail("SkillKnockback.cs 缺少锁死位移 pawn 的击退免疫分支")
+
+    # ---- 弹体：导弹=自定义类（垂直上升段+巡航爆炸），激光=自定义类（连续光束绘制）----
     for proj in PROJECTILES:
         if proj not in races:
             fail(f"缺少弹体 ThingDef {proj}")
+    proj_cs = read_text(PROJ_CS)
+    for token in ("class DefModExtension_FortressMissile", "class Projectile_FortressMissile : Projectile_Explosive",
+                  "class DefModExtension_FortressLaser", "class Projectile_FortressLaser : Bullet"):
+        if token not in proj_cs:
+            fail(f"FortressProjectiles.cs 缺少 {token}")
     missile = races.get("MMT_Bullet_FortressMissile")
     if missile is not None:
-        assert_equal(child_text(missile, "thingClass"), "Projectile_Explosive", "导弹弹体类")
+        assert_equal(child_text(missile, "thingClass"), "MyModeTest.Projectile_FortressMissile", "导弹弹体类")
+        assert_equal(child_text(missile.find("graphicData"), "texPath"),
+                     "Things/Projectile/MMT_FortressMissile", "导弹自定义贴图")
         proj_props = missile.find("projectile")
         assert_equal(child_text(proj_props, "flyOverhead"), "true", "导弹高空抛射")
         if child_text(proj_props, "explosionRadius") is None:
             fail("导弹缺少 explosionRadius")
+        if child_text(proj_props, "arcHeightFactor") is None:
+            fail("导弹缺少 arcHeightFactor（巡航段抛物线弧高）")
+        ext = missile.find("modExtensions")
+        if ext is None or "DefModExtension_FortressMissile" not in ET.tostring(ext, encoding="unicode"):
+            fail("导弹缺少 DefModExtension_FortressMissile（上升段参数）")
+        if ext is not None and ext.findtext(".//riseTicks") is None:
+            fail("导弹扩展缺少 riseTicks（垂直上升时长）")
+        if not os.path.isfile(MISSILE_TEX):
+            fail(f"缺少导弹贴图 {MISSILE_TEX}")
+    laser = races.get("MMT_Bullet_FortressLaser")
+    if laser is not None:
+        assert_equal(child_text(laser, "thingClass"), "MyModeTest.Projectile_FortressLaser", "激光弹体类")
+        ext = laser.find("modExtensions")
+        if ext is None or "DefModExtension_FortressLaser" not in ET.tostring(ext, encoding="unicode"):
+            fail("激光缺少 DefModExtension_FortressLaser（光束视觉参数）")
+        beam_tex = ext.findtext(".//beamTexPath") if ext is not None else None
+        if not beam_tex:
+            fail("激光扩展缺少 beamTexPath")
+        elif not os.path.isfile(os.path.join("1.7/Textures", beam_tex + ".png")) \
+                and not os.path.isfile(os.path.join("GCFBoss/Textures", beam_tex + ".png")):
+            fail(f"激光光束贴图不存在：{beam_tex}")
 
     # ---- 主光束技能：MMTBeam 桶 + 纯 CD ----
     beam = abilities.get(BEAM_ABILITY)

@@ -66,6 +66,11 @@ namespace MyModeTest
             {
                 return false;
             }
+            // 锁死位移的 pawn（如钢铁环垒，挂 DefModExtension_MMTImmobile）：只吃伤害，不击飞不踉跄
+            if (MMTImmobileUtil.IsImmobile(victim))
+            {
+                return false;
+            }
             // 击飞落点：沿击退方向逐格走，撞墙/不可站立提前停（撞墙追加伤害）
             IntVec3 landing = victim.Position;
             bool slammed = false;

@@ -2,7 +2,7 @@
 <Defs>
   <!-- 钢铁环垒 ThinkTree：主光束技能节点（P3 才由阶段 comp 注入，未持有时静默跳过）
        → GCF 部位战斗（驱动机枪/导弹/激光 partAttacks；目标在射程内=原地 Wait 站桩开火，
-       超射程的走位 Goto 由 MoveSpeed=0 物理锁死）。无游走节点：固定要塞不漫游，
+       超射程的走位 Goto 由 DefModExtension_MMTImmobile 锁死，Patches/ImmobilePawn.cs）。无游走节点：固定要塞不漫游，
        全部兜底走 vanilla 默认（原地不动）。结构仿 MMT_GiantFireColossus。 -->
 
   <ThinkTreeDef>

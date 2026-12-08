@@ -58,6 +58,10 @@
 元素：能量护盾受击涟漪环——完美圆环、白芯青晕、边缘羽化、中心全透明。
 提示词：`perfect circular energy shield ripple ring, white-hot core ring with soft cyan glow halo, feathered edges fading to transparent, fully transparent center and background, game VFX sprite, 512x512`（此图为 mote 不走绿幕，直接透明背景）
 
+### 10. MMT_FortressMissile.png（导弹弹体，放 `GCFBoss/Textures/Things/Projectile/`）【已出图：AI 终稿已覆盖占位图】
+元素：战术导弹弹体**侧视**（弹体竖直、弹头朝 12 点=屏幕北，飞行时贴图随弹道旋转）——橙色锥形战斗部、钢灰弹身（左高光右暗面伪立体）、中部青色能源环（呼应要塞配色）、尾部三片暗红稳定翼+喷口。
+提示词：`side view of a tactical cruise missile, vertical composition with orange-red nose cone pointing up, steel gray body with subtle left highlight and right shadow for pseudo-3D, cyan energy ring band around the midsection, three dark red stabilizer fins and dark exhaust nozzle at the bottom, industrial vector airbrush style, fully transparent background, 128x128 game projectile sprite`（此图为弹体不走绿幕，直接透明背景）
+
 ## 出图后 checklist
 
 1. 抠图（G-max(R,B)<=20 前景保留）→ 覆盖 `GCFBoss/Textures/Things/Pawn/GiantFortress/` 同名 PNG。

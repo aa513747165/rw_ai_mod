@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 钢铁环垒（GCF 三阶段固定要塞 Boss，仅 GCF 激活时经 LoadFolders 条件挂载加载）：
-       完全站桩的环形机械要塞（MoveSpeed=0 物理锁死位移：GCF 走位 JobGiver 仍会尝试发 Goto，
-       但零移速下 pather 永不前进；rig 关 rushWhenEnemyFar + ThinkTree 去游走节点兜底），
+       完全站桩的环形机械要塞——MoveSpeed=0 并非不动（1.7 TicksPerMove clamp 上限 450 tick/格，
+       长时间战斗会缓慢爬行），真正锁死靠 DefModExtension_MMTImmobile 标记
+       （Patches/ImmobilePawn.cs：TicksPerMove getter 补丁顶到 1e6 tick/格 + 免疫击退位移）；
+       rig 关 rushWhenEnemyFar + ThinkTree 去游走节点兜底，
+       全武器组 isTurret+maxTurretAimAngleDeg=180（GCF 判定全回转炮塔→永不请求转船体），
+       无近战、无碾压，tools 清空，全部输出为 rig 部位远程 partAttacks + P3 主光束技能。
        全武器组 isTurret+maxTurretAimAngleDeg=180（GCF 判定全回转炮塔→永不请求转船体），
        无近战、无碾压，tools 清空，全部输出为 rig 部位远程 partAttacks + P3 主光束技能。
        三阶段变形：血条打空不死→满血复活换 rig（外环→井阵→核心），转阶段爆炸+EMP，
@@ -57,6 +61,10 @@
       </lifeStageAges>
     </race>
     <tools Inherit="False" />
+    <!-- 真正的不动：寻路位移锁死（TicksPerMove 顶到 1e6 tick/格）+ 免疫击退位移，见 Patches/ImmobilePawn.cs -->
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTImmobile" />
+    </modExtensions>
     <comps>
       <li Class="GiantCreatureFramework.CompProperties_GiantRig">
         <rigDef>MMT_FortressRig_P1</rigDef>
@@ -161,9 +169,9 @@
     </lifeStages>
   </PawnKindDef>
 
-  <!-- ========== 弹体（贴图复用 1.7 主资源） ========== -->
+  <!-- ========== 弹体 ========== -->
 
-  <!-- 机枪弹：高速小弹 -->
+  <!-- 机枪弹：高速小弹（贴图复用 1.7 主资源） -->
   <ThingDef ParentName="BaseBullet">
     <defName>MMT_Bullet_FortressMG</defName>
     <label>要塞机枪弹</label>
@@ -179,43 +187,67 @@
     </projectile>
   </ThingDef>
 
-  <!-- 导弹：迫击炮式高空抛射+范围爆炸（Projectile_Explosive + flyOverhead，仿原版
-       Bullet_Shell_HighExplosive；普通 Bullet 类不处理 explosionRadius，必须用本类） -->
+  <!-- 导弹：自定义弹体类（MyModeTest.Projectile_FortressMissile，源码 Source/MyModeTest/Quests/FortressProjectiles.cs）。
+       出井先垂直上升 riseTicks（弹体停在井上方爬高+尾烟尾焰），随后转高空巡航（flyOverhead 不可拦截，
+       arcHeightFactor 抛物线弧高+地面投影），落点范围爆炸；爆炸结算仍走 Projectile_Explosive。
+       贴图为 MMT 自定义（GCFBoss/Textures/Things/Projectile/MMT_FortressMissile.png）。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>MMT_Bullet_FortressMissile</defName>
     <label>要塞战术导弹</label>
     <graphicData>
-      <texPath>Things/Projectile/130mmRocket</texPath>
+      <texPath>Things/Projectile/MMT_FortressMissile</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>TransparentPostLight</shaderType>
+      <drawSize>1.1</drawSize>
     </graphicData>
-    <thingClass>Projectile_Explosive</thingClass>
+    <thingClass>MyModeTest.Projectile_FortressMissile</thingClass>
     <projectile>
       <damageDef>Bomb</damageDef>
       <damageAmountBase>30</damageAmountBase>
       <explosionRadius>2.9</explosionRadius>
       <flyOverhead>true</flyOverhead>
       <speed>24</speed>
+      <arcHeightFactor>1.0</arcHeightFactor>
+      <shadowSize>0.55</shadowSize>
       <soundExplode>MortarBomb_Explode</soundExplode>
       <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
       <soundAmbient>MortarRound_Ambient</soundAmbient>
       <preExplosionSpawnSingleThingDef>Filth_BlastMark</preExplosionSpawnSingleThingDef>
     </projectile>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_FortressMissile">
+        <riseTicks>45</riseTicks>
+        <riseHeightCells>5.5</riseHeightCells>
+        <smokeIntervalTicks>3</smokeIntervalTicks>
+        <smokeSize>1.5</smokeSize>
+      </li>
+    </modExtensions>
   </ThingDef>
 
-  <!-- 激光束弹：青色能量束 -->
+  <!-- 激光束弹：自定义弹体类（MyModeTest.Projectile_FortressLaser，源码同上）。
+       伤害结算沿用 Bullet（Burn 单发），绘制为"发射口→弹头"的连续青色光束（宽度呼吸脉冲）
+       + 原版 LaserRay 弹芯头部，命中补电光闪——读上去是激光而不是子弹。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>MMT_Bullet_FortressLaser</defName>
     <label>要塞激光束</label>
     <graphicData>
       <texPath>Things/Projectile/LaserRay</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
     </graphicData>
+    <thingClass>MyModeTest.Projectile_FortressLaser</thingClass>
     <projectile>
       <damageDef>Burn</damageDef>
       <damageAmountBase>14</damageAmountBase>
       <armorPenetrationBase>0.6</armorPenetrationBase>
       <speed>90</speed>
     </projectile>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_FortressLaser">
+        <beamTexPath>Things/Mote/MMT_SkillBeam</beamTexPath>
+        <beamWidth>0.34</beamWidth>
+        <beamColor>(0.4, 0.9, 1.0, 0.85)</beamColor>
+      </li>
+    </modExtensions>
   </ThingDef>
 </Defs>

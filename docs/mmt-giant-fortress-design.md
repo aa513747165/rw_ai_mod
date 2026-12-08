@@ -7,7 +7,7 @@
 ## 1. 概念与加载方式
 
 - 名称：**钢铁环垒**（ThingDef `MMT_GiantFortress`，PawnKindDef `MMT_BossGiantFortress`，combatPower **950**，对标熔核巨像 900 档位）。
-- 形态：固定环形机械要塞（**MoveSpeed = 0.3 极低速兜底**，规避零移速下 GCF 部位战斗走位逻辑的未验证行为；`turnSpeedDegPerTick` 保留原地转向，不写走/转动画，刚性旋转；不碾压）。设计意图=站桩要塞，0.3 仅技术兜底。
+- 形态：固定环形机械要塞（**真正的不动 = `DefModExtension_MMTImmobile` 标记锁死**，`Patches/ImmobilePawn.cs`：TicksPerMove 双 getter 补丁顶到 1e6 tick/格 + 免疫击退位移；MoveSpeed=0 仅辅助——1.7 里 0 移速只是 450 tick/格的慢爬并非不动；`turnSpeedDegPerTick` 保留原地转向，不写走/转动画，刚性旋转；不碾压）。设计意图=站桩要塞。
 - 加载：全部 Def 放 `GCFBoss/`（`IfModActive="sanguo.giantcreatureframework"` 条件挂载），GCF 缺席零红字；护盾逻辑 C# 在 MMT 主程序集（常载），无编译期 GCF 依赖。
 - 整合：入 `MMT_SitePart_BossLair` 白名单补丁（同熔核巨像）；Boss 召唤器经 combatPower≥150 自动入选；MMT BossHud 自动上条。
 
@@ -27,7 +27,7 @@
 
 ## 3. 种族与基础数值（ThingDef）
 
-- statBases：Mass 600、MoveSpeed **0.3**（兜底，见 §1）、ArmorRating_Sharp 0.55 / Blunt 0.45 / Heat 0.8、Flammability 0、ToxicResistance 1、PsychicSensitivity 0。
+- statBases：Mass 600、MoveSpeed **0**（辅助，真正锁死靠 DefModExtension_MMTImmobile，见 §1）、ArmorRating_Sharp 0.55 / Blunt 0.45 / Heat 0.8、Flammability 0、ToxicResistance 1、PsychicSensitivity 0。
 - race：`body=MMT_GiantFortressBody`、`renderTree=GCF_GiantSkeletalRenderTree`、thinkTreeMain=`MMT_GiantFortress`、alwaysViolent、needsRest=false、foodType=None、baseBodySize 5.0、baseHealthScale 6.0、fleshType 沿用熔核巨像的构装风味（Insectoid 血肉风味+免疫感染+低流血）、tools 清空。
 - comps：`CompProperties_GiantRig`(P1 rig) + `CompProperties_GiantPhaseTransform`（§2）+ `CompProperties_MMTBossShield`（§6，护盾仅 P3 生效由 rig 节点字段联动，详见 §6）。
 
@@ -115,12 +115,12 @@ P3 partAttacks（每门激光一）：kind=Ranged、projectileDef=`MMT_Bullet_Fo
 | defName | 用途 | 要点 |
 | --- | --- | --- |
 | `MMT_Bullet_FortressMG` | 机枪弹 | 高速小弹，10 Sharp，贴图复用原版 ChargeShot/Tracer 类占位 |
-| `MMT_Bullet_FortressMissile` | 导弹 | 高爆（Bomb 伤害、爆炸半径 2.9、伤害 30）、弧线飞行、火箭尾焰 |
-| `MMT_Bullet_FortressLaser` | 激光束弹 | 14 Burn、AP 0.6、青色光束贴图占位 |
+| `MMT_Bullet_FortressMissile` | 导弹 | 高爆（Bomb 伤害、爆炸半径 2.9、伤害 30）；自定义弹体类 `MyModeTest.Projectile_FortressMissile`（`Quests/FortressProjectiles.cs`）：出井先垂直上升 45 tick（弹体停井上方爬高+尾烟尾焰，上升参数走 `DefModExtension_FortressMissile`），再转高空巡航（flyOverhead 不可拦截、arcHeightFactor 1.0 抛物线弧高+地面投影），落点范围爆炸；自定义贴图 `GCFBoss/Textures/Things/Projectile/MMT_FortressMissile.png` |
+| `MMT_Bullet_FortressLaser` | 激光束弹 | 14 Burn、AP 0.6；自定义弹体类 `MyModeTest.Projectile_FortressLaser`：伤害结算沿用 Bullet，绘制为「发射口→弹头」连续青色光束（宽度呼吸脉冲，参数走 `DefModExtension_FortressLaser`：beamTexPath/beamWidth/beamColor）+ LaserRay 弹芯，命中补电光闪 |
 
 ## 9. ThinkTree `MMT_GiantFortress`
 
-优先级：Despawned/Downed/LordDuty → `JobGiver_AIAbilityFight`(CoreBeam) → `GiantCreatureFramework.JobGiver_GiantPartCombatPositioning`（驱动全部 partAttacks；MoveSpeed 0.3 下基本站桩开火）→ WanderAnywhere（Deadly）。
+优先级：Despawned/Downed/LordDuty → `JobGiver_AIAbilityFight`(CoreBeam) → `GiantCreatureFramework.JobGiver_GiantPartCombatPositioning`（驱动全部 partAttacks；位移锁死下纯站桩开火）→ WanderAnywhere（Deadly）。
 
 ## 10. 动画（GiantAnimDef ×7，全部非循环、无位移关键帧）
 
@@ -173,6 +173,6 @@ P3 partAttacks（每门激光一）：kind=Ranged、projectileDef=`MMT_Bullet_Fo
 
 ## 15. 风险与待定
 
-1. ~~零移速部位攻击~~（已定案 2026-12-07）：采用 MoveSpeed 0.3 兜底 + 原地转向，不走零移速路线。
+1. ~~零移速部位攻击~~（已定案 2026-12-07；2026-12-08 修订）：MoveSpeed=0 + 原地转向；「真正的不动」由 `DefModExtension_MMTImmobile` 补丁锁死（0 移速在 1.7 仍是 450 tick/格慢爬，且不能免疫击退），非建筑化（GCF 全框架耦合 Pawn，见 §1 形态说明）。
 2. 护盾生效判定依赖反射读 GCF `CompGiantRig` 当前 rigDef 名；若 GCF 内部字段名与预期不符，实施时按 GCF 源码（只读克隆 `GiantCreatureFramework/Source/`）校正。
 3. pivot/socket 像素为占位图标定值，终稿贴图后必须复核（熔核巨像同流程）。
