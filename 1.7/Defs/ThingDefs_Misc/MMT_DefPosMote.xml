@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 防御位标记 Mote：悬停防御位按钮时在保存位置处浮现（实时淡出收缩，不存档） -->
+  <ThingDef>
+    <defName>MMT_DefPosMote</defName>
+    <label>防御位标记</label>
+    <thingClass>MoteThrown</thingClass>
+    <category>Mote</category>
+    <graphicData>
+      <texPath>UI/MMT_DefPosMote</texPath>
+      <graphicClass>Graphic_Mote</graphicClass>
+      <shaderType>Mote</shaderType>
+      <drawSize>.95</drawSize>
+    </graphicData>
+    <altitudeLayer>MetaOverlays</altitudeLayer>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <isSaveable>false</isSaveable>
+    <rotatable>false</rotatable>
+    <mote>
+      <realTime>true</realTime>
+      <fadeInTime>0.15</fadeInTime>
+      <solidTime>0.20</solidTime>
+      <fadeOutTime>0.15</fadeOutTime>
+      <growthRate>-0.3</growthRate>
+    </mote>
+  </ThingDef>
+</Defs>

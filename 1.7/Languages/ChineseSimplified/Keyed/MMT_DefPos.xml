@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 防御位按钮 -->
+  <MMT_DefPos_basic_label>防御位置</MMT_DefPos_basic_label>
+  <MMT_DefPos_basic_desc>派遣殖民者前往已保存的防守位置。右键点击可保存位置或查看其他选项。</MMT_DefPos_basic_desc>
+  <MMT_DefPos_advanced_label>位置</MMT_DefPos_advanced_label>
+  <MMT_DefPos_advanced_desc>派遣殖民者前往防守位置 {0}。右键点击可保存位置或查看其他选项。</MMT_DefPos_advanced_desc>
+
+  <!-- 右键菜单 -->
+  <MMT_DefPos_context_assignPosition>保存防守位置{0}</MMT_DefPos_context_assignPosition>
+  <MMT_DefPos_context_clearPosition>清除已保存的位置{0}</MMT_DefPos_context_clearPosition>
+  <MMT_DefPos_context_slotSuffix>（位置 {0}）</MMT_DefPos_context_slotSuffix>
+  <MMT_DefPos_context_toggleAdvanced>切换高级模式</MMT_DefPos_context_toggleAdvanced>
+
+  <!-- 按钮消息 -->
+  <MMT_DefPos_msg_noposition>尚未设定防守位置。右键点击按钮即可设定。</MMT_DefPos_msg_noposition>
+  <MMT_DefPos_msg_noposition_partial>下列殖民者未设定防御位置：{0}</MMT_DefPos_msg_noposition_partial>
+  <MMT_DefPos_msg_basicSet>已为 {0} 位殖民者设定防御位置。</MMT_DefPos_msg_basicSet>
+  <MMT_DefPos_msg_advancedSet>已为 {1} 位殖民者设定防御位置 {0}。</MMT_DefPos_msg_advancedSet>
+  <MMT_DefPos_msg_basicCleared>已为 {0} 位殖民者清除防御位置。</MMT_DefPos_msg_basicCleared>
+  <MMT_DefPos_msg_advancedCleared>已为 {1} 位殖民者清除防御位置 {0}。</MMT_DefPos_msg_advancedCleared>
+  <MMT_DefPos_msg_clearFailed>所选单位均无可清除的防御位置。</MMT_DefPos_msg_clearFailed>
+
+  <!-- 快捷键消息 -->
+  <MMT_DefPos_msg_squadEmpty>编队 {0} 未分配殖民者。按住 Ctrl 并再次按下可分配。</MMT_DefPos_msg_squadEmpty>
+  <MMT_DefPos_msg_squadCleared>未选择任何殖民者。编队 {0} 已清空。</MMT_DefPos_msg_squadCleared>
+  <MMT_DefPos_msg_squadAssigned>已分配 {0} 位成员到编队 {1}。</MMT_DefPos_msg_squadAssigned>
+  <MMT_DefPos_msg_selectedAll>已选择所有殖民者。</MMT_DefPos_msg_selectedAll>
+  <MMT_DefPos_msg_sentAllSlot>已派遣 {0} 位殖民者前往防御位置 {1}。</MMT_DefPos_msg_sentAllSlot>
+  <MMT_DefPos_msg_nopositionAllSlot>没有殖民者在位置 {0} 设定过防御位。</MMT_DefPos_msg_nopositionAllSlot>
+  <MMT_DefPos_msg_undraftedAll>已解散 {0} 位殖民者。</MMT_DefPos_msg_undraftedAll>
+  <MMT_DefPos_msg_nooneDrafted>所有居民均已解散。</MMT_DefPos_msg_nooneDrafted>
+</LanguageData>

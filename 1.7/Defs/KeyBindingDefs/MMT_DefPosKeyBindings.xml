@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <KeyBindingCategoryDef>
+    <defName>MMT_DefensivePositions</defName>
+    <label>防御位置</label>
+  </KeyBindingCategoryDef>
+
+  <KeyBindingDef Name="MMT_DefPosBaseKeyBinding" Abstract="true">
+    <defName>MMT_DefPosBaseKeyBinding</defName>
+    <category>MMT_DefensivePositions</category>
+  </KeyBindingDef>
+
+  <!-- 防御位归位快捷键（默认 T；首次运行时若原版「切换美观度显示」占用 T 则一次性解除该绑定） -->
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosGizmo</defName>
+    <label>前往防御位置</label>
+    <defaultKeyCodeA>T</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSelectAll</defName>
+    <label>选择所有殖民者</label>
+    <defaultKeyCodeA>KeypadPeriod</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSendAll</defName>
+    <label>全体前往防御位置</label>
+    <defaultKeyCodeA>Keypad0</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosUndraftAll</defName>
+    <label>解散所有殖民者</label>
+    <defaultKeyCodeA>KeypadDivide</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <!-- 编队 1-9：按住 Ctrl 编队，直接按选中并循环跳转 -->
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad1</defName>
+    <label>选择编队 1</label>
+    <defaultKeyCodeA>Keypad1</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad2</defName>
+    <label>选择编队 2</label>
+    <defaultKeyCodeA>Keypad2</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad3</defName>
+    <label>选择编队 3</label>
+    <defaultKeyCodeA>Keypad3</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad4</defName>
+    <label>选择编队 4</label>
+    <defaultKeyCodeA>Keypad4</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad5</defName>
+    <label>选择编队 5</label>
+    <defaultKeyCodeA>Keypad5</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad6</defName>
+    <label>选择编队 6</label>
+    <defaultKeyCodeA>Keypad6</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad7</defName>
+    <label>选择编队 7</label>
+    <defaultKeyCodeA>Keypad7</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad8</defName>
+    <label>选择编队 8</label>
+    <defaultKeyCodeA>Keypad8</defaultKeyCodeA>
+  </KeyBindingDef>
+  <KeyBindingDef ParentName="MMT_DefPosBaseKeyBinding">
+    <defName>MMT_DefPosSquad9</defName>
+    <label>选择编队 9</label>
+    <defaultKeyCodeA>Keypad9</defaultKeyCodeA>
+  </KeyBindingDef>
+</Defs>

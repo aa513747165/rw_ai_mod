@@ -153,6 +153,18 @@ namespace MyModeTest
         /// <summary>难度系数总倍率（0.5-2）：整体缩放 EDL（委托/副本/Boss 难度）。</summary>
         public float difficultyFactor = 1f;
 
+        // —— 防御位（移植自 Defensive Positions，Defense/ 目录） ——
+        /// <summary>T 键归位模式：0=仅首槽，1=最后使用槽，2=连按轮换（默认 2）。</summary>
+        public int defPosHotkeyMode = 2;
+        /// <summary>Shift 键功能：0=保存到当前槽位（默认），1=将移动命令加入队列。</summary>
+        public int defPosShiftKeyMode = 0;
+        /// <summary>编队聚类距离（0-1000，默认 30）：连按编队键时判定同组队员的距离。</summary>
+        public int defPosSameGroupDistance = 30;
+        /// <summary>编队跳转仅选中附近队员（默认 false）。</summary>
+        public bool defPosJumpingSelectsNearby = false;
+        /// <summary>已解除原版 T 键绑定的一次性标记。</summary>
+        public bool defPosVanillaKeyOverridden = false;
+
         /// <summary>当前生效的设置实例（Mod 构造时注入）。</summary>
         public static MMTSettings Instance
         {
@@ -392,6 +404,44 @@ namespace MyModeTest
             get { return Instance != null ? Mathf.Clamp(Instance.difficultyFactor, 0.5f, 2f) : 1f; }
         }
 
+        // —— 防御位便捷读取 ——
+
+        /// <summary>T 键归位模式（非法值回退连按轮换）。</summary>
+        public static DefPosHotkeyMode DefPosHotkeyMode
+        {
+            get
+            {
+                int v = Instance != null ? Instance.defPosHotkeyMode : 2;
+                if (v < 0 || v > 2)
+                    v = 2;
+                return (DefPosHotkeyMode)v;
+            }
+        }
+
+        /// <summary>Shift 键功能（非法值回退保存槽位）。</summary>
+        public static DefPosShiftKeyMode DefPosShiftKeyMode
+        {
+            get
+            {
+                int v = Instance != null ? Instance.defPosShiftKeyMode : 0;
+                if (v < 0 || v > 1)
+                    v = 0;
+                return (DefPosShiftKeyMode)v;
+            }
+        }
+
+        /// <summary>编队聚类距离（0-1000 钳制，默认 30）。</summary>
+        public static float DefPosSameGroupDistance
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.defPosSameGroupDistance, 0, 1000) : 30f; }
+        }
+
+        /// <summary>编队跳转仅选中附近队员。</summary>
+        public static bool DefPosJumpingSelectsNearby
+        {
+            get { return Instance != null && Instance.defPosJumpingSelectsNearby; }
+        }
+
         // 黑名单解析缓存：按 raw 字符串变化自动失效重解析（避免每次查询都 Split+建集合）
         private static string factionBlacklistRaw;
         private static HashSet<string> factionBlacklistSet;
@@ -509,6 +559,10 @@ namespace MyModeTest
             dungeonTierCostFactor = 1f;
             difficultyLevelWeight = 0.7f;
             difficultyFactor = 1f;
+            defPosHotkeyMode = 2;
+            defPosShiftKeyMode = 0;
+            defPosSameGroupDistance = 30;
+            defPosJumpingSelectsNearby = false;
         }
 
         public override void ExposeData()
@@ -571,6 +625,11 @@ namespace MyModeTest
             Scribe_Values.Look(ref dungeonTierCostFactor, "dungeonTierCostFactor", 1f);
             Scribe_Values.Look(ref difficultyLevelWeight, "difficultyLevelWeight", 0.7f);
             Scribe_Values.Look(ref difficultyFactor, "difficultyFactor", 1f);
+            Scribe_Values.Look(ref defPosHotkeyMode, "defPosHotkeyMode", 2);
+            Scribe_Values.Look(ref defPosShiftKeyMode, "defPosShiftKeyMode", 0);
+            Scribe_Values.Look(ref defPosSameGroupDistance, "defPosSameGroupDistance", 30);
+            Scribe_Values.Look(ref defPosJumpingSelectsNearby, "defPosJumpingSelectsNearby", false);
+            Scribe_Values.Look(ref defPosVanillaKeyOverridden, "defPosVanillaKeyOverridden", false);
             Scribe_Collections.Look(ref dungeonBlueprints, "dungeonBlueprints", LookMode.Deep);
             if (dungeonBlueprints == null)
                 dungeonBlueprints = new List<DungeonBlueprint>();

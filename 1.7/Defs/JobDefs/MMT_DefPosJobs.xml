@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 防御位归位作业：征召并前往保存的防御位置，落点旁有可操作炮塔则自动接管（JobDriver_MMTDraftToPosition） -->
+  <JobDef>
+    <defName>MMT_DraftToPosition</defName>
+    <driverClass>MyModeTest.JobDriver_MMTDraftToPosition</driverClass>
+    <reportString>正在前往防御位置。</reportString>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <casualInterruptible>false</casualInterruptible>
+    <playerInterruptible>false</playerInterruptible>
+  </JobDef>
+</Defs>

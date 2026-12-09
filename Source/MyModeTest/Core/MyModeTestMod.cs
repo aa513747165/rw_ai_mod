@@ -51,8 +51,8 @@ namespace MyModeTest
             MMTSettings s = Settings;
             if (s == null) return;
 
-            // 单页滚动：内容高度按行数估算（附魔特效分组后约 40 行 × 34 + 分组间距）
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 2600f);
+            // 单页滚动：内容高度按行数估算（附魔特效分组后约 45 行 × 34 + 分组间距）
+            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 2800f);
             Widgets.BeginScrollView(inRect, ref settingsScrollPos, viewRect);
             Listing_Standard list = new Listing_Standard();
             list.maxOneColumn = true;
@@ -257,11 +257,45 @@ namespace MyModeTest
             list.CheckboxLabeled("奇观周年庆典（激活纪念日节庆）", ref s.wonderAnniversaryEnabled);
             list.Gap();
 
+            // —— 防御位（Defense/，移植自 Defensive Positions） ——
+            list.Label("【防御位】（征召开关旁的保存/归位按钮：右键保存，Shift=保存槽位、Ctrl=清除、Alt=切换高级模式）");
+            DrawDefPosModeRow(list, "T 键归位模式", DefPosModeLabel(s.defPosHotkeyMode, 3), () => s.defPosHotkeyMode = (s.defPosHotkeyMode + 1) % 3);
+            DrawDefPosModeRow(list, "Shift 键功能", DefPosModeLabel(s.defPosShiftKeyMode, 2), () => s.defPosShiftKeyMode = (s.defPosShiftKeyMode + 1) % 2);
+            s.defPosSameGroupDistance = Mathf.RoundToInt(list.SliderLabeled(
+                "编队聚类距离 " + s.defPosSameGroupDistance,
+                s.defPosSameGroupDistance, 0f, 1000f, 0.6f, "连按编队键时判定同组队员的距离：0=逐个切换队员，1000=按地图切换。"));
+            list.CheckboxLabeled("编队跳转仅选中附近队员（关闭后选中当前地图全部队员）", ref s.defPosJumpingSelectsNearby);
+            list.Gap();
+
             if (list.ButtonText("恢复默认设置"))
                 s.ResetToDefaults();
 
             list.End();
             Widgets.EndScrollView();
+        }
+
+        /// <summary>防御位模式行：左侧说明 + 右侧循环切换按钮。</summary>
+        private static void DrawDefPosModeRow(Listing_Standard list, string label, string currentValue, System.Action onCycle)
+        {
+            Rect row = list.GetRect(28f);
+            Widgets.Label(new Rect(row.x, row.y, row.width * 0.6f, row.height), label + "：" + currentValue);
+            if (Widgets.ButtonText(new Rect(row.xMax - 90f, row.y, 90f, row.height), "切换"))
+                onCycle();
+        }
+
+        /// <summary>防御位模式枚举值 → 中文名（count 为模式总数）。</summary>
+        private static string DefPosModeLabel(int value, int count)
+        {
+            if (count == 3)
+            {
+                switch (value)
+                {
+                    case 0: return "仅首槽";
+                    case 1: return "最后使用槽";
+                    default: return "连按轮换";
+                }
+            }
+            return value == 0 ? "保存到当前槽位" : "移动命令加入队列";
         }
     }
 }
