@@ -10,7 +10,7 @@ from PIL import Image, ImageFilter
 PARTS = ("Torso.png", "Head.png", "Arm.png", "Leg.png")
 
 DEFAULT_SRC = os.path.expanduser(
-    "~/Desktop/Kimi_Agent_熔核巨像贴图规范/熔核巨像贴图")
+    "~/Desktop/Kimi_Agent_图像生成请求")
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "GCFBoss", "Textures", "Things", "Pawn", "GiantFireColossus")
 
@@ -62,6 +62,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for name in PARTS:
         src = os.path.join(args.src, name)
+        if not os.path.isfile(src):
+            print(f"跳过 {name}（源目录无此文件，保留现有贴图）")
+            continue
         img = matte(Image.open(src))
         img.save(os.path.join(OUT, name))
         report(img, name)

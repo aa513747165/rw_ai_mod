@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 熔核巨像三阶段骨架（GCF GiantRigDef）：6 节点人形岩甲巨像——躯干(熔核)/头/双臂/双腿。
-       左右臂共用 Arm.png、左右腿共用 Leg.png（贴图自肩部/髋部枢轴向下绘制，baseAngle 0 自然下垂）。
+       v2 外展撑行构图（2026-12-09）：俯视下垂直躯干轴的四肢会被躯干剪影遮住，故四肢外展——
+       臂贴图朝上绘制（肩球在底 (256,440)=枢轴、拳背穹丘在顶），baseAngle 左臂 -40/右臂 +40
+       把巨拳撑到躯干前角；腿贴图朝下绘制（髋球在顶 (254,97)=枢轴、宽足掌在底），
+       baseAngle 左腿 +20/右腿 -20 外八露出躯干后下角。左右臂共用 Arm.png、左右腿共用 Leg.png。
        三阶段共用贴图与动画，仅 drawSize 放大 + 攻击数值递增 + P3 开远距冲锋；阶段差异另有
        CompProperties_GiantPhaseTransform 的辉光色/体型/移速/近战系数表达。
        贴图坐标：512×512 画布，左上角原点；pivotPixel=自身关节旋转中心，parentSocketPixel=父件贴图连接点
-       （已按 AI 终稿实图标定）。部位朝前=屏幕北（12 点）：头颈挂 (256,95)，臂挂肩丘 (120/392,150)，
-       腿挂髋丘 (175/337,425)；臂枢轴 (255,100) 肩球、腿枢轴 (256,85) 髋球、头枢轴 (256,410) 颈底，
-       躯干熔核视觉中心 (256,252) 对齐常驻辉光。 -->
+       （已按 v2 AI 终稿实图标定）。部位朝前=屏幕北（12 点）：头颈挂 (256,95)，臂挂肩丘 (120/392,150)，
+       腿挂髋丘 (175/337,425)；头枢轴 (256,410) 颈底，躯干熔核视觉中心 (256,252) 对齐常驻辉光。
+       拼装预览：python tools/make_giant_fire_boss_preview.py -->
 
   <!-- ========== P1 岩甲巨人 ========== -->
   <GiantCreatureFramework.GiantRigDef>
@@ -129,9 +132,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Arm</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.2, 3.2)</drawSize>
-        <pivotPixel>(255, 100)</pivotPixel>
+        <pivotPixel>(256, 440)</pivotPixel>
         <parentSocketPixel>(120, 150)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>-40</baseAngle>
         <layerOffset>2</layerOffset>
         <linkedBodyPart>MMT_FireColossusArm</linkedBodyPart>
         <linkedBodyPartCustomLabel>熔岩左臂</linkedBodyPartCustomLabel>
@@ -174,9 +177,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Arm</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.2, 3.2)</drawSize>
-        <pivotPixel>(255, 100)</pivotPixel>
+        <pivotPixel>(256, 440)</pivotPixel>
         <parentSocketPixel>(392, 150)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>40</baseAngle>
         <layerOffset>2</layerOffset>
         <linkedBodyPart>MMT_FireColossusArm</linkedBodyPart>
         <linkedBodyPartCustomLabel>熔岩右臂</linkedBodyPartCustomLabel>
@@ -219,9 +222,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Leg</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(2.8, 2.8)</drawSize>
-        <pivotPixel>(256, 85)</pivotPixel>
+        <pivotPixel>(254, 97)</pivotPixel>
         <parentSocketPixel>(175, 425)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>20</baseAngle>
         <layerOffset>-2</layerOffset>
         <linkedBodyPart>MMT_FireColossusLeg</linkedBodyPart>
         <linkedBodyPartCustomLabel>黑曜石左腿</linkedBodyPartCustomLabel>
@@ -243,9 +246,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Leg</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(2.8, 2.8)</drawSize>
-        <pivotPixel>(256, 85)</pivotPixel>
+        <pivotPixel>(254, 97)</pivotPixel>
         <parentSocketPixel>(337, 425)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>-20</baseAngle>
         <layerOffset>-2</layerOffset>
         <linkedBodyPart>MMT_FireColossusLeg</linkedBodyPart>
         <linkedBodyPartCustomLabel>黑曜石右腿</linkedBodyPartCustomLabel>
@@ -376,9 +379,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Arm</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.8, 3.8)</drawSize>
-        <pivotPixel>(255, 100)</pivotPixel>
+        <pivotPixel>(256, 440)</pivotPixel>
         <parentSocketPixel>(120, 150)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>-40</baseAngle>
         <layerOffset>2</layerOffset>
         <linkedBodyPart>MMT_FireColossusArm</linkedBodyPart>
         <linkedBodyPartCustomLabel>熔岩左臂</linkedBodyPartCustomLabel>
@@ -419,9 +422,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Arm</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.8, 3.8)</drawSize>
-        <pivotPixel>(255, 100)</pivotPixel>
+        <pivotPixel>(256, 440)</pivotPixel>
         <parentSocketPixel>(392, 150)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>40</baseAngle>
         <layerOffset>2</layerOffset>
         <linkedBodyPart>MMT_FireColossusArm</linkedBodyPart>
         <linkedBodyPartCustomLabel>熔岩右臂</linkedBodyPartCustomLabel>
@@ -462,9 +465,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Leg</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.3, 3.3)</drawSize>
-        <pivotPixel>(256, 85)</pivotPixel>
+        <pivotPixel>(254, 97)</pivotPixel>
         <parentSocketPixel>(175, 425)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>20</baseAngle>
         <layerOffset>-2</layerOffset>
         <linkedBodyPart>MMT_FireColossusLeg</linkedBodyPart>
         <linkedBodyPartCustomLabel>黑曜石左腿</linkedBodyPartCustomLabel>
@@ -484,9 +487,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Leg</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.3, 3.3)</drawSize>
-        <pivotPixel>(256, 85)</pivotPixel>
+        <pivotPixel>(254, 97)</pivotPixel>
         <parentSocketPixel>(337, 425)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>-20</baseAngle>
         <layerOffset>-2</layerOffset>
         <linkedBodyPart>MMT_FireColossusLeg</linkedBodyPart>
         <linkedBodyPartCustomLabel>黑曜石右腿</linkedBodyPartCustomLabel>
@@ -620,9 +623,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Arm</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(4.4, 4.4)</drawSize>
-        <pivotPixel>(255, 100)</pivotPixel>
+        <pivotPixel>(256, 440)</pivotPixel>
         <parentSocketPixel>(120, 150)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>-40</baseAngle>
         <layerOffset>2</layerOffset>
         <linkedBodyPart>MMT_FireColossusArm</linkedBodyPart>
         <linkedBodyPartCustomLabel>熔岩左臂</linkedBodyPartCustomLabel>
@@ -663,9 +666,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Arm</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(4.4, 4.4)</drawSize>
-        <pivotPixel>(255, 100)</pivotPixel>
+        <pivotPixel>(256, 440)</pivotPixel>
         <parentSocketPixel>(392, 150)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>40</baseAngle>
         <layerOffset>2</layerOffset>
         <linkedBodyPart>MMT_FireColossusArm</linkedBodyPart>
         <linkedBodyPartCustomLabel>熔岩右臂</linkedBodyPartCustomLabel>
@@ -706,9 +709,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Leg</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.9, 3.9)</drawSize>
-        <pivotPixel>(256, 85)</pivotPixel>
+        <pivotPixel>(254, 97)</pivotPixel>
         <parentSocketPixel>(175, 425)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>20</baseAngle>
         <layerOffset>-2</layerOffset>
         <linkedBodyPart>MMT_FireColossusLeg</linkedBodyPart>
         <linkedBodyPartCustomLabel>黑曜石左腿</linkedBodyPartCustomLabel>
@@ -728,9 +731,9 @@
         <texPath>Things/Pawn/GiantFireColossus/Leg</texPath>
         <textureResolution>512</textureResolution>
         <drawSize>(3.9, 3.9)</drawSize>
-        <pivotPixel>(256, 85)</pivotPixel>
+        <pivotPixel>(254, 97)</pivotPixel>
         <parentSocketPixel>(337, 425)</parentSocketPixel>
-        <baseAngle>0</baseAngle>
+        <baseAngle>-20</baseAngle>
         <layerOffset>-2</layerOffset>
         <linkedBodyPart>MMT_FireColossusLeg</linkedBodyPart>
         <linkedBodyPartCustomLabel>黑曜石右腿</linkedBodyPartCustomLabel>

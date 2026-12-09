@@ -54,6 +54,7 @@ Mod 设置开启后，游戏内终端提供 `generate_image`（文生图出绿�
 
 - **每张部件 512×512 RGBA PNG，俯视 90° 正交，部件统一朝 12 点方向**（不是 MMT 建筑的四朝向贴图；GCF 靠骨骼旋转表达朝向，只需 eastVariant/westVariant 可选侧向变体）。
 - 每个 `BoneNodeDef` 需标定：`pivotPixel`（自身旋转中心，左上角原点像素坐标）与 `parentSocketPixel`（在父部件贴图上的连接点）——**关节连接处要画足不透明重叠区，否则动起来露缝**。
+- **人形/直立造型 Boss 的四肢必须外展构图**（2026-12-09 熔核巨像 v1 教训）：纯俯视下"贴着躯干垂下去"的手臂和腿投影全落入躯干剪影内，游戏里等于不显示。四肢贴图要按"外展撑地"姿态绘制（拳/足落在躯干轮廓外，参考机械蝎八腿外展），外展角用 rig `baseAngle` 表达、贴图本体沿竖直轴绘制。反例与改法见 `docs/mmt-giant-fireboss-texture-prompts.md` v2。
 - AI 出图走 GCF 的绿幕流程：纯 `#00FF00` 背景、部件间留宽间距、前景色满足 `G-max(R,B)<=20` 不被抠掉；机械用"画风1 工业矢量喷枪"、生物用"画风2 厚涂"，提示词模板在 `1.7/AgentSkills/manuals/sprite_prompts_and_matting.md`。
 - 骨架装配尺寸用 `drawSize`（地图格），动画时间用 Tick（60=1秒）。
 
