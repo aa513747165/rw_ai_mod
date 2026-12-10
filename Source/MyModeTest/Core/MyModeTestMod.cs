@@ -245,7 +245,9 @@ namespace MyModeTest
                 s.energyStormChanceFactor, 0.5f, 3f, 0.6f, "能量风暴触发频率倍率（0.5-3）。");
             list.CheckboxLabeled("电磁脉冲日（护盾/充能设备离线 12-24h）", ref s.empDayEnabled);
             list.CheckboxLabeled("陨石雨（坑内可挖远古合金）", ref s.meteorShowerEnabled);
-            list.CheckboxLabeled("精英爆破手（财富 50 万+ 专职爆破单位）", ref s.eliteBreacherEnabled);
+            list.CheckboxLabeled("精英爆破手（位阶 A+ 且财富 50 万+ 专职爆破单位）", ref s.eliteBreacherEnabled);
+            list.CheckboxLabeled("精英支援小队（位阶 A+ 且财富 50 万+：医疗/盾牌/自爆/增益）", ref s.eliteSupportEnabled,
+                "袭击中额外编入专职支援精英：医疗兵群体回血、盾牌兵投射护盾、自爆兵折跃突进、增益兵战吼强化。");
             list.CheckboxLabeled("黑市中间人（高价收购远古合金）", ref s.blackMarketEnabled);
             list.CheckboxLabeled("强化材料赏金任务（定居点委托）", ref s.materialQuestsEnabled);
             list.CheckboxLabeled("贸易商队订单（到访商队随机成员高价收购）", ref s.tradeOrdersEnabled,

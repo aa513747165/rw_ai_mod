@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英支援小队技能（mmt-elite-support-design.md）：纯 CD 路线（对照熔火 Boss 写法），
+       不开 aiCanUse——施放由自定义 JobGiver_MMTEliteAbility 驱动（ThinkTree 注入，
+       见 MMT_Patch_EliteSupportThinkTree.xml），不进原版战斗技能池。
+       效果桶全部走 SkillFX 既有 pawn 侧 comp（治疗/增益/折跃）+ 本系统新增
+       （力场/自爆），视觉/数值参数全部 XML 透传，C# 零硬编码。 -->
+
+  <!-- ① 战地急救（医疗兵·单体）：治疗池 30，从重伤到轻伤分配。射程12/CD10s -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_HealSingle</defName>
+    <label>战地急救</label>
+    <description>对一名重伤友军实施战地急救，快速稳定最重的伤势。</description>
+    <iconPath>UI/RoM/Heal</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.2</warmupTime>
+      <range>12.9</range>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <healAmount>30</healAmount>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- ② 群体恢复（医疗兵·范围）：治疗池 14/人，半径 4。射程15/CD30s -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_HealGroup</defName>
+    <label>群体恢复</label>
+    <description>挥洒医疗喷雾，恢复落点附近所有友军的轻伤。</description>
+    <iconPath>UI/RoM/advancedheal</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>15.9</range>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <healAmount>14</healAmount>
+        <radius>4</radius>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- ③ 群体护盾投射（盾牌兵）：半径 5 友军获得 150 临时护盾 20s。CD45s -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_ShieldGroup</defName>
+    <label>群体护盾投射</label>
+    <description>向周围友军投射临时能量护盾，吸收即将到来的火力。</description>
+    <iconPath>UI/RoM/Shield</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2700</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>15.9</range>
+      <soundCast>EnergyShield_Reset</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_Hediff_EliteShieldGroup</buffDefName>
+        <radius>5</radius>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/Shield</iconTexPath>
+        <iconTint>(0.4,0.8,1,1)</iconTint>
+        <particleTint>(0.4,0.8,1,1)</particleTint>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- ④ 定点护盾力场（盾牌兵）：3 格能量墙×500HP，存在 15s。射程20/CD60s -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_ShieldWall</defName>
+    <label>定点护盾力场</label>
+    <description>在指定位置展开一列临时能量墙，为攻坚队友遮挡火力。</description>
+    <iconPath>UI/RoM/bloodshield</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>20.9</range>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>false</canTargetAnimals>
+        <canTargetMechs>false</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTShieldWall">
+        <wallDefName>MMT_EliteShieldWall</wallDefName>
+        <wallLength>3</wallLength>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- ⑤ 折跃突进（自爆兵）：向目标瞬移，仅远距使用。射程14/CD8s -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_Blink</defName>
+    <label>折跃突进</label>
+    <description>启动背负的短程折跃装置，瞬间逼近目标。</description>
+    <iconPath>UI/RoM/blink</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>480</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.3</warmupTime>
+      <range>14.9</range>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>false</canTargetAnimals>
+        <canTargetMechs>false</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTDisplace">
+        <mode>Blink</mode>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- ⑥ 引爆（自爆兵）：1s 红色警示圈后自爆，Bomb 55/穿甲30%/半径3.5，
+       伤建筑、豁免同派系。超长 CD=实战一次性 -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_Detonate</defName>
+    <label>引爆</label>
+    <description>引爆背负的全部炸药，与周围的敌人同归于尽。</description>
+    <iconPath>UI/RoM/Emergency</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>60000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.5</warmupTime>
+      <range>1.9</range>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetAnimals>false</canTargetAnimals>
+        <canTargetMechs>false</canTargetMechs>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSelfDestruct">
+        <warningTicks>60</warningTicks>
+        <damage>55</damage>
+        <armorPenetration>0.3</armorPenetration>
+        <radius>3.5</radius>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- ⑦ 冲锋号令（增益兵）：半径 9 友军 12s 爆发（移速+35%/瞄准×0.75/承伤×0.8）。CD50s -->
+  <AbilityDef>
+    <defName>MMT_EliteSupport_Warcry</defName>
+    <label>冲锋号令</label>
+    <description>吹响冲锋号令，短时间内大幅强化周围友军的机动与火力。</description>
+    <iconPath>UI/RoM/anthem</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetAnimals>false</canTargetAnimals>
+        <canTargetMechs>false</canTargetMechs>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_Hediff_EliteWarcryBurst</buffDefName>
+        <radius>9</radius>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/anthem</iconTexPath>
+        <iconTint>(1,0.6,0.2,1)</iconTint>
+        <particleTint>(1,0.6,0.2,1)</particleTint>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

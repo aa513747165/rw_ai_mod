@@ -8,7 +8,7 @@ using Verse;
 namespace MyModeTest
 {
     /// <summary>
-    /// 精英爆破手（mmt-endgame-design.md §10.5）：殖民地财富 ≥50 万后，
+    /// 精英爆破手（mmt-endgame-design.md §10.5）：历练位阶 ≥ A（tierIndex 5）且殖民地财富 >50 万后，
     /// 敌对玩家的人类派系袭击会额外编入专职爆破单位（多枚爆墙炸弹 + 直奔墙体）。
     /// 数量随财富爬升：50 万起 1 名，每 +50 万 +1 名，封顶 3 名；
     /// 每名按 PawnKindDef.combatPower 从袭击点数中预扣，总难度不因注入而膨胀。
@@ -17,7 +17,8 @@ namespace MyModeTest
     /// </summary>
     public static class EliteBreacherUtil
     {
-        // 财富门槛与数量曲线（代码常量，对标设计文档 §10.5 的"财富 50 万+"）
+        // 注入门槛：位阶 ≥ A（EDL 10 天移动平均段位，见 ProgressionProfile）+ 财富 >50 万
+        public const int MinTierIndex = 5;
         public const float WealthThreshold = 500000f;
         private const float WealthPerExtra = 500000f;
         private const int MaxCount = 3;
@@ -31,12 +32,12 @@ namespace MyModeTest
 
         public static bool IsElite(Pawn pawn) => pawn?.kindDef == EliteKind;
 
-        // 单次袭击注入名额：<50 万为 0；50 万 1 名，每 +50 万 +1，封顶 3
+        // 单次袭击注入名额：位阶 <A 或财富 <50 万为 0；达标后 50 万 1 名，每 +50 万 +1，封顶 3
         public static int EliteCount()
         {
             if (!MMTSettings.EliteBreacherEnabled) return 0;
-            float wealth = Find.AnyPlayerHomeMap?.wealthWatcher?.WealthTotal ?? 0f;
-            if (wealth < WealthThreshold) return 0;
+            if (!EliteSupportUtil.InjectionGateOpen(WealthThreshold, MinTierIndex)) return 0;
+            float wealth = Find.AnyPlayerHomeMap.wealthWatcher.WealthTotal;
             return Mathf.Min(1 + (int)((wealth - WealthThreshold) / WealthPerExtra), MaxCount);
         }
     }

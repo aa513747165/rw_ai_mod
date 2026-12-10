@@ -118,8 +118,10 @@ namespace MyModeTest
         public bool empDayEnabled = true;
         /// <summary>陨石雨（远古合金第二来源）。</summary>
         public bool meteorShowerEnabled = true;
-        /// <summary>精英爆破手（财富 50 万+ 专职爆破单位）。</summary>
+        /// <summary>精英爆破手（位阶 A+ 且财富 50 万+ 专职爆破单位）。</summary>
         public bool eliteBreacherEnabled = true;
+        /// <summary>精英支援小队（位阶 A+ 且财富 50 万+：医疗/盾牌/自爆/增益）。</summary>
+        public bool eliteSupportEnabled = true;
         /// <summary>黑市中间人（远古合金收购事件）。</summary>
         public bool blackMarketEnabled = true;
         /// <summary>强化材料赏金任务（定居点委托）。</summary>
@@ -195,6 +197,11 @@ namespace MyModeTest
         public static bool EliteBreacherEnabled
         {
             get { return Instance == null || Instance.eliteBreacherEnabled; }
+        }
+
+        public static bool EliteSupportEnabled
+        {
+            get { return Instance == null || Instance.eliteSupportEnabled; }
         }
 
         public static bool EnergyStormEnabled
@@ -515,6 +522,7 @@ namespace MyModeTest
             empDayEnabled = true;
             meteorShowerEnabled = true;
             eliteBreacherEnabled = true;
+            eliteSupportEnabled = true;
             blackMarketEnabled = true;
             materialQuestsEnabled = true;
             tradeOrdersEnabled = true;
@@ -581,6 +589,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref empDayEnabled, "empDayEnabled", true);
             Scribe_Values.Look(ref meteorShowerEnabled, "meteorShowerEnabled", true);
             Scribe_Values.Look(ref eliteBreacherEnabled, "eliteBreacherEnabled", true);
+            Scribe_Values.Look(ref eliteSupportEnabled, "eliteSupportEnabled", true);
             Scribe_Values.Look(ref blackMarketEnabled, "blackMarketEnabled", true);
             Scribe_Values.Look(ref materialQuestsEnabled, "materialQuestsEnabled", true);
             Scribe_Values.Look(ref tradeOrdersEnabled, "tradeOrdersEnabled", true);

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英能量墙（盾牌兵·定点护盾力场产物，mmt-elite-support-design.md）：
+       满格不可通行=挡子弹也挡人，500HP，CompLifespan 15s 后自毁；
+       由 CompAbilityEffect_MMTShieldWall 生成（同派系场上同时最多一面），不直接建造。 -->
+  <ThingDef>
+    <defName>MMT_EliteShieldWall</defName>
+    <label>精英能量墙</label>
+    <description>盾牌兵展开的临时能量力场，遮挡火力，很快会自行消散。</description>
+    <thingClass>Building</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <fillPercent>1</fillPercent>
+    <blockWind>true</blockWind>
+    <useHitPoints>true</useHitPoints>
+    <selectable>true</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Things/Building/MMT_EliteShieldWall</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Lifespan">
+        <lifespanTicks>900</lifespanTicks>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

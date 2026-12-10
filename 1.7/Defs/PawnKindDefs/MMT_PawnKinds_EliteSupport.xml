@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英支援小队（mmt-elite-support-design.md）：位阶 ≥ A 且财富 >50 万后由
+       Patch_EliteSupportRaidInjection 在袭击生成时注入的专职支援单位。
+       不登记进任何派系 PawnGroupMaker（不参与自然抽选）；combatPower 同时是注入时的
+       袭击点数预扣单价。技能与携带 Hediff 由 EliteSupportUtil.SetupElite 在生成后配发。 -->
+
+  <!-- 医疗兵：轻装+冲锋手枪，低输出逼玩家优先点杀；技能=战地急救+群体恢复 -->
+  <PawnKindDef>
+    <defName>MMT_EliteMedic</defName>
+    <label>精英医疗兵</label>
+    <race>Human</race>
+    <defaultFactionDef>Pirate</defaultFactionDef>
+    <combatPower>160</combatPower>
+    <chemicalAddictionChance>0.1</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.15</combatEnhancingDrugsChance>
+    <combatEnhancingDrugsCount>1</combatEnhancingDrugsCount>
+    <invNutrition>2.55</invNutrition>
+    <itemQuality>Normal</itemQuality>
+    <gearHealthRange>0.8~2.0</gearHealthRange>
+    <maxGenerationAge>55</maxGenerationAge>
+    <apparelMoney>900~1800</apparelMoney>
+    <apparelAllowHeadgearChance>0.6</apparelAllowHeadgearChance>
+    <apparelTags>
+      <li>IndustrialMilitaryBasic</li>
+    </apparelTags>
+    <weaponMoney>300~700</weaponMoney>
+    <weaponTags>
+      <li>Gun</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Brawler</li>
+    </disallowedTraits>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>10~20</initialResistanceRange>
+    <backstoryCryptosleepCommonality>0.08</backstoryCryptosleepCommonality>
+  </PawnKindDef>
+
+  <!-- 盾牌兵：重甲+近战火器，走得慢贴身兵种；常驻个人护盾，技能=群体护盾+定点力场 -->
+  <PawnKindDef>
+    <defName>MMT_EliteShieldbearer</defName>
+    <label>精英盾牌兵</label>
+    <race>Human</race>
+    <defaultFactionDef>Pirate</defaultFactionDef>
+    <combatPower>200</combatPower>
+    <chemicalAddictionChance>0.1</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.2</combatEnhancingDrugsChance>
+    <combatEnhancingDrugsCount>1~2</combatEnhancingDrugsCount>
+    <invNutrition>2.55</invNutrition>
+    <itemQuality>Normal</itemQuality>
+    <gearHealthRange>0.8~2.5</gearHealthRange>
+    <maxGenerationAge>55</maxGenerationAge>
+    <apparelMoney>1800~3200</apparelMoney>
+    <apparelAllowHeadgearChance>0.9</apparelAllowHeadgearChance>
+    <apparelTags>
+      <li>IndustrialMilitaryAdvanced</li>
+    </apparelTags>
+    <apparelRequired>
+      <li>Apparel_PlateArmor</li>
+    </apparelRequired>
+    <weaponMoney>600~1200</weaponMoney>
+    <weaponTags>
+      <li>Gun</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Brawler</li>
+    </disallowedTraits>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>12~22</initialResistanceRange>
+    <backstoryCryptosleepCommonality>0.08</backstoryCryptosleepCommonality>
+  </PawnKindDef>
+
+  <!-- 自爆兵：轻装无武器（跑得快），背负炸药；技能=折跃突进+引爆，死亡半伤补爆 -->
+  <PawnKindDef>
+    <defName>MMT_EliteKamikaze</defName>
+    <label>精英自爆兵</label>
+    <race>Human</race>
+    <defaultFactionDef>Pirate</defaultFactionDef>
+    <combatPower>120</combatPower>
+    <chemicalAddictionChance>0.2</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.4</combatEnhancingDrugsChance>
+    <combatEnhancingDrugsCount>1~2</combatEnhancingDrugsCount>
+    <invNutrition>2.55</invNutrition>
+    <itemQuality>Normal</itemQuality>
+    <gearHealthRange>0.8~2.0</gearHealthRange>
+    <maxGenerationAge>40</maxGenerationAge>
+    <apparelMoney>500~1000</apparelMoney>
+    <apparelAllowHeadgearChance>0.3</apparelAllowHeadgearChance>
+    <apparelTags>
+      <li>IndustrialBasic</li>
+    </apparelTags>
+    <initialWillRange>2~4</initialWillRange>
+    <initialResistanceRange>8~16</initialResistanceRange>
+    <backstoryCryptosleepCommonality>0.08</backstoryCryptosleepCommonality>
+  </PawnKindDef>
+
+  <!-- 增益兵：步枪中坚；常驻战旗光环，技能=冲锋号令 -->
+  <PawnKindDef>
+    <defName>MMT_EliteWarcaller</defName>
+    <label>精英增益兵</label>
+    <race>Human</race>
+    <defaultFactionDef>Pirate</defaultFactionDef>
+    <combatPower>150</combatPower>
+    <chemicalAddictionChance>0.1</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.25</combatEnhancingDrugsChance>
+    <combatEnhancingDrugsCount>1~2</combatEnhancingDrugsCount>
+    <invNutrition>2.55</invNutrition>
+    <itemQuality>Normal</itemQuality>
+    <gearHealthRange>0.8~2.5</gearHealthRange>
+    <maxGenerationAge>60</maxGenerationAge>
+    <apparelMoney>1200~2400</apparelMoney>
+    <apparelAllowHeadgearChance>0.8</apparelAllowHeadgearChance>
+    <apparelTags>
+      <li>IndustrialMilitaryBasic</li>
+      <li>IndustrialMilitaryAdvanced</li>
+    </apparelTags>
+    <weaponMoney>800~1500</weaponMoney>
+    <weaponTags>
+      <li>Gun</li>
+    </weaponTags>
+    <disallowedTraits>
+      <li>Brawler</li>
+    </disallowedTraits>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>10~20</initialResistanceRange>
+    <backstoryCryptosleepCommonality>0.08</backstoryCryptosleepCommonality>
+  </PawnKindDef>
+</Defs>

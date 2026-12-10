@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 引爆计时物（自爆兵）：警示圈倒计时后自定义爆炸（伤建筑、豁免同派系），
+       参数运行时传入不进存档，读档后自毁；不直接放置/生成。 -->
+  <ThingDef>
+    <defName>MMT_DetonationTimer</defName>
+    <label>引爆计时</label>
+    <thingClass>MyModeTest.Thing_MMTDetonationTimer</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Mote/MMT_TargetCircle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <!-- 精英护盾受击环 mote：HediffComp_MMTShield 吸收伤害时生成，复用目标环贴图代码染色。 -->
+  <ThingDef ParentName="MoteBase">
+    <defName>MMT_Mote_EliteShieldRing</defName>
+    <label>精英护盾环</label>
+    <!-- 1.7 中 Verse.Mote 已是抽象类，静态不动只淡出的 mote 用 MoteThrown（默认零速度即停住）；
+         必须显式给 <mote> 属性块：Mote.Tick 首行即读 def.mote.realTime，缺省为 null 每 tick NRE。 -->
+    <thingClass>MoteThrown</thingClass>
+    <mote>
+      <fadeInTime>0.05</fadeInTime>
+      <solidTime>0.10</solidTime>
+      <fadeOutTime>0.45</fadeOutTime>
+    </mote>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData>
+      <texPath>Things/Mote/MMT_TargetRing</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

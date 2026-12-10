@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 精英支援小队 Hediff（mmt-elite-support-design.md）：
+       护盾走 HediffComp_MMTShield（吸收/破碎/回充全 XML），增益走 stage statFactors，
+       限时统一用原版 HediffComp_Disappears（光环刷新经 ApplyOrRefreshHediff 重置倒计时）。 -->
+
+  <!-- 盾牌兵·个人护盾（常驻）：300 护盾，受击停充 8s 后 25/s 回充，破碎瘫痪 6s -->
+  <HediffDef>
+    <defName>MMT_Hediff_EliteShieldPersonal</defName>
+    <label>精英个人护盾</label>
+    <description>量身定制的能量护盾发生器，持续吸收受到的伤害。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_MMTShield">
+        <maxShield>300</maxShield>
+        <regenDelayTicks>480</regenDelayTicks>
+        <regenPerSecond>25</regenPerSecond>
+        <breakDownticks>360</breakDownticks>
+        <shieldMoteScale>2</shieldMoteScale>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 盾牌兵·群体护盾（限时 20s）：150 护盾，不回充，破碎即消 -->
+  <HediffDef>
+    <defName>MMT_Hediff_EliteShieldGroup</defName>
+    <label>投射护盾</label>
+    <description>盾牌兵投射的临时能量护盾，吸收受到的伤害，随时间消散。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_MMTShield">
+        <maxShield>150</maxShield>
+        <regenPerSecond>0</regenPerSecond>
+        <breakDownticks>360</breakDownticks>
+        <shieldMoteScale>1.8</shieldMoteScale>
+      </li>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 自爆兵·死亡触发（常驻）：被打死时半伤补爆（无警示） -->
+  <HediffDef>
+    <defName>MMT_Hediff_EliteKamikaze</defName>
+    <label>背负炸药</label>
+    <description>捆绑在身上的高爆炸药，宿主死亡时会殉爆。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_Kamikaze">
+        <damage>55</damage>
+        <armorPenetration>0.3</armorPenetration>
+        <radius>3.5</radius>
+        <deathDamageFactor>0.5</deathDamageFactor>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 增益兵·战旗光环载体（常驻）：每 60t 刷新半径 9 内友军的短时增益 -->
+  <HediffDef>
+    <defName>MMT_Hediff_EliteWarcryAura</defName>
+    <label>战旗</label>
+    <description>高高举起的战旗持续激励周围的战友。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_WarcryAura">
+        <radius>9</radius>
+        <buffHediffDefName>MMT_Hediff_EliteWarcryAuraBuff</buffHediffDefName>
+        <burstHediffDefName>MMT_Hediff_EliteWarcryBurst</burstHediffDefName>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 战旗光环 buff（短时 3s，光环持续刷新）：移速 +10%、承伤 ×0.88 -->
+  <HediffDef>
+    <defName>MMT_Hediff_EliteWarcryAuraBuff</defName>
+    <label>战旗激励</label>
+    <description>在战旗的激励下行动更加果敢。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.10</MoveSpeed>
+          <IncomingDamageFactor>0.88</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180</disappearsAfterTicks>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- 冲锋号令 buff（限时 12s）：移速 +35%、瞄准 ×0.75、承伤 ×0.8；与光环不叠加（光环退让） -->
+  <HediffDef>
+    <defName>MMT_Hediff_EliteWarcryBurst</defName>
+    <label>冲锋号令</label>
+    <description>响应冲锋号令，短时间内爆发出更强的机动与火力。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.35</MoveSpeed>
+          <AimingDelayFactor>0.75</AimingDelayFactor>
+          <IncomingDamageFactor>0.80</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>720</disappearsAfterTicks>
+      </li>
+    </comps>
+  </HediffDef>
+</Defs>

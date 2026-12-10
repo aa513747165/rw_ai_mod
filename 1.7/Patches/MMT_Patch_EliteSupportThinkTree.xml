@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 向原版 Humanlike ThinkTree 根节点首位注入精英支援施法节点组（mmt-elite-support-design.md）：
+       原版类人思考树没有 AI 施法节点（JobGiver_AIAbilityFight 只服务 Anomaly 实体自定义树），
+       这里每个技能一个分支：原版 ThinkNode_ConditionalHasAbility 按持有技能门控（未持有静默跳过，
+       普通人类/殖民者天然不满足）+ ThinkNode_ConditionalHashIntervalTick 30t 节流
+       + MyModeTest.JobGiver_MMTEliteAbility 按模式选目标施放（冷却中返回 null 落回原战斗逻辑）。
+       Prepend 到根首位使支援职责优先于 LordDuty 战斗走位；JobGiver 内部再守卫
+       倒地/精神崩溃/派系敌对，确保安全。 -->
+  <!-- PatchOperationInsert 是把 value 插到 xpath 命中的节点"前面"（同级），
+       故 xpath 选中第一个 li：Prepend 后我方节点组成为 subNodes 的首批子节点。 -->
+  <Operation Class="PatchOperationInsert">
+    <xpath>Defs/ThinkTreeDef[defName="Humanlike"]/thinkRoot/subNodes/li[1]</xpath>
+    <order>Prepend</order>
+    <value>
+
+      <!-- 自爆兵：近身引爆（最高优先，贴脸即爆） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_Detonate</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_Detonate</ability>
+                <mode>DetonateSelf</mode>
+                <detonateRadius>2.5</detonateRadius>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+      <!-- 自爆兵：折跃突进（远距贴脸） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_Blink</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_Blink</ability>
+                <mode>BlinkToEnemy</mode>
+                <scanRadius>25</scanRadius>
+                <minBlinkDistance>8</minBlinkDistance>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+      <!-- 增益兵：冲锋号令（自身周围 ≥3 友军才放） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_Warcry</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_Warcry</ability>
+                <mode>BuffCluster</mode>
+                <castOnSelf>true</castOnSelf>
+                <minAllies>3</minAllies>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+      <!-- 盾牌兵：群体护盾（选友军最密集落点，≥3 人才放） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_ShieldGroup</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_ShieldGroup</ability>
+                <mode>BuffCluster</mode>
+                <scanRadius>25</scanRadius>
+                <minAllies>3</minAllies>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+      <!-- 盾牌兵：定点力场（朝最近玩家炮塔/建筑前置展开） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_ShieldWall</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_ShieldWall</ability>
+                <mode>WallAtEnemy</mode>
+                <scanRadius>25</scanRadius>
+                <wallOffset>4</wallOffset>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+      <!-- 医疗兵：群体恢复（选伤员最密集落点，≥2 伤员才放） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_HealGroup</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_HealGroup</ability>
+                <mode>HealCluster</mode>
+                <scanRadius>25</scanRadius>
+                <minAllies>2</minAllies>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+      <!-- 医疗兵：战地急救（选伤势最重友军） -->
+      <li Class="ThinkNode_ConditionalHasAbility">
+        <ability>MMT_EliteSupport_HealSingle</ability>
+        <subNodes>
+          <li Class="ThinkNode_ConditionalHashIntervalTick">
+            <interval>30</interval>
+            <subNodes>
+              <li Class="MyModeTest.JobGiver_MMTEliteAbility">
+                <ability>MMT_EliteSupport_HealSingle</ability>
+                <mode>HealAlly</mode>
+                <scanRadius>25</scanRadius>
+              </li>
+            </subNodes>
+          </li>
+        </subNodes>
+      </li>
+
+    </value>
+  </Operation>
+</Patch>
