@@ -31,6 +31,8 @@ namespace MyModeTest
         public FleckDef departFleckDef;
         public SoundDef sound;
         public Thing equipment;
+        /// <summary>推力原点（null = 施法者位置；召唤兽风暴/龙卷等从别的位置推人时用）。</summary>
+        public Vector3? pushOrigin;
     }
 
     /// <summary>击退统一入口：猛击 + 击飞 + 撞墙/踉跄结算。</summary>
@@ -47,7 +49,8 @@ namespace MyModeTest
             {
                 return false;
             }
-            Vector3 dir3 = victimThing.Position.ToVector3Shifted() - caster.Position.ToVector3Shifted();
+            Vector3 dir3 = victimThing.Position.ToVector3Shifted()
+                - (p.pushOrigin ?? caster.Position.ToVector3Shifted());
             dir3.y = 0f;
             if (dir3.sqrMagnitude < 0.01f)
             {

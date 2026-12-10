@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 深渊实体（召唤兽 Boss · Azrakh）：均不直接放置/生成。
+       MMT_GazeBeam = 凝视光束（15tick 淡出视觉）；
+       MMT_AbyssChains = 锁链束缚（圈内上束缚 + 拖到身前）；
+       MMT_DreadWave = 恐惧波（32格/s 扩散全图）；
+       MMT_Worldbreak = 灭世（冥握湮灭 vs 全图光束赌博）。 -->
+  <ThingDef>
+    <defName>MMT_GazeBeam</defName>
+    <label>凝视光束</label>
+    <thingClass>MyModeTest.Thing_MMTGazeBeam</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_AbyssChains</defName>
+    <label>锁链束缚</label>
+    <thingClass>MyModeTest.Thing_MMTAbyssChains</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_DreadWave</defName>
+    <label>恐惧波</label>
+    <thingClass>MyModeTest.Thing_MMTDreadWave</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_Worldbreak</defName>
+    <label>灭世</label>
+    <thingClass>MyModeTest.Thing_MMTWorldbreak</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

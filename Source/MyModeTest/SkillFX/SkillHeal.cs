@@ -21,6 +21,9 @@ namespace MyModeTest
     {
         /// <summary>每个目标的治疗量池（按伤口严重度从高到低分配）。</summary>
         public float healAmount = 15f;
+        /// <summary>按目标 HealthScale 缩放的治疗量池系数（>0 时取代 healAmount：
+        /// 池 = 系数 × max(1, 目标 HealthScale)，召唤兽圣愈之光按原作 40×体型 用）。</summary>
+        public float healAmountPerHealthScale;
         /// <summary>头顶小图标贴图（默认原版绿十字）。</summary>
         public string iconTexPath = "Things/Mote/HealingCross";
         public Color iconTint = new Color(0.4f, 1f, 0.5f);
@@ -70,7 +73,9 @@ namespace MyModeTest
                 return;
             }
             // 治疗量池：从重伤到轻伤依次回复（只治非永久性伤口）
-            float pool = p.healAmount;
+            float pool = p.healAmountPerHealthScale > 0f
+                ? p.healAmountPerHealthScale * Mathf.Max(1f, pawn.HealthScale)
+                : p.healAmount;
             if (pool > 0f)
             {
                 foreach (Hediff_Injury injury in pawn.health.hediffSet.hediffs
@@ -110,6 +115,8 @@ namespace MyModeTest
     public class CompProperties_MMTSkillHeal : CompProperties_MMTAoETargetBase
     {
         public float healAmount = 15f;
+        /// <summary>按目标 HealthScale 缩放的治疗量池系数（>0 时取代 healAmount）。</summary>
+        public float healAmountPerHealthScale;
         public string iconTexPath = "Things/Mote/HealingCross";
         public Color iconTint = new Color(0.4f, 1f, 0.5f);
         public float iconSeconds = 1.5f;
@@ -135,6 +142,7 @@ namespace MyModeTest
             MMTHealParams p = new MMTHealParams
             {
                 healAmount = Props.healAmount,
+                healAmountPerHealthScale = Props.healAmountPerHealthScale,
                 iconTexPath = Props.iconTexPath,
                 iconTint = Props.iconTint,
                 iconDurationTicks = Mathf.Max(1, Props.iconSeconds.SecondsToTicks()),

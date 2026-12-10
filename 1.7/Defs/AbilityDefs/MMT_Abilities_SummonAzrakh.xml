@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 锁链者 Azrakh Boss 技能（纯 CD 路线，数值逐一对照原 Summons mod 反编译
+       EyeBeam / AbyssHold / Worldbreak 类）。
+       aiCanUse + ai_IsOffensive 开启，由 ThinkTree 的 JobGiver_AIAbilityFight 驱动。 -->
+
+  <!-- Basic · 深渊凝视（效果设计卡：1.3s 凝火读条 → 光束直击 42 Burn/AP0.6 +
+       溅射 18/r2.4（免同派系），光束 0.25s 淡出；CD 180=3s，射程 44.9=半张地图）。
+       对照原作武器 Summons_AzrakhGaze 的 Verb_EyeBeam。 -->
+  <AbilityDef>
+    <defName>MMT_BossAzrakh_Gaze</defName>
+    <label>深渊凝视</label>
+    <description>燃烧的目光跨越半片大地。火焰在他眼中汇聚，一道光束击中目标，灼烧周围的敌人。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Azrakh_Basic</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>180</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.3</warmupTime>
+      <range>44.9</range>
+      <soundCast>MMT_SummonAzrakh_Charge</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAbyssGaze">
+        <damage>42</damage>
+        <armorPenetration>0.6</armorPenetration>
+        <splashDamage>18</splashDamage>
+        <splashRadius>2.4</splashRadius>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Special · 锁链束缚（效果设计卡：0.8s 读条 → r4.5 圈内敌人上深渊束缚
+       （移速×0.02≈定身 20s）→ 0.8s 后锁链把他们拖到巨像身前 6 格空位；
+       CD 600=10s，射程 45。原作束缚/拖拽是两个指令，Boss 化合并为一键施放）。 -->
+  <AbilityDef>
+    <defName>MMT_BossAzrakh_AbyssHold</defName>
+    <label>锁链束缚</label>
+    <description>冥界的锁链破地而出，缠住周围敌人的双腿，再把他们拖到自己的爪牙之前。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Azrakh_Special</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.8</warmupTime>
+      <range>45</range>
+      <soundCast>MMT_SummonAzrakh_Swallow</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAbyssHold">
+        <radius>4.5</radius>
+        <pullDelaySeconds>0.8</pullDelaySeconds>
+        <frontCells>6</frontCells>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Ecstasy · 灭世（效果设计卡：2.2s 读条 → 掷点 50%+10%/被缚敌人（封顶 90%）——
+       成功「冥握」：5.4s 攫取（r12 全体束缚）→ 7.6s 湮灭 3×45 Burn/AP0.9；
+       失败「解缚的目光」：双发全图光束 34 Burn/AP0.7+60%引燃，建筑 220/AP1.0，
+       沿途 30% 格点火（光束敌我不分，仅免自身与同派系）；10s 收场。
+       原作需 Ecstasy 充满；Boss 化改 15000 tick 长 CD）。 -->
+  <AbilityDef>
+    <defName>MMT_BossAzrakh_Worldbreak</defName>
+    <label>灭世</label>
+    <description>锁链尽数绷紧，冥界之门在他身后张开——要么把周围的灵魂尽数攫入深渊，要么让燃烧的目光扫过整片大地。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Azrakh_Ecstasy</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>15000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.2</warmupTime>
+      <range>0</range>
+      <soundCast>MMT_SummonAzrakh_Ecstasy</soundCast>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTWorldbreak">
+        <radius>12</radius>
+        <seizeSeconds>5.4</seizeSeconds>
+        <annihilateSeconds>7.6</annihilateSeconds>
+        <annihilateHits>3</annihilateHits>
+        <annihilateDamage>45</annihilateDamage>
+        <annihilatePenetration>0.9</annihilatePenetration>
+        <baseChance>0.5</baseChance>
+        <chancePerHeld>0.1</chancePerHeld>
+        <maxChance>0.9</maxChance>
+        <endSeconds>10</endSeconds>
+      </li>
+    </comps>
+  </AbilityDef>
+
+</Defs>

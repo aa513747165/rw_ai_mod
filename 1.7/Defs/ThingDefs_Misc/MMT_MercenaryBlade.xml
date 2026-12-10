@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 佣兵之刃实体（召唤兽 Boss · Raizan）：均不直接放置/生成。
+       MMT_Onslaught = 猛袭（驱动施法者冲锋连斩）；MMT_BladeWhirl = 刃旋斩（跟随施法者双旋）。 -->
+  <ThingDef>
+    <defName>MMT_Onslaught</defName>
+    <label>猛袭</label>
+    <thingClass>MyModeTest.Thing_MMTOnslaught</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_BladeWhirl</defName>
+    <label>刃旋斩</label>
+    <thingClass>MyModeTest.Thing_MMTBladeWhirl</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

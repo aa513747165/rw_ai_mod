@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 锁链者 Azrakh PawnKindDef：combatPower 420、drawSize 8、shadow (2.2,0.5,1) offset (0,0,-1.6)
+       与原作一致。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossAzrakh</defName>
+    <label>锁链者</label>
+    <race>MMT_SummonAzrakh</race>
+    <combatPower>420</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossAzrakh_Gaze</li>
+      <li>MMT_BossAzrakh_AbyssHold</li>
+      <li>MMT_BossAzrakh_Worldbreak</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Azrakh/Azrakh</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>8</drawSize>
+          <shadowData>
+            <volume>(2.2, 0.5, 1)</volume>
+            <offset>(0,0,-1.6)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Azrakh/Azrakh</texPath>
+          <drawSize>8</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

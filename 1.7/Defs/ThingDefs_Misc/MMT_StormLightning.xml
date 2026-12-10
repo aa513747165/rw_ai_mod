@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 风暴雷电实体（召唤兽 Boss · Saryth）：
+       MMT_BoltFX = 折线闪电视觉（存活数 tick 淡出）；
+       MMT_StormNova = 球状闪电（蓄能后自身周围全体落雷）；
+       MMT_Thunderstorm = 雷暴调度器（天气切换 + 点名落雷 + 全体放电）。
+       均不直接放置/生成。 -->
+  <ThingDef>
+    <defName>MMT_BoltFX</defName>
+    <label>闪电</label>
+    <thingClass>MyModeTest.Thing_MMTBoltFX</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Mote/MMT_SkillBeam</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_StormNova</defName>
+    <label>球状闪电</label>
+    <thingClass>MyModeTest.Thing_MMTStormNova</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Mote/MMT_SkillBeam</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_Thunderstorm</defName>
+    <label>雷暴</label>
+    <thingClass>MyModeTest.Thing_MMTThunderstorm</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Mote/MMT_SkillBeam</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

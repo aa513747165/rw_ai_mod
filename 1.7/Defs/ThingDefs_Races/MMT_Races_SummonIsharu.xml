@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 远古守护者 Isharu（移植自 RimWorld: Summons，已获授权）：圣光石兽 Boss。
+       数值逐一对照原作 Common/Defs/Creatures/Isharu.xml：移速 7.2、体型 3.5、
+       生命倍率 6.0、护甲 0.3/0.4/0.5、三件套近战（咬 32/AP0.55、双爪 22/AP0.3）。
+       派系路由/渲染树结构同灰烬之王（Aura 底层 + Body + Glow 发光叠层 + 伤口层）。
+       外围机制（水晶/绑定/strain/Nature 基地光环）不移植；战斗侧「圣愈之光」
+       以 CompProperties_MMTSummonHealPulse 自动施放（原作 CD 15000 tick）。 -->
+
+  <ThingDef ParentName="BasePawn">
+    <defName>MMT_SummonIsharu</defName>
+    <label>远古守护者</label>
+    <description>一尊挂满符咒与红绸的远古有角守护者，静立于天光之中。它挥击重若山岳，也能以圣光治愈自身。</description>
+    <uiIconPath>Things/Pawn/Summons/Icon/Isharu</uiIconPath>
+    <statBases>
+      <Mass>260</Mass>
+      <MoveSpeed>7.2</MoveSpeed>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>150</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.4</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <ToxicResistance>1</ToxicResistance>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <Wildness>1</Wildness>
+      <MeatAmount>0</MeatAmount>
+      <LeatherAmount>0</LeatherAmount>
+    </statBases>
+    <tradeability>None</tradeability>
+    <race>
+      <body>QuadrupedAnimalWithPawsAndTail</body>
+      <thinkTreeMain>MMT_SummonIsharu</thinkTreeMain>
+      <thinkTreeConstant>MMT_SummonBossConstant</thinkTreeConstant>
+      <renderTree>MMT_SummonIsharuTree</renderTree>
+      <intelligence>ToolUser</intelligence>
+      <fleshType>Insectoid</fleshType>
+      <alwaysViolent>true</alwaysViolent>
+      <hasGenders>false</hasGenders>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <trainability>None</trainability>
+      <herdAnimal>false</herdAnimal>
+      <baseBodySize>3.5</baseBodySize>
+      <baseHealthScale>6.0</baseHealthScale>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <bleedRateFactor>0.2</bleedRateFactor>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <bloodDef IsNull="True" />
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+      <soundMeleeDodge>Pawn_MeleeDodge</soundMeleeDodge>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+        </li>
+      </lifeStageAges>
+    </race>
+    <tools>
+      <li>
+        <label>咬颚</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>32</power>
+        <cooldownTime>1.8</cooldownTime>
+        <armorPenetration>0.55</armorPenetration>
+        <linkedBodyPartsGroup>Teeth</linkedBodyPartsGroup>
+        <chanceFactor>1.4</chanceFactor>
+      </li>
+      <li>
+        <label>左爪</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>22</power>
+        <cooldownTime>1.4</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>FrontLeftPaw</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>右爪</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>22</power>
+        <cooldownTime>1.4</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>FrontRightPaw</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(125,104,62,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>MMT_SummonIsharu_Entrance</soundDefName>
+        <shake>1.5</shake>
+      </li>
+      <!-- 圣愈之光（自动施放）：战斗中圈内同派系有伤者时，2.2s 咏唱后按 40×体型 治疗 -->
+      <li Class="MyModeTest.CompProperties_MMTSummonHealPulse">
+        <intervalTicks>15000</intervalTicks>
+        <radius>9</radius>
+        <healAmountPerHealthScale>40</healAmountPerHealthScale>
+        <warmupTicks>132</warmupTicks>
+        <iconTint>(1, 0.82, 0.45)</iconTint>
+        <particleTint>(1, 0.86, 0.55)</particleTint>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 渲染树（复刻原作 Summons_Isharu 结构：底层脉动光环 + 本体 + 金光叠层 + 伤口层） -->
+  <PawnRenderTreeDef>
+    <defName>MMT_SummonIsharuTree</defName>
+    <root Class="PawnRenderNodeProperties_Parent">
+      <debugLabel>Root</debugLabel>
+      <tagDef>Root</tagDef>
+      <children>
+        <li>
+          <debugLabel>Aura</debugLabel>
+          <texPath>Things/Pawn/Summons/IsharuAura/IsharuAura</texPath>
+          <shaderTypeDef>MoteGlow</shaderTypeDef>
+          <overrideMeshSize>(7.5, 7.5)</overrideMeshSize>
+          <baseLayer>-10</baseLayer>
+        </li>
+        <li>
+          <debugLabel>Body</debugLabel>
+          <tagDef>Body</tagDef>
+          <nodeClass>PawnRenderNode_AnimalPart_Body</nodeClass>
+          <workerClass>PawnRenderNodeWorker_AnimalBody</workerClass>
+          <useRottenColor>true</useRottenColor>
+          <children>
+            <li>
+              <debugLabel>Glow</debugLabel>
+              <texPath>Things/Pawn/Summons/IsharuGlow/IsharuGlow</texPath>
+              <shaderTypeDef>MoteGlow</shaderTypeDef>
+              <overrideMeshSize>(4.2, 4.2)</overrideMeshSize>
+              <baseLayer>20</baseLayer>
+            </li>
+            <li>
+              <debugLabel>Wounds</debugLabel>
+              <nodeClass>PawnRenderNode_AnimalPart</nodeClass>
+              <workerClass>PawnRenderNodeWorker_OverlayWounds</workerClass>
+              <overlayLayer>Body</overlayLayer>
+              <useGraphic>false</useGraphic>
+              <baseLayer>3</baseLayer>
+            </li>
+          </children>
+        </li>
+      </children>
+    </root>
+  </PawnRenderTreeDef>
+
+</Defs>

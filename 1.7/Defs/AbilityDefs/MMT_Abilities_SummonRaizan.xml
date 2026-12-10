@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 无主之刃 Raizan Boss 技能（纯 CD 路线，数值逐一对照原 Summons mod 反编译
+       Onslaught / MercenaryPrice 类；Basic=巨剑溅射被动）。
+       aiCanUse + ai_IsOffensive 开启，由 ThinkTree 的 JobGiver_AIAbilityFight 驱动。 -->
+
+  <!-- Special · 猛袭（效果设计卡：0.25s 冲锋瞬到目标身侧 → 0.45s 起五连斩
+       14 Cut/AP0.4（每 0.17s 一刀，2.5 格内才命中）→ 1.85s 终结重击 40 Blunt/AP0.6
+       + 击飞 4 格，2.5s 收刀）。CD 1200 = 20s，射程 13。 -->
+  <AbilityDef>
+    <defName>MMT_BossRaizan_Onslaught</defName>
+    <label>猛袭</label>
+    <description>化作一道残影冲到敌人身侧，巨剑连斩五刀，最后一记重击把人打飞出去。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Raizan_Special</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>1200</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.15</warmupTime>
+      <range>13</range>
+      <soundCast>MMT_SummonRaizan_Dash</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTOnslaught">
+        <dashSeconds>0.25</dashSeconds>
+        <firstHitSeconds>0.45</firstHitSeconds>
+        <hitEverySeconds>0.17</hitEverySeconds>
+        <hits>5</hits>
+        <hitDamage>14</hitDamage>
+        <hitPenetration>0.4</hitPenetration>
+        <finalSeconds>1.85</finalSeconds>
+        <finalDamage>40</finalDamage>
+        <finalPenetration>0.6</finalPenetration>
+        <finalThrowCells>4</finalThrowCells>
+        <endSeconds>2.5</endSeconds>
+        <reach>2.5</reach>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Ecstasy · 刃旋斩（简化版：去原作报价机制——效果设计卡：4.2s 蓄势读条 →
+       刃旋 38 Cut/AP0.8 r14 → 1.4s 后二旋 26.6（=原作 7.6s/9.8s 双 Whirl），6.8s 收刀；
+       绕身风痕+扩散斩环）。
+       原作需 Ecstasy 充满；Boss 化改 15000 tick 长 CD。 -->
+  <AbilityDef>
+    <defName>MMT_BossRaizan_BladeWhirl</defName>
+    <label>刃旋斩</label>
+    <description>巨剑离手旋成一圈青色的刃环，把周围所有的敌人尽数斩开——而后，再旋一圈。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Raizan_Ecstasy</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>15000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>4.2</warmupTime>
+      <range>0</range>
+      <soundCast>MMT_SummonRaizan_Ecstasy</soundCast>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBladeWhirl">
+        <radius>14</radius>
+        <firstWhirlSeconds>3.4</firstWhirlSeconds>
+        <secondWhirlSeconds>5.6</secondWhirlSeconds>
+        <firstDamage>38</firstDamage>
+        <secondDamage>26.6</secondDamage>
+        <armorPenetration>0.8</armorPenetration>
+        <endSeconds>6.8</endSeconds>
+      </li>
+    </comps>
+  </AbilityDef>
+
+</Defs>

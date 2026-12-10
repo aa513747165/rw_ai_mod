@@ -40,6 +40,16 @@
           <li>MMT_BossAncientGuardian</li>
           <li>MMT_BossFireElementalLord</li>
           <li>MMT_BossVarkhan</li>
+          <li>MMT_BossIsharu</li>
+          <li>MMT_BossSaryth</li>
+          <li>MMT_BossSeylune</li>
+          <li>MMT_BossVaelith</li>
+          <li>MMT_BossEiravel</li>
+          <li>MMT_BossOrdrahm</li>
+          <li>MMT_BossAeloth</li>
+          <li>MMT_BossKaethros</li>
+          <li>MMT_BossRaizan</li>
+          <li>MMT_BossAzrakh</li>
         </bossPawnKindDefNames>
         <autoBossMinCombatPower>150</autoBossMinCombatPower>
       </li>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 无主之刃 Raizan PawnKindDef：combatPower 380、drawSize 4.6 与原作一致。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossRaizan</defName>
+    <label>无主之刃</label>
+    <race>MMT_SummonRaizan</race>
+    <combatPower>380</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossRaizan_Onslaught</li>
+      <li>MMT_BossRaizan_BladeWhirl</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Raizan/Raizan</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>4.6</drawSize>
+          <shadowData>
+            <volume>(0.6, 0.35, 0.4)</volume>
+            <offset>(0,0,-0.95)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Raizan/Raizan</texPath>
+          <drawSize>4.6</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

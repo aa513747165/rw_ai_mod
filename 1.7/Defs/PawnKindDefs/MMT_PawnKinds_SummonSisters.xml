@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 冬之姐妹 PawnKindDef：双子 Boss，combatPower 220/300、drawSize 3.4/4.0 与原作一致。
+       极夜为共享合体技（MMT_BossSisters_PolarNight），两人都授予。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossSeylune</defName>
+    <label>雪之女</label>
+    <race>MMT_SummonSeylune</race>
+    <combatPower>220</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossSisters_FrostBind</li>
+      <li>MMT_BossSisters_PolarNight</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Seylune/Seylune</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>3.4</drawSize>
+          <shadowData>
+            <volume>(0.5, 0.4, 0.3)</volume>
+            <offset>(0,0,-0.55)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Seylune/Seylune</texPath>
+          <drawSize>3.4</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossVaelith</defName>
+    <label>冰之炽天使</label>
+    <race>MMT_SummonVaelith</race>
+    <combatPower>300</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossSisters_GlacierFall</li>
+      <li>MMT_BossSisters_IceNova</li>
+      <li>MMT_BossSisters_PolarNight</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Vaelith/Vaelith</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>4</drawSize>
+          <shadowData>
+            <volume>(0.6, 0.45, 0.35)</volume>
+            <offset>(0,0,-0.6)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Vaelith/Vaelith</texPath>
+          <drawSize>4</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 驭风者 Aeloth PawnKindDef：combatPower 360、drawSize 7 与原作一致。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossAeloth</defName>
+    <label>驭风者</label>
+    <race>MMT_SummonAeloth</race>
+    <combatPower>360</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossAeloth_WindBlade</li>
+      <li>MMT_BossAeloth_StormStream</li>
+      <li>MMT_BossAeloth_Tempest</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Aeloth/Aeloth</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>7</drawSize>
+          <shadowData>
+            <volume>(1.6, 0.4, 0.9)</volume>
+            <offset>(0,0,-0.6)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Aeloth/Aeloth</texPath>
+          <drawSize>7</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

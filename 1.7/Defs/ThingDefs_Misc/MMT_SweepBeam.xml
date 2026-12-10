@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 扫掠光束（Thing_MMTSweepBeam）：光束在扇形内从一侧扫到另一侧，
+       扫到的每个敌对 pawn 结算一次伤害；不直接放置/生成。 -->
+  <ThingDef>
+    <defName>MMT_SweepBeam</defName>
+    <label>扫掠光束</label>
+    <thingClass>MyModeTest.Thing_MMTSweepBeam</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Mote/MMT_SkillBeam</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

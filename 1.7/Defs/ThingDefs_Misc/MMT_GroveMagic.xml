@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 生命 grove 实体（召唤兽 Boss · Eiravel）：
+       MMT_VerdantPulse = 翠绿脉冲（跟随施法者的五波治疗）；
+       MMT_ElderTree = 远古树（生长动画 + 三波治疗）。
+       均不直接放置/生成。 -->
+  <ThingDef>
+    <defName>MMT_VerdantPulse</defName>
+    <label>翠绿脉冲</label>
+    <thingClass>MyModeTest.Thing_MMTVerdantPulse</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Grove/ElderTreeCrownGlow</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_ElderTree</defName>
+    <label>远古树</label>
+    <thingClass>MyModeTest.Thing_MMTElderTree</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Grove/ElderTreeBare</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

@@ -16,6 +16,15 @@ namespace MyModeTest
         private static readonly string[] SummonPrefixes =
         {
             "MMT_BossVarkhan_",
+            "MMT_BossIsharu_",
+            "MMT_BossSaryth_",
+            "MMT_BossSisters_",
+            "MMT_BossEiravel_",
+            "MMT_BossOrdrahm_",
+            "MMT_BossAeloth_",
+            "MMT_BossKaethros_",
+            "MMT_BossRaizan_",
+            "MMT_BossAzrakh_",
         };
 
         /// <summary>扫描当前已实装的全部召唤兽 Boss 技能。</summary>

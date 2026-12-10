@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 天国审判实体（召唤兽 Boss · Isharu）：
+       MMT_JudgmentSigil = 符咒法阵调度器（预警圈 + 符咒自绘，成型后逐一点名发射光矛）；
+       MMT_JudgmentSpear = 审判光矛（自目标以北高空压落，落地结算重击）。
+       均不直接放置/生成。 -->
+  <ThingDef>
+    <defName>MMT_JudgmentSigil</defName>
+    <label>天国法阵</label>
+    <thingClass>MyModeTest.Thing_MMTJudgmentSigil</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/IsharuTalisman</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>MMT_JudgmentSpear</defName>
+    <label>审判光矛</label>
+    <thingClass>MyModeTest.Thing_MMTJudgmentSpear</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

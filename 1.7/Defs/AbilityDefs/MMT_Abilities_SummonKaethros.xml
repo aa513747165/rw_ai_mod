@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 破浪者 Kaethros Boss 技能（纯 CD 路线，数值逐一对照原 Summons mod 反编译
+       WaterPrison / Tsunami 类；原作无 Basic 技能，Basic=近战砍刀命中浸湿被动）。
+       aiCanUse + ai_IsOffensive 开启，由 ThinkTree 的 JobGiver_AIAbilityFight 驱动。 -->
+
+  <!-- Special · 水牢（效果设计卡：目标点 r8，0.8~3.8s 吸入窗口——踏入者被眩晕+浸湿并
+       逐格拖向球心（拉速 lerp(7,2.5,dist/8) 格/s），入球 r2 后每 30tick 溺伤 6/AP1.0 至多 6 次，
+       5.4s 水球爆裂：囚犯甩出 3.5~5 格 + 14 Blunt/AP0.5 + 浸湿 + 眩晕 60tick）。
+       CD 1320 = 22s，射程 22。 -->
+  <AbilityDef>
+    <defName>MMT_BossKaethros_WaterPrison</defName>
+    <label>水牢</label>
+    <description>唤出一颗巨大的水球，把周围的敌人吸进去溺个半死，再连人带水一起炸开。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Kaethros_Special</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>1320</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.8</warmupTime>
+      <range>22</range>
+      <soundCast>EmergeFromWater</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTWaterPrison">
+        <radius>8</radius>
+        <pullSeconds>0.8</pullSeconds>
+        <suckEndSeconds>3.8</suckEndSeconds>
+        <burstSeconds>5.4</burstSeconds>
+        <endSeconds>6.2</endSeconds>
+        <insideRadius>2</insideRadius>
+        <drownDamage>6</drownDamage>
+        <drownPenetration>1</drownPenetration>
+        <drownHits>6</drownHits>
+        <burstDamage>14</burstDamage>
+        <burstPenetration>0.5</burstPenetration>
+        <burstThrowMin>3.5</burstThrowMin>
+        <burstThrowMax>5</burstThrowMax>
+        <burstStunTicks>60</burstStunTicks>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Ecstasy · 海啸（效果设计卡：沿施法方向 28 格宽浪带，7.6~9.9s 前缘自 -14 推进至 +14——
+       扫过者 55 Blunt/AP0.6 + 推 3 格 + 眩晕 90tick + 浸湿；9.8s 拍落整带 35 Blunt/AP0.6
+       + 浸湿 + 灭 r18.2 火焰；16.4s 散场。浪体=原作 Water/Body 贴图宽带 + Lace 前缘浪花）。
+       原作需 Ecstasy 充满；Boss 化改 15000 tick 长 CD。射程 40。 -->
+  <AbilityDef>
+    <defName>MMT_BossKaethros_Tsunami</defName>
+    <label>海啸</label>
+    <description>唤起一堵真正的海墙，沿着所指的方向碾过去：浪头卷走一切，再重重拍下。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Kaethros_Ecstasy</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>15000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.2</warmupTime>
+      <range>40</range>
+      <soundCast>MMT_SummonKaethros_Ecstasy</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTTsunami">
+        <radius>14</radius>
+        <rollSeconds>7.6</rollSeconds>
+        <crashSeconds>9.8</crashSeconds>
+        <endSeconds>16.4</endSeconds>
+        <halfWidth>14</halfWidth>
+        <frontDamage>55</frontDamage>
+        <crashDamage>35</crashDamage>
+        <armorPenetration>0.6</armorPenetration>
+        <pushCells>3</pushCells>
+        <stunTicks>90</stunTicks>
+      </li>
+    </comps>
+  </AbilityDef>
+
+</Defs>

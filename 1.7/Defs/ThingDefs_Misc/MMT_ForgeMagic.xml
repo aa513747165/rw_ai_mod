@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 锻造 forge 实体（召唤兽 Boss · Ordrahm）：
+       MMT_BladeStorm = 刃风暴（盘旋刀刃双波斩击，视觉自绘，不直接放置/生成）。 -->
+  <ThingDef>
+    <defName>MMT_BladeStorm</defName>
+    <label>刃风暴</label>
+    <thingClass>MyModeTest.Thing_MMTBladeStorm</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Pawn/Summons/Fx/Streak</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+  </ThingDef>
+</Defs>

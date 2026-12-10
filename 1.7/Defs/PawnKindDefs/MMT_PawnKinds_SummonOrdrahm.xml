@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 锻造龙 Ordrahm PawnKindDef：combatPower 380、drawSize 5.6 与原作一致。
+       刃风暴进 ThinkTree；祝福/钢甲为友方技能，授予供 Dev 一键移植，
+       Boss 本体走种族 comp CompMMTForgeKeeper 自动施放。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossOrdrahm</defName>
+    <label>锻造龙</label>
+    <race>MMT_SummonOrdrahm</race>
+    <combatPower>380</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossOrdrahm_BladeStorm</li>
+      <li>MMT_BossOrdrahm_ForgeBlessing</li>
+      <li>MMT_BossOrdrahm_AnvilWard</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ordrahm/Ordrahm</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>5.6</drawSize>
+          <shadowData>
+            <volume>(1.1, 0.5, 0.5)</volume>
+            <offset>(0,0,-0.9)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Ordrahm/Ordrahm</texPath>
+          <drawSize>5.6</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

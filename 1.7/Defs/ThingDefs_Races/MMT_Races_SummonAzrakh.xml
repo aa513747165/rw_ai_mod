@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 锁链者 Azrakh（移植自 RimWorld: Summons，已获授权）：爬出冥界之门的黑骨巨像，
+       站桩型远程 Boss（DefModExtension_MMTImmobile 位移锁死 + 击退免疫，永不离开升起之地，
+       但燃烧的目光跨越半张地图——深渊凝视射程 44.9）。
+       贴图/音效为原作资源，技能数值逐一对照原 mod 反编译（docs/temp/summons_rev/skill_constants.md）。
+       派系路由同其他召唤兽 Boss：fleshType Insectoid 仅留伤害风味，PawnKindDef 挂
+       DefModExtension_MMTMonsterFaction 进魔物派系，ThinkTree 驱动凝视/锁链/灭世。
+       战斗被动：恐惧光环（CompMMTDreadAura，对照原作 DreadExtension：每 600tick 一圈
+       32 格/s 恐惧波，扫过的敌人上恐惧 hediff，人类近 22 格 25% / 远 6% 恐慌逃跑）。
+       渲染树复刻原作 Summons_Azrakh 结构：本体 + 深渊红发光叠层（MoteGlow (8,8)）+ 伤口层
+       （Stride worker 省略——站桩不动无 bob 意义）。 -->
+
+  <ThingDef ParentName="BasePawn">
+    <defName>MMT_SummonAzrakh</defName>
+    <label>锁链者</label>
+    <description>爬出冥界之门的黑骨巨像，锁链自骨架间穿出，缚住它的双臂。它永不离开升起之地，但燃烧的目光足以跨越半片大地。</description>
+    <uiIconPath>Things/Pawn/Summons/Icon/Azrakh</uiIconPath>
+    <statBases>
+      <Mass>400</Mass>
+      <MoveSpeed>1</MoveSpeed>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-150</ComfyTemperatureMin>
+      <ComfyTemperatureMax>300</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+      <ToxicResistance>1</ToxicResistance>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <Wildness>1</Wildness>
+      <MeatAmount>0</MeatAmount>
+      <LeatherAmount>0</LeatherAmount>
+    </statBases>
+    <tradeability>None</tradeability>
+    <race>
+      <body>Human</body>
+      <thinkTreeMain>MMT_SummonAzrakh</thinkTreeMain>
+      <thinkTreeConstant>MMT_SummonBossConstant</thinkTreeConstant>
+      <renderTree>MMT_SummonAzrakhTree</renderTree>
+      <intelligence>ToolUser</intelligence>
+      <fleshType>Insectoid</fleshType>
+      <alwaysViolent>true</alwaysViolent>
+      <hasGenders>false</hasGenders>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <trainability>None</trainability>
+      <herdAnimal>false</herdAnimal>
+      <baseBodySize>5</baseBodySize>
+      <baseHealthScale>8</baseHealthScale>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <bleedRateFactor>0.2</bleedRateFactor>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <bloodDef IsNull="True" />
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+      <soundMeleeDodge>Pawn_MeleeDodge</soundMeleeDodge>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+        </li>
+      </lifeStageAges>
+    </race>
+    <tools>
+      <li>
+        <label>骨爪</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>32</power>
+        <cooldownTime>2.2</cooldownTime>
+        <armorPenetration>0.5</armorPenetration>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>骨拳</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28</power>
+        <cooldownTime>2.4</cooldownTime>
+        <armorPenetration>0.4</armorPenetration>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(150,25,35,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>MMT_SummonAzrakh_Entrance</soundDefName>
+        <shake>2</shake>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTDreadAura">
+        <everyTicks>600</everyTicks>
+        <cellsPerSecond>32</cellsPerSecond>
+        <nearCells>22</nearCells>
+        <fleeNear>0.25</fleeNear>
+        <fleeFar>0.06</fleeFar>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTImmobile" />
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 渲染树（复刻原作 Summons_Azrakh 结构，Stride worker 省略） -->
+  <PawnRenderTreeDef>
+    <defName>MMT_SummonAzrakhTree</defName>
+    <root Class="PawnRenderNodeProperties_Parent">
+      <debugLabel>Root</debugLabel>
+      <tagDef>Root</tagDef>
+      <children>
+        <li>
+          <debugLabel>Body</debugLabel>
+          <tagDef>Body</tagDef>
+          <nodeClass>PawnRenderNode_AnimalPart_Body</nodeClass>
+          <workerClass>PawnRenderNodeWorker_AnimalBody</workerClass>
+          <useRottenColor>true</useRottenColor>
+          <children>
+            <li>
+              <debugLabel>Glow</debugLabel>
+              <texPath>Things/Pawn/Summons/AzrakhGlow/AzrakhGlow</texPath>
+              <shaderTypeDef>MoteGlow</shaderTypeDef>
+              <overrideMeshSize>(8, 8)</overrideMeshSize>
+              <baseLayer>20</baseLayer>
+            </li>
+            <li>
+              <debugLabel>Wounds</debugLabel>
+              <nodeClass>PawnRenderNode_AnimalPart</nodeClass>
+              <workerClass>PawnRenderNodeWorker_OverlayWounds</workerClass>
+              <overlayLayer>Body</overlayLayer>
+              <useGraphic>false</useGraphic>
+              <baseLayer>3</baseLayer>
+            </li>
+          </children>
+        </li>
+      </children>
+    </root>
+  </PawnRenderTreeDef>
+
+</Defs>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 风暴使者 Saryth（移植自 RimWorld: Summons，已获授权）：人形雷祭司 Boss。
+       数值逐一对照原作 Common/Defs/Creatures/Saryth.xml：移速 2.8（缓慢）、体型 1.4、
+       生命倍率 3.0、护甲 0.12/0.18/0.3（脆皮远程）、法杖近战 9/2.0s。
+       原作武器=雷杖 Verb_Lightning（必中单发），移植为技能 MMT_BossSaryth_LightningZap。
+       渲染树复刻原作结构：Body + 雷电发光叠层（无光环层，原作即无）。 -->
+
+  <ThingDef ParentName="BasePawn">
+    <defName>MMT_SummonSaryth</defName>
+    <label>风暴使者</label>
+    <description>戴着无面银面具、头戴塔冠的武僧，沉重的长袍下摆化作雷雨云。杖刃上电光噼啪作响。他行动迟缓，但被他从远处击中的东西很难再起。</description>
+    <uiIconPath>Things/Pawn/Summons/Icon/Saryth</uiIconPath>
+    <statBases>
+      <Mass>120</Mass>
+      <MoveSpeed>2.8</MoveSpeed>
+      <Flammability>0</Flammability>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>100</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.12</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.18</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.3</ArmorRating_Heat>
+      <ToxicResistance>1</ToxicResistance>
+      <PsychicSensitivity>0.5</PsychicSensitivity>
+      <Wildness>1</Wildness>
+      <MeatAmount>0</MeatAmount>
+      <LeatherAmount>0</LeatherAmount>
+    </statBases>
+    <tradeability>None</tradeability>
+    <race>
+      <body>Human</body>
+      <thinkTreeMain>MMT_SummonSaryth</thinkTreeMain>
+      <thinkTreeConstant>MMT_SummonBossConstant</thinkTreeConstant>
+      <renderTree>MMT_SummonSarythTree</renderTree>
+      <intelligence>ToolUser</intelligence>
+      <fleshType>Insectoid</fleshType>
+      <alwaysViolent>true</alwaysViolent>
+      <hasGenders>false</hasGenders>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <trainability>None</trainability>
+      <herdAnimal>false</herdAnimal>
+      <baseBodySize>1.4</baseBodySize>
+      <baseHealthScale>3.0</baseHealthScale>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <bleedRateFactor>0.2</bleedRateFactor>
+      <isImmuneToInfections>true</isImmuneToInfections>
+      <bloodDef IsNull="True" />
+      <soundMeleeHitPawn>Pawn_Melee_Punch_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_Punch_HitBuilding_Generic</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_Punch_Miss</soundMeleeMiss>
+      <soundMeleeDodge>Pawn_MeleeDodge</soundMeleeDodge>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+        </li>
+      </lifeStageAges>
+    </race>
+    <tools>
+      <li>
+        <label>风暴法杖</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2.0</cooldownTime>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(80,100,140,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>MMT_SummonSaryth_Entrance</soundDefName>
+        <shake>0.8</shake>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- 渲染树（复刻原作 Summons_Saryth 结构：本体 + 雷电发光叠层 + 伤口层，无光环层） -->
+  <PawnRenderTreeDef>
+    <defName>MMT_SummonSarythTree</defName>
+    <root Class="PawnRenderNodeProperties_Parent">
+      <debugLabel>Root</debugLabel>
+      <tagDef>Root</tagDef>
+      <children>
+        <li>
+          <debugLabel>Body</debugLabel>
+          <tagDef>Body</tagDef>
+          <nodeClass>PawnRenderNode_AnimalPart_Body</nodeClass>
+          <workerClass>PawnRenderNodeWorker_AnimalBody</workerClass>
+          <useRottenColor>true</useRottenColor>
+          <children>
+            <li>
+              <debugLabel>Glow</debugLabel>
+              <texPath>Things/Pawn/Summons/SarythGlow/SarythGlow</texPath>
+              <shaderTypeDef>MoteGlow</shaderTypeDef>
+              <overrideMeshSize>(3.2, 3.2)</overrideMeshSize>
+              <baseLayer>20</baseLayer>
+            </li>
+            <li>
+              <debugLabel>Wounds</debugLabel>
+              <nodeClass>PawnRenderNode_AnimalPart</nodeClass>
+              <workerClass>PawnRenderNodeWorker_OverlayWounds</workerClass>
+              <overlayLayer>Body</overlayLayer>
+              <useGraphic>false</useGraphic>
+              <baseLayer>3</baseLayer>
+            </li>
+          </children>
+        </li>
+      </children>
+    </root>
+  </PawnRenderTreeDef>
+
+</Defs>

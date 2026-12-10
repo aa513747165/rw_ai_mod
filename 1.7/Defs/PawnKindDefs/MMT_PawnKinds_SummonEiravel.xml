@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 生命使者 Eiravel PawnKindDef：combatPower 250、drawSize 4.3、canMeleeAttack false 与原作一致。
+       技能授予供 Dev 一键移植；Boss 本体走种族 comp 自动施放（不进 ThinkTree）。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossEiravel</defName>
+    <label>生命使者</label>
+    <race>MMT_SummonEiravel</race>
+    <combatPower>250</combatPower>
+    <isFighter>true</isFighter>
+    <canMeleeAttack>false</canMeleeAttack>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossEiravel_Mending</li>
+      <li>MMT_BossEiravel_VerdantPulse</li>
+      <li>MMT_BossEiravel_ElderTree</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Eiravel/Eiravel</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>4.3</drawSize>
+          <shadowData>
+            <volume>(0.7, 0.5, 0.4)</volume>
+            <offset>(0,0,-0.6)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Eiravel/Eiravel</texPath>
+          <drawSize>4.3</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

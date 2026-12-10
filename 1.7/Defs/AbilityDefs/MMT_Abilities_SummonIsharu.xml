@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 远古守护者 Isharu Boss 技能（纯 CD 路线，数值逐一对照原 Summons mod 反编译
+       GuardianRay / Judgment / HealingLight 类，docs/temp/summons_rev/skill_constants.md）。 -->
+
+  <!-- Special · 守护射线（效果设计卡：金色光束在 ±20° 扇形内用约 1 秒从一侧扫到另一侧，
+       射程 24 格、束宽 1.6 格、不旋转跟随、参考物=探照灯扫过；光束扫到的每个敌人吃一次
+       34 钝击 / 穿甲 0.6，命中播放眩晕爆破音）。读条 1.78s = 原作 Fire→SweepStart。
+       CD 900 tick = 15s，与原作一致。仅伤敌对（原作 SummonUtility.IsFoe）。 -->
+  <AbilityDef>
+    <defName>MMT_BossIsharu_GuardianRay</defName>
+    <label>守护射线</label>
+    <description>从角尖放出神圣光束，在前方扇形区域内扫过一遍，被光束触及的敌人遭到重击。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Isharu_Special</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>900</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.78</warmupTime>
+      <range>24</range>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>true</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSweepBeam">
+        <range>24</range>
+        <halfAngleDegrees>20</halfAngleDegrees>
+        <sweepSeconds>1.02</sweepSeconds>
+        <damageDefName>Blunt</damageDefName>
+        <damage>34</damage>
+        <armorPenetration>0.6</armorPenetration>
+        <hitSoundDefName>Explosion_Stun</hitSoundDefName>
+        <beamTint>(1, 0.85, 0.45)</beamTint>
+        <beamWidth>1.6</beamWidth>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Ecstasy · 天国审判（效果设计卡：符咒法阵 3s 展开——金色预警圈 r12 + 中央符咒旋转放大；
+       成型瞬间锁定圈内敌人，光矛每 0.12s 一支逐一点名，自目标以北 7 格高空 0.23s 压落，
+       命中 75 钝击 / 穿甲 1.0（原作 Damage=75、AP=1.0、SpearAt 间隔 0.12s）。
+       原作需 Ecstasy 充满且水晶修养 2 天；Boss 化改为 15000 tick 长 CD，同灰烬之王末日星。 -->
+  <AbilityDef>
+    <defName>MMT_BossIsharu_Judgment</defName>
+    <label>天国审判</label>
+    <description>腾空唤起天国法阵，符咒落定后圣光之矛逐一点名阵中敌人，无人可以走位躲开。不分敌我站位，只认敌对阵营。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Isharu_Ecstasy</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <ai_IsOffensive>true</ai_IsOffensive>
+    <aiCanUse>true</aiCanUse>
+    <cooldownTicksRange>15000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>45</range>
+      <soundCast>MMT_SummonIsharu_Ecstasy</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>true</canTargetMechs>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>true</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTJudgmentSpears">
+        <radius>12</radius>
+        <sigilSeconds>3</sigilSeconds>
+        <strikeIntervalTicks>7</strikeIntervalTicks>
+        <damage>75</damage>
+        <armorPenetration>1</armorPenetration>
+        <damageDefName>Blunt</damageDefName>
+        <spearFallTicks>14</spearFallTicks>
+        <spearHeightCells>7</spearHeightCells>
+        <sigilTexPath>Things/Pawn/Summons/Fx/IsharuTalisman</sigilTexPath>
+        <sigilTint>(1, 0.85, 0.45)</sigilTint>
+        <spearTexPath>Things/Pawn/Summons/Fx/Streak</spearTexPath>
+        <spearTint>(1, 0.9, 0.6)</spearTint>
+        <spearWidth>0.7</spearWidth>
+        <warningTint>(1, 0.8, 0.4)</warningTint>
+        <impactSoundDefName>Explosion_Stun</impactSoundDefName>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Nature · 圣愈之光（手动版，供 Dev 授予后手动施放；Boss 本体由种族 comp 自动施放同款效果）。
+       半径 9 内友方每人按 40 × 体型 的治疗量池从重伤到轻伤回复（原作 HealAmount 40 × HealthScale），
+       CD 15000 tick 与原作一致。 -->
+  <AbilityDef>
+    <defName>MMT_BossIsharu_HealingLight</defName>
+    <label>圣愈之光</label>
+    <description>倾泻治愈之光，治疗周围友军的伤口——越庞大的身躯获得的治愈越多。</description>
+    <iconPath>Things/Pawn/Summons/Abilities/Isharu_Nature</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>15000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.2</warmupTime>
+      <range>15</range>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetAnimals>true</canTargetAnimals>
+        <canTargetMechs>false</canTargetMechs>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <radius>9</radius>
+        <healAmountPerHealthScale>40</healAmountPerHealthScale>
+        <iconTint>(1, 0.82, 0.45)</iconTint>
+      </li>
+    </comps>
+  </AbilityDef>
+
+</Defs>
