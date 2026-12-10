@@ -34,22 +34,23 @@
     </costList>
     <comps>
       <li Class="MyModeTest.CompProperties_BossSummoner">
-        <!-- 白名单（无条件入选）：预留副本链 Boss（rpg 文档 §3.2 远古守卫者，待自建）。
+        <!-- 白名单（无条件入选）：召唤兽 Boss 自 2026-12-11 起改为硬依赖原作 RimWorld: Summons，
+             直接用原作的 PawnKindDef（技能演出由原作 DLL 执行，AI 决策走 MMT 的 CompSummonBossAI）。
              白名单之外自动扫描全库 isFighter 且 combatPower ≥ autoBossMinCombatPower 的单位（原版/Mod Boss 通吃）。 -->
         <bossPawnKindDefNames>
           <li>MMT_BossAncientGuardian</li>
           <li>MMT_BossFireElementalLord</li>
-          <li>MMT_BossVarkhan</li>
-          <li>MMT_BossIsharu</li>
-          <li>MMT_BossSaryth</li>
-          <li>MMT_BossSeylune</li>
-          <li>MMT_BossVaelith</li>
-          <li>MMT_BossEiravel</li>
-          <li>MMT_BossOrdrahm</li>
-          <li>MMT_BossAeloth</li>
-          <li>MMT_BossKaethros</li>
-          <li>MMT_BossRaizan</li>
-          <li>MMT_BossAzrakh</li>
+          <li>Summons_Varkhan</li>
+          <li>Summons_Isharu</li>
+          <li>Summons_Saryth</li>
+          <li>Summons_Seylune</li>
+          <li>Summons_Vaelith</li>
+          <li>Summons_Eiravel</li>
+          <li>Summons_Ordrahm</li>
+          <li>Summons_Aeloth</li>
+          <li>Summons_Kaethros</li>
+          <li>Summons_Raizan</li>
+          <li>Summons_Azrakh</li>
         </bossPawnKindDefNames>
         <autoBossMinCombatPower>150</autoBossMinCombatPower>
       </li>

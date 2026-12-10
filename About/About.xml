@@ -26,6 +26,13 @@
       <packageId>Ludeon.RimWorld.Anomaly</packageId>
       <displayName>RimWorld - Anomaly</displayName>
     </li>
+    <!-- 召唤兽 Boss 体系直接复用原作的生物/技能 JobDriver/演出（已获授权），
+         MMT 只提供敌对 Boss 化的 AI 决策层，故为硬依赖 -->
+    <li>
+      <packageId>patrickschwarzer.summons</packageId>
+      <displayName>RimWorld: Summons</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3843714467</steamWorkshopUrl>
+    </li>
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
@@ -33,6 +40,7 @@
     <li>Ludeon.RimWorld.Ideology</li>
     <li>Ludeon.RimWorld.Anomaly</li>
     <li>brrainz.harmony</li>
+    <li>patrickschwarzer.summons</li>
     <!-- GCF 为可选软依赖（GCFBoss 条件挂载），仅排序提示 -->
     <li>sanguo.giantcreatureframework</li>
   </loadAfter>

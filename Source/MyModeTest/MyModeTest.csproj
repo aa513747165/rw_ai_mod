@@ -11,6 +11,9 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <RimWorldPath Condition="'$(RimWorldPath)' == '' and '$(RIMWORLD_PATH)' != ''">$(RIMWORLD_PATH)</RimWorldPath>
     <RimWorldPath Condition="'$(RimWorldPath)' == ''">D:\RimWorld v1.7.4979</RimWorldPath>
+    <!-- RimWorld: Summons（硬依赖，召唤兽 Boss 技能演出/JobDriver 由它提供），仅编译期引用不复制 -->
+    <SummonsModPath Condition="'$(SummonsModPath)' == '' and '$(SUMMONS_MOD_PATH)' != ''">$(SUMMONS_MOD_PATH)</SummonsModPath>
+    <SummonsModPath Condition="'$(SummonsModPath)' == ''">D:\SteamLibrary\steamapps\workshop\content\294100\3843714467</SummonsModPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +32,11 @@
       <HintPath>$(RimWorldPath)\Waylith.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- RimWorld: Summons 主程序集（SummonsDefOf/CompSummoned/AbyssHold 等 AI 要直接调用的类型），仅编译期引用 -->
+    <Reference Include="RimWorldSummons">
+      <HintPath>$(SummonsModPath)\1.7\Assemblies\RimWorldSummons.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <Target Name="ValidateRimWorldPath" BeforeTargets="ResolveReferences">
@@ -38,5 +46,7 @@
            Text="未找到 UnityStubs.dll。请通过 -p:RimWorldPath=游戏目录 或 RIMWORLD_PATH 指定 RimWorld 1.7 根目录。" />
     <Error Condition="!Exists('$(RimWorldPath)\Waylith.dll')"
            Text="未找到 Waylith.dll。请通过 -p:RimWorldPath=游戏目录 或 RIMWORLD_PATH 指定 RimWorld 1.7 根目录。" />
+    <Error Condition="!Exists('$(SummonsModPath)\1.7\Assemblies\RimWorldSummons.dll')"
+           Text="未找到 RimWorldSummons.dll。请通过 -p:SummonsModPath=原作mod目录 或 SUMMONS_MOD_PATH 指定 RimWorld: Summons 的本地安装目录（须含 1.7\Assemblies\RimWorldSummons.dll）。" />
   </Target>
 </Project>

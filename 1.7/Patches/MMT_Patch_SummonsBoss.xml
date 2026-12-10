@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 召唤兽 Boss 改造（硬依赖 RimWorld: Summons）：
+       1) 给原作 11 个 PawnKindDef 挂 MMT 魔物派系标记（→ BossPool 走 MMT_Monster 派系 + LordJob_AssaultColony 主动进攻）
+       2) 给原作 race 挂 MMT 的 Boss AI 决策 comp（技能仍由原作 JobDriver/静态方法执行）与登场演出 comp
+       原作 PawnKindDef 均无 modExtensions 节点、race ThingDef 均已有 comps 节点（已逐一核实）。 -->
+
+  <!-- 魔物派系标记：PawnKindDef 无 modExtensions 节点，先补节点再追加 -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/PawnKindDef[defName="Summons_Varkhan" or defName="Summons_Azrakh" or defName="Summons_Eiravel" or defName="Summons_Isharu" or defName="Summons_Kaethros" or defName="Summons_Ordrahm" or defName="Summons_Raizan" or defName="Summons_Saryth" or defName="Summons_Seylune" or defName="Summons_Vaelith" or defName="Summons_Aeloth"][not(modExtensions)]</xpath>
+        <value><modExtensions /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/PawnKindDef[defName="Summons_Varkhan" or defName="Summons_Azrakh" or defName="Summons_Eiravel" or defName="Summons_Isharu" or defName="Summons_Kaethros" or defName="Summons_Ordrahm" or defName="Summons_Raizan" or defName="Summons_Saryth" or defName="Summons_Seylune" or defName="Summons_Vaelith" or defName="Summons_Aeloth"]/modExtensions</xpath>
+        <value><li Class="MyModeTest.DefModExtension_MMTMonsterFaction" /></value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- Boss AI + 登场演出 comp：逐只挂（登场音效各用原作的 Entrance 音） -->
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Varkhan"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Varkhan_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Azrakh"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Azrakh_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Eiravel"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Eiravel_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Isharu"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Isharu_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Kaethros"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Kaethros_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Ordrahm"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Ordrahm_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Raizan"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Raizan_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Saryth"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Saryth_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Seylune"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Sisters_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Vaelith"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Sisters_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="patrickschwarzer.summons">
+    <xpath>Defs/ThingDef[defName="Summons_Aeloth"]/comps</xpath>
+    <value>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance"><soundDefName>Summons_Aeloth_Entrance</soundDefName></li>
+    </value>
+  </Operation>
+</Patch>
