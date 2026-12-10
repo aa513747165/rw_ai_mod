@@ -50,6 +50,12 @@ namespace MyModeTest
             if (cachedBossKinds != null)
                 return cachedBossKinds;
             cachedBossKinds = BossPool.Candidates(Props.bossPawnKindDefNames, Props.autoBossMinCombatPower);
+            // 诊断：白名单条目解析失败（依赖 mod 未启用/defName 拼错）时在日志点名，避免 Boss 静默消失难排查
+            foreach (string name in Props.bossPawnKindDefNames)
+            {
+                if (!name.NullOrEmpty() && DefDatabase<PawnKindDef>.GetNamedSilentFail(name) == null)
+                    Log.Warning("[MMT] Boss 召唤器白名单条目未解析：" + name + "（对应 mod 未启用或 defName 有误）");
+            }
             return cachedBossKinds;
         }
 

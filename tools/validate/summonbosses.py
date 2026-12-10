@@ -23,6 +23,8 @@ ABOUT_XML = "About/About.xml"
 PATCH_XML = "1.7/Patches/MMT_Patch_SummonsBoss.xml"
 SUMMONER_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Dungeon.xml"
 AI_CS = "Source/MyModeTest/SummonBoss/SummonBossAI.cs"
+TRANSLATION_KIND_XML = "1.7/Languages/ChineseSimplified/DefInjected/PawnKindDef/MMT_SummonsBoss.xml"
+TRANSLATION_RACE_XML = "1.7/Languages/ChineseSimplified/DefInjected/ThingDef/MMT_SummonsBoss.xml"
 SUMMONS_MOD_DIR = r"D:\SteamLibrary\steamapps\workshop\content\294100\3843714467"
 
 # 11 只召唤兽 Boss（kind 与 race 同名）
@@ -115,11 +117,25 @@ def _check_against_original():
             fail(f"原作 XML 中不存在 SoundDef {snd}（登场音效）")
 
 
+def _check_translations():
+    """11 只 Boss 的 PawnKindDef/种族中文名翻译（Boss 召唤器菜单辨识用）须齐全。"""
+    for path, kind in ((TRANSLATION_KIND_XML, "PawnKindDef"), (TRANSLATION_RACE_XML, "ThingDef")):
+        if not os.path.exists(path):
+            fail(f"缺少召唤兽中文翻译文件 {path}")
+            continue
+        parse_xml(path)
+        text = open(path, encoding="utf-8").read()
+        for name in BOSS_NAMES:
+            if f"<Summons_{name}.label>" not in text:
+                fail(f"{path}（{kind}）缺少 Summons_{name}.label 翻译")
+
+
 def validate_summonbosses():
     _check_about()
     _check_patch()
     _check_summoner_whitelist()
     _check_ai_cs()
+    _check_translations()
     _check_against_original()
 
 
