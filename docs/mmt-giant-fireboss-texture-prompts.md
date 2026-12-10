@@ -103,4 +103,4 @@
 P2「裂甲熔流」/P3「熔核暴走」当前与 P1 共用贴图（阶段差异靠 drawSize 缩放 + 阶段辉光色
 reactorGlowColor + 熔核光环频率表达）。如需更强视觉差异，可追加 `Torso_P2/P3.png` 等
 （P2 甲壳崩裂露出大面积熔岩、P3 白炽半透），并改对应 rig 节点的 texPath。
-](C:\Users\aa563\Desktop\Kimi_Agent_图像生成请求)
+](C:\Users\aa563\Desktop\Kimi_Agent_图像生成请求)/

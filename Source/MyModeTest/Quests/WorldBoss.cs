@@ -326,6 +326,23 @@ namespace MyModeTest
             {
                 return false;
             }
+            return SpawnSite(home);
+        }
+
+        /// <summary>DEV 调试入口：跳过段位/开关/冷却门控直接触发（仅 DebugAction 调用，站点已存在时不重复建）。</summary>
+        public bool DevTriggerEvent()
+        {
+            Map home = Find.AnyPlayerHomeMap;
+            if (home == null || site != null)
+            {
+                return false;
+            }
+            return SpawnSite(home);
+        }
+
+        /// <summary>实际建站：15~60 格找格、MakeSite、28 天过期、发信。返回是否成功。</summary>
+        private bool SpawnSite(Map home)
+        {
             SitePartDef partDef = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_WorldBoss");
             if (partDef == null || !home.Tile.Valid
                 || !TileFinder.TryFindNewSiteTile(out PlanetTile tile, home.Tile, 15, 60, true,
