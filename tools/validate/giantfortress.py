@@ -305,13 +305,20 @@ def validate_giantfortress() -> None:
         assert_equal(child_text(proj_props, "flyOverhead"), "true", "导弹高空抛射")
         if child_text(proj_props, "explosionRadius") is None:
             fail("导弹缺少 explosionRadius")
-        if child_text(proj_props, "arcHeightFactor") is None:
-            fail("导弹缺少 arcHeightFactor（巡航段抛物线弧高）")
+        if proj_props.findtext("arcHeightFactor") is not None:
+            fail("导弹不应再设 arcHeightFactor（弹道全段自绘，arcHeightFactor 已失效；弧高走扩展 cruiseArcHeightCells）")
         ext = missile.find("modExtensions")
         if ext is None or "DefModExtension_FortressMissile" not in ET.tostring(ext, encoding="unicode"):
             fail("导弹缺少 DefModExtension_FortressMissile（上升段参数）")
         if ext is not None and ext.findtext(".//riseTicks") is None:
             fail("导弹扩展缺少 riseTicks（垂直上升时长）")
+        if ext is not None and ext.findtext(".//cruiseArcHeightCells") is None:
+            fail("导弹扩展缺少 cruiseArcHeightCells（巡航抛物线高度）")
+        # 远程弹体必须挂剔除豁免，否则飞过迷雾/发射井出屏后整段消失
+        if missile.findtext("seeThroughFog") != "true":
+            fail("导弹缺少 seeThroughFog=true（迷雾格剔除会让弹体整段消失）")
+        if missile.findtext("drawOffscreen") != "true":
+            fail("导弹缺少 drawOffscreen=true（视口剔除会让弹体离屏消失）")
         if not os.path.isfile(MISSILE_TEX):
             fail(f"缺少导弹贴图 {MISSILE_TEX}")
     laser = races.get("MMT_Bullet_FortressLaser")

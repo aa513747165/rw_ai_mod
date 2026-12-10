@@ -125,15 +125,17 @@
           </li>
         </stages>
       </li>
-      <!-- 能量护盾：仅 P3（核心暴露）生效；吸收伤害→破碎→瘫痪→回充 -->
+      <!-- 能量护盾：仅 P3（核心暴露）生效；吸收伤害→破碎→瘫痪→回充。
+           激活期间每 30t 脉动重放光环形成常驻护盾罩（600 太低会被秒穿读作"没效果"，给到 1500） -->
       <li Class="MyModeTest.CompProperties_MMTBossShield">
-        <maxShield>600</maxShield>
+        <maxShield>1500</maxShield>
         <regenDelayTicks>600</regenDelayTicks>
         <regenPerSecond>60</regenPerSecond>
         <breakDownticks>900</breakDownticks>
         <activeRigDefName>MMT_FortressRig_P3</activeRigDefName>
         <shieldTexPath>Things/Mote/MMT_FortressShieldRing</shieldTexPath>
         <shieldMoteScale>4.5</shieldMoteScale>
+        <ringPulseIntervalTicks>30</ringPulseIntervalTicks>
       </li>
     </comps>
   </ThingDef>
@@ -188,12 +190,17 @@
   </ThingDef>
 
   <!-- 导弹：自定义弹体类（MyModeTest.Projectile_FortressMissile，源码 Source/MyModeTest/Quests/FortressProjectiles.cs）。
-       出井先垂直上升 riseTicks（弹体停在井上方爬高+尾烟尾焰），随后转高空巡航（flyOverhead 不可拦截，
-       arcHeightFactor 抛物线弧高+地面投影），落点范围爆炸；爆炸结算仍走 Projectile_Explosive。
-       贴图为 MMT 自定义（GCFBoss/Textures/Things/Projectile/MMT_FortressMissile.png）。 -->
+       出井先垂直上升 riseTicks（机头朝屏幕北爬高+尾烟尾焰），随后转高空巡航（flyOverhead 不可拦截，
+       抛物线弧高+上升余高 (1-f)^2 衰减拼成连续弹道，沿弹道拖尾迹烟），落点范围爆炸；
+       爆炸结算仍走 Projectile_Explosive。
+       seeThroughFog + drawOffscreen 必须挂：1.7 动态绘制剔除按雾格/视口裁剪弹体，
+       40 格射程不挂会飞过迷雾或发射井出屏后整段消失。
+       贴图为 MMT 自定义（GCFBoss/Textures/Things/Projectile/MMT_FortressMissile.png，机头朝上）。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>MMT_Bullet_FortressMissile</defName>
     <label>要塞战术导弹</label>
+    <seeThroughFog>true</seeThroughFog>
+    <drawOffscreen>true</drawOffscreen>
     <graphicData>
       <texPath>Things/Projectile/MMT_FortressMissile</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -207,7 +214,7 @@
       <explosionRadius>2.9</explosionRadius>
       <flyOverhead>true</flyOverhead>
       <speed>24</speed>
-      <arcHeightFactor>1.0</arcHeightFactor>
+      <!-- 弹道全段自绘（不走原版 DrawAt），arcHeightFactor 无效勿设；弧高走下方扩展 cruiseArcHeightCells -->
       <shadowSize>0.55</shadowSize>
       <soundExplode>MortarBomb_Explode</soundExplode>
       <soundImpactAnticipate>MortarRound_PreImpact</soundImpactAnticipate>
@@ -220,13 +227,20 @@
         <riseHeightCells>5.5</riseHeightCells>
         <smokeIntervalTicks>3</smokeIntervalTicks>
         <smokeSize>1.5</smokeSize>
+        <cruiseSmokeIntervalTicks>5</cruiseSmokeIntervalTicks>
+        <cruiseSmokeSize>0.6</cruiseSmokeSize>
+        <!-- 巡航抛物线高度 9 格：弹道顶点 ≈ riseHeight+9（中段），过顶点后加速下落 -->
+        <cruiseArcHeightCells>9</cruiseArcHeightCells>
+        <maxPitchDeg>70</maxPitchDeg>
       </li>
     </modExtensions>
   </ThingDef>
 
   <!-- 激光束弹：自定义弹体类（MyModeTest.Projectile_FortressLaser，源码同上）。
        伤害结算沿用 Bullet（Burn 单发），绘制为"发射口→弹头"的连续青色光束（宽度呼吸脉冲）
-       + 原版 LaserRay 弹芯头部，命中补电光闪——读上去是激光而不是子弹。 -->
+       + 原版 LaserRay 弹芯头部。配合 24 发×2tick 高速 burst，多弹光束重叠读成一道持续激光；
+       持续音效由弹体按存活引用计数维持 OrbitalBeam 循环（任一激光弹在飞即响）。
+       单发伤害刻意压低（24 发合计 ≈ 原 3×14），命中电光闪按概率稀释。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>MMT_Bullet_FortressLaser</defName>
     <label>要塞激光束</label>
@@ -238,15 +252,19 @@
     <thingClass>MyModeTest.Projectile_FortressLaser</thingClass>
     <projectile>
       <damageDef>Burn</damageDef>
-      <damageAmountBase>14</damageAmountBase>
-      <armorPenetrationBase>0.6</armorPenetrationBase>
-      <speed>90</speed>
+      <damageAmountBase>2</damageAmountBase>
+      <armorPenetrationBase>0.1</armorPenetrationBase>
+      <!-- 高速：34 格射程 ~10 tick 飞完，2 tick 一发的光束在任意时刻叠 5+ 道 = 持续激光 -->
+      <speed>200</speed>
     </projectile>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_FortressLaser">
         <beamTexPath>Things/Mote/MMT_SkillBeam</beamTexPath>
-        <beamWidth>0.34</beamWidth>
-        <beamColor>(0.4, 0.9, 1.0, 0.85)</beamColor>
+        <beamWidth>0.42</beamWidth>
+        <!-- 多道光束重叠，alpha 压低防过曝 -->
+        <beamColor>(0.4, 0.9, 1.0, 0.4)</beamColor>
+        <loopSoundDefName>OrbitalBeam</loopSoundDefName>
+        <impactFlashChance>0.15</impactFlashChance>
       </li>
     </modExtensions>
   </ThingDef>

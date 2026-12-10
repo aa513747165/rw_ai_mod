@@ -34,6 +34,9 @@ namespace MyModeTest
         public string shieldTexPath = "Things/Mote/MMT_FortressShieldRing";
         /// <summary>护盾环 mote 缩放（格）。</summary>
         public float shieldMoteScale = 4.5f;
+        /// <summary>护盾激活期间脉动重放光环的间隔（tick，&lt;=0 不常驻显示；
+        /// mote 淡出 0.45s=27t，30t 一播读作常驻护盾罩）。</summary>
+        public int ringPulseIntervalTicks = 30;
         /// <summary>吸收音效（空=原版 EnergyShield_AbsorbDamage）。</summary>
         public string absorbSoundDefName;
         /// <summary>破碎音效（空=原版 EnergyShield_Broken）。</summary>
@@ -188,7 +191,16 @@ namespace MyModeTest
                 }
                 return;
             }
-            if (!ShieldActive || shieldEnergy >= Props.maxShield)
+            if (!ShieldActive)
+            {
+                return;
+            }
+            // 常驻护盾罩：激活期间脉动重放光环（mote 淡出 ~27t，间隔 30t 近似连续）
+            if (Props.ringPulseIntervalTicks > 0 && now % Props.ringPulseIntervalTicks == 0)
+            {
+                SpawnShieldMote(pawn);
+            }
+            if (shieldEnergy >= Props.maxShield)
             {
                 return;
             }

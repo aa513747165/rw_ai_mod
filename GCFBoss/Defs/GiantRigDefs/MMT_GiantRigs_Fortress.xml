@@ -75,7 +75,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.8</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0（同上：权重<1 炮管对不齐会被对齐门中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <turretRecoil>
           <distanceCells>0.18</distanceCells>
@@ -130,7 +131,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.8</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0（同上：权重<1 炮管对不齐会被对齐门中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <turretRecoil>
           <distanceCells>0.18</distanceCells>
@@ -659,7 +661,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0：炮管只转到 权重×偏差 就停，<1.0 时偏航目标永远对不齐 GCF 开火对齐门（>18° 直接中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <muzzlePixel>(256, 82)</muzzlePixel>
         <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
@@ -675,8 +678,9 @@
             <warmupTime>0.6</warmupTime>
             <cooldownTime>3</cooldownTime>
             <initialPhaseOffset01>0.0</initialPhaseOffset01>
-            <burstShotCount>3</burstShotCount>
-            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <!-- 持续光束：24 发×2tick 高速弹重叠读成 ~1s 连续激光，音效由弹体 loopSound 维持 -->
+            <burstShotCount>24</burstShotCount>
+            <ticksBetweenBurstShots>2</ticksBetweenBurstShots>
             <minRange>2</minRange>
             <range>34</range>
             <arcReference>BoneWorldAngle</arcReference>
@@ -687,7 +691,7 @@
             <accuracyLong>0.70</accuracyLong>
             <selectionWeight>1.0</selectionWeight>
             <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
-            <soundCast>Shot_ChargeBlaster</soundCast>
+<!-- 发射音效走弹体 loopSound（OrbitalBeam 持续循环），burst 每发一响会刷屏故不设 soundCast -->
           </li>
         </partAttacks>
       </li>
@@ -710,7 +714,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0：炮管只转到 权重×偏差 就停，<1.0 时偏航目标永远对不齐 GCF 开火对齐门（>18° 直接中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <muzzlePixel>(256, 82)</muzzlePixel>
         <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
@@ -726,8 +731,9 @@
             <warmupTime>0.6</warmupTime>
             <cooldownTime>3</cooldownTime>
             <initialPhaseOffset01>0.17</initialPhaseOffset01>
-            <burstShotCount>3</burstShotCount>
-            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <!-- 持续光束：24 发×2tick 高速弹重叠读成 ~1s 连续激光，音效由弹体 loopSound 维持 -->
+            <burstShotCount>24</burstShotCount>
+            <ticksBetweenBurstShots>2</ticksBetweenBurstShots>
             <minRange>2</minRange>
             <range>34</range>
             <arcReference>BoneWorldAngle</arcReference>
@@ -738,7 +744,7 @@
             <accuracyLong>0.70</accuracyLong>
             <selectionWeight>1.0</selectionWeight>
             <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
-            <soundCast>Shot_ChargeBlaster</soundCast>
+<!-- 发射音效走弹体 loopSound（OrbitalBeam 持续循环），burst 每发一响会刷屏故不设 soundCast -->
           </li>
         </partAttacks>
       </li>
@@ -761,7 +767,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0：炮管只转到 权重×偏差 就停，<1.0 时偏航目标永远对不齐 GCF 开火对齐门（>18° 直接中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <muzzlePixel>(256, 82)</muzzlePixel>
         <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
@@ -777,8 +784,9 @@
             <warmupTime>0.6</warmupTime>
             <cooldownTime>3</cooldownTime>
             <initialPhaseOffset01>0.33</initialPhaseOffset01>
-            <burstShotCount>3</burstShotCount>
-            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <!-- 持续光束：24 发×2tick 高速弹重叠读成 ~1s 连续激光，音效由弹体 loopSound 维持 -->
+            <burstShotCount>24</burstShotCount>
+            <ticksBetweenBurstShots>2</ticksBetweenBurstShots>
             <minRange>2</minRange>
             <range>34</range>
             <arcReference>BoneWorldAngle</arcReference>
@@ -789,7 +797,7 @@
             <accuracyLong>0.70</accuracyLong>
             <selectionWeight>1.0</selectionWeight>
             <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
-            <soundCast>Shot_ChargeBlaster</soundCast>
+<!-- 发射音效走弹体 loopSound（OrbitalBeam 持续循环），burst 每发一响会刷屏故不设 soundCast -->
           </li>
         </partAttacks>
       </li>
@@ -812,7 +820,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0：炮管只转到 权重×偏差 就停，<1.0 时偏航目标永远对不齐 GCF 开火对齐门（>18° 直接中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <muzzlePixel>(256, 82)</muzzlePixel>
         <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
@@ -828,8 +837,9 @@
             <warmupTime>0.6</warmupTime>
             <cooldownTime>3</cooldownTime>
             <initialPhaseOffset01>0.5</initialPhaseOffset01>
-            <burstShotCount>3</burstShotCount>
-            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <!-- 持续光束：24 发×2tick 高速弹重叠读成 ~1s 连续激光，音效由弹体 loopSound 维持 -->
+            <burstShotCount>24</burstShotCount>
+            <ticksBetweenBurstShots>2</ticksBetweenBurstShots>
             <minRange>2</minRange>
             <range>34</range>
             <arcReference>BoneWorldAngle</arcReference>
@@ -840,7 +850,7 @@
             <accuracyLong>0.70</accuracyLong>
             <selectionWeight>1.0</selectionWeight>
             <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
-            <soundCast>Shot_ChargeBlaster</soundCast>
+<!-- 发射音效走弹体 loopSound（OrbitalBeam 持续循环），burst 每发一响会刷屏故不设 soundCast -->
           </li>
         </partAttacks>
       </li>
@@ -863,7 +873,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0：炮管只转到 权重×偏差 就停，<1.0 时偏航目标永远对不齐 GCF 开火对齐门（>18° 直接中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <muzzlePixel>(256, 82)</muzzlePixel>
         <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
@@ -879,8 +890,9 @@
             <warmupTime>0.6</warmupTime>
             <cooldownTime>3</cooldownTime>
             <initialPhaseOffset01>0.67</initialPhaseOffset01>
-            <burstShotCount>3</burstShotCount>
-            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <!-- 持续光束：24 发×2tick 高速弹重叠读成 ~1s 连续激光，音效由弹体 loopSound 维持 -->
+            <burstShotCount>24</burstShotCount>
+            <ticksBetweenBurstShots>2</ticksBetweenBurstShots>
             <minRange>2</minRange>
             <range>34</range>
             <arcReference>BoneWorldAngle</arcReference>
@@ -891,7 +903,7 @@
             <accuracyLong>0.70</accuracyLong>
             <selectionWeight>1.0</selectionWeight>
             <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
-            <soundCast>Shot_ChargeBlaster</soundCast>
+<!-- 发射音效走弹体 loopSound（OrbitalBeam 持续循环），burst 每发一响会刷屏故不设 soundCast -->
           </li>
         </partAttacks>
       </li>
@@ -914,7 +926,8 @@
         <alphaThreshold>32</alphaThreshold>
         <isTurret>true</isTurret>
         <maxTurretAimAngleDeg>180</maxTurretAimAngleDeg>
-        <aimAtTargetWeight>0.6</aimAtTargetWeight>
+        <!-- 注视权重必须 1.0：炮管只转到 权重×偏差 就停，<1.0 时偏航目标永远对不齐 GCF 开火对齐门（>18° 直接中止发射） -->
+        <aimAtTargetWeight>1.0</aimAtTargetWeight>
         <aimMaxAngle>180</aimMaxAngle>
         <muzzlePixel>(256, 82)</muzzlePixel>
         <muzzleVfxColor>(0.4, 0.9, 1.0, 0.9)</muzzleVfxColor>
@@ -930,8 +943,9 @@
             <warmupTime>0.6</warmupTime>
             <cooldownTime>3</cooldownTime>
             <initialPhaseOffset01>0.83</initialPhaseOffset01>
-            <burstShotCount>3</burstShotCount>
-            <ticksBetweenBurstShots>6</ticksBetweenBurstShots>
+            <!-- 持续光束：24 发×2tick 高速弹重叠读成 ~1s 连续激光，音效由弹体 loopSound 维持 -->
+            <burstShotCount>24</burstShotCount>
+            <ticksBetweenBurstShots>2</ticksBetweenBurstShots>
             <minRange>2</minRange>
             <range>34</range>
             <arcReference>BoneWorldAngle</arcReference>
@@ -942,7 +956,7 @@
             <accuracyLong>0.70</accuracyLong>
             <selectionWeight>1.0</selectionWeight>
             <attackAnim>MMT_Fortress_Anim_LaserFire</attackAnim>
-            <soundCast>Shot_ChargeBlaster</soundCast>
+<!-- 发射音效走弹体 loopSound（OrbitalBeam 持续循环），burst 每发一响会刷屏故不设 soundCast -->
           </li>
         </partAttacks>
       </li>
