@@ -57,6 +57,16 @@ namespace MyModeTest
         public float explosionRadius = 3f;
         /// <summary>撞击点燃概率。</summary>
         public float chanceToStartFire = 0.3f;
+        // ---- 二段喷发（可选，召唤兽 Boss 末日星类技能用）：撞击后延迟再起一次爆炸（火柱喷发） ----
+        /// <summary>二段喷发延迟 tick（0 = 关闭）。</summary>
+        public int eruptionDelayTicks;
+        /// <summary>二段喷发伤害（0 = 关闭）。</summary>
+        public float eruptionDamage;
+        public float eruptionArmorPenetration = 1f;
+        public float eruptionRadius = 3f;
+        /// <summary>二段喷发伤害类型（null = Flame）。</summary>
+        public DamageDef eruptionDamageDef;
+        public float eruptionChanceToStartFire;
         /// <summary>陨石开始坠落时的迫近呼啸音效（null = MortarRound_PreImpact）。</summary>
         public SoundDef anticipateSound;
         /// <summary>坡道光柱皮肤（null = 默认陨石视觉）。配了则在坠落起点生成多片坡道光柱
@@ -319,6 +329,19 @@ namespace MyModeTest
                     armorPenetration: meteorParams.armorPenetration,
                     weapon: meteorParams.equipment?.def,
                     chanceToStartFire: meteorParams.chanceToStartFire);
+                if (meteorParams.eruptionDamage > 0f && meteorParams.eruptionDelayTicks > 0)
+                {
+                    ThingDef timerDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_EruptionTimer");
+                    if (timerDef == null)
+                    {
+                        Log.Error("[MMT] 找不到 MMT_EruptionTimer 定义，无法发动二段喷发");
+                    }
+                    else
+                    {
+                        Thing_MMTEruption eruption = (Thing_MMTEruption)GenSpawn.Spawn(timerDef, Position, map);
+                        eruption.Setup(caster, meteorParams);
+                    }
+                }
             }
             Destroy();
         }
@@ -349,6 +372,64 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>
+    /// 二段喷发计时器：隐形 Attachment，倒计时结束在原地再起一次爆炸（末日星陨坑火柱喷发）。
+    /// 参数运行时传入不进存档；读档后首个 tick 直接引爆兜底（参数已丢失，用保守值）。
+    /// </summary>
+    public class Thing_MMTEruption : Thing
+    {
+        private Thing caster;
+        private MMTDelayedStrikeParams eruptionParams;
+        private int ticksLeft = -1;
+        private bool loadedFromSave;
+
+        public void Setup(Thing caster, MMTDelayedStrikeParams p)
+        {
+            this.caster = caster;
+            eruptionParams = p;
+            ticksLeft = Mathf.Max(1, p.eruptionDelayTicks);
+        }
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            loadedFromSave = respawningAfterLoad;
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            if (Map == null)
+            {
+                Destroy();
+                return;
+            }
+            if (loadedFromSave || eruptionParams == null)
+            {
+                // 读档兜底：立即引爆保守值，避免悬空
+                GenExplosion.DoExplosion(Position, Map, 3f, DamageDefOf.Flame, caster, 20);
+                Destroy();
+                return;
+            }
+            if (--ticksLeft > 0)
+            {
+                return;
+            }
+            GenExplosion.DoExplosion(Position, Map, eruptionParams.eruptionRadius,
+                eruptionParams.eruptionDamageDef ?? DamageDefOf.Flame, caster,
+                damAmount: Mathf.RoundToInt(eruptionParams.eruptionDamage),
+                armorPenetration: eruptionParams.eruptionArmorPenetration,
+                weapon: eruptionParams.equipment?.def,
+                chanceToStartFire: eruptionParams.eruptionChanceToStartFire);
+            Destroy();
+        }
+
+        /// <summary>计时器本体不可见，不绘制任何图形。</summary>
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+        }
+    }
+
     // ========== pawn 技能出口：延时打击 ==========
 
     public class CompProperties_MMTDelayedStrike : CompProperties_MMTAoETargetBase
@@ -361,6 +442,13 @@ namespace MyModeTest
         public float armorPenetration;
         public float explosionRadius = 3f;
         public float chanceToStartFire = 0.3f;
+        // ---- 二段喷发（可选）：撞击后延迟再起一次爆炸 ----
+        public float eruptionDelaySeconds;
+        public float eruptionDamage;
+        public float eruptionArmorPenetration = 1f;
+        public float eruptionRadius = 3f;
+        public string eruptionDamageDefName;
+        public float eruptionChanceToStartFire;
         public string meteorTexPath = "Things/Mote/MMT_Meteor";
         public Color meteorTint = new Color(1f, 0.7f, 0.35f);
         /// <summary>陨石绘制尺寸（格，建议 ≈ 爆炸半径 × 1.2~1.5）。</summary>
@@ -455,6 +543,12 @@ namespace MyModeTest
                 meteorGrowFrom = Props.meteorGrowFrom,
                 meteorGrowTo = Props.meteorGrowTo,
                 anticipateSound = Props.anticipateSoundDefName.NullOrEmpty() ? null : DefDatabase<SoundDef>.GetNamedSilentFail(Props.anticipateSoundDefName),
+                eruptionDelayTicks = Mathf.Max(0, Props.eruptionDelaySeconds.SecondsToTicks()),
+                eruptionDamage = Props.eruptionDamage,
+                eruptionArmorPenetration = Props.eruptionArmorPenetration,
+                eruptionRadius = Props.eruptionRadius,
+                eruptionDamageDef = Props.eruptionDamageDefName.NullOrEmpty() ? null : DefDatabase<DamageDef>.GetNamedSilentFail(Props.eruptionDamageDefName),
+                eruptionChanceToStartFire = Props.eruptionChanceToStartFire,
                 equipment = caster.equipment?.Primary
             };
             if (!Props.pillarRampTexPath.NullOrEmpty())

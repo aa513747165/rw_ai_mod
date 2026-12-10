@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 灰烬之王 Varkhan PawnKindDef：技能经 abilities 授予（1.7 原生），纯 CD 驱动由
+       ThinkTree 的 JobGiver_AIAbilityFight 施放。combatPower 500 与原作一致（3 星稀有度）。
+       贴图走 lifeStages.bodyGraphicData（渲染树 Body 节点按此取图），drawSize 4.8 与原作一致。 -->
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_BossVarkhan</defName>
+    <label>灰烬之王</label>
+    <race>MMT_SummonVarkhan</race>
+    <combatPower>500</combatPower>
+    <isFighter>true</isFighter>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <abilities>
+      <li>MMT_BossVarkhan_EmberRock</li>
+      <li>MMT_BossVarkhan_Doomstar</li>
+    </abilities>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Varkhan/Varkhan</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>4.8</drawSize>
+          <shadowData>
+            <volume>(1, 0.8, 0.5)</volume>
+            <offset>(0,0,-0.5)</offset>
+          </shadowData>
+        </bodyGraphicData>
+        <dessicatedBodyGraphicData>
+          <texPath>Things/Pawn/Summons/Varkhan/Varkhan</texPath>
+          <drawSize>4.8</drawSize>
+        </dessicatedBodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

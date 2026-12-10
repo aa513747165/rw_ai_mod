@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 召唤兽 Boss 音效（移植自 RimWorld: Summons，已获授权；ogg 在 1.7/Sounds/Summons/<兽>/）。
+       参数沿用原作 SoundDef：onCamera、音量 60、随游戏速度变速、全场同时仅 1 条。 -->
+
+  <SoundDef>
+    <defName>MMT_SummonVarkhan_Entrance</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Summons/Varkhan/Entrance</clipPath>
+          </li>
+        </grains>
+        <volumeRange>60~60</volumeRange>
+        <tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <SoundDef>
+    <defName>MMT_SummonVarkhan_Ecstasy</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Summons/Varkhan/Ecstasy</clipPath>
+          </li>
+        </grains>
+        <volumeRange>60~60</volumeRange>
+        <tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+</Defs>

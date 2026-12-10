@@ -39,6 +39,7 @@
         <bossPawnKindDefNames>
           <li>MMT_BossAncientGuardian</li>
           <li>MMT_BossFireElementalLord</li>
+          <li>MMT_BossVarkhan</li>
         </bossPawnKindDefNames>
         <autoBossMinCombatPower>150</autoBossMinCombatPower>
       </li>

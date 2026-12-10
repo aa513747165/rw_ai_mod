@@ -38,4 +38,24 @@
       <shaderType>TransparentPostLight</shaderType>
     </graphicData>
   </ThingDef>
+
+  <!-- 二段喷发计时器（Thing_MMTEruption）：陨石撞击后延迟再起一次爆炸（末日星陨坑火柱）；
+       隐形 Attachment，不直接放置/生成。 -->
+  <ThingDef>
+    <defName>MMT_EruptionTimer</defName>
+    <label>二段喷发计时</label>
+    <thingClass>MyModeTest.Thing_MMTEruption</thingClass>
+    <category>Attachment</category>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <useHitPoints>false</useHitPoints>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <drawerType>RealtimeOnly</drawerType>
+    <graphicData>
+      <texPath>Things/Mote/MMT_TargetCircle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>TransparentPostLight</shaderType>
+    </graphicData>
+  </ThingDef>
 </Defs>
