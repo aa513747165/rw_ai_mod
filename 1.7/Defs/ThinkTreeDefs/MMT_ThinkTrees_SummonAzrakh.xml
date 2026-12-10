@@ -28,10 +28,9 @@
           <targetKeepRadius>72</targetKeepRadius>
           <ability>MMT_BossAzrakh_AbyssHold</ability>
         </li>
-        <!-- 灭世：长 CD 大招，冥握湮灭 vs 全图光束 -->
-        <li Class="JobGiver_AIAbilityFight">
-          <targetAcquireRadius>65</targetAcquireRadius>
-          <targetKeepRadius>72</targetKeepRadius>
+        <!-- 灭世：长 CD 自身施放大招（原版 FireBurst/SmokepopMech 范式；
+             不能走 JobGiver_AIAbilityFight——它要求选中敌方 pawn，本技能只能选自己） -->
+        <li Class="JobGiver_AICastAbilityOnSelf">
           <ability>MMT_BossAzrakh_Worldbreak</ability>
         </li>
         <li Class="JobGiver_ReactToCloseMeleeThreat">

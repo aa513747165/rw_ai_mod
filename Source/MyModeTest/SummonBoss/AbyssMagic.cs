@@ -314,21 +314,22 @@ namespace MyModeTest
             radius = p.radius;
             pullTick = p.pullDelaySeconds.SecondsToTicks();
             frontCells = p.frontCells;
+            // 上束缚必须在 Setup 做：GenSpawn.Spawn 内部的 SpawnSetup 早于 Setup 执行，
+            // 那时 caster 还是 null，放 SpawnSetup 里会被 caster!=null 守卫永久跳过。
+            if (Spawned && Map != null)
+            {
+                Vector3 center = DrawPos;
+                foreach (Pawn pawn in MMTWindUtil.FoesAround(caster.Faction, Map, center, radius))
+                {
+                    MMTAbyssUtil.Hold(caster, pawn);
+                }
+            }
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
             loadedFromSave = respawningAfterLoad;
-            if (!respawningAfterLoad && caster != null)
-            {
-                // 上束缚（圈内敌对 pawn）
-                Vector3 center = DrawPos;
-                foreach (Pawn p in MMTWindUtil.FoesAround(caster.Faction, Map, center, radius))
-                {
-                    MMTAbyssUtil.Hold(caster, p);
-                }
-            }
         }
 
         protected override void Tick()

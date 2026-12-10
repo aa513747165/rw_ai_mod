@@ -41,7 +41,8 @@ namespace MyModeTest
             return dist - radius <= reach && Vector3.Angle(dir, delta) <= 26f + margin;
         }
 
-        /// <summary>圈内与指定派系敌对的 pawn（派系 null = 全体）。</summary>
+        /// <summary>圈内与指定派系敌对的 pawn（派系 null = 打所有有派系者，
+        /// 但排除同为无派系的 pawn——避免派系解析失败的异常环境下命中施法者自己）。</summary>
         public static List<Pawn> FoesAround(Faction faction, Map map, Vector3 at, float radius)
         {
             List<Pawn> result = new List<Pawn>();
@@ -51,7 +52,15 @@ namespace MyModeTest
                 {
                     continue;
                 }
-                if (faction == null || p.HostileTo(faction))
+                if (faction == null)
+                {
+                    if (p.Faction != null)
+                    {
+                        result.Add(p);
+                    }
+                    continue;
+                }
+                if (p.HostileTo(faction))
                 {
                     result.Add(p);
                 }

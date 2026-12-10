@@ -6,6 +6,7 @@
        眩晕由施加侧 StunFor 同步给予；重复冰封=刷新时长。 -->
   <HediffDef>
     <defName>MMT_SummonFrozen</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>冰封</label>
     <description>被封在一块坚冰之中，冰化或被击碎前无法移动也无法行动。</description>
     <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
@@ -23,6 +24,7 @@
   <!-- 寒颤（对照原作 Summons_Chilled）：移动能力 -40%，10 秒。 -->
   <HediffDef>
     <defName>MMT_SummonChilled</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>寒颤</label>
     <description>被寒流席卷，动作变得迟缓。</description>
     <defaultLabelColor>(0.62, 0.86, 1)</defaultLabelColor>
@@ -50,6 +52,7 @@
   <!-- 锻造祝福（对照原作 Summons_Forged）：近战×1.5 / 远程冷却×0.7 / 近战命中+4 / 射击精度+4，40 秒。 -->
   <HediffDef>
     <defName>MMT_SummonForged</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>锻造祝福</label>
     <description>锻造龙的炉火祝福了这件武器：挥砍更重，射击更快。</description>
     <defaultLabelColor>(1, 0.62, 0.3)</defaultLabelColor>
@@ -79,6 +82,7 @@
   <!-- 钢甲护体（对照原作 Summons_Ironclad）：护甲 +0.4利/+0.3钝/+0.3热，60 秒。 -->
   <HediffDef>
     <defName>MMT_SummonIronclad</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>钢甲护体</label>
     <description>锻造龙砧上的钢之加护覆体：利刃、钝击与灼热的伤害都被削弱。</description>
     <defaultLabelColor>(0.75, 0.82, 0.95)</defaultLabelColor>
@@ -106,6 +110,7 @@
        原作的 HediffComp_AbyssHeld 自定义定身简化为 statFactor。 -->
   <HediffDef>
     <defName>MMT_SummonAbyssHeld</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>深渊束缚</label>
     <description>冥界的锁链缠住了双腿。束缚减弱之前，一步也迈不出去。</description>
     <defaultLabelColor>(0.85, 0.2, 0.25)</defaultLabelColor>
@@ -130,6 +135,7 @@
   <!-- 恐惧（对照原作 Summons_Dread）：移速×0.65 / 瞄准延迟×1.5 / 视觉-0.2，8 秒。 -->
   <HediffDef>
     <defName>MMT_SummonDread</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>恐惧</label>
     <description>一阵来自冥界的恐惧穿体而过。脚步变慢，瞄准的手也在发抖。</description>
     <defaultLabelColor>(0.75, 0.3, 0.4)</defaultLabelColor>
@@ -161,6 +167,7 @@
   <!-- 浸湿（对照原作 Summons_Soaked）：不可燃（上浸湿即灭火）/雷伤×1.5/冰控×1.5，25 秒。 -->
   <HediffDef>
     <defName>MMT_SummonSoaked</defName>
+    <hediffClass>Verse.HediffWithComps</hediffClass>
     <label>浸湿</label>
     <description>被唤来的海水浸透骨髓。不会燃烧，但雷击更痛，冰封更久。</description>
     <defaultLabelColor>(0.45, 0.86, 0.92)</defaultLabelColor>
@@ -172,6 +179,8 @@
         <disappearsAfterTicks>1500~1500</disappearsAfterTicks>
         <showRemainingTime>true</showRemainingTime>
       </li>
+      <!-- 持续期压制点燃（每 30tick 灭一次身上的火），兑现"不会燃烧" -->
+      <li Class="MyModeTest.HediffCompProperties_MMTSoaked" />
     </comps>
   </HediffDef>
 

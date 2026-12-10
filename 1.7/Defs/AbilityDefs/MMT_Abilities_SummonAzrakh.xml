@@ -94,6 +94,9 @@
     <ai_IsOffensive>true</ai_IsOffensive>
     <aiCanUse>true</aiCanUse>
     <cooldownTicksRange>15000</cooldownTicksRange>
+    <!-- 自身施放（无目标大招）：必须 targetRequired=false + ThinkTree 用 JobGiver_AICastAbilityOnSelf，
+         JobGiver_AIAbilityFight 要求能选中敌方 pawn，本技能 canTargetPawns=false 会永远放不出 -->
+    <targetRequired>false</targetRequired>
     <verbProperties>
       <verbClass>Verb_CastAbility</verbClass>
       <warmupTime>2.2</warmupTime>

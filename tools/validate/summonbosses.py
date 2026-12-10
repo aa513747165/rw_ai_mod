@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import os
+import re
 
 from validate_mod import (
     assert_equal,
@@ -26,6 +27,7 @@ SUMMONER_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Dungeon.xml"
 SOUNDS_XML = "1.7/Defs/SoundDefs/MMT_Sounds_SummonBoss.xml"
 PROJ_XML = "1.7/Defs/ThingDefs_Misc/MMT_Projectiles_SummonBoss.xml"
 DELAYED_STRIKE_XML = "1.7/Defs/ThingDefs_Misc/MMT_DelayedStrike.xml"
+HEDIFFS_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_SummonBoss.xml"
 CS_DIR = "Source/MyModeTest/SummonBoss"
 TEX_ROOT = "1.7/Textures/Things/Pawn/Summons"
 SND_ROOT = "1.7/Sounds/Summons"
@@ -339,6 +341,43 @@ def validate_summonbosses() -> None:
     shared_tree = open("1.7/Defs/ThinkTreeDefs/MMT_ThinkTrees_SummonVarkhan.xml", encoding="utf-8").read()
     if "MMT_SummonBossConstant" not in shared_tree:
         fail("共享 constant 树 MMT_SummonBossConstant 未定义")
+    # 状态 hediff：带 comps 的 HediffDef 必须显式 HediffWithComps（缺省 Hediff 会报 config error）
+    require_files([HEDIFFS_XML])
+    for h in parse_xml(HEDIFFS_XML).findall("HediffDef"):
+        name = h.findtext("defName")
+        if h.find("comps/li") is not None and h.findtext("hediffClass") != "Verse.HediffWithComps":
+            fail(f"{name} 带 comps 但 hediffClass 不是 Verse.HediffWithComps")
+    # 自身施放大招（Worldbreak/BladeWhirl）：JobGiver_AIAbilityFight 要求选中敌方 pawn，
+    # canTargetPawns=false 的技能必须 targetRequired=false + JobGiver_AICastAbilityOnSelf（原版 FireBurst 范式）
+    for boss in BOSSES:
+        tree_text = open(boss["tree_xml"], encoding="utf-8").read()
+        ability_text = open(boss["ability_xml"], encoding="utf-8").read()
+        for m in re.finditer(r'<li Class="JobGiver_AICastAbilityOnSelf">\s*<ability>([A-Za-z_]+)</ability>', tree_text):
+            ab = m.group(1)
+            block = re.search(r'<AbilityDef>\s*<defName>' + ab + r'</defName>.*?</AbilityDef>', ability_text, re.S)
+            if block is None:
+                fail(f"{boss['name']} ThinkTree 引用的自施放技能 {ab} 在 AbilityDef 中不存在")
+            elif "<targetRequired>false</targetRequired>" not in block.group(0):
+                fail(f"{ab} 走 JobGiver_AICastAbilityOnSelf 但缺 <targetRequired>false</targetRequired>")
+    # EmberRock 弹体必须高抛（否则被墙拦截，与迫击炮式设计不符）
+    proj_text = open(PROJ_XML, encoding="utf-8").read()
+    ember = re.search(r'<ThingDef[^>]*>\s*<defName>MMT_ProjEmberRock</defName>.*?</ThingDef>', proj_text, re.S)
+    if ember is None or "<flyOverhead>true</flyOverhead>" not in ember.group(0):
+        fail("MMT_ProjEmberRock 缺少 <flyOverhead>true</flyOverhead>（迫击炮式高抛）")
+    # 攻击性 AoE comp 的 targetFriendly 必须显式 false（基类默认 true 会把预览圈画成友方绿色）
+    import os.path as _osp
+    for cs in os.listdir(CS_DIR):
+        if not cs.endswith(".cs"):
+            continue
+        text = open(_osp.join(CS_DIR, cs), encoding="utf-8").read()
+        for m in re.finditer(r'class (CompProperties_MMT\w+) : CompProperties_MMTAoETargetBase\s*\{', text):
+            cls = m.group(1)
+            # 从类声明到构造函数结束块内找 targetFriendly
+            seg = text[m.start():m.start() + 3000]
+            ctor = re.search(cls.split("_", 1)[0] and cls + r"\(\)\s*\{(.*?)\n        \}", seg, re.S)
+            body = ctor.group(1) if ctor else ""
+            if "targetFriendly" not in body:
+                fail(f"{cls} 未在构造函数显式设置 targetFriendly（基类默认 true，攻击性技能预览圈会画成友方绿色）")
     for b in BOSSES:
         _check_boss(b)
 

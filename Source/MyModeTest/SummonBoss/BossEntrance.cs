@@ -53,7 +53,10 @@ namespace MyModeTest
             }
             for (int i = 0; i < Props.dustCount; i++)
             {
-                Vector3 pos = parent.DrawPos + Gen.RandomHorizontalVector(1.2f);
+                // 不能用 parent.DrawPos：PostSpawnSetup 阶段 pawn 的 tweener 尚未初始化，
+                // 1.7 下 DrawPos→TweenedPosRoot 必 NRE，且异常中断 SpawnSetup 余下流程会让
+                // tweener 永久未初始化，之后每帧 Update/OnGUI 都刷 NRE。改用格子中心坐标。
+                Vector3 pos = parent.Position.ToVector3Shifted() + Gen.RandomHorizontalVector(1.2f);
                 pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
                 FleckMaker.ThrowDustPuffThick(pos, map, Rand.Range(Props.dustSize * 0.7f, Props.dustSize * 1.3f),
                     new Color(0.75f, 0.7f, 0.62f));

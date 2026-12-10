@@ -47,6 +47,7 @@ namespace MyModeTest
         {
             compClass = typeof(CompAbilityEffect_MMTJudgmentSpears);
             radius = 12f;
+            targetFriendly = false;
         }
     }
 

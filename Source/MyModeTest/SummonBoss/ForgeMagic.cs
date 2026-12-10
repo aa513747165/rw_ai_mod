@@ -117,6 +117,8 @@ namespace MyModeTest
     {
         private int blessCd = 120;
         private int wardCd = 600;
+        private int hostileCheckCd;
+        private bool cachedHostiles;
 
         public CompProperties_MMTForgeKeeper Props => (CompProperties_MMTForgeKeeper)props;
 
@@ -130,7 +132,14 @@ namespace MyModeTest
             {
                 return;
             }
-            if (pawn.mindState.enemyTarget == null)
+            // 战斗门槛改为"图上存在敌对 pawn"（60tick 缓存）：裸生成无 lord 时
+            // mindState.enemyTarget 恒 null，旧判定会让祝福/钢甲永远停摆。
+            if (hostileCheckCd-- <= 0)
+            {
+                hostileCheckCd = 60;
+                cachedHostiles = pawn.Map.mapPawns.AllPawnsSpawned.Any(p => !p.Dead && p.HostileTo(pawn));
+            }
+            if (!cachedHostiles)
             {
                 return;
             }

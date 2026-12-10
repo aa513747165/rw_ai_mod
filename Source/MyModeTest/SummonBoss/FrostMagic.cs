@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -69,10 +70,16 @@ namespace MyModeTest
             target.health.AddHediff(hediff);
             target.stances?.stunner?.StunFor(ticks, by, false, false);
             target.pather?.StopDead();
-            // 冰块实体：跟随目标绘制，hediff 消失即自毁
+            // 冰块实体：跟随目标绘制，hediff 消失即自毁。
+            // 刷新场景下旧冰块不会因 IsFrozen 出现空档而自毁，先清掉再生成，避免叠双层贴图。
             ThingDef blockDef = DefDatabase<ThingDef>.GetNamedSilentFail(IceBlockDefName);
             if (blockDef != null)
             {
+                foreach (Thing_MMTFrozenBlock old in target.Map.listerThings.ThingsOfDef(blockDef)
+                    .OfType<Thing_MMTFrozenBlock>().Where(b => b.Tracks(target)).ToList())
+                {
+                    old.Destroy();
+                }
                 Thing_MMTFrozenBlock block = (Thing_MMTFrozenBlock)GenSpawn.Spawn(blockDef, target.Position, target.Map);
                 block.Setup(target);
             }
@@ -135,6 +142,12 @@ namespace MyModeTest
             drawSize = 1.1f + target.BodySize * 0.5f;
             blockMat = MaterialPool.MatFrom("Things/Pawn/Summons/Fx/IceBlock", ShaderDatabase.Transparent,
                 new Color(1f, 1f, 1f, 0.9f));
+        }
+
+        /// <summary>该冰块是否附着在指定 pawn 身上（刷新冰封时清理旧冰块用）。</summary>
+        public bool Tracks(Pawn p)
+        {
+            return target == p;
         }
 
         protected override void Tick()
@@ -206,6 +219,8 @@ namespace MyModeTest
         /// <summary>寒颤时长 tick（原作 600 = 10s）。</summary>
         public int chillTicks = 600;
         public Color ringTint = new Color(0.62f, 0.84f, 1f);
+        /// <summary>冰环扩散秒数（原作 IceNovaFx Wave 0.55s）。</summary>
+        public float ringSeconds = 0.55f;
 
         public CompProperties_MMTChillNova()
         {
@@ -238,7 +253,9 @@ namespace MyModeTest
                 }
                 FleckMaker.ThrowMicroSparks(p.DrawPos, map);
             }
-            // 冰环：若干冰屑沿半径向外抛
+            // 冰环：若干冰屑沿半径向外抛（Fleck velocity 按 tick 推进：
+            // 格/秒 ÷ 60 = 格/tick，同 SkillNova/SkillEmberBurst 惯例；airTimeLeft 让冰屑到边即散）
+            float ringSpeed = Props.radius / Mathf.Max(0.05f, Props.ringSeconds) / 60f;
             for (int i = 0; i < 24; i++)
             {
                 float angle = i * 15f;
@@ -246,7 +263,8 @@ namespace MyModeTest
                 pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
                 FleckCreationData data = FleckMaker.GetDataStatic(pos, map,
                     DefDatabase<FleckDef>.GetNamedSilentFail("MMT_Fleck_BuffSpark") ?? FleckDefOf.MicroSparks, 0.8f);
-                data.velocity = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.forward * Props.radius * 0.9f;
+                data.velocity = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.forward * ringSpeed;
+                data.airTimeLeft = Props.ringSeconds;
                 data.instanceColor = Props.ringTint;
                 map.flecks.CreateFleck(data);
             }
@@ -283,6 +301,7 @@ namespace MyModeTest
         {
             compClass = typeof(CompAbilityEffect_MMTGlacierFall);
             radius = 4.5f;
+            targetFriendly = false;
         }
     }
 
@@ -525,6 +544,7 @@ namespace MyModeTest
         {
             compClass = typeof(CompAbilityEffect_MMTPolarNight);
             radius = 10f;
+            targetFriendly = false;
         }
     }
 
@@ -703,8 +723,10 @@ namespace MyModeTest
         public float cleavePenetration = 0.4f;
     }
 
-    /// <summary>近战命中后处理：冰封目标被 Vaelith 击碎（原作 Patch_Verb_MeleeAttack 的 shatters 分支）。</summary>
-    [HarmonyPatch(typeof(Verb_MeleeAttack), "ApplyMeleeDamageToTarget")]
+    /// <summary>近战命中后处理：冰封目标被 Vaelith 击碎（原作 Patch_Verb_MeleeAttack 的 shatters 分支）。
+    /// 注意：1.7 基类 Verb_MeleeAttack.ApplyMeleeDamageToTarget 是抽象方法（无方法体，补丁会炸 PatchAll），
+    /// 必须打具体实现子类 Verb_MeleeAttackDamage（同 WeaponEnhance.cs Patch_WeaponOnHitMelee）。</summary>
+    [HarmonyPatch(typeof(Verb_MeleeAttackDamage), "ApplyMeleeDamageToTarget")]
     public static class Patch_VerbMeleeAttack_MMTProc
     {
         public static void Postfix(Verb_MeleeAttack __instance, LocalTargetInfo target)

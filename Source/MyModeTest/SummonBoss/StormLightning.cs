@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -381,6 +382,7 @@ namespace MyModeTest
         {
             compClass = typeof(CompAbilityEffect_MMTThunderstorm);
             radius = 11f;
+            targetFriendly = false;
         }
     }
 
@@ -404,18 +406,20 @@ namespace MyModeTest
                 return;
             }
             Thing_MMTThunderstorm storm = (Thing_MMTThunderstorm)GenSpawn.Spawn(def, target.Cell, map);
-            storm.Setup(caster, Props);
+            storm.Setup(caster, Props, parent.def.defName);
         }
     }
 
     /// <summary>
     /// 雷暴调度器：天气切雷雨 → 云聚 → 圈内敌人逐一点名落雷（天空压落的闪电）→
-    /// 全体放电（带 EMP）→ 天气还原。相位计时/原天气进存档；目标名单懒收集，读档后重建。
+    /// 全体放电（带 EMP）→ 天气还原。相位计时/原天气进存档；props 为 Def comp 属性对象不可存档，
+    /// 改存 AbilityDef 名、读档后重新解析；目标名单懒收集，读档后重建。
     /// </summary>
     public class Thing_MMTThunderstorm : Thing
     {
         private Thing caster;
         private CompProperties_MMTThunderstorm stormProps;
+        private string propsAbilityDefName;
         private int age;
         private WeatherDef before;
         private List<Thing> targets;
@@ -424,10 +428,11 @@ namespace MyModeTest
         private bool discharged;
         private bool cleared;
 
-        public void Setup(Thing caster, CompProperties_MMTThunderstorm p)
+        public void Setup(Thing caster, CompProperties_MMTThunderstorm p, string abilityDefName)
         {
             this.caster = caster;
             stormProps = p;
+            propsAbilityDefName = abilityDefName;
             before = Map.weatherManager.curWeather;
             WeatherDef storm = DefDatabase<WeatherDef>.GetNamedSilentFail("RainyThunderstorm");
             if (storm != null && before != storm)
@@ -444,6 +449,17 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>读档后从 AbilityDef 重新解析 props（comp 属性对象随 Def 常驻，无需存档本体）。</summary>
+        private void ResolveProps()
+        {
+            if (stormProps != null || propsAbilityDefName.NullOrEmpty())
+            {
+                return;
+            }
+            AbilityDef def = DefDatabase<AbilityDef>.GetNamedSilentFail(propsAbilityDefName);
+            stormProps = def?.comps?.OfType<CompProperties_MMTThunderstorm>().FirstOrDefault();
+        }
+
         private int StrikeStartTick => Mathf.Max(1, stormProps.strikeStartSeconds.SecondsToTicks());
         private int DischargeTick => Mathf.Max(1, stormProps.dischargeSeconds.SecondsToTicks());
         private int ClearTick => Mathf.Max(1, stormProps.clearSeconds.SecondsToTicks());
@@ -451,6 +467,7 @@ namespace MyModeTest
         protected override void Tick()
         {
             base.Tick();
+            ResolveProps();
             if (stormProps == null || Map == null || caster == null || caster.Destroyed)
             {
                 RestoreWeather();
@@ -519,10 +536,15 @@ namespace MyModeTest
             base.ExposeData();
             Scribe_References.Look(ref caster, "caster");
             Scribe_Defs.Look(ref before, "before");
+            Scribe_Values.Look(ref propsAbilityDefName, "propsAbilityDefName");
             Scribe_Values.Look(ref age, "age");
             Scribe_Values.Look(ref struck, "struck");
             Scribe_Values.Look(ref discharged, "discharged");
             Scribe_Values.Look(ref cleared, "cleared");
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                ResolveProps();
+            }
         }
     }
 }

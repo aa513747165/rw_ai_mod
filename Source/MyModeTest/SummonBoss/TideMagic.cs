@@ -84,6 +84,37 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>浸湿持续期压制点燃：每 30tick 灭一次身上的火，兑现 hediff 描述"不会燃烧"。</summary>
+    public class HediffCompProperties_MMTSoaked : HediffCompProperties
+    {
+        public HediffCompProperties_MMTSoaked()
+        {
+            compClass = typeof(HediffComp_MMTSoaked);
+        }
+    }
+
+    public class HediffComp_MMTSoaked : HediffComp
+    {
+        private int ticksSinceCheck;
+
+        // 1.7 HediffComp 只有 CompPostTickInterval（无 CompTickInterval）
+        public override void CompPostTickInterval(ref float severityAdjustment, int delta)
+        {
+            base.CompPostTickInterval(ref severityAdjustment, delta);
+            ticksSinceCheck += delta;
+            if (ticksSinceCheck < 30)
+            {
+                return;
+            }
+            ticksSinceCheck = 0;
+            Pawn pawn = parent?.pawn;
+            if (pawn != null && pawn.Spawned)
+            {
+                MMTWetnessUtil.Extinguish(pawn);
+            }
+        }
+    }
+
     // ========== Special · 水牢（WaterPrison：吸入+禁锢+溺伤+爆裂） ==========
 
     public class CompProperties_MMTWaterPrison : CompProperties_MMTAoETargetBase
@@ -481,11 +512,12 @@ namespace MyModeTest
             loadedFromSave = respawningAfterLoad;
         }
 
-        /// <summary>前缘位置（原作 Tsunami.Front：-14 → +14，smooth 2.2s）。</summary>
+        /// <summary>前缘位置（原作 Tsunami.Front：-14 → +14，smooth 推进窗口）。
+        /// 计时全部走 Setup 传入的 tick（rollTick→crashTick 扫完整个浪带），不再硬编码秒数。</summary>
         private float Front()
         {
-            float num = MMTWindUtil.Smooth((age / 60f - 7.6f) / 2.2f);
-            return -14f + 28f * num;
+            float num = MMTWindUtil.Smooth((age - rollTick) / (float)Mathf.Max(1, crashTick - rollTick));
+            return -halfWidth + halfWidth * 2f * num;
         }
 
         protected override void Tick()

@@ -5,7 +5,7 @@
   <!-- 燃烧巨石（Varkhan Special）：高抛燃烧岩石，落地 Bomb 35 / 半径 2.9 / 穿甲 0.5
        （原作 EmberRock 数值），二段火焰爆炸+残留石块+震屏走 DefModExtension_MMTEmberRock。
        贴图用原版石块（Graphic_Random 随机变体），飞行火焰拖尾由投射物 comp 补。 -->
-  <ThingDef>
+  <ThingDef ParentName="BaseBullet">
     <defName>MMT_ProjEmberRock</defName>
     <label>燃烧巨石</label>
     <thingClass>MyModeTest.Projectile_MMTEmberRock</thingClass>
@@ -22,6 +22,8 @@
       <explosionRadius>2.9</explosionRadius>
       <speed>30</speed>
       <arcHeightFactor>0.25</arcHeightFactor>
+      <!-- 迫击炮式高抛：飞越墙/山不被中途拦截（原版炮弹同款） -->
+      <flyOverhead>true</flyOverhead>
       <shadowSize>0.6</shadowSize>
       <soundExplode>Explosion_GiantBomb</soundExplode>
     </projectile>

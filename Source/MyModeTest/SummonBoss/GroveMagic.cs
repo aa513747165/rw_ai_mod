@@ -125,10 +125,8 @@ namespace MyModeTest
             {
                 return;
             }
-            if (pawn.mindState.enemyTarget == null)
-            {
-                return;
-            }
+            // 不再要求 enemyTarget：裸生成（无 lord）时 mindState.enemyTarget 恒 null，
+            // 会导致治疗永远停摆；治疗类本就以"有伤者"为触发条件，无需战斗门槛。
             if (treeCd > 0) treeCd--;
             if (pulseCd > 0) pulseCd--;
             if (mendingCd > 0) mendingCd--;
@@ -441,7 +439,11 @@ namespace MyModeTest
                     MMTGroveUtil.HealFully(p);
                     FleckMaker.ThrowMetaIcon(p.Position, Map, FleckDefOf.HealingCross);
                 }
-                Find.CameraDriver.shaker.DoShake(0.6f);
+                // 多地图同开时只震当前图的屏
+                if (Map == Find.CurrentMap)
+                {
+                    Find.CameraDriver.shaker.DoShake(0.6f);
+                }
             }
             if (age >= dissolveTick)
             {
