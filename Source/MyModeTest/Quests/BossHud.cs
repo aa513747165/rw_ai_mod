@@ -79,6 +79,8 @@ namespace MyModeTest
         private static readonly string[] BadgeNames = { "A", "S", "SS", "SSS", "World" };
         private static Texture2D pipTex;
         private static bool pipSearched;
+        private static Texture2D frameTex;
+        private static bool frameSearched;
         private static readonly Texture2D[] badgeTex = new Texture2D[5];
         private static readonly bool[] badgeSearched = new bool[5];
         private static readonly Dictionary<string, Texture2D> affixIconCache = new Dictionary<string, Texture2D>();
@@ -93,6 +95,20 @@ namespace MyModeTest
                     pipTex = ContentFinder<Texture2D>.Get("UI/BossHud/MMT_PhasePip", false);
                 }
                 return pipTex;
+            }
+        }
+
+        /// <summary>主血条装甲框体贴图（缺图返回 null，回退纯代码绘制框体）。</summary>
+        private static Texture2D FrameTex
+        {
+            get
+            {
+                if (!frameSearched)
+                {
+                    frameSearched = true;
+                    frameTex = ContentFinder<Texture2D>.Get("UI/BossHud/MMT_BossBar_Frame", false);
+                }
+                return frameTex;
             }
         }
 
@@ -122,6 +138,25 @@ namespace MyModeTest
                 affixIconCache[path] = tex;
             }
             return tex;
+        }
+
+        /// <summary>段位色（mmt-boss-tier-design §3：F/E 灰、D/C 绿、B 蓝、A 金、S 橙、SS 红、SSS 紫、世界Boss 彩虹流转；越界回退默认描边色）。</summary>
+        private static Color TierColor(int rank)
+        {
+            switch (rank)
+            {
+                case 0:
+                case 1: return new Color(0.62f, 0.64f, 0.66f);
+                case 2:
+                case 3: return new Color(0.42f, 0.78f, 0.42f);
+                case 4: return new Color(0.38f, 0.60f, 0.95f);
+                case 5: return new Color(0.95f, 0.78f, 0.32f);
+                case 6: return new Color(0.98f, 0.55f, 0.22f);
+                case 7: return new Color(0.92f, 0.28f, 0.24f);
+                case 8: return new Color(0.68f, 0.42f, 0.92f);
+                case 9: return Color.HSVToRGB(Mathf.Repeat(Time.time * 0.12f, 1f), 0.65f, 0.95f);
+                default: return BorderColor;
+            }
         }
 
         public MMT_MapComponent_BossHud(Map map) : base(map)
@@ -537,10 +572,12 @@ namespace MyModeTest
             float btnW = Mathf.Max(26f, barH);
             Rect btnRect = new Rect(trackRect.xMax + 7f, barY, btnW, barH);
 
+            int bossRank = EliteAffixUtil.BossRankOf(entry.Pawn);
+            Color tierBorder = bossRank >= 0 ? TierColor(bossRank) : BorderColor;
             Color activeBorder = isSelected
-                ? new Color(Mathf.Min(1f, BorderColor.r + 0.22f), Mathf.Min(1f, BorderColor.g + 0.22f),
-                    Mathf.Min(1f, BorderColor.b + 0.22f), BorderColor.a)
-                : BorderColor;
+                ? new Color(Mathf.Min(1f, tierBorder.r + 0.22f), Mathf.Min(1f, tierBorder.g + 0.22f),
+                    Mathf.Min(1f, tierBorder.b + 0.22f), tierBorder.a)
+                : tierBorder;
             Color brightTrim = Color.Lerp(activeBorder, new Color(1f, 0.94f, 0.78f, 1f), 0.38f);
 
             // ---- 1. 标题牌匾 + 中轴分隔线 ----
@@ -609,6 +646,14 @@ namespace MyModeTest
 
             DrawSymmetricScaleNotches(trackRect, well, axisX, activeBorder, brightTrim, false, alpha);
 
+            // 框体贴图叠在填充与刻度之上（含两侧端盖外扩 3px），缺图时框体已由纯代码绘制
+            Texture2D frameTexNow = FrameTex;
+            if (frameTexNow != null)
+            {
+                GUI.color = new Color(1f, 1f, 1f, alpha);
+                GUI.DrawTexture(new Rect(trackRect.x - 3f, trackRect.y, trackRect.width + 6f, trackRect.height), frameTexNow);
+            }
+
             // ---- 3. HP 具体数值居中（当前/上限 按部位求和；括号附汇总百分比；末条附 +N）----
             if (unfold > 0.45f)
             {
@@ -633,8 +678,7 @@ namespace MyModeTest
             // ---- 4. 段位徽章叠左端盖（无段位/缺图时不画，不留色块）----
             if (unfold > 0.5f)
             {
-                int rank = EliteAffixUtil.BossRankOf(entry.Pawn);
-                Texture2D badge = BadgeForRank(rank);
+                Texture2D badge = BadgeForRank(bossRank);
                 if (badge != null)
                 {
                     float badgeSize = barH * 1.45f;
@@ -877,11 +921,12 @@ namespace MyModeTest
             Widgets.DrawBoxSolid(new Rect(axisX - keyHalf, ruleY - 1f, keyHalf * 2f, 3f), WithAlpha(brightTrimCol, 0.96f * alpha));
         }
 
-        /// <summary>装甲框体：双侧端盖 + 多层描边 + 内腔中线 + 四角括号（GCF 移植）。</summary>
+        /// <summary>装甲框体：有框体贴图时装饰由贴图承担（此处只画底色与内腔），缺图回退纯代码绘制（端盖+描边+括号，GCF 移植）。</summary>
         private static void DrawArmoredBossBarCasing(
             Rect trackRect, Color bgCol, Color borderCol, Color brightTrimCol, bool compactMode, float alpha)
         {
-            if (!compactMode && trackRect.height >= 20f)
+            bool useFrameTex = !compactMode && FrameTex != null;
+            if (!useFrameTex && !compactMode && trackRect.height >= 20f)
             {
                 float capH = Mathf.Max(8f, trackRect.height - 8f);
                 float capY = Mathf.Round(trackRect.y + (trackRect.height - capH) * 0.5f);
@@ -891,20 +936,33 @@ namespace MyModeTest
                 DrawSolidBoxWithBorder(new Rect(trackRect.xMax, capY, 3f, capH), capFill, capBorder);
             }
 
-            DrawSolidBoxWithBorder(trackRect, WithAlpha(bgCol, alpha), WithAlpha(borderCol, alpha));
+            if (useFrameTex)
+            {
+                Widgets.DrawBoxSolid(trackRect, WithAlpha(bgCol, alpha));
+            }
+            else
+            {
+                DrawSolidBoxWithBorder(trackRect, WithAlpha(bgCol, alpha), WithAlpha(borderCol, alpha));
+            }
 
             if (!compactMode && trackRect.height >= 20f)
             {
-                DrawSolidBoxOutline(trackRect.ContractedBy(1f), new Color(0.03f, 0.035f, 0.045f, 0.92f * alpha));
-                DrawSolidBoxOutline(trackRect.ContractedBy(2f), WithAlpha(Color.Lerp(bgCol, borderCol, 0.42f), 0.72f * alpha));
+                if (!useFrameTex)
+                {
+                    DrawSolidBoxOutline(trackRect.ContractedBy(1f), new Color(0.03f, 0.035f, 0.045f, 0.92f * alpha));
+                    DrawSolidBoxOutline(trackRect.ContractedBy(2f), WithAlpha(Color.Lerp(bgCol, borderCol, 0.42f), 0.72f * alpha));
+                }
                 Rect wellBg = trackRect.ContractedBy(3f);
                 Widgets.DrawBoxSolid(wellBg, new Color(0.045f, 0.050f, 0.062f, 0.95f * alpha));
                 Widgets.DrawBoxSolid(new Rect(wellBg.x, Mathf.Round(wellBg.center.y), wellBg.width, 1f),
                     new Color(1f, 1f, 1f, 0.04f * alpha));
             }
 
-            DrawCornerBrackets(trackRect, WithAlpha(brightTrimCol, 0.95f * alpha),
-                len: compactMode ? 5f : 9f, thickness: compactMode ? 1f : 2f);
+            if (!useFrameTex)
+            {
+                DrawCornerBrackets(trackRect, WithAlpha(brightTrimCol, 0.95f * alpha),
+                    len: compactMode ? 5f : 9f, thickness: compactMode ? 1f : 2f);
+            }
         }
 
         /// <summary>分层血量填充：底色 + 顶部提亮带 + 1px 高光 + 底部压暗带 + 右缘发光（GCF 移植）。</summary>
