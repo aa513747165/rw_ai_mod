@@ -79,8 +79,6 @@ namespace MyModeTest
         private static readonly string[] BadgeNames = { "A", "S", "SS", "SSS", "World" };
         private static Texture2D pipTex;
         private static bool pipSearched;
-        private static Texture2D frameTex;
-        private static bool frameSearched;
         private static readonly Texture2D[] badgeTex = new Texture2D[5];
         private static readonly bool[] badgeSearched = new bool[5];
         private static readonly Dictionary<string, Texture2D> affixIconCache = new Dictionary<string, Texture2D>();
@@ -95,20 +93,6 @@ namespace MyModeTest
                     pipTex = ContentFinder<Texture2D>.Get("UI/BossHud/MMT_PhasePip", false);
                 }
                 return pipTex;
-            }
-        }
-
-        /// <summary>主血条装甲框体贴图（缺图返回 null，回退纯代码绘制框体）。</summary>
-        private static Texture2D FrameTex
-        {
-            get
-            {
-                if (!frameSearched)
-                {
-                    frameSearched = true;
-                    frameTex = ContentFinder<Texture2D>.Get("UI/BossHud/MMT_BossBar_Frame", false);
-                }
-                return frameTex;
             }
         }
 
@@ -646,14 +630,6 @@ namespace MyModeTest
 
             DrawSymmetricScaleNotches(trackRect, well, axisX, activeBorder, brightTrim, false, alpha);
 
-            // 框体贴图叠在填充与刻度之上（含两侧端盖外扩 3px），缺图时框体已由纯代码绘制
-            Texture2D frameTexNow = FrameTex;
-            if (frameTexNow != null)
-            {
-                GUI.color = new Color(1f, 1f, 1f, alpha);
-                GUI.DrawTexture(new Rect(trackRect.x - 3f, trackRect.y, trackRect.width + 6f, trackRect.height), frameTexNow);
-            }
-
             // ---- 3. HP 具体数值居中（当前/上限 按部位求和；括号附汇总百分比；末条附 +N）----
             if (unfold > 0.45f)
             {
@@ -921,12 +897,11 @@ namespace MyModeTest
             Widgets.DrawBoxSolid(new Rect(axisX - keyHalf, ruleY - 1f, keyHalf * 2f, 3f), WithAlpha(brightTrimCol, 0.96f * alpha));
         }
 
-        /// <summary>装甲框体：有框体贴图时装饰由贴图承担（此处只画底色与内腔），缺图回退纯代码绘制（端盖+描边+括号，GCF 移植）。</summary>
+        /// <summary>装甲框体：纯代码绘制（端盖+描边+括号，GCF 移植）。</summary>
         private static void DrawArmoredBossBarCasing(
             Rect trackRect, Color bgCol, Color borderCol, Color brightTrimCol, bool compactMode, float alpha)
         {
-            bool useFrameTex = !compactMode && FrameTex != null;
-            if (!useFrameTex && !compactMode && trackRect.height >= 20f)
+            if (!compactMode && trackRect.height >= 20f)
             {
                 float capH = Mathf.Max(8f, trackRect.height - 8f);
                 float capY = Mathf.Round(trackRect.y + (trackRect.height - capH) * 0.5f);
@@ -936,33 +911,20 @@ namespace MyModeTest
                 DrawSolidBoxWithBorder(new Rect(trackRect.xMax, capY, 3f, capH), capFill, capBorder);
             }
 
-            if (useFrameTex)
-            {
-                Widgets.DrawBoxSolid(trackRect, WithAlpha(bgCol, alpha));
-            }
-            else
-            {
-                DrawSolidBoxWithBorder(trackRect, WithAlpha(bgCol, alpha), WithAlpha(borderCol, alpha));
-            }
+            DrawSolidBoxWithBorder(trackRect, WithAlpha(bgCol, alpha), WithAlpha(borderCol, alpha));
 
             if (!compactMode && trackRect.height >= 20f)
             {
-                if (!useFrameTex)
-                {
-                    DrawSolidBoxOutline(trackRect.ContractedBy(1f), new Color(0.03f, 0.035f, 0.045f, 0.92f * alpha));
-                    DrawSolidBoxOutline(trackRect.ContractedBy(2f), WithAlpha(Color.Lerp(bgCol, borderCol, 0.42f), 0.72f * alpha));
-                }
+                DrawSolidBoxOutline(trackRect.ContractedBy(1f), new Color(0.03f, 0.035f, 0.045f, 0.92f * alpha));
+                DrawSolidBoxOutline(trackRect.ContractedBy(2f), WithAlpha(Color.Lerp(bgCol, borderCol, 0.42f), 0.72f * alpha));
                 Rect wellBg = trackRect.ContractedBy(3f);
                 Widgets.DrawBoxSolid(wellBg, new Color(0.045f, 0.050f, 0.062f, 0.95f * alpha));
                 Widgets.DrawBoxSolid(new Rect(wellBg.x, Mathf.Round(wellBg.center.y), wellBg.width, 1f),
                     new Color(1f, 1f, 1f, 0.04f * alpha));
             }
 
-            if (!useFrameTex)
-            {
-                DrawCornerBrackets(trackRect, WithAlpha(brightTrimCol, 0.95f * alpha),
-                    len: compactMode ? 5f : 9f, thickness: compactMode ? 1f : 2f);
-            }
+            DrawCornerBrackets(trackRect, WithAlpha(brightTrimCol, 0.95f * alpha),
+                len: compactMode ? 5f : 9f, thickness: compactMode ? 1f : 2f);
         }
 
         /// <summary>分层血量填充：底色 + 顶部提亮带 + 1px 高光 + 底部压暗带 + 右缘发光（GCF 移植）。</summary>
