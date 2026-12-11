@@ -205,6 +205,31 @@ namespace MyModeTest
                 Find.WindowStack.Add(new FloatMenu(summonOptions));
                 return;
             }
+            // MO 召唤生物 Boss：技能=MO SpellDef/MMT AbilityDef 混合表（不进 pawn.abilities），
+            // 改由 CompMOSummonBossAI 的技能表列出并施放（与 Summons Boss 的 Dev 通道同构）
+            CompMOSummonBossAI moAI = pawn != null ? pawn.GetComp<CompMOSummonBossAI>() : null;
+            if (moAI != null)
+            {
+                List<CompMOSummonBossAI.DevSkillEntry> moSkills = moAI.DevSkillList();
+                if (moSkills.Count == 0)
+                {
+                    Messages.Message("【MMT】" + pawn.LabelShortCap + " 没有可操控的 MO Boss 技能",
+                        pawn, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
+                List<FloatMenuOption> moOptions = new List<FloatMenuOption>();
+                foreach (CompMOSummonBossAI.DevSkillEntry e in moSkills)
+                {
+                    CompMOSummonBossAI.DevSkillEntry entry = e;
+                    string cd = entry.cooldownTicksLeft > 0
+                        ? "（冷却中 " + (entry.cooldownTicksLeft / 60f).ToString("F1") + " 秒）"
+                        : "";
+                    moOptions.Add(new FloatMenuOption(entry.label + cd,
+                        delegate { moAI.DevCastInteractive(entry); }));
+                }
+                Find.WindowStack.Add(new FloatMenu(moOptions));
+                return;
+            }
             if (pawn?.abilities == null || pawn.abilities.abilities.Count == 0)
             {
                 Messages.Message("【MMT】" + (pawn?.LabelShortCap ?? "目标") + " 没有任何技能",

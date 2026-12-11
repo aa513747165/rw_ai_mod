@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ManaOdyssey;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 using Verse.AI;
 
@@ -82,7 +83,7 @@ namespace MyModeTest
         private readonly HashSet<string> warned = new HashSet<string>();
 
         /// <summary>解析后的技能条目。</summary>
-        private class Entry
+        internal class Entry
         {
             public MMTMOBossSkillEntry xml;
             public SpellDef spell;          // MO 法术（spell 条目）
@@ -316,6 +317,206 @@ namespace MyModeTest
             {
                 nextCastTick = nextCastTick ?? new List<int>();
             }
+        }
+
+        // ── Dev 操控（Debug 工具/DevMode gizmo 共用） ───────────────
+        // 与 Summons Boss 的 Dev 通道同构：无视 AI 节奏与冷却门禁直放，
+        // 施放成功同样写回冷却（本 comp 自管冷却，不写回会被 AI 紧接着重复放）。
+
+        /// <summary>Dev 操控用技能条目。</summary>
+        public class DevSkillEntry
+        {
+            public string label;             // 显示名
+            public int cooldownTicksLeft;    // 冷却剩余（仅展示，Dev 施放不门禁）
+            public bool isAbility;           // ability 条目走原版 Ability 瞄准
+            internal Entry entry;            // 解析后的技能条目
+            internal int index;              // 冷却写回用下标
+        }
+
+        /// <summary>Dev 模式下选中敌对 Boss 时显示技能面板（点击即进入瞄准/施放）。</summary>
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            foreach (Gizmo g in base.CompGetGizmosExtra())
+            {
+                yield return g;
+            }
+            if (!Prefs.DevMode)
+            {
+                yield break;
+            }
+            Pawn boss = parent as Pawn;
+            if (boss == null || !boss.Spawned || boss.Faction == Faction.OfPlayer)
+            {
+                yield break;    // MO 玩家侧召唤物保持原作交互
+            }
+            foreach (DevSkillEntry e in DevSkillList())
+            {
+                DevSkillEntry entry = e;
+                Command_Action cmd = new Command_Action();
+                cmd.defaultLabel = entry.label + (entry.cooldownTicksLeft > 0
+                    ? "（" + (entry.cooldownTicksLeft / 60f).ToString("F0") + "s）" : "");
+                cmd.defaultDesc = "MMT Dev 操控：立即施放（无视 AI 节奏与冷却门禁，仍走 MO SpellRun/原版 Ability 管线）。";
+                cmd.icon = boss.def.uiIcon;
+                cmd.Order = -100f;
+                cmd.action = delegate { DevCastInteractive(entry); };
+                yield return cmd;
+            }
+        }
+
+        /// <summary>该 Boss 的全部可用技能，供 Dev 菜单/gizmo 展示。</summary>
+        public List<DevSkillEntry> DevSkillList()
+        {
+            List<DevSkillEntry> list = new List<DevSkillEntry>();
+            if (parent == null)
+            {
+                return list;
+            }
+            EnsureEntries();
+            int now = Find.TickManager.TicksGame;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                Entry e = entries[i];
+                if (!e.usable)
+                {
+                    continue;
+                }
+                list.Add(new DevSkillEntry
+                {
+                    label = e.spell != null ? (e.spell.label ?? e.xml.spell)
+                        : e.ability != null ? (e.ability.label ?? e.xml.ability) : "(无效条目)",
+                    cooldownTicksLeft = e.nextTick > now ? e.nextTick - now : 0,
+                    isAbility = e.ability != null,
+                    entry = e,
+                    index = i,
+                });
+            }
+            return list;
+        }
+
+        /// <summary>Dev 点击入口：spell 条目选 pawn/格（可取消），ability 条目走自身 verb 瞄准。</summary>
+        public void DevCastInteractive(DevSkillEntry e)
+        {
+            Pawn boss = parent as Pawn;
+            if (e == null || e.entry == null || boss == null || !boss.Spawned)
+            {
+                return;
+            }
+            if (e.isAbility)
+            {
+                Ability ab = EnsureAbility(boss, e.entry);
+                if (ab == null)
+                {
+                    Messages.Message("【MMT】" + boss.LabelShortCap + " 无法获得技能 " + e.label,
+                        boss, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
+                TargetingParameters tp = ab.verb?.targetParams;
+                if (tp == null)
+                {
+                    ab.Activate(new GlobalTargetInfo(boss));
+                    return;
+                }
+                Find.Targeter.BeginTargeting(tp,
+                    delegate (LocalTargetInfo t) { ab.QueueCastingJob(t, t); });
+                return;
+            }
+            TargetingParameters sp = new TargetingParameters
+            {
+                canTargetPawns = true,
+                canTargetLocations = true,
+                canTargetBuildings = false,
+                canTargetSelf = true,
+            };
+            Find.Targeter.BeginTargeting(sp,
+                delegate (LocalTargetInfo t) { DevCast(e, t); });
+        }
+
+        /// <summary>Dev 施放：显式目标、无视冷却；目标无效时按 AI 规则兜底找最近敌人。成功写回冷却。</summary>
+        public bool DevCast(DevSkillEntry e, LocalTargetInfo target)
+        {
+            Pawn boss = parent as Pawn;
+            if (e == null || e.entry == null || boss == null || !boss.Spawned || boss.Dead || boss.Downed)
+            {
+                return false;
+            }
+            Entry en = e.entry;
+            bool ok;
+            if (en.spell != null)
+            {
+                LocalTargetInfo t = target;
+                if (!t.IsValid || (t.Pawn != null && (t.Pawn.Dead || t.Pawn.Downed)))
+                {
+                    Pawn foe = FindTarget(boss, en.xml.maxRange);
+                    if (foe == null)
+                    {
+                        return false;
+                    }
+                    t = new LocalTargetInfo(foe);
+                }
+                SpellRun run = new SpellRun
+                {
+                    caster = boss,
+                    source = boss,
+                    spell = en.spell,
+                    level = en.xml.level,
+                    potency = en.xml.potency,
+                    damage = en.xml.damage,
+                    target = t,
+                };
+                try
+                {
+                    ok = en.xml.mode == MMTMOBossCastMode.CastFromSource ? run.CastFromSource() : run.Throw();
+                }
+                catch (Exception ex)
+                {
+                    WarnOnce(en.xml.spell, $"Dev 施放异常：{ex.Message}");
+                    return false;
+                }
+            }
+            else if (en.ability != null)
+            {
+                Ability ab = EnsureAbility(boss, en);
+                if (ab == null)
+                {
+                    return false;
+                }
+                if (target.IsValid)
+                {
+                    ab.QueueCastingJob(target, target);
+                }
+                else
+                {
+                    ab.Activate(new GlobalTargetInfo(boss));
+                }
+                ok = true;
+            }
+            else
+            {
+                return false;
+            }
+            if (ok)
+            {
+                int now = Find.TickManager.TicksGame;
+                en.nextTick = now + (int)(en.xml.cooldownSeconds * 60f);
+                nextCastTick[e.index] = en.nextTick;
+            }
+            return ok;
+        }
+
+        /// <summary>取 ability，缺失时补发（与 TryCast 的懒补发同一防御逻辑）。</summary>
+        private static Ability EnsureAbility(Pawn boss, Entry e)
+        {
+            if (boss.abilities == null)
+            {
+                return null;
+            }
+            Ability ab = boss.abilities.GetAbility(e.ability);
+            if (ab == null)
+            {
+                boss.abilities.GainAbility(e.ability);
+                ab = boss.abilities.GetAbility(e.ability);
+            }
+            return ab;
         }
     }
 }
