@@ -33,6 +33,13 @@
       <displayName>RimWorld: Summons</displayName>
       <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3843714467</steamWorkshopUrl>
     </li>
+    <!-- MO 召唤生物 Boss 体系直接复用原作的生物 Def/法术管线（已获授权），
+         MMT 只提供敌对 Boss 化的 AI 决策层与 XPath 追加补丁，故为硬依赖 -->
+    <li>
+      <packageId>JellyCreative.AManaOdyssey</packageId>
+      <displayName>MANA ODYSSEY</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3846855664</steamWorkshopUrl>
+    </li>
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
@@ -41,6 +48,7 @@
     <li>Ludeon.RimWorld.Anomaly</li>
     <li>brrainz.harmony</li>
     <li>patrickschwarzer.summons</li>
+    <li>JellyCreative.AManaOdyssey</li>
     <!-- GCF 为可选软依赖（GCFBoss 条件挂载），仅排序提示 -->
     <li>sanguo.giantcreatureframework</li>
   </loadAfter>

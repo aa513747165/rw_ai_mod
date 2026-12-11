@@ -1,4 +1,4 @@
-# MMT 召唤兽 Boss（硬依赖 RimWorld: Summons）
+ # MMT 召唤兽 Boss（硬依赖 RimWorld: Summons）
 
 > 手工维护的架构文档。原作：`D:\SteamLibrary\steamapps\workshop\content\294100\3843714467`
 > （RimWorld: Summons，Shuruna，**已获授权**）。
@@ -25,6 +25,10 @@
      MasterHand（目标须 IsColonist）；
    - Sisters 终章 PolarNight：原作 `SisterOf` 走 bond，敌对 Boss 找不到姐妹——
      AI 自行在图上找另一只存活姐妹，照原作顺序分别派 `Summons_PolarNightJoin`/`Summons_PolarNight` 双 job。
+   - **Dev 操控**：技能表同时服务手动施放——`DevSkillList()`（含冷却剩余展示）+ `DevCast/DevCastInteractive()`
+     （无视 AI 节奏与冷却门禁，施放仍走原作 JobDriver/静态方法）；DevMode 下选中敌对 Boss 显示
+     技能 gizmo 面板（`CompGetGizmosExtra`，玩家阵营不注入以免与原作 gizmo 重复），
+     Debug 菜单「MMT Boss → 操控放技能」对召唤兽 Boss 走本 API（`BossSummoner.cs` 的 `DevBossControl`）。
 2. **接线补丁** `1.7/Patches/MMT_Patch_SummonsBoss.xml`：
    - 11 个原作 PawnKindDef 挂 `DefModExtension_MMTMonsterFaction`
      → BossPool 路由进 MMT 魔物派系 + `LordJob_AssaultColony` 主动进攻（战斗移动/近战由 LordDuty 子树驱动）；
@@ -36,6 +40,9 @@
 ## 敌对 Boss 化的关键约束（反编译核实）
 
 - **必须分配敌对阵营**：`SummonUtility.IsFoe` 走 `GenHostility.HostileTo`，Faction==null 时全 false 不索敌。
+- **敌对 Boss 不显示技能 gizmo 属原作设计**：`CompSummoned.CompGetGizmosExtra` 硬门禁
+  `Faction != Faction.OfPlayer` 或无 bond 即 `yield break`，技能图标只对玩家阵营已 bond 召唤物可见；
+  MMT 侧用 `CompSummonBossAI` 的 DevMode gizmo/Dev 操控 API 补测试通道（见上），不向玩家暴露敌方技能按钮。
 - **禁止走原作生成入口** `SummonUtility.Spawn/TryCall/Bind`：强制玩家阵营且 bond 缺失会 NRE；
   玩家阵营+无 bond 的召唤兽会被原作看门狗 20 tick 内没收（DeSpawn+PassToWorld）。MMT 走自己的
   `PawnGenerator.GeneratePawn` + `GenSpawn.Spawn` + 敌对阵营。
@@ -51,6 +58,7 @@
 - 游戏内（需启用原作 mod）：Dev Boss 召唤器召 Varkhan（EmberRock/Doomstar 自动放）、
   Azrakh（站桩眼束+AbyssHold/Worldbreak）、Sisters 两只同框（PolarNight 联动）、
   Eiravel（治疗友军）；确认无红字、Boss 不消失、放完终章不离场。
+  DevMode 下选中敌对 Boss 可见技能 gizmo；Debug 菜单「MMT Boss → 操控放技能」可逐个手动触发。
 
 ## 存档兼容
 

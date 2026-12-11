@@ -25,7 +25,12 @@ SUMMONER_XML = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Dungeon.xml"
 AI_CS = "Source/MyModeTest/SummonBoss/SummonBossAI.cs"
 TRANSLATION_KIND_XML = "1.7/Languages/ChineseSimplified/DefInjected/PawnKindDef/MMT_SummonsBoss.xml"
 TRANSLATION_RACE_XML = "1.7/Languages/ChineseSimplified/DefInjected/ThingDef/MMT_SummonsBoss.xml"
-SUMMONS_MOD_DIR = r"D:\SteamLibrary\steamapps\workshop\content\294100\3843714467"
+SUMMONS_MOD_DIR = os.environ.get("SUMMONS_MOD_PATH") or next(
+    (p for p in (
+        r"D:\SteamLibrary\steamapps\workshop\content\294100\3843714467",
+        r"D:\steamcmd\steamapps\workshop\content\294100\3843714467",
+    ) if os.path.isdir(p)),
+    r"D:\SteamLibrary\steamapps\workshop\content\294100\3843714467")
 
 # 11 只召唤兽 Boss（kind 与 race 同名）
 BOSS_NAMES = [

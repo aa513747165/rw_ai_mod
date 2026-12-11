@@ -14,6 +14,9 @@
     <!-- RimWorld: Summons（硬依赖，召唤兽 Boss 技能演出/JobDriver 由它提供），仅编译期引用不复制 -->
     <SummonsModPath Condition="'$(SummonsModPath)' == '' and '$(SUMMONS_MOD_PATH)' != ''">$(SUMMONS_MOD_PATH)</SummonsModPath>
     <SummonsModPath Condition="'$(SummonsModPath)' == ''">D:\SteamLibrary\steamapps\workshop\content\294100\3843714467</SummonsModPath>
+    <!-- Mana Odyssey（硬依赖，MO 召唤生物 Boss 的法术演出走它的 SpellRun 管线），仅编译期引用不复制 -->
+    <ManaOdysseyModPath Condition="'$(ManaOdysseyModPath)' == '' and '$(MANAODYSSEY_MOD_PATH)' != ''">$(MANAODYSSEY_MOD_PATH)</ManaOdysseyModPath>
+    <ManaOdysseyModPath Condition="'$(ManaOdysseyModPath)' == ''">D:\SteamLibrary\steamapps\workshop\content\294100\3846855664</ManaOdysseyModPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,6 +40,11 @@
       <HintPath>$(SummonsModPath)\1.7\Assemblies\RimWorldSummons.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- Mana Odyssey 主程序集（SpellRun/SpellDef 等 Boss 施法管线类型），仅编译期引用；MO 直接挂根目录，无 1.7 子文件夹 -->
+    <Reference Include="AManaOdyssey">
+      <HintPath>$(ManaOdysseyModPath)\Assemblies\AManaOdyssey.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <Target Name="ValidateRimWorldPath" BeforeTargets="ResolveReferences">
@@ -48,5 +56,7 @@
            Text="未找到 Waylith.dll。请通过 -p:RimWorldPath=游戏目录 或 RIMWORLD_PATH 指定 RimWorld 1.7 根目录。" />
     <Error Condition="!Exists('$(SummonsModPath)\1.7\Assemblies\RimWorldSummons.dll')"
            Text="未找到 RimWorldSummons.dll。请通过 -p:SummonsModPath=原作mod目录 或 SUMMONS_MOD_PATH 指定 RimWorld: Summons 的本地安装目录（须含 1.7\Assemblies\RimWorldSummons.dll）。" />
+    <Error Condition="!Exists('$(ManaOdysseyModPath)\Assemblies\AManaOdyssey.dll')"
+           Text="未找到 AManaOdyssey.dll。请通过 -p:ManaOdysseyModPath=原作mod目录 或 MANAODYSSEY_MOD_PATH 指定 Mana Odyssey 的本地安装目录（须含 Assemblies\AManaOdyssey.dll）。" />
   </Target>
 </Project>

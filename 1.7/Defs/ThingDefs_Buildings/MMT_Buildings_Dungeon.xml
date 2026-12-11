@@ -36,7 +36,9 @@
       <li Class="MyModeTest.CompProperties_BossSummoner">
         <!-- 白名单（无条件入选）：召唤兽 Boss 自 2026-12-11 起改为硬依赖原作 RimWorld: Summons，
              直接用原作的 PawnKindDef（技能演出由原作 DLL 执行，AI 决策走 MMT 的 CompSummonBossAI）。
-             白名单之外自动扫描全库 isFighter 且 combatPower ≥ autoBossMinCombatPower 的单位（原版/Mod Boss 通吃）。 -->
+             白名单之外自动扫描全库 isFighter、combatPower ≥ autoBossMinCombatPower 且可敌对化的单位
+             （魔物派系标记/类人/机械/虫族/异常实体，原版/Mod 敌对 Boss 通吃；动物与各 Mod 召唤物等
+             无法变成敌对身份的单位不入列）。 -->
         <bossPawnKindDefNames>
           <li>MMT_BossAncientGuardian</li>
           <li>MMT_BossFireElementalLord</li>
@@ -51,6 +53,66 @@
           <li>Summons_Kaethros</li>
           <li>Summons_Raizan</li>
           <li>Summons_Azrakh</li>
+          <!-- MO 召唤生物 Boss 58 只（硬依赖 Mana Odyssey）：走 MMT 自建 MMT_MOBoss_* PawnKindDef 副本
+              （生成物 MMT_PawnKinds_MOBoss.xml，贴图放大一倍+魔物派系标记），AI 走 CompMOSummonBossAI + MO 原版法术管线 -->
+          <li>MMT_MOBoss_Leviathan</li>
+          <li>MMT_MOBoss_Greatstag</li>
+          <li>MMT_MOBoss_AtlasTortoise</li>
+          <li>MMT_MOBoss_Qilin</li>
+          <li>MMT_MOBoss_WinterWolf</li>
+          <li>MMT_MOBoss_UmbralBehemoth</li>
+          <li>MMT_MOBoss_BrassColossus</li>
+          <li>MMT_MOBoss_SkyManta</li>
+          <li>MMT_MOBoss_Maneater</li>
+          <li>MMT_MOBoss_CragRhino</li>
+          <li>MMT_MOBoss_CloudElephant</li>
+          <li>MMT_MOBoss_FrostWyrm</li>
+          <li>MMT_MOBoss_SteelScorpion</li>
+          <li>MMT_MOBoss_UmbralPanther</li>
+          <li>MMT_MOBoss_Kelpie</li>
+          <li>MMT_MOBoss_WoodDragon</li>
+          <li>MMT_MOBoss_Basilisk</li>
+          <li>MMT_MOBoss_ThunderheadRam</li>
+          <li>MMT_MOBoss_Mammoth</li>
+          <li>MMT_MOBoss_ForgeBull</li>
+          <li>MMT_MOBoss_Nightmare</li>
+          <li>MMT_MOBoss_Undine</li>
+          <li>MMT_MOBoss_Dryad</li>
+          <li>MMT_MOBoss_Golem</li>
+          <li>MMT_MOBoss_Nephele</li>
+          <li>MMT_MOBoss_Chione</li>
+          <li>MMT_MOBoss_Mercury</li>
+          <li>MMT_MOBoss_Nyx</li>
+          <li>MMT_MOBoss_Salamander</li>
+          <li>MMT_MOBoss_Sylph</li>
+          <li>MMT_MOBoss_Raiju</li>
+          <li>MMT_MOBoss_BlastWisp</li>
+          <li>MMT_MOBoss_Sanguis</li>
+          <li>MMT_MOBoss_Hemera</li>
+          <li>MMT_MOBoss_Asteria</li>
+          <li>MMT_MOBoss_Kairos</li>
+          <li>MMT_MOBoss_Thanatos</li>
+          <li>MMT_MOBoss_ShellTurtle</li>
+          <li>MMT_MOBoss_MossbackBear</li>
+          <li>MMT_MOBoss_RockBeetle</li>
+          <li>MMT_MOBoss_CloudBison</li>
+          <li>MMT_MOBoss_GlacierBear</li>
+          <li>MMT_MOBoss_AnvilCrab</li>
+          <li>MMT_MOBoss_NightRaven</li>
+          <li>MMT_MOBoss_SpringOtter</li>
+          <li>MMT_MOBoss_BrambleWolf</li>
+          <li>MMT_MOBoss_ClayHound</li>
+          <li>MMT_MOBoss_MistHare</li>
+          <li>MMT_MOBoss_FrostWolf</li>
+          <li>MMT_MOBoss_IronHound</li>
+          <li>MMT_MOBoss_ShadowHound</li>
+          <li>MMT_MOBoss_BrookFrog</li>
+          <li>MMT_MOBoss_Sproutling</li>
+          <li>MMT_MOBoss_PebbleMole</li>
+          <li>MMT_MOBoss_FleeceLamb</li>
+          <li>MMT_MOBoss_SnowFox</li>
+          <li>MMT_MOBoss_BrassBeetle</li>
+          <li>MMT_MOBoss_ShadeRats</li>
         </bossPawnKindDefNames>
         <autoBossMinCombatPower>150</autoBossMinCombatPower>
       </li>

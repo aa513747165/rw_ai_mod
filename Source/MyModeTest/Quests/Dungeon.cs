@@ -713,8 +713,10 @@ namespace MyModeTest
         /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction × 快照段位
         /// bossBudgetFactor（F 段 0 = 不出 Boss，开局保护）；生成后按快照段位挂 Boss 缩放 Hediff 与精英词缀。
         /// BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选；类人 Boss 挂宿主派系入守卫 lord
-        /// （装备稀有度掷点由 LootRoll 生成钩子自动结算），机械/虫/异常实体挂各自原版派系（原生敌对），
-        /// 动物等无派系强制永久狂暴。预算抽不出 Boss 时静默退化为大型守卫据点。</summary>
+        /// （装备稀有度掷点由 LootRoll 生成钩子自动结算）；魔物/机械/虫/异常等独立派系 Boss 挂守巢 lord
+        /// （LordJob_SitePawns：驻守巢位，敌人进入据点索敌范围才进击，不主动进攻——主动进攻仅袭击场景
+        /// 走 BossSummoner 的 LordJob_AssaultColony）；动物等无派系强制永久狂暴。
+        /// 预算抽不出 Boss 时静默退化为大型守卫据点。</summary>
         private static void TrySpawnBoss(Map map, DungeonLayoutExtension layout, Faction faction,
             IntVec3 center, Lord lord, float threatPoints, int snapshotTier)
         {
@@ -725,6 +727,7 @@ namespace MyModeTest
                 return;
             List<PawnKindDef> kinds = BossPool.PickBosses(threatPoints * layout.bossBudgetFraction * budgetFactor,
                 layout.bossCountRange, layout.bossPawnKindDefNames);
+            Dictionary<Faction, Lord> nestLords = null;
             for (int i = 0; i < kinds.Count; i++)
             {
                 PawnKindDef kind = kinds[i];
@@ -743,6 +746,21 @@ namespace MyModeTest
                     lord.AddPawn(boss);
                 else if (bossFaction == null)
                     boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                else
+                {
+                    // 独立派系 Boss（魔物/机械/虫/异常）：守巢 lord——驻守巢位、敌人进入索敌范围才进击；
+                    // 同派系多只 Boss 共享一个 lord（无守卫 lord 的宿主派系 Boss 也走此分支兜底）
+                    if (nestLords == null)
+                        nestLords = new Dictionary<Faction, Lord>();
+                    Lord nestLord;
+                    if (!nestLords.TryGetValue(bossFaction, out nestLord))
+                    {
+                        nestLord = LordMaker.MakeNewLord(bossFaction,
+                            new LordJob_SitePawns(bossFaction, center, Rand.RangeInclusive(2500, 5000)), map);
+                        nestLords[bossFaction] = nestLord;
+                    }
+                    nestLord.AddPawn(boss);
+                }
                 // Boss 分级缩放 Hediff + 精英词缀（§5.1/§5.2，按快照段位结算）
                 EliteAffixUtil.ApplyBossRank(boss, snapshotTier);
             }

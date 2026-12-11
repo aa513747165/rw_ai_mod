@@ -10,7 +10,7 @@ namespace MyModeTest
 {
     /// <summary>
     /// Boss 召唤器参数（dev 测试工具）：候选 = XML 白名单 + 全库自动扫描
-    /// （isFighter 且 combatPower ≥ 阈值的 PawnKindDef 全收，原版/Mod Boss 通吃，零 mod 感知代码）。
+    /// （isFighter、combatPower ≥ 阈值且可敌对化的 PawnKindDef 全收，原版/Mod 敌对 Boss 通吃，零 mod 感知代码）。
     /// </summary>
     public class CompProperties_BossSummoner : CompProperties
     {
@@ -65,7 +65,7 @@ namespace MyModeTest
                 yield return g;
             Command_Action summon = new Command_Action();
             summon.defaultLabel = "召唤 Boss";
-            summon.defaultDesc = "DEV 测试工具：列出全部 Boss 级单位（XML 白名单 + 全库按战力自动扫描，含原版与 Mod 单位），在地图上指定落点以敌对身份生成。仅在开发者模式可用。";
+            summon.defaultDesc = "DEV 测试工具：列出全部敌对 Boss 级单位（XML 白名单 + 全库按战力自动扫描，只收可敌对化的单位，含原版与 Mod 单位），在地图上指定落点以敌对身份生成。仅在开发者模式可用。";
             summon.icon = parent.def.uiIcon;
             if (!Prefs.DevMode)
             {
@@ -180,6 +180,31 @@ namespace MyModeTest
         [DebugAction("MMT Boss", "操控放技能（选中有技能的单位）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void ControlCast(Pawn pawn)
         {
+            // 召唤兽 Boss（RimWorld: Summons 架构）：技能不走 pawn.abilities（原作技能是 comp gizmo + JobDriver，
+            // 敌对 Boss 因阵营门禁无任何 gizmo），改由 CompSummonBossAI 的技能表列出并施放
+            CompSummonBossAI summonAI = pawn != null ? pawn.GetComp<CompSummonBossAI>() : null;
+            if (summonAI != null)
+            {
+                List<CompSummonBossAI.DevSkillEntry> skills = summonAI.DevSkillList();
+                if (skills.Count == 0)
+                {
+                    Messages.Message("【MMT】" + pawn.LabelShortCap + " 没有可操控的召唤兽技能",
+                        pawn, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
+                List<FloatMenuOption> summonOptions = new List<FloatMenuOption>();
+                foreach (CompSummonBossAI.DevSkillEntry e in skills)
+                {
+                    CompSummonBossAI.DevSkillEntry entry = e;
+                    string cd = entry.cooldownTicksLeft > 0
+                        ? "（冷却中 " + (entry.cooldownTicksLeft / 60f).ToString("F1") + " 秒）"
+                        : "";
+                    summonOptions.Add(new FloatMenuOption(entry.label + cd,
+                        delegate { summonAI.DevCastInteractive(entry); }));
+                }
+                Find.WindowStack.Add(new FloatMenu(summonOptions));
+                return;
+            }
             if (pawn?.abilities == null || pawn.abilities.abilities.Count == 0)
             {
                 Messages.Message("【MMT】" + (pawn?.LabelShortCap ?? "目标") + " 没有任何技能",

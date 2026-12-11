@@ -8,7 +8,7 @@ namespace MyModeTest
     /// <summary>
     /// Boss 池（mmt-dungeon-design.md §4.7）：Boss 一律从「XML 白名单 ∪ 全库自动扫描」的池子里
     /// 按威胁预算（由财富公式推导）选取，预算允许时一处巢穴可出多个 Boss。
-    /// 自动扫描零 mod 感知代码（isFighter + combatPower 门槛，原版/Mod Boss 通吃）；
+    /// 自动扫描零 mod 感知代码（isFighter + combatPower 门槛 + 可敌对化判定，原版/Mod 敌对 Boss 通吃）；
     /// 后继新增 MMT Boss 只需把 defName 登记进据点/召唤器的 XML 白名单即入池参选，代码零改动。
     /// 池构建结果静态缓存一次（Def 库运行期不变），选取只发生在据点地图生成瞬间。
     /// </summary>
@@ -22,7 +22,7 @@ namespace MyModeTest
 
         private static List<PawnKindDef> scanCache;
 
-        /// <summary>全库自动扫描（按 AutoScanMinCombatPower 缓存一次；更高门槛从缓存过滤）。</summary>
+        /// <summary>全库自动扫描（按 AutoScanMinCombatPower 缓存一次；更高门槛从缓存过滤）。只收可敌对化的单位，见 IsHostileCapable。</summary>
         public static List<PawnKindDef> AutoScan(float minCombatPower)
         {
             if (scanCache == null)
@@ -32,7 +32,7 @@ namespace MyModeTest
                 {
                     if (kind?.RaceProps == null || !kind.isFighter)
                         continue;
-                    if (kind.combatPower >= AutoScanMinCombatPower)
+                    if (kind.combatPower >= AutoScanMinCombatPower && IsHostileCapable(kind))
                         scanCache.Add(kind);
                 }
                 // 战力降序；同战力按 defName 稳定排序
@@ -45,6 +45,21 @@ namespace MyModeTest
             if (minCombatPower <= AutoScanMinCombatPower)
                 return scanCache;
             return scanCache.FindAll(k => k.combatPower >= minCombatPower);
+        }
+
+        /// <summary>
+        /// 可敌对化判定（与 ResolveBossFaction 的派系解析一一对应）：魔物派系标记/类人（据点宿主派系）/
+        /// 机械族/虫族/异常实体才能变成真正的敌对 Boss。其余（动物及各类 Mod 召唤物，如 MO 原版召唤兽）
+        /// 派系解析为 null，生成后不索敌不参战，不算敌对 Boss，不进自动扫描池。
+        /// </summary>
+        public static bool IsHostileCapable(PawnKindDef kind)
+        {
+            if (kind?.RaceProps == null)
+                return false;
+            if (kind.HasModExtension<DefModExtension_MMTMonsterFaction>())
+                return true;
+            return kind.RaceProps.Humanlike || kind.RaceProps.IsMechanoid || kind.RaceProps.Insect
+                || (ModsConfig.AnomalyActive && kind.RaceProps.IsAnomalyEntity);
         }
 
         /// <summary>候选池 = XML 白名单（惰性解析，缺失静默跳过）∪ 自动扫描，按 defName 去重。</summary>

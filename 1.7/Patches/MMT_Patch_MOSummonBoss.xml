@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- MO 召唤生物 Boss 改造（硬依赖 Mana Odyssey，packageId JellyCreative.AManaOdyssey）：
+       与 MO 完全隔离——MO 原版 Def 的改动只有两类「只追加 MMT 自有节点」的补丁，
+       对 MO 自己的召唤物全部 no-op：
+       1) MO_Summon think tree 补 LordDuty 子树（MO 树只认召唤师跟随，缺 lord 职责分支，
+          敌对 Boss 会掉到 JobGiver_Idle 不参战；对 MO 召唤物是 no-op——它们不进 lord）
+       2) 7 只顶阶（combatPower 900）race 挂 MMT 的 Boss AI comp（技能表=MO 原版法术，施放走
+          MO SpellRun 管线）与登场演出 comp（onlyMonsterFaction=true，MO 玩家侧召唤物不触发）
+       58 只 Boss 本体不在此补丁：走 MMT 自建的 MMT_MOBoss_* PawnKindDef 副本
+       （生成物 1.7/Defs/PawnKindDefs/MMT_PawnKinds_MOBoss.xml，贴图放大一倍+魔物派系标记）。 -->
+
+  <!-- 1) think tree 补 LordDuty：插在 ConditionalSummoned 之前（PatchOperationInsert+Prepend=插到命中节点前面） -->
+  <Operation Class="PatchOperationInsert" MayRequire="JellyCreative.AManaOdyssey">
+    <xpath>Defs/ThinkTreeDef[defName="MO_Summon"]/thinkRoot/subNodes/li[@Class="ManaOdyssey.ThinkNode_ConditionalSummoned"]</xpath>
+    <order>Prepend</order>
+    <value>
+      <li Class="ThinkNode_Subtree"><treeDef>LordDuty</treeDef></li>
+    </value>
+  </Operation>
+
+  <!-- 2) 7 只顶阶：补 comps 节点 + Boss AI（技能表全为 MO 原版法术）+ 登场演出 -->
+
+  <!-- 利维坦（水）：涌泉(cast)+水压光束+怒涛横扫+海啸(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_Leviathan"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_Leviathan"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Water_HydroLance</spell><cooldownSeconds>6</cooldownSeconds><maxRange>22</maxRange></li>
+              <li><spell>MO_Spell_Water_Geyser</spell><cooldownSeconds>12</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Water_TidalWave</spell><cooldownSeconds>18</cooldownSeconds><maxRange>18</maxRange></li>
+              <li><spell>MO_Spell_Water_Tsunami</spell><cooldownSeconds>45</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 巨鹿（木）：荆棘绽放(cast)+木桩+深林+世界树(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_Greatstag"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_Greatstag"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Wood_WoodStake</spell><cooldownSeconds>5</cooldownSeconds><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Wood_Thornbloom</spell><cooldownSeconds>12</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Wood_DeepForest</spell><cooldownSeconds>25</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Wood_WorldTree</spell><cooldownSeconds>50</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 驮山龟（土）：石刺(cast)+石弹+地震+破界(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_AtlasTortoise"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_AtlasTortoise"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Earth_StoneBullet</spell><cooldownSeconds>5</cooldownSeconds><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Earth_StoneSpire</spell><cooldownSeconds>12</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Earth_Earthquake</spell><cooldownSeconds>25</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Earth_Worldbreaker</spell><cooldownSeconds>50</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 麒麟（云）：下击暴流(cast)+云弹+冰雹风暴+天降(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_Qilin"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_Qilin"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Cloud_CloudShot</spell><cooldownSeconds>5</cooldownSeconds><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Cloud_Downburst</spell><cooldownSeconds>12</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Cloud_Hailstorm</spell><cooldownSeconds>25</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Cloud_Heavenfall</spell><cooldownSeconds>50</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 凛冬狼（冰）：冰陨(cast)+冰锥+暴风雪+绝对零度(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_WinterWolf"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_WinterWolf"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Ice_IceShard</spell><cooldownSeconds>5</cooldownSeconds><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Ice_Icefall</spell><cooldownSeconds>12</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Ice_Blizzard</spell><cooldownSeconds>25</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Ice_AbsoluteZero</spell><cooldownSeconds>50</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 暗影巨兽（暗）：暗烬(cast)+重力井+视界+黑洞(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_UmbralBehemoth"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_UmbralBehemoth"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Dark_DarkEmber</spell><cooldownSeconds>5</cooldownSeconds><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Dark_GravityWell</spell><cooldownSeconds>15</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Dark_EventHorizon</spell><cooldownSeconds>30</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Dark_BlackHole</spell><cooldownSeconds>50</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 黄铜巨像（金属）：巨石(cast)+锯刃横扫+刀雨+天堂之剑(大招) -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_BrassColossus"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="MO_Summon_BrassColossus"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+            <skills>
+              <li><spell>MO_Spell_Earth_Boulder</spell><cooldownSeconds>8</cooldownSeconds><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Metal_Sawblade</spell><cooldownSeconds>12</cooldownSeconds><maxRange>18</maxRange></li>
+              <li><spell>MO_Spell_Metal_BladeRain</spell><cooldownSeconds>25</cooldownSeconds><mode>CastFromSource</mode><maxRange>25</maxRange></li>
+              <li><spell>MO_Spell_Metal_SwordOfHeaven</spell><cooldownSeconds>50</cooldownSeconds><mode>CastFromSource</mode><maxRange>28</maxRange></li>
+            </skills>
+          </li>
+          <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+        </value>
+      </li>
+    </operations>
+  </Operation>
+</Patch>

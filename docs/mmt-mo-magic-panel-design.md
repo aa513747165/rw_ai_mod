@@ -28,8 +28,8 @@
 
 ## 硬约束
 
-- MMT 独立 mod，**不硬依赖 MO**：全部接入走软兼容（反射 + 公开 API + Harmony 手动挂点），MO 未安装时静默跳过、相关 UI/comp 隐藏；
-- 已获 MO 授权可使用其资源；MO 侧零 XML 改动、零编译期依赖；
+- ~~MMT 独立 mod，**不硬依赖 MO**：全部接入走软兼容（反射 + 公开 API + Harmony 手动挂点），MO 未安装时静默跳过、相关 UI/comp 隐藏；~~（2026-12-11 起 MO 转为**硬依赖**——MO 召唤生物 Boss 体系落地后 About.xml 已声明 modDependency；魔法面板侧的反射桥实现保留未动，但缺席分支实际不会再触发）
+- 已获 MO 授权可使用其资源；~~MO 侧零 XML 改动、零编译期依赖~~（2026-12-11 例外：MO 召唤生物 Boss 经 XPath **追加**补丁接线——只插入 MMT 自有节点/comp、不改 MO 现有节点，且 csproj 新增 AManaOdyssey.dll 编译期引用供 Boss 施法管线调用，见 `1.7/Patches/MMT_Patch_MOSummonBoss.xml`）；
 - XML PatchDef 不用于 MO 的 Def（MO 缺席会报错）；MMT 自带的 MO 格式 Def（MagicTreeDef/SpellDef）一律带 `MayRequire="JellyCreative.AManaOdyssey"`；
 - defName `MMT_` 前缀（MO 树亲和 key 例外：`MMTGeneral`，见 §五）；C# 注释/日志中文；
 - 通用树 XML 是生成物，只能改 `tools/data/mmt_talent_tree_mapping.json` 后重跑 `tools/build_mmt_talent_trees.py`。

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
   <!-- 召唤兽 Boss 改造（硬依赖 RimWorld: Summons）：
-       1) 给原作 11 个 PawnKindDef 挂 MMT 魔物派系标记（→ BossPool 走 MMT_Monster 派系 + LordJob_AssaultColony 主动进攻）
+       1) 给原作 11 个 PawnKindDef 挂 MMT 魔物派系标记（→ BossPool 走 MMT_Monster 派系；副本内挂守巢 lord
+          LordJob_SitePawns 驻守索敌、不主动进攻，仅 Dev 召唤器/袭击场景走 LordJob_AssaultColony 主动进攻）
        2) 给原作 race 挂 MMT 的 Boss AI 决策 comp（技能仍由原作 JobDriver/静态方法执行）与登场演出 comp
        原作 PawnKindDef 均无 modExtensions 节点、race ThingDef 均已有 comps 节点（已逐一核实）。 -->
 

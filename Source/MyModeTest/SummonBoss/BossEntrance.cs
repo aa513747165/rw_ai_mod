@@ -16,6 +16,9 @@ namespace MyModeTest
         public int dustCount = 10;
         /// <summary>尘爆尺寸。</summary>
         public float dustSize = 2f;
+        /// <summary>true：仅 MMT_Monster 派系的敌对 Boss 生成才演出
+        ///（comp 挂共享 race 时防 MO 玩家侧召唤物/原作召唤触发，MO Boss 改造用；默认 false 保持原行为）。</summary>
+        public bool onlyMonsterFaction;
 
         public CompProperties_MMTBossEntrance()
         {
@@ -35,6 +38,11 @@ namespace MyModeTest
         {
             base.PostSpawnSetup(respawningAfterLoad);
             if (respawningAfterLoad || parent.Map == null)
+            {
+                return;
+            }
+            // 派系门禁：共享 race 时 MO 玩家侧召唤物不触发（MO Boss 改造）
+            if (Props.onlyMonsterFaction && parent is Pawn pawn && pawn.Faction != MMTMonsterFaction.Get)
             {
                 return;
             }
