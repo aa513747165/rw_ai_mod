@@ -347,7 +347,7 @@ def validate_rpg_quests() -> None:
                   "bossBudgetFraction", "bossCountRange", "BossPool.PickBosses",
                   "SampleStuffFromGuards", "DungeonGearGen", "DungeonRewardGen",
                   "randomValue", "modContentPack",
-                  "PackRandomValue", "SnapshotTierIndex", "DungeonThreatFactor",
+                  "PackRandomValue", "SnapshotTierIndex",
                   "ApplyEliteGuard", "BossLairTierFloor", "BossLairPartDefName",
                   "SnapshotModuleBonus", "RollModuleDrop"):
         if token not in dungeon:
@@ -355,7 +355,7 @@ def validate_rpg_quests() -> None:
     exploration = _read(EXPLORATION_CS)
     for token in ("ScanTier", "ScanSiteEntry", "scanTiers", "sitePool", "OpenTierMenu",
                   "GetTierConfig", "FloatMenu", "gearQualityMin", "gearQualityMax",
-                  "minTierIndex", "DungeonThreatFactor", "moduleDrops"):
+                  "minTierIndex", "RaidThreatFactor", "moduleDrops"):
         if token not in exploration:
             fail(f"Exploration.cs 缺少: {token}")
     progress = _read(PROGRESS_CS)

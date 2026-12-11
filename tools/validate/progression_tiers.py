@@ -25,17 +25,30 @@ SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
 BOSSPOOL_CS = "Source/MyModeTest/Quests/BossPool.cs"
 
 EXPECTED_RANKS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS"]
-# (minEDL, threatFactor, bossBudget, xpReward)
+# (minEDL, threatFactor, bossBudget, xpReward) —— threatFactor 线性 0.5（F）→ 2.0（SSS）
 EXPECTED_TABLE = [
     (0, 0.5, 0.0, 200),
-    (4, 0.7, 0.3, 800),
-    (11, 0.9, 0.6, 1800),
-    (21, 1.1, 0.9, 3200),
-    (34, 1.35, 1.2, 5000),
-    (51, 1.6, 1.5, 7200),
-    (72, 1.9, 1.8, 9800),
-    (98, 2.3, 2.2, 12800),
-    (127, 2.8, 2.6, 16200),
+    (4, 0.69, 0.3, 800),
+    (11, 0.88, 0.6, 1800),
+    (21, 1.06, 0.9, 3200),
+    (34, 1.25, 1.2, 5000),
+    (51, 1.44, 1.5, 7200),
+    (72, 1.63, 1.8, 9800),
+    (98, 1.81, 2.2, 12800),
+    (127, 2.0, 2.6, 16200),
+]
+
+# (lootEnhanceChance, lootMaxLevel, lootEnchantChance) —— 敌人装备掷点参数（mmt-progression-difficulty-design.md §4.4）
+EXPECTED_LOOT = [
+    (0.10, 3, 0.0),
+    (0.15, 3, 0.0),
+    (0.20, 3, 0.0),
+    (0.25, 3, 0.0),
+    (0.30, 3, 0.0),
+    (0.35, 6, 0.35),
+    (0.40, 9, 0.40),
+    (0.45, 9, 0.45),
+    (0.50, 12, 0.50),
 ]
 
 
@@ -91,6 +104,16 @@ def validate_progression_tiers() -> None:
         for field in ("affixChance", "affixCountRange", "eliteGuardChance"):
             if not child_text(node, field):
                 fail(f"{rank} 缺少 {field}")
+        # 敌人装备掷点三字段
+        exp_enh, exp_maxlv, exp_ench = EXPECTED_LOOT[i]
+        if _float(child_text(node, "lootEnhanceChance")) != exp_enh:
+            fail(f"{rank} lootEnhanceChance: 期望 {exp_enh}，实际 {child_text(node, 'lootEnhanceChance')}")
+        assert_equal(child_text(node, "lootMaxLevel"), str(exp_maxlv), f"{rank} lootMaxLevel")
+        if _float(child_text(node, "lootEnchantChance")) != exp_ench:
+            fail(f"{rank} lootEnchantChance: 期望 {exp_ench}，实际 {child_text(node, 'lootEnchantChance')}")
+        # 附魔门槛：位阶 < A 恒 0
+        if i < 5 and _float(child_text(node, "lootEnchantChance")) != 0.0:
+            fail(f"{rank} lootEnchantChance 应为 0（位阶 A 前无附魔）")
 
     # combatPower 区间与 BossPool.AutoScanMinCombatPower 衔接：A 段下限 = 150
     bosspool = _read(BOSSPOOL_CS)
@@ -125,8 +148,9 @@ def validate_progression_tiers() -> None:
     # ProgressionProfile 关键实现接线
     profile = _read(PROFILE_CS)
     for token in ("MMT_ProgressionTierDef", "ColonyLevel", "SquadLevel", "WealthLevel", "RawEDL",
-                  "DungeonThreatFactor", "GameComponent_Progression", "TierForEDL",
-                  "AverageEDL", "SampleNow"):
+                  "GameComponent_Progression", "TierForEDL",
+                  "AverageEDL", "SampleNow", "RaidThreatFactor",
+                  "lootEnhanceChance", "lootMaxLevel", "lootEnchantChance"):
         if token not in profile:
             fail(f"ProgressionProfile.cs 缺少: {token}")
 

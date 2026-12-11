@@ -30,8 +30,18 @@ namespace MyModeTest
         // —— 随机掉落强化/附魔（RPG 支柱一，mmt-rpg-design.md §1） ——
         /// <summary>随机强化/附魔总开关：袭击者装备生成时掷初始强化等级与附魔词条（关闭不掷点，既有数据保留）。</summary>
         public bool lootRollEnabled = true;
-        /// <summary>掷点概率倍率（0-3）：放大非 +0 强化档权重与附魔概率。</summary>
+        /// <summary>掷点概率倍率（0-3）：放大强化出现概率与附魔概率。</summary>
         public float lootRollChanceFactor = 1f;
+        /// <summary>袭击强度位阶缩放：一切袭击威胁点 × EDL 位阶系数（F 0.5 → SSS 2.0，含副本位阶系数）。</summary>
+        public bool raidEdlScalingEnabled = true;
+        /// <summary>强化/附魔计入市场价值：每级强化 +lootValuePerLevel，每条附魔按模块价值加成。</summary>
+        public bool lootValueBonusEnabled = true;
+        /// <summary>每级强化的市场价值加成（0-0.3，默认 0.08：满级 15 ≈ ×2.2）。</summary>
+        public float lootValuePerLevel = 0.08f;
+        /// <summary>附魔市场价值系数（0-3，默认 1：每条 += 模块基础价值 × 品质掷点乘数 × 本系数）。</summary>
+        public float lootValueEnchantFactor = 1f;
+        /// <summary>Elite Raid Plus 联动：ERP 压缩转化的精英 pawn 按精英等级抬位阶对装备做只升不降补掷（强化/附魔）。</summary>
+        public bool eliteRaidPlusBoostEnabled = true;
 
         // —— 历练（RPG 支柱二，mmt-rpg-design.md §2） ——
         /// <summary>历练总开关：关闭不再获得 XP、gizmo/页签隐藏，既有 Hediff 保留。</summary>
@@ -324,6 +334,35 @@ namespace MyModeTest
             get { return Instance != null ? Instance.lootRollChanceFactor : 1f; }
         }
 
+        /// <summary>袭击强度位阶缩放开关（默认开；关 = 袭击威胁点不乘位阶系数）。</summary>
+        public static bool RaidEdlScalingEnabled
+        {
+            get { return Instance == null || Instance.raidEdlScalingEnabled; }
+        }
+
+        /// <summary>强化/附魔计入市场价值开关（默认开）。</summary>
+        public static bool LootValueBonusEnabled
+        {
+            get { return Instance == null || Instance.lootValueBonusEnabled; }
+        }
+
+        /// <summary>每级强化的市场价值加成（0-0.3 钳制，默认 0.08）。</summary>
+        public static float LootValuePerLevel
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.lootValuePerLevel, 0f, 0.3f) : 0.08f; }
+        }
+
+        /// <summary>附魔市场价值系数（0-3 钳制，默认 1）。</summary>
+        public static float LootValueEnchantFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.lootValueEnchantFactor, 0f, 3f) : 1f; }
+        }
+
+        public static bool EliteRaidPlusBoostEnabled
+        {
+            get { return Instance == null || Instance.eliteRaidPlusBoostEnabled; }
+        }
+
         public static bool PawnProgressEnabled
         {
             get { return Instance == null || Instance.pawnProgressEnabled; }
@@ -549,6 +588,11 @@ namespace MyModeTest
             apparelEnhanceVanillaOnly = false;
             lootRollEnabled = true;
             lootRollChanceFactor = 1f;
+            raidEdlScalingEnabled = true;
+            lootValueBonusEnabled = true;
+            lootValuePerLevel = 0.08f;
+            lootValueEnchantFactor = 1f;
+            eliteRaidPlusBoostEnabled = true;
             pawnProgressEnabled = true;
             xpGainMotes = false;
             classQualityCritEnabled = true;
@@ -616,6 +660,11 @@ namespace MyModeTest
             Scribe_Values.Look(ref apparelEnhanceVanillaOnly, "apparelEnhanceVanillaOnly", false);
             Scribe_Values.Look(ref lootRollEnabled, "lootRollEnabled", true);
             Scribe_Values.Look(ref lootRollChanceFactor, "lootRollChanceFactor", 1f);
+            Scribe_Values.Look(ref raidEdlScalingEnabled, "raidEdlScalingEnabled", true);
+            Scribe_Values.Look(ref lootValueBonusEnabled, "lootValueBonusEnabled", true);
+            Scribe_Values.Look(ref lootValuePerLevel, "lootValuePerLevel", 0.08f);
+            Scribe_Values.Look(ref lootValueEnchantFactor, "lootValueEnchantFactor", 1f);
+            Scribe_Values.Look(ref eliteRaidPlusBoostEnabled, "eliteRaidPlusBoostEnabled", true);
             Scribe_Values.Look(ref pawnProgressEnabled, "pawnProgressEnabled", true);
             Scribe_Values.Look(ref xpGainMotes, "xpGainMotes", false);
             Scribe_Values.Look(ref classQualityCritEnabled, "classQualityCritEnabled", true);

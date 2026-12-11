@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 统一难度位阶表（mmt-progression-difficulty-design.md §2.4）：全 mod 唯一权威，
-       委托选怪/副本威胁/Boss 预算/委托奖励/精英词缀掷点全部读这张表，C# 只留查表逻辑。
+       委托选怪/袭击威胁/副本威胁/Boss 预算/委托奖励/精英词缀掷点/敌人装备掷点全部读这张表，C# 只留查表逻辑。
        EDL = 等级锚 × 等级权重 + 财富锚 × 财富权重（默认 7:3，设置可调），
-       EDL 区间 [minEDL, 下一档 minEDL) 连续无空洞。 -->
+       EDL 区间 [minEDL, 下一档 minEDL) 连续无空洞。
+       threatFactor：袭击/副本统一威胁系数（原版威胁点 × 本系数），线性 0.5（F）→ 2.0（SSS）。
+       敌人装备掷点三字段：lootEnhanceChance 强化出现概率（F 0.1 → SSS 0.5，每档 +0.05）、
+       lootMaxLevel 强化等级上限（F~B=3 / A=6 / S=9 / SS=9 / SSS=12）、
+       lootEnchantChance 附魔出现概率（位阶 ≥ A 才出现：A 0.35 → SSS 0.5）。 -->
 
   <MyModeTest.MMT_ProgressionTierDef>
     <defName>MMT_Tier_F</defName>
@@ -21,6 +25,9 @@
     <affixChance>0</affixChance>
     <affixCountRange>0~0</affixCountRange>
     <eliteGuardChance>0</eliteGuardChance>
+    <lootEnhanceChance>0.1</lootEnhanceChance>
+    <lootMaxLevel>3</lootMaxLevel>
+    <lootEnchantChance>0</lootEnchantChance>
     <unlockHints>开局保护段</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 
@@ -30,7 +37,7 @@
     <tierIndex>1</tierIndex>
     <minEDL>4</minEDL>
     <combatPowerRange>35~60</combatPowerRange>
-    <threatFactor>0.7</threatFactor>
+    <threatFactor>0.69</threatFactor>
     <bossBudgetFactor>0.3</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>800</xpReward>
@@ -40,6 +47,9 @@
     <affixChance>0</affixChance>
     <affixCountRange>0~0</affixCountRange>
     <eliteGuardChance>0</eliteGuardChance>
+    <lootEnhanceChance>0.15</lootEnhanceChance>
+    <lootMaxLevel>3</lootMaxLevel>
+    <lootEnchantChance>0</lootEnchantChance>
   </MyModeTest.MMT_ProgressionTierDef>
 
   <MyModeTest.MMT_ProgressionTierDef>
@@ -48,7 +58,7 @@
     <tierIndex>2</tierIndex>
     <minEDL>11</minEDL>
     <combatPowerRange>55~85</combatPowerRange>
-    <threatFactor>0.9</threatFactor>
+    <threatFactor>0.88</threatFactor>
     <bossBudgetFactor>0.6</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>1800</xpReward>
@@ -58,6 +68,9 @@
     <affixChance>0</affixChance>
     <affixCountRange>0~0</affixCountRange>
     <eliteGuardChance>0</eliteGuardChance>
+    <lootEnhanceChance>0.2</lootEnhanceChance>
+    <lootMaxLevel>3</lootMaxLevel>
+    <lootEnchantChance>0</lootEnchantChance>
     <unlockHints>解锁：深层扫描（T2）</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 
@@ -67,7 +80,7 @@
     <tierIndex>3</tierIndex>
     <minEDL>21</minEDL>
     <combatPowerRange>80~115</combatPowerRange>
-    <threatFactor>1.1</threatFactor>
+    <threatFactor>1.06</threatFactor>
     <bossBudgetFactor>0.9</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>3200</xpReward>
@@ -77,6 +90,9 @@
     <affixChance>0</affixChance>
     <affixCountRange>0~0</affixCountRange>
     <eliteGuardChance>0</eliteGuardChance>
+    <lootEnhanceChance>0.25</lootEnhanceChance>
+    <lootMaxLevel>3</lootMaxLevel>
+    <lootEnchantChance>0</lootEnchantChance>
   </MyModeTest.MMT_ProgressionTierDef>
 
   <MyModeTest.MMT_ProgressionTierDef>
@@ -85,7 +101,7 @@
     <tierIndex>4</tierIndex>
     <minEDL>34</minEDL>
     <combatPowerRange>110~155</combatPowerRange>
-    <threatFactor>1.35</threatFactor>
+    <threatFactor>1.25</threatFactor>
     <bossBudgetFactor>1.2</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>5000</xpReward>
@@ -95,6 +111,9 @@
     <affixChance>0</affixChance>
     <affixCountRange>0~0</affixCountRange>
     <eliteGuardChance>0</eliteGuardChance>
+    <lootEnhanceChance>0.3</lootEnhanceChance>
+    <lootMaxLevel>3</lootMaxLevel>
+    <lootEnchantChance>0</lootEnchantChance>
     <unlockHints>解锁：世界站点委托、全域扫描（T3）</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 
@@ -104,7 +123,7 @@
     <tierIndex>5</tierIndex>
     <minEDL>51</minEDL>
     <combatPowerRange>150~230</combatPowerRange>
-    <threatFactor>1.6</threatFactor>
+    <threatFactor>1.44</threatFactor>
     <bossBudgetFactor>1.5</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>7200</xpReward>
@@ -114,6 +133,9 @@
     <affixChance>0.3</affixChance>
     <affixCountRange>1~1</affixCountRange>
     <eliteGuardChance>0.1</eliteGuardChance>
+    <lootEnhanceChance>0.35</lootEnhanceChance>
+    <lootMaxLevel>6</lootMaxLevel>
+    <lootEnchantChance>0.35</lootEnchantChance>
     <unlockHints>解锁：精英怪开始出现</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 
@@ -123,7 +145,7 @@
     <tierIndex>6</tierIndex>
     <minEDL>72</minEDL>
     <combatPowerRange>220~320</combatPowerRange>
-    <threatFactor>1.9</threatFactor>
+    <threatFactor>1.63</threatFactor>
     <bossBudgetFactor>1.8</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>9800</xpReward>
@@ -133,6 +155,9 @@
     <affixChance>0.5</affixChance>
     <affixCountRange>1~2</affixCountRange>
     <eliteGuardChance>0.2</eliteGuardChance>
+    <lootEnhanceChance>0.4</lootEnhanceChance>
+    <lootMaxLevel>9</lootMaxLevel>
+    <lootEnchantChance>0.4</lootEnchantChance>
     <unlockHints>解锁：Boss 讨伐委托、深渊扫描（T4）</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 
@@ -142,7 +167,7 @@
     <tierIndex>7</tierIndex>
     <minEDL>98</minEDL>
     <combatPowerRange>300~620</combatPowerRange>
-    <threatFactor>2.3</threatFactor>
+    <threatFactor>1.81</threatFactor>
     <bossBudgetFactor>2.2</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>12800</xpReward>
@@ -152,6 +177,9 @@
     <affixChance>0.75</affixChance>
     <affixCountRange>2~2</affixCountRange>
     <eliteGuardChance>0.3</eliteGuardChance>
+    <lootEnhanceChance>0.45</lootEnhanceChance>
+    <lootMaxLevel>9</lootMaxLevel>
+    <lootEnchantChance>0.45</lootEnchantChance>
     <unlockHints>解锁：绝境扫描（T5）</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 
@@ -161,7 +189,7 @@
     <tierIndex>8</tierIndex>
     <minEDL>127</minEDL>
     <combatPowerRange>600~100000</combatPowerRange>
-    <threatFactor>2.8</threatFactor>
+    <threatFactor>2</threatFactor>
     <bossBudgetFactor>2.6</bossBudgetFactor>
     <rewardFactor>1</rewardFactor>
     <xpReward>16200</xpReward>
@@ -171,6 +199,9 @@
     <affixChance>1</affixChance>
     <affixCountRange>2~3</affixCountRange>
     <eliteGuardChance>0.4</eliteGuardChance>
+    <lootEnhanceChance>0.5</lootEnhanceChance>
+    <lootMaxLevel>12</lootMaxLevel>
+    <lootEnchantChance>0.5</lootEnchantChance>
     <unlockHints>解锁：世界 Boss 事件</unlockHints>
   </MyModeTest.MMT_ProgressionTierDef>
 </Defs>

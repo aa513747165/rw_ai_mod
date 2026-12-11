@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""随机强化/附魔掉落静态验证（RPG 支柱一，mmt-rpg-design.md §1）。
+"""随机强化/附魔掉落静态验证（RPG 支柱一，mmt-rpg-design.md §1 + 位阶化掉落）。
 
 校验点：
 - LootRoll.cs 词条池分组 = 模块 XML 档位注释实际分组（防新增模块漏入池）；
 - 近战/远程限定与危险特效清单完整，且都是池内有效 defName；
-- 掷点入口/钩子/comp 写入方法/设置项接线齐全。
+- 位阶制掷点入口/钩子/comp 写入方法/设置项接线齐全（RollForTier/TryRaiderTier）；
+- 旧威胁点四档模型已移除（TierForPoints/RollForPoints/lootWealthFactor 不再出现）；
+- 强化/附魔计入 MarketValue 的 StatPart 与 XPath 补丁接线齐全。
 """
 from __future__ import annotations
 
@@ -14,6 +16,8 @@ import re
 from validate_mod import fail, require_files
 
 LOOTROLL_CS = "Source/MyModeTest/Rpg/LootRoll.cs"
+LOOTVALUE_CS = "Source/MyModeTest/Rpg/LootValueStat.cs"
+MARKETVALUE_XML = "1.7/Patches/MMT_Patch_MarketValue.xml"
 WEAPON_ENH_CS = "Source/MyModeTest/Rpg/WeaponEnhance.cs"
 APPAREL_ENH_CS = "Source/MyModeTest/Rpg/ApparelEnhance.cs"
 SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
@@ -114,14 +118,19 @@ def validate_loot_roll() -> None:
         if name not in weapon_pool and name not in apparel_pool:
             fail(f"危险特效词条 {name} 不在任何池内")
 
-    # ---- 掷点入口与钩子 ----
-    for token in ("TierForPoints", "RollForPoints", "public static void Roll(ThingWithComps gear, int tier)",
-                  "TryRaiderThreatPoints", "StorytellerUtility.DefaultThreatPointsNow",
+    # ---- 位阶制掷点入口与钩子 ----
+    for token in ("RollForTier", "TryRaiderTier", "ProgressionProfile.TierByIndex",
                   "nameof(PawnWeaponGenerator.TryGenerateWeaponFor)",
                   "nameof(PawnApparelGenerator.GenerateStartingApparelFor)",
                   "MMTSettings.LootRollEnabled", "MMTSettings.LootRollChanceFactor"):
         if token not in cs:
             fail(f"LootRoll.cs 缺少: {token}")
+
+    # ---- 旧威胁点四档模型已移除 ----
+    for token in ("TierForPoints", "RollForPoints", "RollUpgradeOnly", "ApplyWealthFactor",
+                  "lootWealthFactor"):
+        if token in cs:
+            fail(f"LootRoll.cs 不应再出现旧四档模型: {token}")
 
     # ---- comp 写入方法 ----
     if "public void SetLevelForLoot(int newLevel)" not in _read(WEAPON_ENH_CS):
@@ -131,14 +140,31 @@ def validate_loot_roll() -> None:
 
     # ---- 设置项接线（字段 + 持久化 + 面板） ----
     settings = _read(SETTINGS_CS)
-    for field in ("lootRollEnabled", "lootRollChanceFactor"):
+    for field in ("lootRollEnabled", "lootRollChanceFactor", "raidEdlScalingEnabled",
+                  "lootValueBonusEnabled", "lootValuePerLevel", "lootValueEnchantFactor"):
         if field not in settings:
             fail(f"MMTSettings 缺少字段 {field}")
         if f'"{field}"' not in settings:
             fail(f"MMTSettings.ExposeData 未持久化字段 {field}")
+    if "lootWealthFactor" in settings:
+        fail("MMTSettings 不应再出现已移除的 lootWealthFactor")
     mod = _read(MOD_CS)
-    if "s.lootRollEnabled" not in mod or "s.lootRollChanceFactor" not in mod:
-        fail("设置面板缺少随机掉落强化/附魔条目")
+    for field in ("lootRollEnabled", "lootRollChanceFactor", "raidEdlScalingEnabled",
+                  "lootValueBonusEnabled", "lootValuePerLevel", "lootValueEnchantFactor"):
+        if f"s.{field}" not in mod:
+            fail(f"设置面板缺少条目 {field}")
+
+    # ---- 强化/附魔计入 MarketValue（StatPart + XPath 补丁） ----
+    require_files([LOOTVALUE_CS, MARKETVALUE_XML])
+    lv = _read(LOOTVALUE_CS)
+    for token in ("StatPart_MMTEnhanceValue", "TransformValue", "ExplanationPart",
+                  "MMTSettings.LootValueBonusEnabled", "MMTSettings.LootValuePerLevel",
+                  "MMTSettings.LootValueEnchantFactor"):
+        if token not in lv:
+            fail(f"LootValueStat.cs 缺少: {token}")
+    patch = _read(MARKETVALUE_XML)
+    if 'defName="MarketValue"' not in patch or "StatPart_MMTEnhanceValue" not in patch:
+        fail("MMT_Patch_MarketValue.xml 未把 StatPart_MMTEnhanceValue 挂进 MarketValue parts")
 
     print(f"loot_roll: OK（武器池 {len(weapon_pool)} 条，防具池 {len(apparel_pool)} 条）")
 

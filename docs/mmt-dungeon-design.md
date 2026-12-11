@@ -36,14 +36,16 @@
 - 档位不再自带威胁系数：威胁统一走 §1.2 的段位公式（选档菜单实时显示当前威胁乘区）。
 - **Boss 巢穴（`MMT_SitePart_BossLair`）低概率进扫描随机池**（权重 4/104 ≈ 3.8%，类型系数 ×2.0），受 `bossEncountersEnabled` 设置门控（`requiresBossEncounters` 条目字段）；Dev 模式扫描仪 gizmo 仍可直接生成验收。
 
-### 1.2 威胁点公式（EDL 段位驱动）
+### 1.2 威胁点公式（与殖民地袭击完全统一口径）
 
 ```
-threatPoints = BaseThreatPoints(homeMap) × 据点类型系数 × (0.7 × 段位威胁系数 + 0.3)
-BaseThreatPoints = clamp(基地财富 / 100, 800, 5000)   （财富基线，保留原财富缩放）
-段位威胁系数 = ProgressionProfile 位阶表 threatFactor（F 0.5 → SSS 2.8）
+threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × 据点类型系数
+原版威胁点 = 财富/人口曲线 + 殖民者战力 + 随机区间，× 游戏难度 threatScale（和平 0.1 ~ 冷酷 2.2）
+            × 适应度因子 × 定居天数曲线，clamp 到原版 [下限, 10000]
+位阶缩放   = RaidThreatScaling postfix 在 DefaultThreatPointsNow 上统一 × 位阶表 threatFactor（F 0.5 → SSS 2.0）
 ```
 
+- 2026-12-11 起副本不再自建 `clamp(财富/100, 800~5000)` 基底：与殖民地袭击共用同一原版威胁点入口，难度威胁系数由原版内建（不再重复乘算），位阶缩放由 postfix 统一施加（受设置 `raidEdlScalingEnabled` 开关控制）。
 - 据点类型系数沿用 rpg 文档 §3.1：试炼场 ×1.2 / 职业圣殿 ×1.4 / Boss 巢穴 ×2.0（既有三类探索据点 ×0.5/×1/×1.6 不变，视为零档资源点）。
 - **Boss 预算**额外乘位阶表 `bossBudgetFactor`（F=0 不出 Boss，SSS ×2.6），守卫落位按位阶掷精英词缀（`eliteGuardChance`）。
 - **队伍快照**：建点时把当时段位打包进 `Site.randomValue`（`PackRandomValue(tier, snapshotTier) = tier + 段位×100`），进入地图时按快照段位结算难度与奖励，防止"低段位建点、高段位进图"或反向刷奖；旧存档（randomValue<100）回退当前殖民地段位。
@@ -52,7 +54,7 @@ BaseThreatPoints = clamp(基地财富 / 100, 800, 5000)   （财富基线，保�
 
 ### 1.3 档位与奖励稀有度的对接
 
-档位决定装备箱 `Roll(tier)` 的稀有度地板（rpg 文档 §1.1/§1.3）：I 档保底精良、II 档保底稀有、III 档保底史诗，传说仅在 III 档与 Boss 掉落中出现。
+档位决定装备箱 `RollForTier` 的稀有度地板（rpg 文档 §1.1/§1.3）：I 档保底精良、II 档保底稀有、III 档保底史诗，传说仅在 III 档与 Boss 掉落中出现。
 
 ---
 
@@ -255,8 +257,8 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   各档构成按"叠加语义 + maxTier 封顶"表达（如装备箱 1@全档 + 0~1@II + 1@III → I×1 / II 1~2 / III×2），
   暂不升级 ThingSetMakerDef）；
 - 奖励价值系数（§3.3，初始 ×1.2）与工事预算拆分（§2.2，初始 70%/30%）经游戏内实测后回填调整值
-  （v1 实现定稿：拆分 70%/30% 写入 `DungeonSiteGen.GuardBudgetFraction/FortBudgetFraction` 常量，
-  守卫预算封顶 10000 威胁点——超出后多数派系 PawnGroupMaker 无法抽组；
+  （v1 实现定稿：拆分 70%/30% 写入 `DungeonSiteGen.GuardBudgetFraction/FortBudgetFraction` 常量；
+  2026-12-11 起守卫预算不设自封顶——基底即原版威胁点入口（已钳 10000），无需二次封顶；
   奖励价值 ×1.2 未做代码强制校验，待游戏内实测）；
 - ~~Boss 巢位形态（开阔区 vs 半掩体）~~（v1 回填：开阔巢位——有 Boss 时库房偏移、中央留空；
   v2 回填：Boss 本体改 §4.7 池化选取，不再依赖单一自建 Boss；远古守卫者作为后续白名单登记项保留）。

@@ -83,9 +83,12 @@ EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
   <tierIndex>3</tierIndex>            <!-- 0=F ... 8=SSS -->
   <minEDL>21</minEDL>                 <!-- EDL 区间 [minEDL, 下一档 minEDL) -->
   <combatPowerRange>80~115</combatPowerRange>   <!-- 委托选怪 -->
-  <threatFactor>1.1</threatFactor>    <!-- 副本威胁系数 -->
+  <threatFactor>1.06</threatFactor>   <!-- 袭击/副本统一威胁系数 -->
   <bossBudgetFactor>1.0</bossBudgetFactor>      <!-- Boss 预算系数 -->
   <rewardFactor>1.0</rewardFactor>    <!-- 奖励倍率（XP/白银/掉落 tier 基准） -->
+  <lootEnhanceChance>0.25</lootEnhanceChance>   <!-- 敌人装备强化出现概率 -->
+  <lootMaxLevel>3</lootMaxLevel>                <!-- 强化等级上限（1~上限均匀） -->
+  <lootEnchantChance>0</lootEnchantChance>      <!-- 附魔出现概率（位阶 ≥ A 才出现） -->
   <unlockHints>解锁：世界站点委托</unlockHints>
 </MyModeTest.MMT_ProgressionTierDef>
 ```
@@ -95,19 +98,33 @@ EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
 | 段 | tierIndex | EDL 区间 | combatPower | threatFactor | bossBudget | 说明 |
 |---|---|---|---|---|---|---|
 | F | 0 | 0~4 | 0~40 | 0.5 | 0（不出 Boss） | 开局保护 |
-| E | 1 | 4~11 | 35~60 | 0.7 | 0.3 | |
-| D | 2 | 11~21 | 55~85 | 0.9 | 0.6 | |
-| C | 3 | 21~34 | 80~115 | 1.1 | 0.9 | |
-| B | 4 | 34~51 | 110~155 | 1.35 | 1.2 | 世界站点委托解锁 |
-| A | 5 | 51~72 | 150~230 | 1.6 | 1.5 | 精英怪开始出现 |
-| S | 6 | 72~98 | 220~320 | 1.9 | 1.8 | Boss 委托解锁 |
-| SS | 7 | 98~127 | 300~620 | 2.3 | 2.2 | |
-| SSS | 8 | 127+ | 600+ | 2.8 | 2.6 | 世界 Boss 事件解锁 |
+| E | 1 | 4~11 | 35~60 | 0.69 | 0.3 | |
+| D | 2 | 11~21 | 55~85 | 0.88 | 0.6 | |
+| C | 3 | 21~34 | 80~115 | 1.06 | 0.9 | |
+| B | 4 | 34~51 | 110~155 | 1.25 | 1.2 | 世界站点委托解锁 |
+| A | 5 | 51~72 | 150~230 | 1.44 | 1.5 | 精英怪开始出现 |
+| S | 6 | 72~98 | 220~320 | 1.63 | 1.8 | Boss 委托解锁 |
+| SS | 7 | 98~127 | 300~620 | 1.81 | 2.2 | |
+| SSS | 8 | 127+ | 600+ | 2.0 | 2.6 | 世界 Boss 事件解锁 |
+
+敌人装备掷点参数（LootRoll 位阶制，mmt-rpg-design.md §1.2/§1.3）：
+
+| 段 | lootEnhanceChance | lootMaxLevel | lootEnchantChance |
+|---|---|---|---|
+| F | 0.10 | 3 | 0 |
+| E | 0.15 | 3 | 0 |
+| D | 0.20 | 3 | 0 |
+| C | 0.25 | 3 | 0 |
+| B | 0.30 | 3 | 0 |
+| A | 0.35 | 6 | 0.35 |
+| S | 0.40 | 9 | 0.40 |
+| SS | 0.45 | 9 | 0.45 |
+| SSS | 0.50 | 12 | 0.50 |
 
 （2026-12-03 门槛由 0/2/5/10/16/24/34/46/60 整体 ×2.125 放大取整：原 SSS=60 对应等级上限 200 的体系过低，现锚定"150 级 + 200 万财富到顶"。）
 
 - 委托选怪区间沿用现有 `PowerBand`（数值巧合地对齐，迁移成本低）；
-- `threatFactor` 同时用于副本威胁与（可选的）袭击分级；
+- `threatFactor` 同时用于副本威胁与**原版袭击统一缩放**（`Progression/RaidThreatScaling.cs` postfix `StorytellerUtility.DefaultThreatPointsNow`——威胁点唯一汇聚口，一切可缩放事件/世界据点全经此；副本基底即该入口，位阶缩放随 postfix 自动继承，开关 `raidEdlScalingEnabled`）；
 - 奖励曲线（XP 2^rank、白银 1.8^rank、结晶/凭证门槛）也搬进表内，C# 只留查表逻辑。
 
 ## 3. 任务系统改造（公会委托）
@@ -128,10 +145,14 @@ EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
 ### 4.1 威胁公式（7:3 落点）
 
 ```
-threatPoints = BaseThreatPoints(财富) × siteThreatFactor × (0.7 × TierFactor(EDL段位) + 0.3 × 1.0)
+threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × siteThreatFactor
+
+原版威胁点 = 财富/人口曲线 + 殖民者战力 + 随机区间，× 游戏难度 threatScale（和平 0.1 / 生存 1.0 / 冷酷 2.2）
+            × 适应度因子 × 定居天数曲线，clamp 到原版 [下限, 10000]
+位阶缩放   = RaidThreatScaling postfix 在该入口统一 × 位阶表 threatFactor（线性 0.5→2.0）
 ```
 
-财富同时出现在基础点数和 30% 权重里，整体权重自然落在 7:3。低段位（F=0.5）时系数 0.65，比纯财富更简单（新手保护）；SSS 时 2.26，比现状 T3 的 2.5 略收敛（因为 Boss/精英另有个体缩放，见 §5）。
+2026-12-11 起副本与殖民地袭击完全统一口径：不再自建 clamp(财富/100, 800~5000) 基底，难度威胁系数由原版内建（不再重复乘算），位阶缩放走 postfix（受 `raidEdlScalingEnabled` 开关控制，关掉副本也不乘位阶）。财富同时出现在原版财富曲线和 EDL 的 30% 权重里，整体权重自然落在 7:3。F 段（×0.5）新手保护，SSS（×2.0）后守卫生成撞原版 10000 点上限更早（Boss/精英另有个体缩放，见 §5）。
 
 ### 4.2 档位从"自选 3 档"改为"动态深度 1~5 档"
 
@@ -161,7 +182,7 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 
 - 据点系数（扫描池 XML）：稀有资源 0.5 / 轨道遗迹 1.0 / 机械据点 1.6；RPG 副本：试炼场 1.2 / 职业圣殿 1.4 / 远古守卫巢穴 2.0；
 - 档位系数（`scanTiers`，玩家自选）：T1 浅层 1.0 / T2 深层 1.6 / T3 全域 2.5；
-- 预算分配：守卫 = threat × 0.7（上限 10000）；工事 = threat × 0.3（炮塔选取预算）；Boss = threat × `bossBudgetFraction`（XML，可多只占 `bossCountRange` 上限）；
+- 预算分配：守卫 = threat × 0.7（不自设上限，原版威胁点入口已钳 10000）；工事 = threat × 0.3（炮塔选取预算）；Boss = threat × `bossBudgetFraction`（XML，可多只占 `bossCountRange` 上限）；
 - 档位经 `SitePartParams.randomValue` 带给 worker，奖励档位（品质地板/lootTier）随档切换。
 
 **敌人怎么刷**（`SitePartWorker_MMT_Dungeon.PostMapGenerate`）：

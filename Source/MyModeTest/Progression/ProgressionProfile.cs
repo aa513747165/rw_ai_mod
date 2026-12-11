@@ -26,7 +26,7 @@ namespace MyModeTest
         /// <summary>委托选怪 combatPower 区间。</summary>
         public FloatRange combatPowerRange = new FloatRange(0f, 40f);
 
-        /// <summary>副本威胁系数（§4.1 公式取 0.7 权重）。</summary>
+        /// <summary>袭击/副本统一威胁系数（原版威胁点 × 本系数，线性 0.5（F）→ 2.0（SSS））。</summary>
         public float threatFactor = 1f;
 
         /// <summary>Boss 预算系数（0 = 不出 Boss）。</summary>
@@ -55,6 +55,15 @@ namespace MyModeTest
 
         /// <summary>精英守卫掷点概率（据点守卫类人个体，§5.2）。</summary>
         public float eliteGuardChance;
+
+        /// <summary>敌人装备强化出现概率（袭击者/LootRoll 掷点；F 0.1 → SSS 0.5，每档 +0.05）。</summary>
+        public float lootEnhanceChance;
+
+        /// <summary>敌人装备强化等级上限（掷中强化时 1~本值均匀取级；F~B=3 / A=6 / S=9 / SS=9 / SSS=12）。</summary>
+        public int lootMaxLevel = 3;
+
+        /// <summary>敌人装备附魔出现概率（位阶 ≥ A 才出现，A 0.35 → SSS 0.5；低于 A 恒 0）。</summary>
+        public float lootEnchantChance;
 
         /// <summary>解锁提示文本（信件/inspect 展示）。</summary>
         public string unlockHints;
@@ -91,21 +100,22 @@ namespace MyModeTest
         /// <summary>内置回退位阶表（与 MMT_ProgressionTiers.xml 同值；XML 缺失时兜底）。</summary>
         private static List<MMT_ProgressionTierDef> FallbackTiers()
         {
-            // (index, minEDL, cpMin, cpMax, threat, bossBudget, xp, silver, crystal, token, affixChance, affixMin~affixMax, eliteGuardChance)
-            (int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite)[] rows =
+            // (index, minEDL, cpMin, cpMax, threat, bossBudget, xp, silver, crystal, token,
+            //  affixChance, affixMin~affixMax, eliteGuardChance, lootEnhanceChance, lootMaxLevel, lootEnchantChance)
+            (int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite, float lootCh, int lootLv, float lootEn)[] rows =
             {
-                (0, 0f, 0f, 40f, 0.5f, 0f, 200f, 50, 0, 0, 0f, 0, 0, 0f),
-                (1, 4f, 35f, 60f, 0.7f, 0.3f, 800f, 90, 0, 0, 0f, 0, 0, 0f),
-                (2, 11f, 55f, 85f, 0.9f, 0.6f, 1800f, 162, 0, 0, 0f, 0, 0, 0f),
-                (3, 21f, 80f, 115f, 1.1f, 0.9f, 3200f, 292, 0, 0, 0f, 0, 0, 0f),
-                (4, 34f, 110f, 155f, 1.35f, 1.2f, 5000f, 525, 2, 0, 0f, 0, 0, 0f),
-                (5, 51f, 150f, 230f, 1.6f, 1.5f, 7200f, 945, 3, 1, 0.3f, 1, 1, 0.1f),
-                (6, 72f, 220f, 320f, 1.9f, 1.8f, 9800f, 1701, 4, 1, 0.5f, 1, 2, 0.2f),
-                (7, 98f, 300f, 620f, 2.3f, 2.2f, 12800f, 3062, 5, 1, 0.75f, 2, 2, 0.3f),
-                (8, 127f, 600f, 100000f, 2.8f, 2.6f, 16200f, 5511, 6, 1, 1f, 2, 3, 0.4f),
+                (0, 0f, 0f, 40f, 0.5f, 0f, 200f, 50, 0, 0, 0f, 0, 0, 0f, 0.10f, 3, 0f),
+                (1, 4f, 35f, 60f, 0.69f, 0.3f, 800f, 90, 0, 0, 0f, 0, 0, 0f, 0.15f, 3, 0f),
+                (2, 11f, 55f, 85f, 0.88f, 0.6f, 1800f, 162, 0, 0, 0f, 0, 0, 0f, 0.20f, 3, 0f),
+                (3, 21f, 80f, 115f, 1.06f, 0.9f, 3200f, 292, 0, 0, 0f, 0, 0, 0f, 0.25f, 3, 0f),
+                (4, 34f, 110f, 155f, 1.25f, 1.2f, 5000f, 525, 2, 0, 0f, 0, 0, 0f, 0.30f, 3, 0f),
+                (5, 51f, 150f, 230f, 1.44f, 1.5f, 7200f, 945, 3, 1, 0.3f, 1, 1, 0.1f, 0.35f, 6, 0.35f),
+                (6, 72f, 220f, 320f, 1.63f, 1.8f, 9800f, 1701, 4, 1, 0.5f, 1, 2, 0.2f, 0.40f, 9, 0.40f),
+                (7, 98f, 300f, 620f, 1.81f, 2.2f, 12800f, 3062, 5, 1, 0.75f, 2, 2, 0.3f, 0.45f, 9, 0.45f),
+                (8, 127f, 600f, 100000f, 2f, 2.6f, 16200f, 5511, 6, 1, 1f, 2, 3, 0.4f, 0.50f, 12, 0.50f),
             };
             List<MMT_ProgressionTierDef> list = new List<MMT_ProgressionTierDef>();
-            foreach ((int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite) r in rows)
+            foreach ((int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite, float lootCh, int lootLv, float lootEn) r in rows)
             {
                 list.Add(new MMT_ProgressionTierDef
                 {
@@ -124,6 +134,9 @@ namespace MyModeTest
                     affixChance = r.affix,
                     affixCountRange = new IntRange(r.affixMin, r.affixMax),
                     eliteGuardChance = r.elite,
+                    lootEnhanceChance = r.lootCh,
+                    lootMaxLevel = r.lootLv,
+                    lootEnchantChance = r.lootEn,
                 });
             }
             return list;
@@ -229,16 +242,13 @@ namespace MyModeTest
             return TierForEDL(EDL(homeMap));
         }
 
-        /// <summary>副本威胁系数（§4.1：0.7 × 段位系数 + 0.3 × 1.0，低段位低于纯财富、高段位收敛）。</summary>
-        public static float DungeonThreatFactor(Map homeMap)
+        /// <summary>袭击威胁系数（原版袭击统一缩放 postfix 用；副本同经此口——其基底就是 DefaultThreatPointsNow，
+        /// 位阶缩放由 RaidThreatScaling postfix 统一施加；设置开关 raidEdlScalingEnabled 关/无图时回 1）。</summary>
+        public static float RaidThreatFactor(Map homeMap)
         {
-            return 0.7f * TierOf(homeMap).threatFactor + 0.3f;
-        }
-
-        /// <summary>按段位快照取副本威胁系数（§4.3 队伍快照口径）。</summary>
-        public static float DungeonThreatFactor(int snapshotTierIndex)
-        {
-            return 0.7f * TierByIndex(snapshotTierIndex).threatFactor + 0.3f;
+            if (!MMTSettings.RaidEdlScalingEnabled)
+                return 1f;
+            return TierOf(homeMap).threatFactor;
         }
     }
 

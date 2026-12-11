@@ -39,6 +39,8 @@ namespace MyModeTest
             ManaForgeFilter.TryPatch(harmony);
             // GCF 自带 Boss 血条屏蔽（未安装 GCF 时静默跳过）：游戏内只显示 MMT BossHud
             GcfBossBarSuppression.TryPatch(harmony);
+            // Elite Raid Plus 软兼容（未安装时静默跳过）：压缩精英按强度补掷 LootRoll 强化/附魔
+            EliteRaidPlusCompat.TryPatch(harmony);
         }
 
         public override string SettingsCategory()
@@ -52,7 +54,7 @@ namespace MyModeTest
             if (s == null) return;
 
             // 单页滚动：内容高度按行数估算（附魔特效分组后约 45 行 × 34 + 分组间距）
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 2800f);
+            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 3000f);
             Widgets.BeginScrollView(inRect, ref settingsScrollPos, viewRect);
             Listing_Standard list = new Listing_Standard();
             list.maxOneColumn = true;
@@ -79,13 +81,25 @@ namespace MyModeTest
                 "勾上后防具强化 comp 对其它 mod 的防具不生效。");
             list.Gap();
 
-            // —— 随机掉落强化/附魔（RPG 支柱一） ——
-            list.Label("【随机掉落强化/附魔】（袭击者装备生成时掷强化等级与附魔词条，威胁点越高掷得越好）");
+            // —— 随机掉落强化/附魔与袭击强度（RPG 支柱一 + 统一难度体系） ——
+            list.Label("【袭击强度与敌人装备】（袭击威胁点 × EDL 位阶系数；敌人装备强化/附魔按位阶掷点，位阶越高越好）");
+            list.CheckboxLabeled("袭击强度位阶缩放（一切袭击威胁点 × 位阶系数 F 0.5 → SSS 2.0）", ref s.raidEdlScalingEnabled,
+                "统一作用于原版袭击/机械群/可缩放事件与副本威胁；关闭后回到纯原版威胁点。");
             list.CheckboxLabeled("启用随机强化/附魔掉落", ref s.lootRollEnabled,
                 "关闭后袭击者装备不再掷点（纯原版白板）；已掷出的装备数据保留。");
             s.lootRollChanceFactor = list.SliderLabeled(
                 "掷点概率倍率 ×" + s.lootRollChanceFactor.ToString("F2"),
-                s.lootRollChanceFactor, 0f, 3f, 0.6f, "放大非 +0 强化档权重与附魔概率（0 = 全部白板）。");
+                s.lootRollChanceFactor, 0f, 3f, 0.6f, "放大位阶表里的强化出现概率与附魔概率（0 = 全部白板）。");
+            list.CheckboxLabeled("强化/附魔计入市场价值（敌我同口径）", ref s.lootValueBonusEnabled,
+                "开启后装备的强化等级与附魔词条抬高市场价值：强化过的敌袭装备计入殖民地财富，与袭击强度缩放对等。");
+            s.lootValuePerLevel = list.SliderLabeled(
+                "每级强化价值 +" + s.lootValuePerLevel.ToString("P0"),
+                s.lootValuePerLevel, 0f, 0.3f, 0.6f, "市场价值 ×(1+本值×强化等级)，默认 8%（满级 15 ≈ ×2.2）。");
+            s.lootValueEnchantFactor = list.SliderLabeled(
+                "附魔价值系数 ×" + s.lootValueEnchantFactor.ToString("F2"),
+                s.lootValueEnchantFactor, 0f, 3f, 0.6f, "每条附魔的市场价值 += 模块基础价值 × 词条品质掷点乘数 × 本系数。");
+            list.CheckboxLabeled("Elite Raid Plus 联动（压缩精英按精英等级抬位阶补掷装备强化/附魔）", ref s.eliteRaidPlusBoostEnabled,
+                "安装 Elite Raid Plus 后：其压缩转化的精英 pawn 按 ERP 精英等级抬位阶（每 2 级抬 1 档），对武器/防具做只升不降的 LootRoll 补掷；未安装 ERP 时本项无效果。");
             list.Gap();
 
             // —— 历练（RPG 支柱二） ——

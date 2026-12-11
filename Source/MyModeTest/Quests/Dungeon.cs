@@ -184,9 +184,6 @@ namespace MyModeTest
         /// <summary>防御工事预算占比（§2.2）。</summary>
         public const float FortBudgetFraction = 0.3f;
 
-        /// <summary>守卫威胁点上限（超出后多数派系 PawnGroupMaker 无法抽组，静默封顶）。</summary>
-        public const float GuardPointsCap = 10000f;
-
         /// <summary>据点过期时间（30 天，沿用探索据点规则）。</summary>
         public const int SiteTimeoutTicks = 30 * 60000;
 
@@ -213,10 +210,13 @@ namespace MyModeTest
         /// <summary>Boss 巢穴奖励档位地板（锁定 III 档构成，mmt-dungeon-design.md §3.2）。</summary>
         public const int BossLairTierFloor = 3;
 
-        /// <summary>财富 → 基础威胁点（clamp(基地财富/100, 800, 5000)，走原版 wealthWatcher，§1.2）。</summary>
+        /// <summary>副本基础威胁点（§4.1 统一口径：直接取原版威胁点 StorytellerUtility.DefaultThreatPointsNow——
+        /// 已含财富/人口曲线、游戏难度 threatScale、适应度因子、定居天数曲线与原版 10000 上限，
+        /// 并经 RaidThreatScaling postfix × EDL 位阶系数；不再自建 clamp(财富/100, 800~5000) 基底，
+        /// 与殖民地袭击完全同一来源）。</summary>
         public static float BaseThreatPoints(Map homeMap)
         {
-            return Mathf.Clamp(homeMap.wealthWatcher.WealthTotal / 100f, 800f, 5000f);
+            return StorytellerUtility.DefaultThreatPointsNow(homeMap);
         }
 
         /// <summary>
@@ -258,7 +258,8 @@ namespace MyModeTest
         }
 
         /// <summary>
-        /// 生成副本据点（扫描仪/任务链共用）：威胁点 = 基础财富点 × 据点类型系数 × (0.7×段位威胁系数+0.3)
+        /// 生成副本据点（扫描仪/任务链共用）：威胁点 = 基础威胁点（财富钳制 × 游戏难度威胁系数）
+        /// × 据点类型系数 × (0.7×段位威胁系数+0.3)
         /// （mmt-progression-difficulty-design.md §4.1，不再由档位决定）；
         /// 档位与段位快照打包进 SitePartParams.randomValue（tier + 快照段位×100）带给 worker（存档安全，
         /// 旧档 randomValue 1~3 自动按无快照处理）；派系为空时回退机械集群守卫（§2.3）；仍为空则纯奖励点。
@@ -274,9 +275,8 @@ namespace MyModeTest
             if (partDef.defName == BossLairPartDefName)
                 tier = Mathf.Max(tier, BossLairTierFloor);
             int snapshotTier = ProgressionProfile.TierOf(homeMap).tierIndex;
-            float threatPoints = BaseThreatPoints(homeMap) * siteThreatFactor
-                * ProgressionProfile.DungeonThreatFactor(snapshotTier);
-            Faction faction = PickHostFaction(Mathf.Min(threatPoints * GuardBudgetFraction, GuardPointsCap));
+            float threatPoints = BaseThreatPoints(homeMap) * siteThreatFactor;
+            Faction faction = PickHostFaction(threatPoints * GuardBudgetFraction);
             List<SitePartDefWithParams> parts = new List<SitePartDefWithParams>
             {
                 new SitePartDefWithParams(partDef, new SitePartParams
@@ -318,8 +318,7 @@ namespace MyModeTest
                 return GenerateDungeonSite(homeMap, entry.sitePart, tier,
                     entry.threatFactor, entry.label);
             }
-            float threat = BaseThreatPoints(homeMap) * entry.threatFactor
-                * ProgressionProfile.DungeonThreatFactor(homeMap);
+            float threat = BaseThreatPoints(homeMap) * entry.threatFactor;
             return GenerateStockpileSite(homeMap, entry.sitePart, tier,
                 threat, entry.mechGuardFallback, entry.label);
         }
@@ -593,8 +592,8 @@ namespace MyModeTest
             StockpileRewardExtension rewardExt = def.GetModExtension<StockpileRewardExtension>();
             Faction faction = site.Faction;
 
-            // 1. 守卫生成（先抽人不落位，§4.4 材质采样要用其装备）
-            float guardPoints = Mathf.Min(threatPoints * DungeonSiteGen.GuardBudgetFraction, DungeonSiteGen.GuardPointsCap);
+            // 1. 守卫生成（先抽人不落位，§4.4 材质采样要用其装备；预算不自设上限——原版威胁点入口已钳 10000）
+            float guardPoints = threatPoints * DungeonSiteGen.GuardBudgetFraction;
             List<Pawn> guards = null;
             if (faction != null && guardPoints > 0f)
                 guards = GenerateGuards(faction, guardPoints, map);
@@ -1124,7 +1123,7 @@ namespace MyModeTest
     /// <summary>
     /// 装备箱生成（§3.2）：武器走 PawnWeaponGenerator.AllWeaponPairs（含 mod 武器，
     /// 沿用原版技术等级过滤思路，≤ 玩家科技等级）；防具扫全库 IsApparel。
-    /// 品质按档位地板/天花板掷点，强化/附魔走 LootRoll.Roll（§1.3 稀有度地板）。
+    /// 品质按档位地板/天花板掷点，强化/附魔走 LootRoll.RollForTier（战利品档 0-3 映射位阶 E/C/S/SS）。
     /// </summary>
     public static class DungeonGearGen
     {
@@ -1148,7 +1147,8 @@ namespace MyModeTest
             ThingWithComps gear = (ThingWithComps)ThingMaker.MakeThing(pair.thing, pair.stuff);
             QualityCategory q = (QualityCategory)Rand.RangeInclusive((int)qMin, (int)qMax);
             gear.TryGetComp<CompQuality>()?.SetQuality(q, ArtGenerationContext.Colony);
-            LootRoll.Roll(gear, lootTier);
+            // 战利品档 0-3 映射 EDL 位阶 E/C/S/SS（lootTier×2+1），走统一位阶掷点
+            LootRoll.RollForTier(gear, lootTier * 2 + 1);
             return gear;
         }
 

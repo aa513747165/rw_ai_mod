@@ -80,8 +80,7 @@ namespace MyModeTest
                 return DungeonSiteGen.GenerateDungeonSite(homeMap, entry.sitePart, tier,
                     entry.threatFactor, entry.label);
             }
-            float threat = DungeonSiteGen.BaseThreatPoints(homeMap) * entry.threatFactor
-                * ProgressionProfile.DungeonThreatFactor(homeMap);
+            float threat = DungeonSiteGen.BaseThreatPoints(homeMap) * entry.threatFactor;
             return DungeonSiteGen.GenerateStockpileSite(homeMap, entry.sitePart, tier,
                 threat, entry.mechGuardFallback, entry.label);
         }

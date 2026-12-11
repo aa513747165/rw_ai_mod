@@ -48,31 +48,31 @@ MMT 现有 RPG 相邻基础已相当完整，但互不成体系：
 - 存档零改动：不新增 comp、不新增字段，掷点结果就写在既有存档字段里；
 - 挂载零改动：强化 comp 已挂全体武器/防具（跨 Mod），只需在生成钩子处掷点。
 
-### 1.2 随机强化等级（难度分档）
+### 1.2 随机强化等级（EDL 位阶制）
 
-袭击者装备按生成时威胁点（`StorytellerUtility.DefaultThreatPointsNow`）分档掷初始强化等级（直接写 `level`，不耗材料；据点/任务按各自 tier 走同一函数，tier 0–3 对应下表四档）：
+袭击者装备按当前殖民地 EDL 位阶（`ProgressionProfile.TierOf`）掷初始强化等级（直接写 `level`，不耗材料；副本奖励按战利品档映射 tierIndex 走同一函数）：
 
-| 威胁点 | +0 | +1~3 | +4~6 | +7~9 | +10~12 | +13~15 |
-|---|---|---|---|---|---|---|
-| < 500 | 70% | 25% | 5% | — | — | — |
-| 500–2000 | 50% | 33% | 14% | 3% | — | — |
-| 2000–5000 | 35% | 33% | 20% | 9% | 3% | — |
-| > 5000 | 25% | 28% | 25% | 13% | 7% | 2% |
+| 位阶 | 强化出现概率 | 等级上限（1~上限均匀） |
+|---|---|---|
+| F / E / D / C / B | 0.10 / 0.15 / 0.20 / 0.25 / 0.30 | 3 |
+| A | 0.35 | 6 |
+| S / SS | 0.40 / 0.45 | 9 |
+| SSS | 0.50 | 12 |
 
-`lootRollChanceFactor` 倍率整体放大非 +0 档概率。袭击者携带高强化装备会提升敌对强度——视为特性（掉落与威胁对等），由财富/点数缩放自然平衡。掉落装备极少到 +13 以上，强化台冲满级仍是材料消化口（淬火油/能量结晶），原强化玩法不变。
+概率与上限全部写在位阶表 `MMT_ProgressionTiers.xml`（`lootEnhanceChance`/`lootMaxLevel`），C# 只查表。`lootRollChanceFactor` 倍率整体放大出现概率。袭击者携带高强化装备会提升敌对强度——视为特性（掉落与威胁对等），由位阶缩放自然平衡。掉落装备封顶 +12，强化台冲满级 15 仍是材料消化口（淬火油/能量结晶），原强化玩法不变。
 
 ### 1.3 随机附魔（词条池沿用模块档位）
 
-掷完强化等级后掷附魔：直接 `AddEnchant(moduleDef)`（不消耗模块物品；词条数 ≤ 当前槽位 1/+7→2/+13→3，强化等级天然限制低难度掉落的词条数）：
+掷完强化等级后掷附魔：直接 `AddEnchant(moduleDef)`（不消耗模块物品；词条数 ≤ 当前槽位 1/+7→2/+13→3）：
 
-| 威胁点 | 附魔概率与条数 | 开放池 |
-|---|---|---|
-| < 500 | 15% 概率 1 条 | 低级池 |
-| 500–2000 | 30% 概率 1 条 | 低级 + 中级 |
-| 2000–5000 | 45% 概率 1~2 条 | 低级 + 中级 + 高级 |
-| > 5000 | 60% 概率 1 条~槽满 | 全池（极品权重减半） |
+| 位阶 | 附魔概率 | 每件条数 | 开放池 |
+|---|---|---|---|
+| F~B | 0（不出现） | — | — |
+| A | 0.35 | 至多 1 条 | 低级 + 中级 + 高级 |
+| S / SS | 0.40 / 0.45 | 至多 1 条 | 同上 / +极品 |
+| SSS | 0.50 | 至多 1 条 | 全池（极品权重减半） |
 
-**词条规则**：
+附魔仅位阶 ≥ A 出现（`lootEnchantChance`，A 0.35 → SSS 0.5）；开放池按 tierIndex/2 映射旧四档（S 档起开放极品池）。**词条规则**：
 
 - 词条池 = 既有附魔模块 Def（`MMT_WeaponMod*`/`MMT_ApparelMod*`）按 XML 档位注释分低/中/高/极品四组（实现时照抄分组，校验套件防漏），**新增零个效果键**；
 - 随机附魔与手工附魔**共用同一 `enchants` 列表与槽位**：互不重复、效果叠加、可被手工附魔覆盖——掉落线与制作线完全合流；
@@ -84,22 +84,22 @@ MMT 现有 RPG 相邻基础已相当完整，但互不成体系：
 
 | 来源 | 钩子 | 难度依据 |
 |---|---|---|
-| 袭击者装备 | `PawnWeaponGenerator.TryGenerateWeaponFor` postfix（紧跟现有 BudgetPatch）；防具同理 spike `PawnApparelGenerator` 钩子 | 生成时威胁点分档（§1.2/§1.3） |
-| 副本/据点奖励 | 自有生成代码（`SitePartWorker_MMT_Stockpile` 扩展、Boss 掉落）直接调 `LootRoll.Roll(gear, tier)` | 据点档位（§3.1） |
-| 任务奖励 | QuestScriptDef 奖励生成走同一 `Roll` | 任务节点配置 |
+| 袭击者装备 | `PawnWeaponGenerator.TryGenerateWeaponFor` postfix（紧跟现有 BudgetPatch）；防具同理 spike `PawnApparelGenerator` 钩子 | 当前 EDL 位阶（§1.2/§1.3） |
+| 副本/据点奖励 | 自有生成代码（`SitePartWorker_MMT_Stockpile` 扩展、Boss 掉落）直接调 `LootRoll.RollForTier(gear, tierIndex)` | 战利品档 0-3 映射位阶 E/C/S/SS（×2+1） |
+| ERP 压缩精英 | `EliteRaidPlusCompat` postfix ERP `EliteEnhancementService.Apply` | 位阶 + 精英等级/2 抬档，只升不降补掷 |
 
 ### 1.5 C# 设计（`Source/MyModeTest/Rpg/LootRoll.cs`，新增）
 
-- 静态类 `LootRoll`：`RollForPoints(ThingWithComps gear, float points)`（袭击者入口）与 `Roll(ThingWithComps gear, int tier)`（据点/任务入口）；内部按 §1.2 表掷强化等级写入 comp，按 §1.3 表掷附魔逐条 `AddEnchant`。
+- 静态类 `LootRoll`：`RollForTier(ThingWithComps gear, int tierIndex, bool upgradeOnly = false)` 唯一掷点入口（袭击者/副本/ERP 桥共用）；按位阶表 `lootEnhanceChance`/`lootMaxLevel` 掷强化等级写入 comp，按 `lootEnchantChance` 掷附魔 `AddEnchant`（至多 1 条）。
 - 池表：静态只读分组（低/中/高/极品 × 武器/防具），近战/远程限定与危险特效清单内嵌；抽取前按 `gear.def.IsRangedWeapon` 过滤限定词条。
 - 不新增 comp/字段/挂载补丁；`CompWeaponEnhancement`/`CompApparelEnhancement` 各加一个 `SetLevelForLoot(int)` 写入方法（`level` 现为私有字段，仅 LootRoll 调用）。
-- 防具生成钩子（已 spike 回填）：1.7 的 `PawnApparelGenerator.GenerateStartingApparelFor(Pawn pawn, PawnGenerationRequest request)` 是着装生成唯一出口，postfix 后遍历 `pawn.apparel.WornApparel` 逐件掷点（护盾腰带无附魔 comp 自动跳过）；武器钩子为 `PawnWeaponGenerator.TryGenerateWeaponFor` postfix 读 `pawn.equipment.Primary`。两钩子仅对玩家敌对派系生效，威胁点取 `StorytellerUtility.DefaultThreatPointsNow(pawn.Map ?? Find.AnyPlayerHomeMap)`。
+- 防具生成钩子（已 spike 回填）：1.7 的 `PawnApparelGenerator.GenerateStartingApparelFor(Pawn pawn, PawnGenerationRequest request)` 是着装生成唯一出口，postfix 后遍历 `pawn.apparel.WornApparel` 逐件掷点（护盾腰带无附魔 comp 自动跳过）；武器钩子为 `PawnWeaponGenerator.TryGenerateWeaponFor` postfix 读 `pawn.equipment.Primary`。两钩子仅对玩家敌对派系生效，位阶取 `ProgressionProfile.TierOf(pawn.Map ?? Find.AnyPlayerHomeMap)`。
+- 强化/附魔计入市场价值：`StatPart_MMTEnhanceValue`（`Rpg/LootValueStat.cs`）经 XPath 补丁（`MMT_Patch_MarketValue.xml`）挂原版 MarketValue parts 末尾——每级强化 +`lootValuePerLevel`（默认 8%），每条附魔 += 模块基础价值 × 词条品质掷点乘数 × `lootValueEnchantFactor`（默认 1）；敌我同口径。
 
 ### 1.6 设置与校验
 
-- 设置：`lootRollEnabled`（总开关，默认开；关闭时不掷点，既有数据天然保留——数据就在普通强化字段里）、`lootRollChanceFactor`（0–3，默认 1）。
-- 校验套件 `tools/validate/loot_roll.py`：池表与 XML 档位注释分组一致、模块 defName 有效、近战/远程限定标注完整。
-- 贴图：无新贴图需求。
+- 设置：`lootRollEnabled`（总开关，默认开；关闭时不掷点，既有数据天然保留——数据就在普通强化字段里）、`lootRollChanceFactor`（0–3，默认 1）、`lootValueBonusEnabled`/`lootValuePerLevel`/`lootValueEnchantFactor`（市场价值加成）。
+- 校验套件 `tools/validate/loot_roll.py`：池表与 XML 档位注释分组一致、模块 defName 有效、近战/远程限定标注完整、旧四档模型已移除、StatPart/补丁接线齐全。
 
 ---
 
@@ -265,7 +265,11 @@ QuestScriptDef `MMT_Quest_AncientArmory`（`1.7/Defs/QuestScriptDefs/MMT_Quests_
 | 设置项 | 字段 | 默认 | 说明 |
 |---|---|---|---|
 | 随机强化/附魔总开关 | lootRollEnabled | true | 关闭不掷点，数据保留 |
-| 掷点概率倍率 | lootRollChanceFactor | 1.0 | 0–3，放大非 +0 档与附魔概率 |
+| 掷点概率倍率 | lootRollChanceFactor | 1.0 | 0–3，放大位阶表强化/附魔出现概率 |
+| 袭击强度位阶缩放 | raidEdlScalingEnabled | true | 袭击威胁点 × 位阶系数（F 0.5 → SSS 2.0） |
+| 强化/附魔计入市场价值 | lootValueBonusEnabled | true | 敌我同口径 |
+| 每级强化价值加成 | lootValuePerLevel | 0.08 | 0–0.3，MarketValue ×(1+值×等级) |
+| 附魔价值系数 | lootValueEnchantFactor | 1.0 | 0–3，模块基础价值 × 品质乘数 × 本系数 |
 | 历练/职业总开关 | pawnProgressEnabled | true | 关闭不再获得 XP，Hediff 保留 |
 | 任务链开关 | rpgQuestsEnabled | true | 入口 Incident 第一行短路 |
 | Boss 巢穴开关 | bossEncountersEnabled | true | 玩家主动触发型，默认开 |

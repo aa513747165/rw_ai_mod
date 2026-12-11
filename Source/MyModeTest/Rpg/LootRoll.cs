@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -8,10 +9,14 @@ namespace MyModeTest
 {
     /// <summary>
     /// 装备随机强化/附魔掷点（设计方案 mmt-rpg-design.md §1：RPG 支柱一，只做随机强化等级 + 随机附魔）。
-    /// 装备生成瞬间按难度一次掷好，直接写入既有强化 comp 的 level/enchants 字段：
+    /// 装备生成瞬间按 EDL 位阶一次掷好，直接写入既有强化 comp 的 level/enchants 字段：
     /// 不新增 comp/存档字段，数值结算/label/inspect 全部复用强化系统。
-    /// 难度分档：袭击者 = 生成时威胁点四档（&lt;500 / 500-2000 / 2000-5000 / &gt;5000），
-    /// 据点/任务走 Roll(gear, tier) 入口（tier 0-3 对应同一四档）；难度越高强化越高、附魔越多越高级。
+    /// 掷点参数唯一权威 = 位阶表 MMT_ProgressionTiers.xml（lootEnhanceChance/lootMaxLevel/lootEnchantChance）：
+    /// 强化出现概率 F 0.1 → SSS 0.5（每档 +0.05）；掷中后等级 1~位阶上限均匀取（F~B=3 / A=6 / S=9 / SS=9 / SSS=12）；
+    /// 附魔仅位阶 ≥ A 出现（A 0.35 → SSS 0.5），每件装备至多 1 条。
+    /// 袭击者取当前殖民地段位（ProgressionProfile.TierOf）；副本奖励装备按战利品档映射 tierIndex；
+    /// 安装 Elite Raid Plus 时，其压缩转化的精英 pawn 由 EliteRaidPlusCompat 桥按精英等级抬位阶
+    /// 走 RollForTier(upgradeOnly: true) 只升不降补掷。
     /// 词条池照抄模块 XML 档位注释分组（tools/validate/loot_roll.py 校验防漏），新增零个效果键。
     /// </summary>
     public static class LootRoll
@@ -105,63 +110,16 @@ namespace MyModeTest
             "MMT_ApparelModThorns", "MMT_ApparelModDischarge", "MMT_ApparelModToxicCloud",
         };
 
-        // ==================== 档位表 ====================
-
-        /// <summary>强化等级掷骰段位：区间内均匀取值，weight 为相对权重。</summary>
-        private struct LevelBand
-        {
-            public int min;
-            public int max;
-            public float weight;
-
-            public LevelBand(int min, int max, float weight)
-            {
-                this.min = min;
-                this.max = max;
-                this.weight = weight;
-            }
-        }
-
-        /// <summary>四档强化等级分布（设计方案 §1.2；lootRollChanceFactor 放大非 +0 档权重）。</summary>
-        private static readonly LevelBand[][] LevelBands =
-        {
-            // 威胁点 < 500：+0 70%，+1~3 25%，+4~6 5%
-            new[] { new LevelBand(0, 0, 70f), new LevelBand(1, 3, 25f), new LevelBand(4, 6, 5f) },
-            // 500–2000：+0 50%，+1~3 33%，+4~6 14%，+7~9 3%
-            new[] { new LevelBand(0, 0, 50f), new LevelBand(1, 3, 33f), new LevelBand(4, 6, 14f), new LevelBand(7, 9, 3f) },
-            // 2000–5000：+0 35%，+1~3 33%，+4~6 20%，+7~9 9%，+10~12 3%
-            new[] { new LevelBand(0, 0, 35f), new LevelBand(1, 3, 33f), new LevelBand(4, 6, 20f), new LevelBand(7, 9, 9f), new LevelBand(10, 12, 3f) },
-            // > 5000：+0 25%，+1~3 28%，+4~6 25%，+7~9 13%，+10~12 7%，+13~15 2%
-            new[] { new LevelBand(0, 0, 25f), new LevelBand(1, 3, 28f), new LevelBand(4, 6, 25f), new LevelBand(7, 9, 13f), new LevelBand(10, 12, 7f), new LevelBand(13, 15, 2f) },
-        };
-
-        /// <summary>四档附魔概率（设计方案 §1.3；× lootRollChanceFactor，封顶 1）。</summary>
-        private static readonly float[] EnchantChances = { 0.15f, 0.30f, 0.45f, 0.60f };
-
         // ---- def 缓存（惰性解析；校验套件保证 defName 存在） ----
         private static bool poolsResolved;
         private static readonly Dictionary<string, ThingDef> moduleDefs = new Dictionary<string, ThingDef>();
 
-        /// <summary>威胁点 → 难度档（0-3）。</summary>
-        public static int TierForPoints(float points)
-        {
-            if (points < 500f) return 0;
-            if (points < 2000f) return 1;
-            if (points < 5000f) return 2;
-            return 3;
-        }
-
-        /// <summary>袭击者入口：按威胁点分档掷点。</summary>
-        public static void RollForPoints(ThingWithComps gear, float points)
-        {
-            Roll(gear, TierForPoints(points));
-        }
-
         /// <summary>
-        /// 据点/任务/袭击者共用入口：对一件装备掷初始强化等级与随机附魔。
+        /// 统一掷点入口（袭击者/副本奖励/ERP 桥共用）：按 EDL 位阶（tierIndex 0-8，F~SSS）掷强化等级与附魔。
         /// 直接写既有强化 comp（武器或防具），无 comp（如护盾腰带）静默跳过。
+        /// upgradeOnly = 只升不降（ERP 桥用）：等级取 max(现有, 新掷)，附魔池剔除已有词条。
         /// </summary>
-        public static void Roll(ThingWithComps gear, int tier)
+        public static void RollForTier(ThingWithComps gear, int tierIndex, bool upgradeOnly = false)
         {
             if (gear == null || !MMTSettings.LootRollEnabled)
                 return;
@@ -171,31 +129,40 @@ namespace MyModeTest
                 enh = gear.TryGetComp<CompApparelEnhancement>();
             if (enh == null)
                 return;
-            tier = Mathf.Clamp(tier, 0, 3);
+            MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(tierIndex);
             float factor = MMTSettings.LootRollChanceFactor;
 
-            // ---- 强化等级：掷段位（非 +0 档权重 × 倍率），直接写入（不耗材料、不走成功率） ----
-            int level = RollLevel(tier, factor);
-            if (isWeapon)
-                ((CompWeaponEnhancement)enh).SetLevelForLoot(level);
-            else
-                ((CompApparelEnhancement)enh).SetLevelForLoot(level);
-
-            // ---- 附魔：概率 × 倍率；条数受当前槽位限制（强化等级天然限低档位词条数） ----
-            if (!Rand.Chance(Mathf.Clamp01(EnchantChances[tier] * factor)))
-                return;
-            int count = EnchantCount(tier, enh.EnchantSlots);
-            if (count <= 0)
-                return;
-            List<ThingDef> pool = BuildPool(tier, isWeapon, gear.def);
-            for (int i = 0; i < count && pool.Count > 0; i++)
+            // ---- 强化等级：位阶概率掷中 → 1~位阶上限均匀取级，直接写入（不耗材料、不走成功率） ----
+            if (Rand.Chance(Mathf.Clamp01(tier.lootEnhanceChance * factor)))
             {
-                ThingDef pick = WeightedPick(pool, isWeapon);
-                if (pick == null)
-                    break;
-                enh.AddEnchant(pick);
-                pool.Remove(pick);
+                int level = Rand.RangeInclusive(1, Mathf.Max(1, tier.lootMaxLevel));
+                if (upgradeOnly && level < enh.Level)
+                    level = enh.Level;
+                if (isWeapon)
+                    ((CompWeaponEnhancement)enh).SetLevelForLoot(level);
+                else
+                    ((CompApparelEnhancement)enh).SetLevelForLoot(level);
             }
+
+            // ---- 附魔：位阶概率（位阶 < A 表内恒 0）× 倍率，封顶 1；每件至多补 1 条 ----
+            if (enh.EnchantSlots <= 0)
+                return;
+            if (!Rand.Chance(Mathf.Clamp01(tier.lootEnchantChance * factor)))
+                return;
+            // 附魔池档位开放沿用旧四档模型：tierIndex 0-8 映射 0-3（/2 钳顶，S 档起开放极品池）
+            List<ThingDef> pool = BuildPool(Mathf.Clamp(tier.tierIndex / 2, 0, 3), isWeapon, gear.def);
+            if (upgradeOnly)
+            {
+                // 只升不降补掷：剔除已有词条，避免重复
+                for (int i = pool.Count - 1; i >= 0; i--)
+                {
+                    if (enh.Enchants.Contains(pool[i]))
+                        pool.RemoveAt(i);
+                }
+            }
+            ThingDef pick = WeightedPick(pool, isWeapon);
+            if (pick != null)
+                enh.AddEnchant(pick);
         }
 
         /// <summary>
@@ -243,10 +210,10 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>袭击者威胁点获取（武器/防具两条生成钩子共用）：仅敌对派系，无图跳过。</summary>
-        public static bool TryRaiderThreatPoints(Pawn pawn, out float points)
+        /// <summary>袭击者位阶获取（武器/防具两条生成钩子与 ERP 桥共用）：仅敌对派系，无图跳过。</summary>
+        public static bool TryRaiderTier(Pawn pawn, out int tierIndex)
         {
-            points = 0f;
+            tierIndex = 0;
             Faction faction = pawn?.Faction;
             // 世界生成阶段（派系领袖生成）玩家派系尚不存在，必须用 SilentFail 版避免红字
             Faction player = Faction.OfPlayerSilentFail;
@@ -255,48 +222,8 @@ namespace MyModeTest
             Map map = pawn.Map ?? Find.AnyPlayerHomeMap;
             if (map == null)
                 return false;
-            points = StorytellerUtility.DefaultThreatPointsNow(map);
+            tierIndex = ProgressionProfile.TierOf(map).tierIndex;
             return true;
-        }
-
-        /// <summary>掷强化等级：按段位权重抽取（非 +0 段 × 倍率），段内均匀取级。</summary>
-        private static int RollLevel(int tier, float factor)
-        {
-            LevelBand[] bands = LevelBands[tier];
-            float total = 0f;
-            for (int i = 0; i < bands.Length; i++)
-                total += BandWeight(bands[i], factor);
-            float roll = Rand.Value * total;
-            for (int i = 0; i < bands.Length; i++)
-            {
-                roll -= BandWeight(bands[i], factor);
-                if (roll <= 0f)
-                    return Rand.RangeInclusive(bands[i].min, bands[i].max);
-            }
-            return 0;
-        }
-
-        /// <summary>段位权重：非 +0 段 × 设置倍率（放大高难度掉落概率）。</summary>
-        private static float BandWeight(LevelBand band, float factor)
-        {
-            return band.min == 0 ? band.weight : band.weight * factor;
-        }
-
-        /// <summary>附魔条数：低中档固定 1 条，高档 1~2 条，最高档 1 条~槽满。</summary>
-        private static int EnchantCount(int tier, int slots)
-        {
-            if (slots <= 0)
-                return 0;
-            switch (tier)
-            {
-                case 0:
-                case 1:
-                    return 1;
-                case 2:
-                    return Rand.Chance(0.5f) ? 1 : Mathf.Min(2, slots);
-                default:
-                    return Rand.RangeInclusive(1, slots);
-            }
         }
 
         /// <summary>
@@ -396,7 +323,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>袭击者武器掷点：武器生成后按当前威胁点掷强化等级与附魔（紧跟 BudgetPatch，互不影响）。</summary>
+    /// <summary>袭击者武器掷点：武器生成后按当前 EDL 位阶掷强化等级与附魔（紧跟 BudgetPatch，互不影响）。</summary>
     [HarmonyPatch(typeof(PawnWeaponGenerator), nameof(PawnWeaponGenerator.TryGenerateWeaponFor))]
     public static class Patch_LootRollRaiderWeapon
     {
@@ -407,10 +334,10 @@ namespace MyModeTest
             ThingWithComps weapon = pawn?.equipment?.Primary;
             if (weapon == null)
                 return;
-            float points;
-            if (!LootRoll.TryRaiderThreatPoints(pawn, out points))
+            int tierIndex;
+            if (!LootRoll.TryRaiderTier(pawn, out tierIndex))
                 return;
-            LootRoll.RollForPoints(weapon, points);
+            LootRoll.RollForTier(weapon, tierIndex);
         }
     }
 
@@ -427,12 +354,12 @@ namespace MyModeTest
                 return;
             if (pawn?.apparel == null)
                 return;
-            float points;
-            if (!LootRoll.TryRaiderThreatPoints(pawn, out points))
+            int tierIndex;
+            if (!LootRoll.TryRaiderTier(pawn, out tierIndex))
                 return;
             List<Apparel> worn = pawn.apparel.WornApparel;
             for (int i = 0; i < worn.Count; i++)
-                LootRoll.RollForPoints(worn[i], points);
+                LootRoll.RollForTier(worn[i], tierIndex);
         }
     }
 }

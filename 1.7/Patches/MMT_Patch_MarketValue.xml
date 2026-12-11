@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- ========== 强化/附魔计入市场价值（StatPart 挂 MarketValue parts 末尾，乘算在品质/耐久之后） ==========
+       规则：每级强化 +8%（lootValuePerLevel，满级 15 ≈ ×2.2）；
+       每条附魔 += 模块基础价值 × 词条品质掷点乘数 × lootValueEnchantFactor（默认 1.0）。
+       敌我同口径；开关 lootValueBonusEnabled。实现见 Rpg/LootValueStat.cs。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="MarketValue"]/parts</xpath>
+    <value>
+      <li Class="MyModeTest.StatPart_MMTEnhanceValue" />
+    </value>
+  </Operation>
+</Patch>

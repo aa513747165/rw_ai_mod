@@ -346,7 +346,8 @@ namespace MyModeTest
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
             int colonyTier = ProgressionProfile.TierOf(parent.Map).tierIndex;
-            float threatFactor = ProgressionProfile.DungeonThreatFactor(parent.Map);
+            // 显示口径与实算一致：副本威胁 = 原版威胁点（已含难度系数）× 位阶系数（经 RaidThreatScaling postfix）
+            float threatFactor = ProgressionProfile.RaidThreatFactor(parent.Map);
             foreach (ScanTier tier in Tiers)
             {
                 ScanTier t = tier;
@@ -468,8 +469,7 @@ namespace MyModeTest
                 return DungeonSiteGen.GenerateDungeonSite(homeMap, entry.sitePart, tierCfg.tier,
                     entry.threatFactor, entry.label);
             }
-            float threat = DungeonSiteGen.BaseThreatPoints(homeMap) * entry.threatFactor
-                * ProgressionProfile.DungeonThreatFactor(homeMap);
+            float threat = DungeonSiteGen.BaseThreatPoints(homeMap) * entry.threatFactor;
             return DungeonSiteGen.GenerateStockpileSite(homeMap, entry.sitePart, tierCfg.tier,
                 threat, entry.mechGuardFallback, entry.label);
         }
