@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ManaOdyssey;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -42,10 +43,11 @@ namespace MyModeTest
         public float maxRange = 25f;
     }
 
-    /// <summary>MO 召唤生物 Boss AI 参数（XPath 追加到 MO 原作 race 的 comps 上，见 Patches/MMT_Patch_MOSummonBoss.xml）。</summary>
+    /// <summary>MO 召唤生物 Boss AI 参数（XPath 追加到 MO 原作 race 的 comps 上，见 Patches/MMT_Patch_MOSummonBoss.xml）。
+    /// skills 留空 = 运行时按 MO 召唤法术自动派生（与 MO 原版召唤物技能完全一致，见 CompMOSummonBossAI.AutoDerive）。</summary>
     public class CompProperties_MOSummonBossAI : CompProperties
     {
-        /// <summary>技能表（按优先级排列，前面的先放）。</summary>
+        /// <summary>技能表（按优先级排列，前面的先放；空表 = 自动派生 MO 原版召唤物技能）。</summary>
         public List<MMTMOBossSkillEntry> skills = new List<MMTMOBossSkillEntry>();
         /// <summary>AI 决策间隔（tick）。</summary>
         public int thinkInterval = 30;
@@ -82,6 +84,10 @@ namespace MyModeTest
         /// <summary>已报过错的条目（缺 defName/不可投掷），避免刷屏。</summary>
         private readonly HashSet<string> warned = new HashSet<string>();
 
+        /// <summary>AI 决策计时（tick 累加器；1.7 CompTickInterval 的 delta 是相机缩放决定的
+        /// 可变间隔 1~15，不能按固定值判等，必须累加——与 CompSummonBossAI 同构）。</summary>
+        private int thinkCounter;
+
         /// <summary>解析后的技能条目。</summary>
         internal class Entry
         {
@@ -90,6 +96,9 @@ namespace MyModeTest
             public AbilityDef ability;      // MMT 能力（ability 条目）
             public bool usable;             // 校验通过才参与轮转
             public int nextTick;            // 下次可放 tick（Scribe 走 nextCastTick 列表）
+            public bool allies;             // 治疗/增益友方条目（自动派生自 MO Picks；索敌改为找受伤友军）
+            public float burst = -1f;       // 爆发半径（SpiritAim.Read 惰性读一次）
+            public float speed;             // 弹速（同上，预判走位用）
         }
 
         /// <summary>隔离门禁：只对 MMT_Monster 派系的敌对 Boss 生效。</summary>
@@ -144,6 +153,10 @@ namespace MyModeTest
                 }
                 entries.Add(e);
             }
+            if (Props.skills.NullOrEmpty())
+            {
+                AutoDerive();   // 空技能表：按 MO 召唤法术派生（与 MO 原版召唤物技能一致）
+            }
             // 读档恢复的冷却对齐：存档列表长度变化时以长为准补 0
             if (nextCastTick == null)
             {
@@ -156,6 +169,74 @@ namespace MyModeTest
             for (int i = 0; i < entries.Count; i++)
             {
                 entries[i].nextTick = nextCastTick[i];
+            }
+        }
+
+        /// <summary>
+        /// 空技能表时按 MO 召唤法术自动派生（对齐 MO 原版召唤物技能规则，数据源 = MO 自己的
+        /// SummonSpell.Picks）：找 cast.effects 里 SpellEffect_Summon.kind.race == 本 race 的召唤法术
+        /// （同种多个时优先基底法术——defName 以种类后缀结尾，如 MO_Spell_Cloud_CloudElephant），
+        /// 派生表 = 召唤法术指定的 casts（治疗/增益，allies=true）+ 同亲和低于其阶位的最强攻击法术
+        /// （数量按 MO 阶位槽位：低阶 1 个、中阶 2 个、顶阶 3 个）。冷却/索敌半径沿用 MO 数值。
+        /// </summary>
+        private void AutoDerive()
+        {
+            ThingDef race = parent?.def;
+            if (race == null)
+            {
+                return;
+            }
+            SpellDef summoner = null;
+            SpellEffect_Summon effect = null;
+            string suffix = null;
+            foreach (SpellDef s in DefDatabase<SpellDef>.AllDefsListForReading)
+            {
+                if (s.cast?.effects == null)
+                {
+                    continue;
+                }
+                foreach (SpellEffect eff in s.cast.effects)
+                {
+                    if (!(eff is SpellEffect_Summon se) || se.kind == null || se.kind.race != race)
+                    {
+                        continue;
+                    }
+                    if (suffix == null)
+                    {
+                        suffix = se.kind.defName.StartsWith("MO_Summon_")
+                            ? se.kind.defName.Substring("MO_Summon_".Length) : se.kind.defName;
+                    }
+                    bool baseSpell = s.defName.EndsWith(suffix);
+                    if (summoner == null || (baseSpell && !summoner.defName.EndsWith(suffix)))
+                    {
+                        summoner = s;
+                        effect = se;
+                    }
+                }
+            }
+            if (summoner == null || effect == null)
+            {
+                WarnOnce(race.defName, "找不到召唤该 race 的 MO 召唤法术，无法派生技能表");
+                return;
+            }
+            foreach ((SpellDef spell, bool allies, int interval) in SummonSpell.Picks(summoner, effect))
+            {
+                if (spell?.cast == null || spell.steps.NullOrEmpty())
+                {
+                    continue;   // Picks 已按 MO Throwable 语义过滤，这里只做防空兜底
+                }
+                entries.Add(new Entry
+                {
+                    xml = new MMTMOBossSkillEntry
+                    {
+                        spell = spell.defName,
+                        cooldownSeconds = Mathf.Max(1f, interval / 60f),
+                        maxRange = effect.detect,
+                    },
+                    spell = spell,
+                    allies = allies,
+                    usable = true,
+                });
             }
         }
 
@@ -194,10 +275,12 @@ namespace MyModeTest
         public override void CompTickInterval(int delta)
         {
             base.CompTickInterval(delta);
-            if (delta != Props.thinkInterval)
+            thinkCounter += delta;
+            if (thinkCounter < Props.thinkInterval)
             {
                 return;
             }
+            thinkCounter = 0;
             Pawn pawn = parent as Pawn;
             if (pawn == null || pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map == null || pawn.InMentalState)
             {
@@ -228,13 +311,27 @@ namespace MyModeTest
         /// <summary>按条目类型施放一次：spell 走 MO SpellRun 管线，ability 走原版 Ability job。</summary>
         private bool TryCast(Pawn boss, Entry e, int now)
         {
-            Pawn target = FindTarget(boss, e.xml.maxRange);
-            if (target == null)
-            {
-                return false;
-            }
             if (e.spell != null)
             {
+                // 索敌/瞄准 100% 对齐 MO 召唤物（HediffComp_Summoned.Throw → SpiritAim.Find）：
+                // 最近可视敌人、按弹速预判走位、爆发范围波及友方则憋住不放；allies 条目改找最近受伤友军
+                if (e.burst < 0f)
+                {
+                    SpiritAim.Read(new SpellContext
+                    {
+                        caster = boss,
+                        spell = e.spell,
+                        level = e.xml.level,
+                        potency = e.xml.potency,
+                        damage = e.xml.damage,
+                        map = boss.Map,
+                    }, out e.burst, out e.speed);
+                }
+                if (!SpiritAim.Find(boss.Map, boss.Position, q => q.HostileTo(boss),
+                        e.xml.maxRange, e.allies, e.burst, e.speed, out Pawn mark, out IntVec3 aim))
+                {
+                    return false;
+                }
                 SpellRun run = new SpellRun
                 {
                     caster = boss,
@@ -243,7 +340,7 @@ namespace MyModeTest
                     level = e.xml.level,
                     potency = e.xml.potency,
                     damage = e.xml.damage,
-                    target = new LocalTargetInfo(target),
+                    target = e.allies ? new LocalTargetInfo(mark) : new LocalTargetInfo(aim),
                 };
                 try
                 {
@@ -254,6 +351,11 @@ namespace MyModeTest
                     WarnOnce(e.xml.spell, $"施放异常：{ex.Message}");
                     return false;
                 }
+            }
+            Pawn target = FindTarget(boss, e.xml.maxRange);
+            if (target == null)
+            {
+                return false;
             }
             if (e.ability != null)
             {
@@ -283,7 +385,8 @@ namespace MyModeTest
             return false;
         }
 
-        /// <summary>半径内最近的可视敌对 pawn（玩家派系/敌对单位），无目标返回 null。</summary>
+        /// <summary>半径内最近的可视敌对 pawn（玩家派系/敌对单位），无目标返回 null。
+        /// 仅供 ability 条目与 Dev 兜底用；spell 条目的索敌走 MO SpiritAim（见 TryCast）。</summary>
         private Pawn FindTarget(Pawn boss, float radius)
         {
             Pawn best = null;
@@ -313,6 +416,7 @@ namespace MyModeTest
         {
             base.PostExposeData();
             Scribe_Collections.Look(ref nextCastTick, "mmtMoBossCd", LookMode.Value);
+            Scribe_Values.Look(ref thinkCounter, "mmtMoBossThink", 0);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 nextCastTick = nextCastTick ?? new List<int>();
@@ -446,12 +550,19 @@ namespace MyModeTest
                 LocalTargetInfo t = target;
                 if (!t.IsValid || (t.Pawn != null && (t.Pawn.Dead || t.Pawn.Downed)))
                 {
-                    Pawn foe = FindTarget(boss, en.xml.maxRange);
-                    if (foe == null)
+                    if (en.allies)
                     {
-                        return false;
+                        t = new LocalTargetInfo(boss);  // 治疗/增益条目兜底打自己
                     }
-                    t = new LocalTargetInfo(foe);
+                    else
+                    {
+                        Pawn foe = FindTarget(boss, en.xml.maxRange);
+                        if (foe == null)
+                        {
+                            return false;
+                        }
+                        t = new LocalTargetInfo(foe);
+                    }
                 }
                 SpellRun run = new SpellRun
                 {

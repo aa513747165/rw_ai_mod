@@ -286,7 +286,7 @@
 
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_PebbleMole</defName>
-    <label>卵石鼹</label>
+    <label>卵石鼹鼠</label>
     <race>MO_Summon_PebbleMole</race>
     <combatPower>45</combatPower>
     <modExtensions>

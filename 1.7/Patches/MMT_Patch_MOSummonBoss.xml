@@ -7,6 +7,9 @@
           敌对 Boss 会掉到 JobGiver_Idle 不参战；对 MO 召唤物是 no-op——它们不进 lord）
        2) 7 只顶阶（combatPower 900）race 挂 MMT 的 Boss AI comp（技能表=MO 原版法术，施放走
           MO SpellRun 管线）与登场演出 comp（onlyMonsterFaction=true，MO 玩家侧召唤物不触发）
+       3) MO_SummonBase（抽象父）挂空技能表 Boss AI comp：继承到全部 58 只召唤 race
+          （7 只顶阶自带 comps 节点覆盖此继承），空表 = 运行时按 MO 召唤法术自动派生技能
+          （SummonSpell.Picks，与 MO 原版召唤物技能完全一致）
        58 只 Boss 本体不在此补丁：走 MMT 自建的 MMT_MOBoss_* PawnKindDef 副本
        （生成物 1.7/Defs/PawnKindDefs/MMT_PawnKinds_MOBoss.xml，贴图放大一倍+魔物派系标记）。 -->
 
@@ -19,7 +22,25 @@
     </value>
   </Operation>
 
-  <!-- 2) 7 只顶阶：补 comps 节点 + Boss AI（技能表全为 MO 原版法术）+ 登场演出 -->
+  <!-- 2) 全部 58 只：MO_SummonBase（抽象父，按 @Name 选中，无 defName）补空技能表 Boss AI comp。
+       XML 继承在补丁之后解析：无自有 comps 的 51 只 race 继承此 comp；7 只顶阶自带 comps 覆盖。
+       对 MO 玩家侧召唤物 no-op（comp 内有魔物派系门禁，全程静默）。 -->
+  <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
+    <operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[@Name="MO_SummonBase"][not(comps)]</xpath>
+        <value><comps /></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[@Name="MO_SummonBase"]/comps</xpath>
+        <value>
+          <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+        </value>
+      </li>
+    </operations>
+  </Operation>
+
+  <!-- 3) 7 只顶阶：补 comps 节点 + Boss AI（技能表全为 MO 原版法术）+ 登场演出 -->
 
   <!-- 利维坦（水）：涌泉(cast)+水压光束+怒涛横扫+海啸(大招) -->
   <Operation Class="PatchOperationSequence" MayRequire="JellyCreative.AManaOdyssey">
