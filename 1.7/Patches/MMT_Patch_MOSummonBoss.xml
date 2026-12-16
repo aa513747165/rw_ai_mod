@@ -6,9 +6,10 @@
        1) MO_Summon think tree 补 LordDuty 子树（MO 树只认召唤师跟随，缺 lord 职责分支，
           敌对 Boss 会掉到 JobGiver_Idle 不参战；对 MO 召唤物是 no-op——它们不进 lord）
        2) 7 只顶阶（combatPower 900）race 挂 MMT 的 Boss AI comp（技能表=MO 原版法术，施放走
-          MO SpellRun 管线）与登场演出 comp（onlyMonsterFaction=true，MO 玩家侧召唤物不触发）
-       3) MO_SummonBase（抽象父）挂空技能表 Boss AI comp：继承到全部 58 只召唤 race
-          （7 只顶阶自带 comps 节点覆盖此继承），空表 = 运行时按 MO 召唤法术自动派生技能
+          MO SpellRun 管线）、登场演出 comp（onlyMonsterFaction=true，MO 玩家侧召唤物不触发）
+          与核心血池 comp（requireMonsterFaction=true，血条=唯一真实血量，部位打穿不再致死）
+       3) MO_SummonBase（抽象父）挂空技能表 Boss AI comp + 核心血池 comp（requireMonsterFaction=true）：
+          继承到全部 58 只召唤 race（7 只顶阶自带 comps 节点覆盖此继承，血池 comp 已逐一补挂），空表 = 运行时按 MO 召唤法术自动派生技能
           （SummonSpell.Picks，与 MO 原版召唤物技能完全一致）
        58 只 Boss 本体不在此补丁：走 MMT 自建的 MMT_MOBoss_* PawnKindDef 副本
        （生成物 1.7/Defs/PawnKindDefs/MMT_PawnKinds_MOBoss.xml，贴图放大一倍+魔物派系标记）。 -->
@@ -35,6 +36,7 @@
         <xpath>Defs/ThingDef[@Name="MO_SummonBase"]/comps</xpath>
         <value>
           <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -61,6 +63,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -85,6 +88,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -109,6 +113,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -133,6 +138,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -157,6 +163,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -181,6 +188,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>
@@ -205,6 +213,7 @@
             </skills>
           </li>
           <li Class="MyModeTest.CompProperties_MMTBossEntrance"><onlyMonsterFaction>true</onlyMonsterFaction></li>
+          <li Class="MyModeTest.CompProperties_MMTBossCorePool"><requireMonsterFaction>true</requireMonsterFaction></li>
         </value>
       </li>
     </operations>

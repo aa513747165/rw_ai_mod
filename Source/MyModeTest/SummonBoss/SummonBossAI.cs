@@ -611,7 +611,7 @@ namespace MyModeTest
                     continue;
                 if (!p.Position.InHorDistOf(boss.Position, maxRange))
                     continue;
-                float h = p.health.summaryHealth.SummaryHealthPercent;
+                float h = MMTBossCorePoolUtil.HealthPercent(p);
                 if (h < worstHealth)
                 {
                     worstHealth = h;

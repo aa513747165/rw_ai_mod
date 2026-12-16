@@ -56,6 +56,10 @@
         </li>
       </lifeStageAges>
     </race>
+    <!-- 核心血池：血条=唯一真实血量，部位打穿不再致死（世界 Boss 专用种族，无需派系门禁） -->
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBossCorePool" />
+    </comps>
     <tools>
       <li>
         <label>熔岩左拳</label>

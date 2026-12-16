@@ -74,7 +74,7 @@ namespace MyModeTest
             {
                 return;
             }
-            float hp = pawn.health.summaryHealth.SummaryHealthPercent;
+            float hp = MMTBossCorePoolUtil.HealthPercent(pawn);
             int phase = hp <= Props.phase3HpPct ? 3 : hp <= Props.phase2HpPct ? 2 : 1;
             Hediff_MMTWorldBoss worldBoss = parent as Hediff_MMTWorldBoss;
             if (worldBoss != null)

@@ -1235,7 +1235,7 @@ namespace MyModeTest
 
             // ---- 处决：目标血量 <20% 时追加等额伤害（合计 ×2） ----
             if (comp.GetEffectSum(ModuleEffectKeys.WeaponExecute) > 0f && victim != null && !victim.Dead
-                && victim.health.summaryHealth.SummaryHealthPercent < 0.2f && baseDamage > 0f)
+                && MMTBossCorePoolUtil.HealthPercent(victim) < 0.2f && baseDamage > 0f)
             {
                 victim.TakeDamage(new DamageInfo(damageDef ?? DamageDefOf.Cut, baseDamage, 0f, -1f, attacker));
                 MoteMaker.ThrowText(victim.DrawPos, map, "处决!", Color.red, 1.5f);

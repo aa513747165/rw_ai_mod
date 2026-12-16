@@ -168,7 +168,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>触发型词缀：每 30 tick 按 HP%（summaryHealth）切换 triggerActive。</summary>
+    /// <summary>触发型词缀：每 30 tick 按 HP%（核心血池优先，无池回退 summaryHealth）切换 triggerActive。</summary>
     public class HediffComp_EliteTrigger : HediffComp
     {
         private const int Interval = 30;
@@ -186,7 +186,7 @@ namespace MyModeTest
             {
                 return;
             }
-            bool active = affixHediff.pawn.health.summaryHealth.SummaryHealthPercent <= affix.triggerHpPct;
+            bool active = MMTBossCorePoolUtil.HealthPercent(affixHediff.pawn) <= affix.triggerHpPct;
             if (active != affixHediff.triggerActive)
             {
                 affixHediff.triggerActive = active;

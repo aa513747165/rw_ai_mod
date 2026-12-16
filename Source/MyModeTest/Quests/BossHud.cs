@@ -259,7 +259,8 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>刷新主条与部位行的健康快照。GCF 巨兽的 SummaryHealthPercent 已被 GCF 补丁为同步算法。</summary>
+        /// <summary>刷新主条与部位行的健康快照。血量百分比统一走 MMTBossCorePoolUtil.HealthPercent：
+        /// 带核心血池的 Boss 读池（血条=唯一真实血量）；GCF 巨兽无池，SummaryHealthPercent 已被 GCF 补丁为同步算法。</summary>
         private static void UpdateEntryHealth(BarEntry entry)
         {
             Pawn pawn = entry.Pawn;
@@ -274,7 +275,7 @@ namespace MyModeTest
                 }
                 return;
             }
-            entry.HealthPct = pawn.health.summaryHealth.SummaryHealthPercent;
+            entry.HealthPct = MMTBossCorePoolUtil.HealthPercent(pawn);
             for (int i = 0; i < entry.Rows.Count; i++)
             {
                 PartRow row = entry.Rows[i];
@@ -462,9 +463,17 @@ namespace MyModeTest
             Text.Anchor = TextAnchor.UpperLeft;
         }
 
-        /// <summary>按部位求和的具体血量（原版只有汇总百分比；Boss 血条要显示数值）。</summary>
+        /// <summary>按部位求和的具体血量（原版只有汇总百分比；Boss 血条要显示数值）。
+        /// 带激活核心血池的 Boss 直接读池（血条=唯一真实血量）。</summary>
         private static void GetHpNumbers(Pawn pawn, out float cur, out float max)
         {
+            CompMMTBossCorePool pool = MMTBossCorePoolUtil.GetActive(pawn);
+            if (pool != null)
+            {
+                cur = pool.PoolCur;
+                max = pool.PoolMax;
+                return;
+            }
             cur = 0f;
             max = 0f;
             BodyDef body = pawn.RaceProps?.body;
