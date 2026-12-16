@@ -2,7 +2,7 @@
 
 锚点两件套（`MMT_DungeonBossAnchor` / `MMT_DungeonGuardAnchor`）：1×1 标记建筑，单图 Graphic_Single，drawSize (1.2,1.2)。
 
-- 当前为 Pillow 占位图，终稿直接覆盖同名文件（零改动）：
+- 终稿已出图并覆盖占位图（2026-12-16）：
   - `1.7/Textures/Things/Building/MMT_DungeonBossAnchor.png`
   - `1.7/Textures/Things/Building/MMT_DungeonGuardAnchor.png`
 - 规格：128×128 RGBA PNG，透明背景；RimWorld 原版建筑风格（俯视略斜视、粗描边、平涂+轻渐变），单格建筑主体居中、不超出画布边缘。
