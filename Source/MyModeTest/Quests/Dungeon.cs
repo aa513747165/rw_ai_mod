@@ -613,10 +613,14 @@ namespace MyModeTest
 
             List<IntVec3> postCells;
             bool poweredTurret;
+            // 蓝图锚点（Boss/守卫）：盖章时记录落点，生成阶段按锚点生成指定生物
+            List<DungeonAnchorPoint> bossAnchors = new List<DungeonAnchorPoint>();
+            List<DungeonAnchorPoint> guardAnchors = new List<DungeonAnchorPoint>();
             if (blueprint != null)
             {
                 // 蓝图路径：逐条落建筑（炮塔挂宿主派系），奖励散布内部空格（无独立库房）
-                poweredTurret = StampBlueprint(map, blueprint, center, faction, out postCells);
+                poweredTurret = StampBlueprint(map, blueprint, center, faction, out postCells,
+                    bossAnchors, guardAnchors);
                 SpawnRewards(map, CellRect.CenteredOn(center, half - 1), rewardExt, tier);
             }
             else
@@ -652,10 +656,17 @@ namespace MyModeTest
                     new LordJob_SitePawns(faction, center, Rand.RangeInclusive(2500, 5000)), map);
                 SpawnGuards(map, guards, postCells, center, half, lord, snapshotTier);
             }
+            // 守卫锚点增援：按锚点指定派系生成一小队守卫（未指定回退宿主派系；宿主派系守卫并入据点 lord，
+            // 其它派系各挂守巢 lord）
+            if (guardAnchors.Count > 0)
+                SpawnAnchorGuards(map, guardAnchors, faction, ref lord, center, snapshotTier);
 
             // 9. Boss（Boss 池按快照段位预算系数从「XML 白名单 ∪ 原版/Mod 全库扫描」选取，可多只；
             // 生成后挂 Boss 缩放 Hediff 与精英词缀，见 §5.1/§5.2；抽不出静默退化为大型据点）
             TrySpawnBoss(map, layout, faction, center, lord, threatPoints, snapshotTier);
+            // Boss 锚点：与随机 Boss 池并存，在锚点位生成指定 Boss（未指定种类的锚点静默跳过）
+            if (bossAnchors.Count > 0)
+                SpawnAnchorBosses(map, bossAnchors, faction, lord, center, snapshotTier);
 
             // 10. 炮塔供电：原版 GenStep_Power（与任务据点同机制，自动接发电机+电池+电缆）
             if (poweredTurret)
@@ -709,6 +720,10 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>守卫锚点小队威胁预算区间（固定，不随据点威胁缩放）。</summary>
+        public const float GuardAnchorMinPoints = 200f;
+        public const float GuardAnchorMaxPoints = 400f;
+
         /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction × 快照段位
         /// bossBudgetFactor（F 段 0 = 不出 Boss，开局保护）；生成后按快照段位挂 Boss 缩放 Hediff 与精英词缀。
         /// BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选；类人 Boss 挂宿主派系入守卫 lord
@@ -726,43 +741,123 @@ namespace MyModeTest
                 return;
             List<PawnKindDef> kinds = BossPool.PickBosses(threatPoints * layout.bossBudgetFraction * budgetFactor,
                 layout.bossCountRange, layout.bossPawnKindDefNames);
-            Dictionary<Faction, Lord> nestLords = null;
+            Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
             for (int i = 0; i < kinds.Count; i++)
+                SpawnOneBoss(map, kinds[i], faction, lord, nestLords, center, center, snapshotTier);
+        }
+
+        /// <summary>生成单只 Boss 并挂 lord/缩放（随机 Boss 池与 Boss 锚点共用）：派系解析、生成落位、
+        /// lord 归属（宿主派系→守卫 lord；独立派系→守巢 lord 按派系共享；无派系→永久狂暴）、Boss 分级缩放。
+        /// nestCenter 为守巢 lord 的驻守中心；spawnNear 为期望落点（附近 5 格内找可站立格）。失败返回 null。</summary>
+        private static Pawn SpawnOneBoss(Map map, PawnKindDef kind, Faction siteFaction, Lord guardLord,
+            Dictionary<Faction, Lord> nestLords, IntVec3 nestCenter, IntVec3 spawnNear, int snapshotTier)
+        {
+            Faction bossFaction = BossPool.ResolveBossFaction(kind, siteFaction);
+            if (kind.RaceProps != null && kind.RaceProps.Humanlike && bossFaction == null)
+                return null; // 类人 Boss 无宿主派系可挂时跳过（静默）
+            Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, bossFaction,
+                PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
+            if (boss == null)
+                return null;
+            IntVec3 cell;
+            if (!CellFinder.TryFindRandomSpawnCellForPawnNear(spawnNear, map, out cell, 5))
+                cell = spawnNear;
+            GenSpawn.Spawn(boss, cell, map);
+            if (bossFaction != null && bossFaction == siteFaction && guardLord != null)
+                guardLord.AddPawn(boss);
+            else if (bossFaction == null)
+                boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+            else
             {
-                PawnKindDef kind = kinds[i];
-                Faction bossFaction = BossPool.ResolveBossFaction(kind, faction);
-                if (kind.RaceProps != null && kind.RaceProps.Humanlike && bossFaction == null)
-                    continue; // 类人 Boss 无宿主派系可挂时跳过（静默）
-                Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, bossFaction,
-                    PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
-                if (boss == null)
-                    continue;
-                IntVec3 cell;
-                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(center, map, out cell, 5))
-                    cell = center;
-                GenSpawn.Spawn(boss, cell, map);
-                if (bossFaction != null && bossFaction == faction && lord != null)
-                    lord.AddPawn(boss);
-                else if (bossFaction == null)
-                    boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
-                else
+                // 独立派系 Boss（魔物/机械/虫/异常）：守巢 lord——驻守巢位、敌人进入索敌范围才进击；
+                // 同派系多只 Boss 共享一个 lord（无守卫 lord 的宿主派系 Boss 也走此分支兜底）
+                Lord nestLord;
+                if (!nestLords.TryGetValue(bossFaction, out nestLord))
                 {
-                    // 独立派系 Boss（魔物/机械/虫/异常）：守巢 lord——驻守巢位、敌人进入索敌范围才进击；
-                    // 同派系多只 Boss 共享一个 lord（无守卫 lord 的宿主派系 Boss 也走此分支兜底）
-                    if (nestLords == null)
-                        nestLords = new Dictionary<Faction, Lord>();
-                    Lord nestLord;
-                    if (!nestLords.TryGetValue(bossFaction, out nestLord))
-                    {
-                        nestLord = LordMaker.MakeNewLord(bossFaction,
-                            new LordJob_SitePawns(bossFaction, center, Rand.RangeInclusive(2500, 5000)), map);
-                        nestLords[bossFaction] = nestLord;
-                    }
-                    nestLord.AddPawn(boss);
+                    nestLord = LordMaker.MakeNewLord(bossFaction,
+                        new LordJob_SitePawns(bossFaction, nestCenter, Rand.RangeInclusive(2500, 5000)), map);
+                    nestLords[bossFaction] = nestLord;
                 }
-                // Boss 分级缩放 Hediff + 精英词缀（§5.1/§5.2，按快照段位结算）
-                EliteAffixUtil.ApplyBossRank(boss, snapshotTier);
+                nestLord.AddPawn(boss);
             }
+            // Boss 分级缩放 Hediff + 精英词缀（§5.1/§5.2，按快照段位结算）
+            EliteAffixUtil.ApplyBossRank(boss, snapshotTier);
+            return boss;
+        }
+
+        /// <summary>Boss 锚点生成：按锚点指定的 PawnKindDef 在锚点位生成 Boss（未指定/解析失败静默跳过），
+        /// 与随机 Boss 池并存；lord 归属与缩放同 SpawnOneBoss。</summary>
+        private static void SpawnAnchorBosses(Map map, List<DungeonAnchorPoint> anchors, Faction siteFaction,
+            Lord guardLord, IntVec3 center, int snapshotTier)
+        {
+            Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                if (anchors[i].Config.NullOrEmpty())
+                    continue;
+                PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(anchors[i].Config);
+                if (kind == null)
+                    continue;
+                SpawnOneBoss(map, kind, siteFaction, guardLord, nestLords, center, anchors[i].Cell, snapshotTier);
+            }
+        }
+
+        /// <summary>守卫锚点生成：按锚点指定派系（未指定/世界上无该派系时回退宿主派系）生成一小队守卫
+        /// （固定预算 200~400 点），落在锚点旁；宿主派系守卫并入据点守卫 lord（无守卫时补建），
+        /// 其它派系各挂守巢 lord。全部按快照段位掷精英词缀。</summary>
+        private static void SpawnAnchorGuards(Map map, List<DungeonAnchorPoint> anchors, Faction siteFaction,
+            ref Lord lord, IntVec3 center, int snapshotTier)
+        {
+            Dictionary<Faction, Lord> nestLords = null;
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                Faction anchorFaction = ResolveAnchorFaction(anchors[i].Config) ?? siteFaction;
+                if (anchorFaction == null)
+                    continue;
+                List<Pawn> squad = GenerateGuards(anchorFaction,
+                    Rand.Range(GuardAnchorMinPoints, GuardAnchorMaxPoints), map);
+                for (int j = 0; j < squad.Count; j++)
+                {
+                    IntVec3 cell;
+                    if (!CellFinder.TryFindRandomSpawnCellForPawnNear(anchors[i].Cell, map, out cell, 4))
+                        cell = anchors[i].Cell;
+                    GenSpawn.Spawn(squad[j], cell, map);
+                    if (anchorFaction == siteFaction)
+                    {
+                        if (lord == null)
+                        {
+                            lord = LordMaker.MakeNewLord(siteFaction,
+                                new LordJob_SitePawns(siteFaction, center,
+                                    Rand.RangeInclusive(2500, 5000)), map);
+                        }
+                        lord.AddPawn(squad[j]);
+                    }
+                    else
+                    {
+                        if (nestLords == null)
+                            nestLords = new Dictionary<Faction, Lord>();
+                        Lord nestLord;
+                        if (!nestLords.TryGetValue(anchorFaction, out nestLord))
+                        {
+                            nestLord = LordMaker.MakeNewLord(anchorFaction,
+                                new LordJob_SitePawns(anchorFaction, center,
+                                    Rand.RangeInclusive(2500, 5000)), map);
+                            nestLords[anchorFaction] = nestLord;
+                        }
+                        nestLord.AddPawn(squad[j]);
+                    }
+                    EliteAffixUtil.ApplyEliteGuard(squad[j], snapshotTier);
+                }
+            }
+        }
+
+        /// <summary>按 FactionDef defName 解析世界派系（未指定/世界上不存在返回 null，调用方回退宿主派系）。</summary>
+        private static Faction ResolveAnchorFaction(string factionDefName)
+        {
+            if (factionDefName.NullOrEmpty())
+                return null;
+            FactionDef fd = DefDatabase<FactionDef>.GetNamedSilentFail(factionDefName);
+            return fd == null ? null : Find.FactionManager.FirstFactionOfDef(fd);
         }
 
         // ==================== 材质采样（§4.4） ====================
@@ -1039,10 +1134,12 @@ namespace MyModeTest
 
         /// <summary>
         /// 盖蓝图：按记录的偏移逐条落建筑（def 缺失静默跳过；炮塔挂宿主派系，其余中立；
-        /// 材质缺失用 GenStuff 默认）。postCells 取炮塔/门格（无则中心）。返回是否生成了需供电建筑。
+        /// 材质缺失用 GenStuff 默认）。锚点条目不落成建筑，只把落点与配置记入 bossAnchors/guardAnchors。
+        /// postCells 取炮塔/门格（无则中心）。返回是否生成了需供电建筑。
         /// </summary>
         private static bool StampBlueprint(Map map, DungeonBlueprint bp, IntVec3 center, Faction faction,
-            out List<IntVec3> postCells)
+            out List<IntVec3> postCells, List<DungeonAnchorPoint> bossAnchors,
+            List<DungeonAnchorPoint> guardAnchors)
         {
             postCells = new List<IntVec3>();
             bool needsPower = false;
@@ -1053,7 +1150,24 @@ namespace MyModeTest
                 if (e == null || e.defName.NullOrEmpty())
                     continue;
                 ThingDef bd = DefDatabase<ThingDef>.GetNamedSilentFail(e.defName);
-                if (bd == null || bd.building == null)
+                if (bd == null)
+                    continue;
+                // 锚点：不落成建筑，记录落点与配置（生成阶段按锚点生成指定生物）
+                CompProperties_DungeonAnchor anchorProps = bd.GetCompProperties<CompProperties_DungeonAnchor>();
+                if (anchorProps != null)
+                {
+                    DungeonAnchorPoint point = new DungeonAnchorPoint
+                    {
+                        Cell = origin + e.offset,
+                        Config = e.anchorConfig,
+                    };
+                    if (anchorProps.kind == DungeonAnchorKind.Boss)
+                        bossAnchors.Add(point);
+                    else
+                        guardAnchors.Add(point);
+                    continue;
+                }
+                if (bd.building == null)
                     continue;
                 ThingDef stuff = null;
                 if (bd.MadeFromStuff)

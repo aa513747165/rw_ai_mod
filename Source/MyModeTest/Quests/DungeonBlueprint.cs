@@ -13,12 +13,16 @@ namespace MyModeTest
         public IntVec3 offset;
         public int rot;
 
+        /// <summary>锚点配置（仅锚点建筑条目）：Boss 锚点 = PawnKindDef defName，守卫锚点 = FactionDef defName；普通建筑为 null。</summary>
+        public string anchorConfig;
+
         public void ExposeData()
         {
             Scribe_Values.Look(ref defName, "defName");
             Scribe_Values.Look(ref stuffDefName, "stuffDefName");
             Scribe_Values.Look(ref offset, "offset");
             Scribe_Values.Look(ref rot, "rot", 0);
+            Scribe_Values.Look(ref anchorConfig, "anchorConfig");
         }
     }
 
@@ -142,6 +146,14 @@ namespace MyModeTest
             ThingDef d = e.defName.NullOrEmpty() ? null : DefDatabase<ThingDef>.GetNamedSilentFail(e.defName);
             if (d == null)
                 return new Color32(128, 128, 128, 255);
+            CompProperties_DungeonAnchor anchorProps = d.GetCompProperties<CompProperties_DungeonAnchor>();
+            if (anchorProps != null)
+            {
+                // 锚点：Boss 锚点紫红，守卫锚点青绿
+                return anchorProps.kind == DungeonAnchorKind.Boss
+                    ? new Color32(210, 90, 220, 255)
+                    : new Color32(80, 210, 160, 255);
+            }
             if (d.building != null && d.building.turretGunDef != null)
                 return new Color32(220, 80, 60, 255); // 炮塔：红
             if (typeof(Building_Door).IsAssignableFrom(d.thingClass))
@@ -330,12 +342,14 @@ namespace MyModeTest
                             continue;
                         if (!seen.Add(t))
                             continue;
+                        CompDungeonAnchor anchor = t.TryGetComp<CompDungeonAnchor>();
                         bp.entries.Add(new DungeonBlueprintEntry
                         {
                             defName = t.def.defName,
                             stuffDefName = t.Stuff != null ? t.Stuff.defName : null,
                             offset = new IntVec3(t.Position.x - min.x, 0, t.Position.z - min.z),
                             rot = t.Rotation.AsInt,
+                            anchorConfig = anchor != null ? anchor.config : null,
                         });
                     }
                 }

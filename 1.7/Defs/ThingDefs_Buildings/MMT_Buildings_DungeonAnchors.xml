@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 副本蓝图锚点（两件套）：
+       玩家在殖民地摆出的 1×1 标记建筑，建成后用 gizmo 菜单指定目标（Boss 种类 / 守卫派系），
+       再连同其它建筑一起框选保存为副本蓝图（配置存入 DungeonBlueprintEntry.anchorConfig）。
+       据点生成选用该蓝图盖章时，锚点本身不落成建筑，改为在锚点位生成指定生物：
+       · Boss 锚点：生成指定 Boss（与随机 Boss 池并存）；
+       · 守卫锚点：生成指定派系的一小队守卫（固定预算 200~400 点，额外增援，原守卫照常；
+         未指定派系时回退为据点宿主派系）。 -->
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_DungeonBossAnchor</defName>
+    <label>副本 Boss 锚点</label>
+    <description>副本蓝图标记：建成后用「选择 Boss」指定 Boss 种类，再把本锚点框选进副本蓝图。\n\n使用本蓝图的据点生成时，会在锚点位置额外生成指定的 Boss（与随机 Boss 池并存）；未指定 Boss 的锚点不生效。\n\n锚点本身不会出现在据点中，仅作为蓝图标记。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/MMT_DungeonBossAnchor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.2,1.2)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <rotatable>false</rotatable>
+    <tickerType>Never</tickerType>
+    <designationCategory>MMT_Production</designationCategory>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <statBases>
+      <WorkToBuild>50</WorkToBuild>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>2</Steel>
+    </costList>
+    <comps>
+      <li Class="MyModeTest.CompProperties_DungeonAnchor">
+        <kind>Boss</kind>
+      </li>
+    </comps>
+    <constructEffect>ConstructMetal</constructEffect>
+    <placeWorkers>
+      <li>PlaceWorker_NotUnderRoof</li>
+    </placeWorkers>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_DungeonGuardAnchor</defName>
+    <label>副本守卫锚点</label>
+    <description>副本蓝图标记：建成后用「选择派系」指定守卫派系，再把本锚点框选进副本蓝图。\n\n使用本蓝图的据点生成时，会在锚点位置生成该派系的一小队守卫（额外增援，据点原守卫照常生成）；未指定派系时回退为据点宿主派系。\n\n锚点本身不会出现在据点中，仅作为蓝图标记。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/MMT_DungeonGuardAnchor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.2,1.2)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <rotatable>false</rotatable>
+    <tickerType>Never</tickerType>
+    <designationCategory>MMT_Production</designationCategory>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <statBases>
+      <WorkToBuild>50</WorkToBuild>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <Steel>2</Steel>
+    </costList>
+    <comps>
+      <li Class="MyModeTest.CompProperties_DungeonAnchor">
+        <kind>Guard</kind>
+      </li>
+    </comps>
+    <constructEffect>ConstructMetal</constructEffect>
+    <placeWorkers>
+      <li>PlaceWorker_NotUnderRoof</li>
+    </placeWorkers>
+  </ThingDef>
+</Defs>
