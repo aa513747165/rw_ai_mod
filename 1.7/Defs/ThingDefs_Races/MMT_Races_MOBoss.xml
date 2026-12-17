@@ -588,7 +588,7 @@
 
   <ThingDef ParentName="MO_SummonBase">
     <defName>MMT_MOBossRace_PebbleMole</defName>
-    <label>卵石鼹</label>
+    <label>卵石鼹鼠</label>
     <description>岩石系召唤生物。它向召唤者的敌人弹射石弹。时限已到或被击倒时，它会化回岩石。</description>
     <statBases>
       <MoveSpeed>4.6</MoveSpeed>

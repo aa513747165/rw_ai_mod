@@ -300,7 +300,7 @@
 
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_PebbleMole</defName>
-    <label>卵石鼹</label>
+    <label>卵石鼹鼠</label>
     <description>岩石系召唤生物。它向召唤者的敌人弹射石弹。时限已到或被击倒时，它会化回岩石。</description>
     <race>MMT_MOBossRace_PebbleMole</race>
     <combatPower>45</combatPower>

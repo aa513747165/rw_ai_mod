@@ -199,7 +199,7 @@ def validate_elite_affixes() -> None:
             fail(f"词缀图标贴图缺失 {icon}")
     for badge in ("MMT_TierBadge_A", "MMT_TierBadge_S", "MMT_TierBadge_SS",
                   "MMT_TierBadge_SSS", "MMT_TierBadge_World",
-                  "MMT_BossBar_Frame", "MMT_PhasePip"):
+                  "MMT_PhasePip"):
         if not (HUD_TEX_DIR / f"{badge}.png").exists():
             fail(f"HUD 贴图缺失 {badge}.png")
 
@@ -214,10 +214,10 @@ def validate_elite_affixes() -> None:
         if token not in cs:
             fail(f"EliteAffix.cs 缺少: {token}")
 
-    # BossHud.cs 贴图加载/缺图回退接线
+    # BossHud.cs 贴图加载/缺图回退接线（框体已改版为纯代码绘制，不再查框体贴图）
     hud = _read(HUD_CS)
     for token in ("ContentFinder<Texture2D>", "BadgeForRank", "AffixIcon",
-                  "FrameTex", "PipTex", "MMT_BossBar_Frame", "MMT_TierBadge_",
+                  "PipTex", "MMT_TierBadge_",
                   "MMT_PhasePip", "MMT_AffixIcon_", "TierColor"):
         if token not in hud:
             fail(f"BossHud.cs 缺少: {token}")
