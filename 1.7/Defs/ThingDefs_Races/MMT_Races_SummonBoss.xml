@@ -1,0 +1,1467 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 召唤兽 Boss 专用 race 克隆：生成物，由 tools/build_mmt_summon_bosses.py 产出。
+       只用原作的贴图/音效/技能演出（renderTree、modExtensions 演出扩展、CompSummoned 技能管线
+       原样保留引用），race 全自建、原作零改动。单核心部件身体 MMT_Body_BossCore（唯一部件=总血条，
+       护甲/减伤/治疗走原版原生结算），baseHealthScale 按原总血量等比换算；
+       追加 Boss AI/登场演出 comp 与 DefModExtension_MMTBossKernel 门控标记。 -->
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Varkhan</defName>
+    <label>灰烬之王</label>
+    <description>A titan of black obsidian, its armour grown from its own body and held together by seams of molten rock. Its horned head recalls an ancient war god. Its eyes and breath glow like embers.</description>
+    <uiIconPath>Summons/Icon/Varkhan</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>250</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Heat>2</ArmorRating_Heat>
+      <Flammability>0</Flammability>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>left fist</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>38</power>
+        <cooldownTime>2.0</cooldownTime>
+        <armorPenetration>0.5</armorPenetration>
+        <linkedBodyPartsGroup>FrontLeftLeg</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>right fist</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>38</power>
+        <cooldownTime>2.0</cooldownTime>
+        <armorPenetration>0.5</armorPenetration>
+        <linkedBodyPartsGroup>FrontRightLeg</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Varkhan</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>4</baseBodySize>
+      <baseHealthScale>3.75</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.08</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(120,50,21,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Varkhan_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <sparksEveryTicks>7</sparksEveryTicks>
+        <shimmerEveryTicks>9</shimmerEveryTicks>
+        <shimmerFleck>Summons_HeatShimmer</shimmerFleck>
+        <lightRadius>6</lightRadius>
+        <lightColor>(1, 0.41, 0.18)</lightColor>
+        <lightDay>0.05</lightDay>
+        <lightNight>0.35</lightNight>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Inferno</entrance>
+        <special>EmberRock</special>
+        <ecstasy>Doomstar</ecstasy>
+        <entranceMusic>Summons_Varkhan_Entrance</entranceMusic>
+        <glowTexPath>Summons/VarkhanGlow/VarkhanGlow</glowTexPath>
+        <glowColor>(1, 0.5, 0.16)</glowColor>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <heatPerSecond>35</heatPerSecond>
+        <heatUpTo>32</heatUpTo>
+        <refuelRadius>6</refuelRadius>
+        <active>Cremate</active>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>1</shake>
+        <thrust>0.6</thrust>
+        <size>1</size>
+        <color>(1, 0.5, 0.16)</color>
+        <flames>true</flames>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0.14</lift>
+        <roll>3</roll>
+        <stepsPerCell>1</stepsPerCell>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase" Name="Summons_AzrakhThing">
+    <defName>MMT_SummonBoss_Azrakh</defName>
+    <label>锁链者</label>
+    <description>A colossus of black bone climbing out of a gate of the underworld, chains from its frame holding his arms back. He never leaves the place where he rises, but his burning gaze reaches across half the land.</description>
+    <uiIconPath>Summons/Icon/Azrakh</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>1</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-150</ComfyTemperatureMin>
+      <ComfyTemperatureMax>300</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+      <Flammability>0</Flammability>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bone claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>32</power>
+        <cooldownTime>2.2</cooldownTime>
+        <armorPenetration>0.5</armorPenetration>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>fist of bone</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28</power>
+        <cooldownTime>2.4</cooldownTime>
+        <armorPenetration>0.4</armorPenetration>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Azrakh</renderTree>
+      <thinkTreeMain>Summons_Anchored</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>5</baseBodySize>
+      <baseHealthScale>8.35</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3.5</defeatCooldownDays>
+        <strainPerHour>0.08</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(150,25,35,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Azrakh_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <sparksEveryTicks>11</sparksEveryTicks>
+        <shimmerEveryTicks>12</shimmerEveryTicks>
+        <shimmerFleck>Summons_HeatShimmer</shimmerFleck>
+        <lightRadius>5.5</lightRadius>
+        <lightColor>(0.85, 0.15, 0.2)</lightColor>
+        <lightDay>0.05</lightDay>
+        <lightNight>0.26</lightNight>
+      </li>
+      <li Class="RimWorldSummons.AbyssExtension">
+        <eyeSouth>(0, 0.1)</eyeSouth>
+        <eyeEast>(0.447, 0.129)</eyeEast>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Abyss</entrance>
+        <entranceMusic>Summons_Azrakh_Entrance</entranceMusic>
+        <special>AbyssHold</special>
+        <ecstasy>Worldbreak</ecstasy>
+        <ecstasyMusic>Summons_Azrakh_Ecstasy</ecstasyMusic>
+        <weapon>Summons_AzrakhGaze</weapon>
+        <glowTexPath>Summons/AzrakhGlow/AzrakhGlow</glowTexPath>
+        <glowColor>(1, 0.25, 0.22)</glowColor>
+        <portraitLook>0.25</portraitLook>
+        <portraitZoom>2.4</portraitZoom>
+        <feetV>0.18</feetV>
+        <bodyV>0.55</bodyV>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>0.5</shake>
+        <thrust>0.2</thrust>
+        <size>0.9</size>
+        <color>(1, 0.28, 0.22)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.DreadExtension">
+        <everyTicks>600</everyTicks>
+        <cellsPerSecond>32</cellsPerSecond>
+        <nearCells>22</nearCells>
+        <fleeNear>0.25</fleeNear>
+        <fleeFar>0.06</fleeFar>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0</lift>
+        <roll>0</roll>
+        <hover>0</hover>
+        <bob>0.04</bob>
+        <bobSeconds>5</bobSeconds>
+        <sideScale>0.75</sideScale>
+        <sideDrop>0.66</sideDrop>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Eiravel</defName>
+    <label>生命使者</label>
+    <description>A white stag with a dark mane and antlers of living wood, small leaves sprouting at their tips. He never strikes. Wherever he walks, grass and flowers spring up for a moment, and his light closes wounds.</description>
+    <uiIconPath>Summons/Icon/Eiravel</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>6.8</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>150</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.3</ArmorRating_Heat>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>1</power>
+        <cooldownTime>2</cooldownTime>
+        <linkedBodyPartsGroup>FrontLeftLeg</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Eiravel</renderTree>
+      <thinkTreeMain>Summons_Healer</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>3.0</baseBodySize>
+      <baseHealthScale>2.47</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>2.5</defeatCooldownDays>
+        <strainPerHour>0.06</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(90,150,80,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Eiravel_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <lightRadius>4.5</lightRadius>
+        <lightColor>(0.55, 1, 0.55)</lightColor>
+        <lightDay>0.04</lightDay>
+        <lightNight>0.22</lightNight>
+        <grove>true</grove>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Grove</entrance>
+        <entranceMusic>Summons_Eiravel_Entrance</entranceMusic>
+        <basic>Mending</basic>
+        <special>VerdantPulse</special>
+        <ecstasy>ElderTree</ecstasy>
+        <ecstasyMusic>Summons_Eiravel_Ecstasy</ecstasyMusic>
+        <glowTexPath>Summons/EiravelGlow/EiravelGlow</glowTexPath>
+        <glowColor>(0.6, 1, 0.55)</glowColor>
+        <feetV>0.31</feetV>
+        <bodyV>0.68</bodyV>
+        <eyes>
+          <li>(0.483, 0.227)</li>
+          <li>(0.517, 0.227)</li>
+        </eyes>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <presenceRadius>7</presenceRadius>
+        <healingFactor>1.5</healingFactor>
+        <growthRadius>7</growthRadius>
+        <growthFactor>1.5</growthFactor>
+        <regenPerSecond>1.2</regenPerSecond>
+        <active>CleansingBreath</active>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0.05</lift>
+        <roll>0.7</roll>
+        <stepsPerCell>1</stepsPerCell>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Isharu</defName>
+    <label>远古守护者</label>
+    <description>An ancient horned guardian hung with talismans and red ribbons, standing in a beam of light. It strikes with the weight of a mountain and heals itself with its light.</description>
+    <uiIconPath>Summons/Icon/Isharu</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>7.2</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>150</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.4</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.5</ArmorRating_Heat>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>jaws</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>32</power>
+        <cooldownTime>1.8</cooldownTime>
+        <armorPenetration>0.55</armorPenetration>
+        <linkedBodyPartsGroup>Teeth</linkedBodyPartsGroup>
+        <chanceFactor>1.4</chanceFactor>
+      </li>
+      <li>
+        <label>left claw</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>22</power>
+        <cooldownTime>1.4</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>FrontLeftPaw</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>right claw</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>22</power>
+        <cooldownTime>1.4</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>FrontRightPaw</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Isharu</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>3.5</baseBodySize>
+      <baseHealthScale>2.75</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>2.5</defeatCooldownDays>
+        <strainPerHour>0.07</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(125,104,62,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Isharu_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <motesEveryTicks>8</motesEveryTicks>
+        <fineMotesEveryTicks>3</fineMotesEveryTicks>
+        <moteFleck>Summons_LightMote</moteFleck>
+        <beamHeight>15</beamHeight>
+        <beamWidth>2.8</beamWidth>
+        <beamColor>(1, 0.86, 0.55)</beamColor>
+        <lightRadius>6</lightRadius>
+        <lightColor>(1, 0.82, 0.45)</lightColor>
+        <lightDay>0.05</lightDay>
+        <lightNight>0.3</lightNight>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Temple</entrance>
+        <entranceMusic>Summons_Isharu_Entrance</entranceMusic>
+        <special>GuardianRay</special>
+        <ecstasy>Judgment</ecstasy>
+        <ecstasyMusic>Summons_Isharu_Ecstasy</ecstasyMusic>
+        <glowTexPath>Summons/IsharuGlow/IsharuGlow</glowTexPath>
+        <glowColor>(1, 0.8, 0.42)</glowColor>
+        <feetV>0.322</feetV>
+        <bodyV>0.67</bodyV>
+        <eyes>
+          <li>(0.468, 0.243)</li>
+          <li>(0.535, 0.243)</li>
+        </eyes>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>0.8</shake>
+        <thrust>0.5</thrust>
+        <size>0.9</size>
+        <color>(1, 0.84, 0.48)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <presenceRadius>7</presenceRadius>
+        <healingFactor>2</healingFactor>
+        <immunityFactor>1.2</immunityFactor>
+        <gardenLightRadius>6</gardenLightRadius>
+        <active>HealingLight</active>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0.05</lift>
+        <roll>0.8</roll>
+        <stepsPerCell>1</stepsPerCell>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Kaethros</defName>
+    <label>破浪者</label>
+    <description>A warrior of the deep sea in a bronze mask and a crown of fins, a cleaver of black coral hanging from a chain in his fist. Below the waist his body is a falling wave. What he strikes is soaked.</description>
+    <uiIconPath>Summons/Icon/Kaethros</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>6.6</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>150</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.25</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.4</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.9</ArmorRating_Heat>
+      <Flammability>0</Flammability>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>cleaver</label>
+        <capacities>
+          <li>Cut</li>
+        </capacities>
+        <power>30</power>
+        <cooldownTime>2.0</cooldownTime>
+        <armorPenetration>0.45</armorPenetration>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>fist</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>20</power>
+        <cooldownTime>2.0</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+        <chanceFactor>0.4</chanceFactor>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Kaethros</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>5.74</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.08</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(60,150,140,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Kaethros_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <lightRadius>4.5</lightRadius>
+        <lightColor>(0.35, 0.86, 0.84)</lightColor>
+        <lightDay>0.04</lightDay>
+        <lightNight>0.24</lightNight>
+        <water>true</water>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Tide</entrance>
+        <entranceMusic>Summons_Kaethros_Entrance</entranceMusic>
+        <special>WaterPrison</special>
+        <ecstasy>Tsunami</ecstasy>
+        <ecstasyMusic>Summons_Kaethros_Ecstasy</ecstasyMusic>
+        <glowTexPath>Summons/KaethrosGlow/KaethrosGlow</glowTexPath>
+        <glowColor>(0.4, 0.92, 0.88)</glowColor>
+        <feetV>0.314</feetV>
+        <bodyV>0.68</bodyV>
+        <eyes>
+          <li>(0.464, 0.168)</li>
+          <li>(0.535, 0.168)</li>
+        </eyes>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>0.6</shake>
+        <thrust>0.45</thrust>
+        <size>0.75</size>
+        <color>(0.45, 0.9, 0.95)</color>
+        <flames>false</flames>
+        <soaks>true</soaks>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <smotherRadius>5</smotherRadius>
+        <active>CallRain</active>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0</lift>
+        <roll>0</roll>
+        <hover>0.02</hover>
+        <bob>0.07</bob>
+        <bobSeconds>3.8</bobSeconds>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Ordrahm</defName>
+    <label>锻造龙</label>
+    <description>A dragon of hammered steel with a forge burning in its chest, weapons of every kind forged into its back and circling over it. It arms those it guards, and whoever strikes it is cut by its steel.</description>
+    <uiIconPath>Summons/Icon/Ordrahm</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>4.2</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>200</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.35</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.5</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.8</ArmorRating_Heat>
+      <Flammability>0</Flammability>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>jaws</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>26</power>
+        <cooldownTime>2.0</cooldownTime>
+        <armorPenetration>0.45</armorPenetration>
+        <linkedBodyPartsGroup>Teeth</linkedBodyPartsGroup>
+        <chanceFactor>1.2</chanceFactor>
+      </li>
+      <li>
+        <label>left claw</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>18</power>
+        <cooldownTime>1.6</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>FrontLeftPaw</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>right claw</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>18</power>
+        <cooldownTime>1.6</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>FrontRightPaw</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Ordrahm</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>3.5</baseBodySize>
+      <baseHealthScale>2.75</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.07</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(160,90,40,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Ordrahm_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <sparksEveryTicks>20</sparksEveryTicks>
+        <lightRadius>4.5</lightRadius>
+        <lightColor>(1, 0.55, 0.22)</lightColor>
+        <lightDay>0.05</lightDay>
+        <lightNight>0.3</lightNight>
+        <forge>true</forge>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Forge</entrance>
+        <entranceMusic>Summons_Ordrahm_Entrance</entranceMusic>
+        <basic>ForgeBlessing</basic>
+        <special>AnvilWard</special>
+        <ecstasy>BladeStorm</ecstasy>
+        <ecstasyMusic>Summons_Ordrahm_Ecstasy</ecstasyMusic>
+        <glowTexPath>Summons/OrdrahmGlow/OrdrahmGlow</glowTexPath>
+        <glowColor>(1, 0.55, 0.2)</glowColor>
+        <feetV>0.314</feetV>
+        <bodyV>0.52</bodyV>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>0.7</shake>
+        <thrust>0.45</thrust>
+        <size>0.9</size>
+        <color>(1, 0.6, 0.25)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <repairRadius>7</repairRadius>
+        <active>MasterHand</active>
+      </li>
+      <li Class="RimWorldSummons.ThornsExtension">
+        <flat>6</flat>
+        <share>0.35</share>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0.06</lift>
+        <roll>1.0</roll>
+        <stepsPerCell>1</stepsPerCell>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase" Name="Summons_RaizanThing">
+    <defName>MMT_SummonBoss_Raizan</defName>
+    <label>无主之刃</label>
+    <description>An armoured champion with a horned helm of bone, a mantle of teal feathers and a notched greatsword on his shoulder. He fights for pay, and he fights well.</description>
+    <uiIconPath>Summons/Icon/Raizan</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>4.4</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>100</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.42</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.35</ArmorRating_Heat>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>greatsword</label>
+        <capacities>
+          <li>Cut</li>
+        </capacities>
+        <power>32</power>
+        <cooldownTime>2.3</cooldownTime>
+        <armorPenetration>0.55</armorPenetration>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+        <chanceFactor>3</chanceFactor>
+      </li>
+      <li>
+        <label>pommel</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>18</power>
+        <cooldownTime>1.8</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Raizan</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>2.2</baseBodySize>
+      <baseHealthScale>5.22</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.08</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(80,170,145,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Raizan_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <lightRadius>4.5</lightRadius>
+        <lightColor>(0.45, 0.9, 0.78)</lightColor>
+        <lightDay>0.03</lightDay>
+        <lightNight>0.2</lightNight>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Ronin</entrance>
+        <entranceMusic>Summons_Raizan_Entrance</entranceMusic>
+        <special>Onslaught</special>
+        <ecstasy>MercenaryPrice</ecstasy>
+        <ecstasyMusic>Summons_Raizan_Ecstasy</ecstasyMusic>
+        <portraitLook>0.2</portraitLook>
+        <portraitZoom>2.2</portraitZoom>
+        <feetV>0.293</feetV>
+        <bodyV>0.55</bodyV>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>0.5</shake>
+        <thrust>0.45</thrust>
+        <size>0.8</size>
+        <color>(0.45, 0.9, 0.78)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.MercenaryExtension">
+        <startTrust>0.2</startTrust>
+        <trustPerKill>0.015</trustPerKill>
+        <trustLostDismissed>0.03</trustLostDismissed>
+        <trustLostDefeated>0.08</trustLostDefeated>
+        <trustLostUnpaid>0.15</trustLostUnpaid>
+        <cleaveRadius>1.8</cleaveRadius>
+        <cleaveDamage>16</cleaveDamage>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0.1</lift>
+        <roll>2.5</roll>
+        <stepsPerCell>2</stepsPerCell>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Saryth</defName>
+    <label>风暴使者</label>
+    <description>A hooded warrior-priest with a featureless silver mask and a crown like a tower, his heavy robes turning into storm clouds at the hem. Lightning crackles along the blade of his staff. He moves slowly, but what he strikes from afar does not get up easily.</description>
+    <uiIconPath>Summons/Icon/Saryth</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>2.8</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>100</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.12</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.18</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.3</ArmorRating_Heat>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>staff</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Saryth</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>1.4</baseBodySize>
+      <baseHealthScale>3.13</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_Punch_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_Punch_HitBuilding_Generic</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_Punch_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>2.5</defeatCooldownDays>
+        <strainPerHour>0.07</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(80,100,140,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Saryth_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <lightRadius>4.5</lightRadius>
+        <lightColor>(0.62, 0.76, 1)</lightColor>
+        <lightDay>0.04</lightDay>
+        <lightNight>0.24</lightNight>
+      </li>
+      <li Class="RimWorldSummons.StaffExtension">
+        <tipSouth>(0.235, 0.39)</tipSouth>
+        <tipEast>(0.31, 0.4)</tipEast>
+        <tipNorth>(-0.21, 0.39)</tipNorth>
+        <arcEvery>1.4</arcEvery>
+        <flashEvery>3.5</flashEvery>
+        <color>(0.62, 0.78, 1)</color>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Storm</entrance>
+        <entranceMusic>Summons_Saryth_Entrance</entranceMusic>
+        <special>BallLightning</special>
+        <ecstasy>Thunderstorm</ecstasy>
+        <ecstasyMusic>Summons_Saryth_Ecstasy</ecstasyMusic>
+        <weapon>Summons_SarythStaff</weapon>
+        <glowTexPath>Summons/SarythGlow/SarythGlow</glowTexPath>
+        <glowColor>(0.62, 0.78, 1)</glowColor>
+        <feetV>0.314</feetV>
+        <bodyV>0.68</bodyV>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <shake>0.2</shake>
+        <thrust>0.2</thrust>
+        <size>0.5</size>
+        <color>(0.62, 0.78, 1)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <chargeRadius>8</chargeRadius>
+        <chargePerDay>1200</chargePerDay>
+        <mechChargePerDay>1</mechChargePerDay>
+        <active>Discharge</active>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0</lift>
+        <roll>0</roll>
+        <hover>0.12</hover>
+        <bob>0.06</bob>
+        <bobSeconds>3.6</bobSeconds>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef Name="Summons_SisterBase" ParentName="AnimalThingBase" Abstract="True">
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-200</ComfyTemperatureMin>
+      <ComfyTemperatureMax>40</ComfyTemperatureMax>
+      <ArmorRating_Heat>0</ArmorRating_Heat>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <MoveSpeed>6.2</MoveSpeed>
+      <ArmorRating_Blunt>0.15</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_Punch_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_Punch_HitBuilding_Generic</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_Punch_Miss</soundMeleeMiss>
+      <renderTree>Summons_Seylune</renderTree>
+      <baseBodySize>1.6</baseBodySize>
+      <baseHealthScale>3.65</baseHealthScale>
+    </race>
+    <defName>MMT_SummonBoss_Seylune</defName>
+    <label>雪之女</label>
+    <description>The daughter of snow: a floating spirit whose body dissolves below into long veils of snow and clear ice. Her face is gentle and melancholy; four great wings of feathered crystal spread behind her.</description>
+    <uiIconPath>Summons/Icon/Seylune</uiIconPath>
+    <tools>
+      <li>
+        <label>frost touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>14</power>
+        <cooldownTime>1.2</cooldownTime>
+        <armorPenetration>0.2</armorPenetration>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>frost touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>14</power>
+        <cooldownTime>1.2</cooldownTime>
+        <armorPenetration>0.2</armorPenetration>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.04</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(106,149,180,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Sisters_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <motesEveryTicks>9</motesEveryTicks>
+        <fineMotesEveryTicks>4</fineMotesEveryTicks>
+        <moteFleck>Summons_SnowMote</moteFleck>
+        <lightRadius>5</lightRadius>
+        <lightColor>(0.62, 0.84, 1)</lightColor>
+        <lightDay>0.08</lightDay>
+        <lightNight>0.36</lightNight>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Aurora</entrance>
+        <entranceMusic>Summons_Sisters_Entrance</entranceMusic>
+        <special>FrostBind</special>
+        <ecstasy>PolarNight</ecstasy>
+        <ecstasyMusic>Summons_Sisters_Ecstasy</ecstasyMusic>
+        <glowColor>(0.7, 0.88, 1)</glowColor>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_IceHit</impactSound>
+        <shake>0.25</shake>
+        <thrust>0.35</thrust>
+        <size>0.6</size>
+        <color>(0.75, 0.9, 1)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <coolPerSecond>20</coolPerSecond>
+        <coolDownTo>-5</coolDownTo>
+        <frostPathRadius>2.2</frostPathRadius>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0</lift>
+        <roll>0</roll>
+        <hover>0.4</hover>
+        <bob>0.12</bob>
+        <bobSeconds>3.2</bobSeconds>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef Name="Summons_SisterBase" ParentName="AnimalThingBase" Abstract="True">
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-200</ComfyTemperatureMin>
+      <ComfyTemperatureMax>40</ComfyTemperatureMax>
+      <ArmorRating_Heat>0</ArmorRating_Heat>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <MoveSpeed>5.4</MoveSpeed>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_Punch_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_Punch_HitBuilding_Generic</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_Punch_Miss</soundMeleeMiss>
+      <renderTree>Summons_Vaelith</renderTree>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>5.22</baseHealthScale>
+    </race>
+    <defName>MMT_SummonBoss_Vaelith</defName>
+    <label>冰之炽天使</label>
+    <description>The frost seraph: a floating, slender being of deep blue with four long arms and six wings of frozen, feathered glass, crowned with broken ice; a long flowing tail takes the place of its legs.</description>
+    <uiIconPath>Summons/Icon/Vaelith</uiIconPath>
+    <tools>
+      <li>
+        <label>left ice arms</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28</power>
+        <cooldownTime>1.7</cooldownTime>
+        <armorPenetration>0.45</armorPenetration>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+      <li>
+        <label>right ice arms</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28</power>
+        <cooldownTime>1.7</cooldownTime>
+        <armorPenetration>0.45</armorPenetration>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.04</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(84,120,180,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Sisters_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <motesEveryTicks>9</motesEveryTicks>
+        <fineMotesEveryTicks>4</fineMotesEveryTicks>
+        <moteFleck>Summons_SnowMote</moteFleck>
+        <lightRadius>5</lightRadius>
+        <lightColor>(0.5, 0.7, 1)</lightColor>
+        <lightDay>0.08</lightDay>
+        <lightNight>0.36</lightNight>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <special>GlacierFall</special>
+        <ecstasy>PolarNight</ecstasy>
+        <ecstasyMusic>Summons_Sisters_Ecstasy</ecstasyMusic>
+        <glowColor>(0.55, 0.75, 1)</glowColor>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_IceCrash</impactSound>
+        <shake>0.6</shake>
+        <thrust>0.5</thrust>
+        <size>0.85</size>
+        <color>(0.65, 0.85, 1)</color>
+        <flames>false</flames>
+        <shatters>true</shatters>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <coolPerSecond>20</coolPerSecond>
+        <coolDownTo>-5</coolDownTo>
+        <frostPathRadius>2.2</frostPathRadius>
+        <active>IceNova</active>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0</lift>
+        <roll>0</roll>
+        <hover>0.5</hover>
+        <bob>0.15</bob>
+        <bobSeconds>3.8</bobSeconds>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>MMT_SummonBoss_Aeloth</defName>
+    <label>驭风者</label>
+    <description>A great sky ray of white stone that swims through the air, its wing-fins fraying into gales and a ring of runes turning over its back. It carries what its summoner cannot, and the wind goes where it points.</description>
+    <uiIconPath>Summons/Icon/Aeloth</uiIconPath>
+    <thingCategories Inherit="False" />
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>200</ComfyTemperatureMax>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.4</ArmorRating_Heat>
+      <Flammability>0</Flammability>
+      <Wildness>0</Wildness>
+      <FilthRate>0</FilthRate>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>wing-fin</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>20</power>
+        <cooldownTime>1.8</cooldownTime>
+        <armorPenetration>0.3</armorPenetration>
+        <linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup>
+        <chanceFactor>1.2</chanceFactor>
+      </li>
+      <li>
+        <label>barbed tail</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>18</power>
+        <cooldownTime>1.6</cooldownTime>
+        <armorPenetration>0.35</armorPenetration>
+        <linkedBodyPartsGroup>Feet</linkedBodyPartsGroup>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <bloodDef IsNull="True" />
+      <hasGenders>false</hasGenders>
+      <renderTree>Summons_Aeloth</renderTree>
+      <thinkTreeMain>Summons_Creature</thinkTreeMain>
+      <thinkTreeConstant>Summons_CreatureConstant</thinkTreeConstant>
+      <baseBodySize>3.5</baseBodySize>
+      <baseHealthScale>1.93</baseHealthScale>
+      <foodType>None</foodType>
+      <needsRest>false</needsRest>
+      <hasCorpse>false</hasCorpse>
+      <trainability>None</trainability>
+      <petness>0</petness>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <manhunterOnTameFailChance>0</manhunterOnTameFailChance>
+      <useMeatFrom>Thrumbo</useMeatFrom>
+      <useLeatherFrom>Thrumbo</useLeatherFrom>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_BigBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_BigBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_BigBash_Miss</soundMeleeMiss>
+    </race>
+    <comps>
+      <li Class="RimWorldSummons.CompProperties_Summoned">
+        <defeatCooldownDays>3</defeatCooldownDays>
+        <strainPerHour>0.07</strainPerHour>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(70,150,125,0)</glowColor>
+      </li>
+      <li Class="MyModeTest.CompProperties_SummonBossAI" />
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <soundDefName>Summons_Aeloth_Entrance</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="RimWorldSummons.PresenceExtension">
+        <lightRadius>5</lightRadius>
+        <lightColor>(0.55, 1, 0.85)</lightColor>
+        <lightDay>0.04</lightDay>
+        <lightNight>0.22</lightNight>
+        <wind>true</wind>
+      </li>
+      <li Class="RimWorldSummons.RingExtension">
+        <texPath>Summons/Aeloth/Ring</texPath>
+        <glowTexPath>Summons/Aeloth/RingGlow</glowTexPath>
+        <frames>128</frames>
+        <southBox>157,157,356,193</southBox>
+        <eastBox>256,194,427,232</eastBox>
+        <loopSeconds>22</loopSeconds>
+        <glowColor>(0.55, 1, 0.85)</glowColor>
+      </li>
+      <li Class="RimWorldSummons.SummonFxExtension">
+        <entrance>Sky</entrance>
+        <entranceMusic>Summons_Aeloth_Entrance</entranceMusic>
+        <basic>WindBlade</basic>
+        <special>Turbine</special>
+        <ecstasy>Tempest</ecstasy>
+        <ecstasyMusic>Summons_Aeloth_Ecstasy</ecstasyMusic>
+        <portraitLook>0.05</portraitLook>
+        <portraitZoom>2.2</portraitZoom>
+        <feetV>0.27</feetV>
+        <bodyV>0.48</bodyV>
+      </li>
+      <li Class="RimWorldSummons.BlowExtension">
+        <impactSound>Summons_HeavyBlow</impactSound>
+        <shake>0.4</shake>
+        <thrust>0.35</thrust>
+        <size>0.8</size>
+        <color>(0.6, 1, 0.88)</color>
+        <flames>false</flames>
+      </li>
+      <li Class="RimWorldSummons.FlightExtension">
+        <minCells>9</minCells>
+        <riders>4</riders>
+        <capacityKg>1000</capacityKg>
+        <gatherRadius>4.9</gatherRadius>
+      </li>
+      <li Class="RimWorldSummons.NatureExtension">
+        <active>OpenSky</active>
+      </li>
+      <li Class="RimWorldSummons.StrideExtension">
+        <lift>0</lift>
+        <roll>0</roll>
+        <hover>0.35</hover>
+        <bob>0.12</bob>
+        <bobSeconds>3.4</bobSeconds>
+      </li>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+  
+    
+
+</Defs>

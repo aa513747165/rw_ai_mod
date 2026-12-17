@@ -297,7 +297,7 @@ namespace MyModeTest
         /// </summary>
         private bool TryCastPolarNight(Pawn boss, Map map, JobDef leadJob, IntVec3 cell)
         {
-            string otherDef = boss.def.defName == "Summons_Seylune" ? "Summons_Vaelith" : "Summons_Seylune";
+            string otherDef = boss.def.defName == "MMT_SummonBoss_Seylune" ? "MMT_SummonBoss_Vaelith" : "MMT_SummonBoss_Seylune";
             Pawn sister = null;
             IReadOnlyList<Pawn> all = map.mapPawns.AllPawnsSpawned;
             for (int i = 0; i < all.Count; i++)
@@ -611,7 +611,7 @@ namespace MyModeTest
                     continue;
                 if (!p.Position.InHorDistOf(boss.Position, maxRange))
                     continue;
-                float h = MMTBossCorePoolUtil.HealthPercent(p);
+                float h = p.health.summaryHealth.SummaryHealthPercent;
                 if (h < worstHealth)
                 {
                     worstHealth = h;
@@ -659,7 +659,7 @@ namespace MyModeTest
             table = new Dictionary<string, BossSkills>();
 
             // 灰烬之王 Varkhan：EmberRock 抛石 → Cremate 烧尸（无冷却字段，自限 3000 tick）；终章 Doomstar
-            table["Summons_Varkhan"] = new BossSkills
+            table["MMT_SummonBoss_Varkhan"] = new BossSkills
             {
                 normal =
                 {
@@ -670,7 +670,7 @@ namespace MyModeTest
             };
 
             // 深渊 Azrakh（anchored 站桩，不派移动 job）：AbyssHold 抓人+拉取；终章 Worldbreak
-            table["Summons_Azrakh"] = new BossSkills
+            table["MMT_SummonBoss_Azrakh"] = new BossSkills
             {
                 normal =
                 {
@@ -680,7 +680,7 @@ namespace MyModeTest
             };
 
             // 林地 Eiravel：VerdantPulse 自疗/领域 → Mend 奶友军 → CleansingBreath 驱病；终章 ElderTree
-            table["Summons_Eiravel"] = new BossSkills
+            table["MMT_SummonBoss_Eiravel"] = new BossSkills
             {
                 normal =
                 {
@@ -692,7 +692,7 @@ namespace MyModeTest
             };
 
             // 圣辉 Isharu：GuardianRay 扇形 → HealingLight 群疗（有伤员才放）；终章 Judgment
-            table["Summons_Isharu"] = new BossSkills
+            table["MMT_SummonBoss_Isharu"] = new BossSkills
             {
                 normal =
                 {
@@ -703,7 +703,7 @@ namespace MyModeTest
             };
 
             // 潮汐 Kaethros：WaterPrison 囚笼 → CallRain 唤雨（3 天冷却，进战就放）；终章 Tsunami
-            table["Summons_Kaethros"] = new BossSkills
+            table["MMT_SummonBoss_Kaethros"] = new BossSkills
             {
                 normal =
                 {
@@ -714,7 +714,7 @@ namespace MyModeTest
             };
 
             // 锻炉 Ordrahm：AnvilWard 自甲 → ForgeBlessing 祝福友军；终章 BladeStorm（MasterHand 仅对殖民者，跳过）
-            table["Summons_Ordrahm"] = new BossSkills
+            table["MMT_SummonBoss_Ordrahm"] = new BossSkills
             {
                 normal =
                 {
@@ -725,7 +725,7 @@ namespace MyModeTest
             };
 
             // 佣兵 Raizan：Onslaught 突进斩；终章 MercenaryPrice 强依赖 bond（无 bond 必 NRE）跳过
-            table["Summons_Raizan"] = new BossSkills
+            table["MMT_SummonBoss_Raizan"] = new BossSkills
             {
                 normal =
                 {
@@ -734,7 +734,7 @@ namespace MyModeTest
             };
 
             // 雷心 Saryth：BallLightning 雷球 → Discharge 近身放电；终章 Thunderstorm
-            table["Summons_Saryth"] = new BossSkills
+            table["MMT_SummonBoss_Saryth"] = new BossSkills
             {
                 normal =
                 {
@@ -759,11 +759,11 @@ namespace MyModeTest
                     finaleIsPolarNight = true,
                 };
             }
-            table["Summons_Seylune"] = sisterSkills(true);
-            table["Summons_Vaelith"] = sisterSkills(false);
+            table["MMT_SummonBoss_Seylune"] = sisterSkills(true);
+            table["MMT_SummonBoss_Vaelith"] = sisterSkills(false);
 
             // 苍穹 Aeloth：Turbine 风压推 → WindBlade 风刃；终章 Tempest（SkyFlight 纯手动运载，跳过）
-            table["Summons_Aeloth"] = new BossSkills
+            table["MMT_SummonBoss_Aeloth"] = new BossSkills
             {
                 normal =
                 {

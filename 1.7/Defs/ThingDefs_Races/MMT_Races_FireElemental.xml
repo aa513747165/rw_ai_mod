@@ -26,10 +26,11 @@
       <Wildness>1</Wildness>
       <MeatAmount>0</MeatAmount>
       <LeatherAmount>0</LeatherAmount>
+      <PainShockThreshold>999</PainShockThreshold>
     </statBases>
     <tradeability>None</tradeability>
     <race>
-      <body>QuadrupedAnimalWithPaws</body>
+      <body>MMT_Body_BossCore</body>
       <thinkTreeMain>MMT_FireElementalLord</thinkTreeMain>
       <thinkTreeConstant>MMT_FireElementalConstant</thinkTreeConstant>
       <renderTree>Animal</renderTree>
@@ -42,7 +43,8 @@
       <trainability>None</trainability>
       <herdAnimal>false</herdAnimal>
       <baseBodySize>2.6</baseBodySize>
-      <baseHealthScale>5.5</baseHealthScale>
+      <!-- 原 QuadrupedAnimalWithPaws Σ449 × 5.5 = 2470 总血 → 单核心 1000 × 2.47，总血量不变 -->
+      <baseHealthScale>2.47</baseHealthScale>
       <lifeExpectancy>1000</lifeExpectancy>
       <bleedRateFactor>0.2</bleedRateFactor>
       <isImmuneToInfections>true</isImmuneToInfections>
@@ -56,10 +58,11 @@
         </li>
       </lifeStageAges>
     </race>
-    <!-- 核心血池：血条=唯一真实血量，部位打穿不再致死（世界 Boss 专用种族，无需派系门禁） -->
-    <comps>
-      <li Class="MyModeTest.CompProperties_MMTBossCorePool" />
-    </comps>
+    <!-- 单核心部件身体（世界 Boss 专用种族）：唯一核心部件=总血条，核心缺毁=唯一死法，
+         不倒地/拦截其它死路由 DefModExtension_MMTBossKernel 门控补丁负责 -->
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
     <tools>
       <li>
         <label>熔岩左拳</label>

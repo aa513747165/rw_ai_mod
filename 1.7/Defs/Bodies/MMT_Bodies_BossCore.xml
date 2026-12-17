@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Boss 单核心部件身体（召唤系 Boss 全自建克隆体系）：
+       唯一部件 = 总血条（hitPoints 1000 × race baseHealthScale，克隆生成器按原总血量等比换算 scale），
+       伤害/护甲/IncomingDamageFactor/治疗全部走原版原生结算（替代已退役的核心血池 Comp）。
+       核心缺毁 → 全部 zeroGrace 容量（意识/泵血/滤血/呼吸/代谢）归零 → 原版自然死亡（唯一死法）；
+       不倒地/非核心死路拦截由 BossKernel.cs 的两条门控补丁负责（DefModExtension_MMTBossKernel 标记）。
+       tags 打全 vital 集使一切容量挂在核心上：核心受损 → 移速/操作/意识线性下降 = 战力折损。
+       permanentInjuryChanceFactor 0：核心不留疤痕（疤痕会永久削减总血上限）。
+       groups 收录全部 Boss 近战 tools 用到的部件组（Summons 各 Boss 的拳/腿/牙/足 +
+       火元素领主的爪/头槌），单部件身体下 linkedBodyPartsGroup 判定全部命中核心、tools 不丢失。 -->
+
+  <BodyPartDef>
+    <defName>MMT_BossCorePart</defName>
+    <label>核心</label>
+    <hitPoints>1000</hitPoints>
+    <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
+    <skinCovered>false</skinCovered>
+    <tags>
+      <li>MovingLimbCore</li>
+      <li>ManipulationLimbCore</li>
+      <li>BreathingSource</li>
+      <li>BloodFiltrationSource</li>
+      <li>BloodPumpingSource</li>
+      <li>MetabolismSource</li>
+      <li>ConsciousnessSource</li>
+      <li>SightSource</li>
+      <li>HearingSource</li>
+      <li>TalkingSource</li>
+      <li>EatingSource</li>
+    </tags>
+  </BodyPartDef>
+
+  <BodyDef>
+    <defName>MMT_Body_BossCore</defName>
+    <label>boss core</label>
+    <corePart>
+      <def>MMT_BossCorePart</def>
+      <coverage>1</coverage>
+      <depth>Outside</depth>
+      <height>Middle</height>
+      <groups>
+        <li>Torso</li>
+        <li>FrontLeftLeg</li>
+        <li>FrontRightLeg</li>
+        <li>FrontLeftPaw</li>
+        <li>FrontRightPaw</li>
+        <li>HeadAttackTool</li>
+        <li>Teeth</li>
+        <li>LeftHand</li>
+        <li>RightHand</li>
+        <li>Feet</li>
+      </groups>
+    </corePart>
+  </BodyDef>
+</Defs>

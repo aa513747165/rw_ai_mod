@@ -64,6 +64,18 @@ def validate_fireboss() -> None:
         if race.find("tools") is None:
             fail(f"{name} 缺少近战 tools")
 
+    # ---- 世界 Boss 单核心身体：领主 MMT_Body_BossCore + kernel 门控 + 疼痛屏蔽（小火元素保持多部件） ----
+    lord = races["MMT_FireElementalLord"]
+    assert_equal(child_text(lord.find("race"), "body"), "MMT_Body_BossCore", "领主单核心身体")
+    lord_exts = lord.find("modExtensions")
+    if lord_exts is None or not any(
+            li.get("Class") == "MyModeTest.DefModExtension_MMTBossKernel" for li in lord_exts):
+        fail("领主缺少 DefModExtension_MMTBossKernel 门控标记")
+    if child_text(lord.find("statBases"), "PainShockThreshold") != "999":
+        fail("领主缺少 PainShockThreshold 999（疼痛休克屏蔽）")
+    assert_equal(child_text(races["MMT_FireElementalLesser"].find("race"), "body"),
+                 "QuadrupedAnimalWithPaws", "小火元素保持原版多部件身体")
+
     # ---- 小火元素死亡爆燃（爆炸羊式亡语）：XML 挂自写 worker，C# 类须存在 ----
     lesser_race = races["MMT_FireElementalLesser"].find("race")
     da = lesser_race.find("deathAction") if lesser_race is not None else None

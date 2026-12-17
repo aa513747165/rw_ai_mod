@@ -1,0 +1,2425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- MO 召唤生物 Boss 专用 race 克隆：生成物，由 tools/build_mmt_mo_boss_kinds.py 产出。
+       与 MO 完全隔离（MO 原版 race 零改动）：单核心部件身体 MMT_Body_BossCore（唯一部件=总血条，
+       护甲/减伤/治疗走原版原生结算），baseHealthScale 按原总血量等比换算；
+       挂 Boss AI comp（7 只顶阶带技能表+登场演出）与 DefModExtension_MMTBossKernel 门控标记。 -->
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_BrookFrog</defName>
+    <label>溪蛙</label>
+    <description>水系召唤生物。它向召唤者的敌人吐出水弹。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>tongue</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>8.0</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.36</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_SpringOtter</defName>
+    <label>泉獭</label>
+    <description>水系召唤生物。它用愈疗之水照料召唤者一方的伤者。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>4.8</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.64</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_ShellTurtle</defName>
+    <label>甲龟</label>
+    <description>水系召唤生物。它挡在路前，用水幕遮护受伤的盟友。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>beak</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>15.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>1.31</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Undine</defName>
+    <label>水灵</label>
+    <description>水系召唤生物。水之精魂：治疗召唤者一方的伤者。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Kelpie</defName>
+    <label>水妖马</label>
+    <description>水系召唤生物。一匹践踏召唤者敌人的水马。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>6.2</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>22.0</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>1.8</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_SkyManta</defName>
+    <label>天空蝠鲼</label>
+    <description>水系召唤生物。它在召唤者一方上空飞翔，向伤者洒下愈疗之水。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>wing</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>25.2</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>2.31</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Leviathan</defName>
+    <label>利维坦</label>
+    <description>水系召唤生物。一条房屋大小的海蛇：撕咬碾压敌人，并在敌人脚下唤起喷泉。时限已到或被击倒时，它会化回水中。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+      <li>
+        <label>coils</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>3.79</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Water_HydroLance</spell>
+            <cooldownSeconds>6</cooldownSeconds>
+            <maxRange>22</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Water_Geyser</spell>
+            <cooldownSeconds>12</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Water_TidalWave</spell>
+            <cooldownSeconds>18</cooldownSeconds>
+            <maxRange>18</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Water_Tsunami</spell>
+            <cooldownSeconds>45</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Sproutling</defName>
+    <label>幼芽精</label>
+    <description>活木系召唤生物。它喂给召唤者一方伤者愈合的树液。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>twig</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>6.4</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.36</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_BrambleWolf</defName>
+    <label>棘丛狼</label>
+    <description>活木系召唤生物。一头树皮与棘丛化作狼，追猎召唤者的敌人。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+      <li>
+        <label>thorns</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.64</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_MossbackBear</defName>
+    <label>苔背熊</label>
+    <description>活木系召唤生物。一头树皮苔藓的重熊，坚守战线。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>12.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>15.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>1.62</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Dryad</defName>
+    <label>树妖</label>
+    <description>活木系召唤生物。森林之魂：向召唤者的敌人投掷木桩。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_WoodDragon</defName>
+    <label>木龙</label>
+    <description>活木系召唤生物。一条活树干编成的长龙。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>22.0</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>2.32</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Maneater</defName>
+    <label>食人花</label>
+    <description>活木系召唤生物。一株在召唤地扎根的巨型捕蝇草：从不移动，远距诱捕敌人，并啮咬任何靠近者。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>0.1</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>trap</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>36.4</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>2.07</baseHealthScale>
+      <doesntMove>true</doesntMove>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Greatstag</defName>
+    <label>巨鹿</label>
+    <description>活木系召唤生物。一头角中藏林的巨鹿：召唤者的敌人脚下荆棘绽放。时限已到或被击倒时，它会化回活木。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>antlers</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>32.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>7.74</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Wood_WoodStake</spell>
+            <cooldownSeconds>5</cooldownSeconds>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Wood_Thornbloom</spell>
+            <cooldownSeconds>12</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Wood_DeepForest</spell>
+            <cooldownSeconds>25</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Wood_WorldTree</spell>
+            <cooldownSeconds>50</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_PebbleMole</defName>
+    <label>卵石鼹</label>
+    <description>岩石系召唤生物。它向召唤者的敌人弹射石弹。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>6.4</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.36</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_ClayHound</defName>
+    <label>陶土犬</label>
+    <description>岩石系召唤生物。一只烧陶质地的结实猎犬，守护召唤者。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.96</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_RockBeetle</defName>
+    <label>岩甲虫</label>
+    <description>岩石系召唤生物。一只背着巨岩壳的甲虫：替召唤者承受攻击。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>mandibles</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>15.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>1.22</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Golem</defName>
+    <label>魔像</label>
+    <description>岩石系召唤生物。岩石之魂：向召唤者的敌人投掷巨石，并把敌人引向自身。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>stone fist</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>3.13</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Basilisk</defName>
+    <label>蛇怪</label>
+    <description>岩石系召唤生物。一条石鳞长蜥，咬击可眩晕。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>22.0</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>2.32</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_CragRhino</defName>
+    <label>峭壁犀</label>
+    <description>岩石系召唤生物。一头嶙峋巨岩的巨犀，冲撞穿透召唤者的敌人。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>horn</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+      <li>
+        <label>head</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>16.8</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>4.22</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_AtlasTortoise</defName>
+    <label>擎山龟</label>
+    <description>岩石系召唤生物。一只背负山岳的巨龟：召唤者的敌人脚下石笋迸发。时限已到或被击倒时，它会化回岩石。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>beak</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+      <li>
+        <label>stomp</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>32.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>6.02</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Earth_StoneBullet</spell>
+            <cooldownSeconds>5</cooldownSeconds>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Earth_StoneSpire</spell>
+            <cooldownSeconds>12</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Earth_Earthquake</spell>
+            <cooldownSeconds>25</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Earth_Worldbreaker</spell>
+            <cooldownSeconds>50</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_FleeceLamb</defName>
+    <label>云绒羊</label>
+    <description>云系召唤生物。一只昏昏欲睡的云绵羊，以荫凉治愈召唤者一方的伤者。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>head</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>4.8</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.36</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_MistHare</defName>
+    <label>雾兔</label>
+    <description>云系召唤生物。一只敏捷的雾兔。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.63</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_CloudBison</defName>
+    <label>云野牛</label>
+    <description>云系召唤生物。一头温驯的积云大野牛，挡在路前。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>head</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>12.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>1.69</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Nephele</defName>
+    <label>涅斐勒</label>
+    <description>云系召唤生物。云之精魂：以荫凉治愈召唤者一方的伤者。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_ThunderheadRam</defName>
+    <label>雷云公羊</label>
+    <description>云系召唤生物。一头雷雨云公羊，冲撞可眩晕。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>horns</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>24.2</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>1.88</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_CloudElephant</defName>
+    <label>云象</label>
+    <description>云系召唤生物。一头白色积云巨象，向召唤者一方的伤者洒下治愈的荫凉。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>trunk</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+      <li>
+        <label>tusks</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>25.2</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>4.45</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Qilin</defName>
+    <label>麒麟</label>
+    <description>云系召唤生物。一头踏云而行的巨型麒麟：下击气流砸向召唤者的敌人。时限已到或被击倒时，它会化回云中。</description>
+    <statBases>
+      <MoveSpeed>5.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>horn</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>32.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>5.16</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Cloud_CloudShot</spell>
+            <cooldownSeconds>5</cooldownSeconds>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Cloud_Downburst</spell>
+            <cooldownSeconds>12</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Cloud_Hailstorm</spell>
+            <cooldownSeconds>25</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Cloud_Heavenfall</spell>
+            <cooldownSeconds>50</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_SnowFox</defName>
+    <label>雪狐</label>
+    <description>寒冰系召唤生物。一只紧实的雪狐，投掷冰晶。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>8.0</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.37</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_FrostWolf</defName>
+    <label>霜狼</label>
+    <description>寒冰系召唤生物。两只协同狩猎的霜狼。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>8.8</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.64</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_GlacierBear</defName>
+    <label>冰川熊</label>
+    <description>寒冰系召唤生物。一头裹着冰川冰甲的重熊。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>12.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>15.0</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>1.62</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Chione</defName>
+    <label>喀俄涅</label>
+    <description>寒冰系召唤生物。冰之精魂：向召唤者的敌人投掷冰晶。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Mammoth</defName>
+    <label>猛犸</label>
+    <description>寒冰系召唤生物。一头长着透明冰牙的雪原猛犸。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>4.2</MoveSpeed>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.4</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>tusks</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>22.0</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>2.96</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_FrostWyrm</defName>
+    <label>霜龙</label>
+    <description>寒冰系召唤生物。一条有翼冰龙：寒冰自天而落，砸向召唤者的敌人。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>22.4</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>2.31</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_WinterWolf</defName>
+    <label>寒冬狼</label>
+    <description>寒冰系召唤生物。一头踏着暴风雪的巨大霜狼。时限已到或被击倒时，它会化回寒冰。</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>32.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>5.05</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Ice_IceShard</spell>
+            <cooldownSeconds>5</cooldownSeconds>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Ice_Icefall</spell>
+            <cooldownSeconds>12</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Ice_Blizzard</spell>
+            <cooldownSeconds>25</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Ice_AbsoluteZero</spell>
+            <cooldownSeconds>50</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_BrassBeetle</defName>
+    <label>黄铜甲虫</label>
+    <description>金属系召唤生物。一只发射钢镖的发条小甲虫。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>mandibles</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>7.2</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.27</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_IronHound</defName>
+    <label>铁猎犬</label>
+    <description>金属系召唤生物。一只铆钉铁板拼成的猎犬。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.96</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_AnvilCrab</defName>
+    <label>铁砧蟹</label>
+    <description>金属系召唤生物。一只背着铁砧壳、挥着锤钳的螃蟹。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>3.4</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>hammer claw</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>16.5</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>1.28</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Mercury</defName>
+    <label>水银精</label>
+    <description>金属系召唤生物。水银之魂：向召唤者的敌人射出钢镖。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_ForgeBull</defName>
+    <label>锻炉牛</label>
+    <description>金属系召唤生物。一头胸腔藏着熔炉的青铜板公牛。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>4.2</MoveSpeed>
+      <ArmorRating_Sharp>0.6</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.4</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>horn</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>22.0</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>2.81</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_SteelScorpion</defName>
+    <label>钢蝎</label>
+    <description>金属系召唤生物。一只钢板巨蝎，长着铁剪与尾刺。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>4.0</MoveSpeed>
+      <ArmorRating_Sharp>0.7</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.48</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>shears</label>
+        <capacities>
+          <li>Cut</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+      <li>
+        <label>tail blade</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>3.19</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_BrassColossus</defName>
+    <label>黄铜巨像</label>
+    <description>金属系召唤生物。一座黄铜与钢铸成的巨大发条守护者。时限已到或被击倒时，它会化回金属。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>fist</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>44.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>17.23</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Earth_Boulder</spell>
+            <cooldownSeconds>8</cooldownSeconds>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Metal_Sawblade</spell>
+            <cooldownSeconds>12</cooldownSeconds>
+            <maxRange>18</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Metal_BladeRain</spell>
+            <cooldownSeconds>25</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Metal_SwordOfHeaven</spell>
+            <cooldownSeconds>50</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_ShadeRats</defName>
+    <label>影鼠</label>
+    <description>暗影系召唤生物。三只成群袭扰召唤者敌人的阴影之鼠。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.05</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>8.0</power>
+        <cooldownTime>1.6</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.6</baseBodySize>
+      <baseHealthScale>0.37</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_ShadowHound</defName>
+    <label>暗影猎犬</label>
+    <description>暗影系召唤生物。一只黑焰所聚的瘦长猎犬。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>11.0</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>0.9</baseBodySize>
+      <baseHealthScale>0.64</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_NightRaven</defName>
+    <label>夜鸦</label>
+    <description>暗影系召唤生物。一只自空中抛掷暗烬的阴影渡鸦。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.18</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>beak</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>13.5</power>
+        <cooldownTime>1.9</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.5</baseBodySize>
+      <baseHealthScale>0.92</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Nyx</defName>
+    <label>倪克斯</label>
+    <description>暗影系召唤生物。黑夜之魂：向召唤者的敌人抛掷暗烬。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Nightmare</defName>
+    <label>梦魇</label>
+    <description>暗影系召唤生物。一匹黑色火焰之马。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>6.2</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>hooves</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>17.6</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>22.0</power>
+        <cooldownTime>2.1</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>2.4</baseBodySize>
+      <baseHealthScale>1.8</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_UmbralPanther</defName>
+    <label>暗影豹</label>
+    <description>暗影系召唤生物。一只毛色油亮的暗影巨豹。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>6.0</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.38</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>claws</label>
+        <capacities>
+          <li>Scratch</li>
+        </capacities>
+        <power>22.4</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+      <li>
+        <label>bite</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>28.0</power>
+        <cooldownTime>2.2</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>3.2</baseBodySize>
+      <baseHealthScale>2.75</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_UmbralBehemoth</defName>
+    <label>暗影巨兽</label>
+    <description>暗影系召唤生物。一头长角的黑焰巨兽。时限已到或被击倒时，它会化回暗影。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.85</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>horns</label>
+        <capacities>
+          <li>Stab</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+      <li>
+        <label>maw</label>
+        <capacities>
+          <li>Bite</li>
+        </capacities>
+        <power>40.0</power>
+        <cooldownTime>2.4</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>4.5</baseBodySize>
+      <baseHealthScale>7.74</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI">
+        <skills>
+          <li>
+            <spell>MO_Spell_Dark_DarkEmber</spell>
+            <cooldownSeconds>5</cooldownSeconds>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Dark_GravityWell</spell>
+            <cooldownSeconds>15</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Dark_EventHorizon</spell>
+            <cooldownSeconds>30</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>25</maxRange>
+          </li>
+          <li>
+            <spell>MO_Spell_Dark_BlackHole</spell>
+            <cooldownSeconds>50</cooldownSeconds>
+            <mode>CastFromSource</mode>
+            <maxRange>28</maxRange>
+          </li>
+        </skills>
+      </li>
+      <li Class="MyModeTest.CompProperties_MMTBossEntrance">
+        <onlyMonsterFaction>true</onlyMonsterFaction>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Salamander</defName>
+    <label>火蝾螈</label>
+    <description>火焰系召唤生物。火之精魂：向召唤者的敌人投掷火球。时限已到或被击倒时，它会化回火焰。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>1.16</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Sylph</defName>
+    <label>风精</label>
+    <description>风系召唤生物。风之精魂：它的气弹把召唤者的敌人掀出掩体。时限已到或被击倒时，它会化回风中。</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>0.92</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Raiju</defName>
+    <label>雷兽</label>
+    <description>雷电系召唤生物。雷霆之魂：链状闪电自它身上跃过召唤者的敌人。时限已到或被击倒时，它会化回雷霆。</description>
+    <statBases>
+      <MoveSpeed>5.8</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>MO_Static</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>EMP</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>0.92</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_BlastWisp</defName>
+    <label>爆燃磷火</label>
+    <description>爆焰系召唤生物。爆焰之魂：向召唤者的敌人抛出爆珠。时限已到或被击倒时，它会化回爆焰。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Bomb</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Sanguis</defName>
+    <label>血灵</label>
+    <description>鲜血系召唤生物。血之精魂：向召唤者的敌人射出血针。时限已到或被击倒时，它会化回鲜血。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Hemera</defName>
+    <label>赫墨拉</label>
+    <description>光明系召唤生物。光之精魂：治疗召唤者一方的伤者。时限已到或被击倒时，它会化回光明。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>0.77</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Asteria</defName>
+    <label>阿斯特瑞亚</label>
+    <description>星光系召唤生物。夜空之魂：猎户三星施击于召唤者的敌人。时限已到或被击倒时，它会化回星光。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <Flammability>0</Flammability>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+      <li>
+        <damageDef>Burn</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Kairos</defName>
+    <label>凯罗斯</label>
+    <description>时间系召唤生物。时间之魂：在召唤者的敌人脚下布下时序裂隙。时限已到或被击倒时，它会化回时间。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>0.77</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Thanatos</defName>
+    <label>塔纳托斯</label>
+    <description>死亡系召唤生物。死亡之魂：向召唤者的敌人抛出死亡法球。时限已到或被击倒时，它会化回死亡。</description>
+    <statBases>
+      <MoveSpeed>3.8</MoveSpeed>
+      <ArmorRating_Sharp>0.45</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>MO_Death</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>1.02</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+</Defs>

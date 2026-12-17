@@ -2,12 +2,13 @@
 <Defs>
   <!-- MO 召唤生物 Boss 专用 PawnKindDef 副本：生成物，由 tools/build_mmt_mo_boss_kinds.py 产出。
        要改就改脚本重跑（数据源 = MO Summons_Creatures.xml + MO 官方中文翻译）。
-       与 MO 完全隔离：MO 原版 PawnKindDef 零改动（MO 召唤物保持原尺寸/无派系标记），
+       与 MO 完全隔离：race 指向 MMT 自建克隆 race（MMT_Races_MOBoss.xml），
        本副本 drawSize/阴影放大一倍 + 魔物派系标记 + 中文名写死。 -->
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_BrookFrog</defName>
     <label>溪蛙</label>
-    <race>MO_Summon_BrookFrog</race>
+    <description>水系召唤生物。它向召唤者的敌人吐出水弹。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_BrookFrog</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -27,7 +28,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_SpringOtter</defName>
     <label>泉獭</label>
-    <race>MO_Summon_SpringOtter</race>
+    <description>水系召唤生物。它用愈疗之水照料召唤者一方的伤者。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_SpringOtter</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -47,7 +49,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_ShellTurtle</defName>
     <label>甲龟</label>
-    <race>MO_Summon_ShellTurtle</race>
+    <description>水系召唤生物。它挡在路前，用水幕遮护受伤的盟友。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_ShellTurtle</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -67,7 +70,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Undine</defName>
     <label>水灵</label>
-    <race>MO_Summon_Undine</race>
+    <description>水系召唤生物。水之精魂：治疗召唤者一方的伤者。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_Undine</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -87,7 +91,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Kelpie</defName>
     <label>水妖马</label>
-    <race>MO_Summon_Kelpie</race>
+    <description>水系召唤生物。一匹践踏召唤者敌人的水马。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_Kelpie</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -107,7 +112,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_SkyManta</defName>
     <label>天空蝠鲼</label>
-    <race>MO_Summon_SkyManta</race>
+    <description>水系召唤生物。它在召唤者一方上空飞翔，向伤者洒下愈疗之水。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_SkyManta</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -127,7 +133,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Leviathan</defName>
     <label>利维坦</label>
-    <race>MO_Summon_Leviathan</race>
+    <description>水系召唤生物。一条房屋大小的海蛇：撕咬碾压敌人，并在敌人脚下唤起喷泉。时限已到或被击倒时，它会化回水中。</description>
+    <race>MMT_MOBossRace_Leviathan</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -147,7 +154,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Sproutling</defName>
     <label>幼芽精</label>
-    <race>MO_Summon_Sproutling</race>
+    <description>活木系召唤生物。它喂给召唤者一方伤者愈合的树液。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_Sproutling</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -167,7 +175,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_BrambleWolf</defName>
     <label>棘丛狼</label>
-    <race>MO_Summon_BrambleWolf</race>
+    <description>活木系召唤生物。一头树皮与棘丛化作狼，追猎召唤者的敌人。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_BrambleWolf</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -187,7 +196,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_MossbackBear</defName>
     <label>苔背熊</label>
-    <race>MO_Summon_MossbackBear</race>
+    <description>活木系召唤生物。一头树皮苔藓的重熊，坚守战线。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_MossbackBear</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -207,7 +217,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Dryad</defName>
     <label>树妖</label>
-    <race>MO_Summon_Dryad</race>
+    <description>活木系召唤生物。森林之魂：向召唤者的敌人投掷木桩。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_Dryad</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -227,7 +238,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_WoodDragon</defName>
     <label>木龙</label>
-    <race>MO_Summon_WoodDragon</race>
+    <description>活木系召唤生物。一条活树干编成的长龙。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_WoodDragon</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -247,7 +259,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Maneater</defName>
     <label>食人花</label>
-    <race>MO_Summon_Maneater</race>
+    <description>活木系召唤生物。一株在召唤地扎根的巨型捕蝇草：从不移动，远距诱捕敌人，并啮咬任何靠近者。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_Maneater</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -267,7 +280,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Greatstag</defName>
     <label>巨鹿</label>
-    <race>MO_Summon_Greatstag</race>
+    <description>活木系召唤生物。一头角中藏林的巨鹿：召唤者的敌人脚下荆棘绽放。时限已到或被击倒时，它会化回活木。</description>
+    <race>MMT_MOBossRace_Greatstag</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -286,8 +300,9 @@
 
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_PebbleMole</defName>
-    <label>卵石鼹鼠</label>
-    <race>MO_Summon_PebbleMole</race>
+    <label>卵石鼹</label>
+    <description>岩石系召唤生物。它向召唤者的敌人弹射石弹。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_PebbleMole</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -307,7 +322,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_ClayHound</defName>
     <label>陶土犬</label>
-    <race>MO_Summon_ClayHound</race>
+    <description>岩石系召唤生物。一只烧陶质地的结实猎犬，守护召唤者。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_ClayHound</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -327,7 +343,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_RockBeetle</defName>
     <label>岩甲虫</label>
-    <race>MO_Summon_RockBeetle</race>
+    <description>岩石系召唤生物。一只背着巨岩壳的甲虫：替召唤者承受攻击。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_RockBeetle</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -347,7 +364,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Golem</defName>
     <label>魔像</label>
-    <race>MO_Summon_Golem</race>
+    <description>岩石系召唤生物。岩石之魂：向召唤者的敌人投掷巨石，并把敌人引向自身。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_Golem</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -367,7 +385,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Basilisk</defName>
     <label>蛇怪</label>
-    <race>MO_Summon_Basilisk</race>
+    <description>岩石系召唤生物。一条石鳞长蜥，咬击可眩晕。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_Basilisk</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -387,7 +406,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_CragRhino</defName>
     <label>峭壁犀</label>
-    <race>MO_Summon_CragRhino</race>
+    <description>岩石系召唤生物。一头嶙峋巨岩的巨犀，冲撞穿透召唤者的敌人。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_CragRhino</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -407,7 +427,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_AtlasTortoise</defName>
     <label>擎山龟</label>
-    <race>MO_Summon_AtlasTortoise</race>
+    <description>岩石系召唤生物。一只背负山岳的巨龟：召唤者的敌人脚下石笋迸发。时限已到或被击倒时，它会化回岩石。</description>
+    <race>MMT_MOBossRace_AtlasTortoise</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -427,7 +448,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_FleeceLamb</defName>
     <label>云绒羊</label>
-    <race>MO_Summon_FleeceLamb</race>
+    <description>云系召唤生物。一只昏昏欲睡的云绵羊，以荫凉治愈召唤者一方的伤者。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_FleeceLamb</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -447,7 +469,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_MistHare</defName>
     <label>雾兔</label>
-    <race>MO_Summon_MistHare</race>
+    <description>云系召唤生物。一只敏捷的雾兔。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_MistHare</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -467,7 +490,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_CloudBison</defName>
     <label>云野牛</label>
-    <race>MO_Summon_CloudBison</race>
+    <description>云系召唤生物。一头温驯的积云大野牛，挡在路前。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_CloudBison</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -487,7 +511,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Nephele</defName>
     <label>涅斐勒</label>
-    <race>MO_Summon_Nephele</race>
+    <description>云系召唤生物。云之精魂：以荫凉治愈召唤者一方的伤者。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_Nephele</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -507,7 +532,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_ThunderheadRam</defName>
     <label>雷云公羊</label>
-    <race>MO_Summon_ThunderheadRam</race>
+    <description>云系召唤生物。一头雷雨云公羊，冲撞可眩晕。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_ThunderheadRam</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -527,7 +553,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_CloudElephant</defName>
     <label>云象</label>
-    <race>MO_Summon_CloudElephant</race>
+    <description>云系召唤生物。一头白色积云巨象，向召唤者一方的伤者洒下治愈的荫凉。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_CloudElephant</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -547,7 +574,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Qilin</defName>
     <label>麒麟</label>
-    <race>MO_Summon_Qilin</race>
+    <description>云系召唤生物。一头踏云而行的巨型麒麟：下击气流砸向召唤者的敌人。时限已到或被击倒时，它会化回云中。</description>
+    <race>MMT_MOBossRace_Qilin</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -567,7 +595,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_SnowFox</defName>
     <label>雪狐</label>
-    <race>MO_Summon_SnowFox</race>
+    <description>寒冰系召唤生物。一只紧实的雪狐，投掷冰晶。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_SnowFox</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -587,7 +616,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_FrostWolf</defName>
     <label>霜狼</label>
-    <race>MO_Summon_FrostWolf</race>
+    <description>寒冰系召唤生物。两只协同狩猎的霜狼。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_FrostWolf</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -607,7 +637,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_GlacierBear</defName>
     <label>冰川熊</label>
-    <race>MO_Summon_GlacierBear</race>
+    <description>寒冰系召唤生物。一头裹着冰川冰甲的重熊。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_GlacierBear</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -627,7 +658,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Chione</defName>
     <label>喀俄涅</label>
-    <race>MO_Summon_Chione</race>
+    <description>寒冰系召唤生物。冰之精魂：向召唤者的敌人投掷冰晶。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_Chione</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -647,7 +679,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Mammoth</defName>
     <label>猛犸</label>
-    <race>MO_Summon_Mammoth</race>
+    <description>寒冰系召唤生物。一头长着透明冰牙的雪原猛犸。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_Mammoth</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -667,7 +700,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_FrostWyrm</defName>
     <label>霜龙</label>
-    <race>MO_Summon_FrostWyrm</race>
+    <description>寒冰系召唤生物。一条有翼冰龙：寒冰自天而落，砸向召唤者的敌人。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_FrostWyrm</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -687,7 +721,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_WinterWolf</defName>
     <label>寒冬狼</label>
-    <race>MO_Summon_WinterWolf</race>
+    <description>寒冰系召唤生物。一头踏着暴风雪的巨大霜狼。时限已到或被击倒时，它会化回寒冰。</description>
+    <race>MMT_MOBossRace_WinterWolf</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -707,7 +742,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_BrassBeetle</defName>
     <label>黄铜甲虫</label>
-    <race>MO_Summon_BrassBeetle</race>
+    <description>金属系召唤生物。一只发射钢镖的发条小甲虫。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_BrassBeetle</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -727,7 +763,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_IronHound</defName>
     <label>铁猎犬</label>
-    <race>MO_Summon_IronHound</race>
+    <description>金属系召唤生物。一只铆钉铁板拼成的猎犬。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_IronHound</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -747,7 +784,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_AnvilCrab</defName>
     <label>铁砧蟹</label>
-    <race>MO_Summon_AnvilCrab</race>
+    <description>金属系召唤生物。一只背着铁砧壳、挥着锤钳的螃蟹。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_AnvilCrab</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -767,7 +805,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Mercury</defName>
     <label>水银精</label>
-    <race>MO_Summon_Mercury</race>
+    <description>金属系召唤生物。水银之魂：向召唤者的敌人射出钢镖。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_Mercury</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -787,7 +826,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_ForgeBull</defName>
     <label>锻炉牛</label>
-    <race>MO_Summon_ForgeBull</race>
+    <description>金属系召唤生物。一头胸腔藏着熔炉的青铜板公牛。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_ForgeBull</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -807,7 +847,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_SteelScorpion</defName>
     <label>钢蝎</label>
-    <race>MO_Summon_SteelScorpion</race>
+    <description>金属系召唤生物。一只钢板巨蝎，长着铁剪与尾刺。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_SteelScorpion</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -827,7 +868,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_BrassColossus</defName>
     <label>黄铜巨像</label>
-    <race>MO_Summon_BrassColossus</race>
+    <description>金属系召唤生物。一座黄铜与钢铸成的巨大发条守护者。时限已到或被击倒时，它会化回金属。</description>
+    <race>MMT_MOBossRace_BrassColossus</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -847,7 +889,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_ShadeRats</defName>
     <label>影鼠</label>
-    <race>MO_Summon_ShadeRats</race>
+    <description>暗影系召唤生物。三只成群袭扰召唤者敌人的阴影之鼠。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_ShadeRats</race>
     <combatPower>45</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -867,7 +910,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_ShadowHound</defName>
     <label>暗影猎犬</label>
-    <race>MO_Summon_ShadowHound</race>
+    <description>暗影系召唤生物。一只黑焰所聚的瘦长猎犬。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_ShadowHound</race>
     <combatPower>80</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -887,7 +931,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_NightRaven</defName>
     <label>夜鸦</label>
-    <race>MO_Summon_NightRaven</race>
+    <description>暗影系召唤生物。一只自空中抛掷暗烬的阴影渡鸦。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_NightRaven</race>
     <combatPower>140</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -907,7 +952,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Nyx</defName>
     <label>倪克斯</label>
-    <race>MO_Summon_Nyx</race>
+    <description>暗影系召唤生物。黑夜之魂：向召唤者的敌人抛掷暗烬。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_Nyx</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -927,7 +973,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Nightmare</defName>
     <label>梦魇</label>
-    <race>MO_Summon_Nightmare</race>
+    <description>暗影系召唤生物。一匹黑色火焰之马。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_Nightmare</race>
     <combatPower>320</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -947,7 +994,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_UmbralPanther</defName>
     <label>暗影豹</label>
-    <race>MO_Summon_UmbralPanther</race>
+    <description>暗影系召唤生物。一只毛色油亮的暗影巨豹。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_UmbralPanther</race>
     <combatPower>480</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -967,7 +1015,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_UmbralBehemoth</defName>
     <label>暗影巨兽</label>
-    <race>MO_Summon_UmbralBehemoth</race>
+    <description>暗影系召唤生物。一头长角的黑焰巨兽。时限已到或被击倒时，它会化回暗影。</description>
+    <race>MMT_MOBossRace_UmbralBehemoth</race>
     <combatPower>900</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -987,7 +1036,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Salamander</defName>
     <label>火蝾螈</label>
-    <race>MO_Summon_Salamander</race>
+    <description>火焰系召唤生物。火之精魂：向召唤者的敌人投掷火球。时限已到或被击倒时，它会化回火焰。</description>
+    <race>MMT_MOBossRace_Salamander</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1007,7 +1057,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Sylph</defName>
     <label>风精</label>
-    <race>MO_Summon_Sylph</race>
+    <description>风系召唤生物。风之精魂：它的气弹把召唤者的敌人掀出掩体。时限已到或被击倒时，它会化回风中。</description>
+    <race>MMT_MOBossRace_Sylph</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1027,7 +1078,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Raiju</defName>
     <label>雷兽</label>
-    <race>MO_Summon_Raiju</race>
+    <description>雷电系召唤生物。雷霆之魂：链状闪电自它身上跃过召唤者的敌人。时限已到或被击倒时，它会化回雷霆。</description>
+    <race>MMT_MOBossRace_Raiju</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1047,7 +1099,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_BlastWisp</defName>
     <label>爆燃磷火</label>
-    <race>MO_Summon_BlastWisp</race>
+    <description>爆焰系召唤生物。爆焰之魂：向召唤者的敌人抛出爆珠。时限已到或被击倒时，它会化回爆焰。</description>
+    <race>MMT_MOBossRace_BlastWisp</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1067,7 +1120,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Sanguis</defName>
     <label>血灵</label>
-    <race>MO_Summon_Sanguis</race>
+    <description>鲜血系召唤生物。血之精魂：向召唤者的敌人射出血针。时限已到或被击倒时，它会化回鲜血。</description>
+    <race>MMT_MOBossRace_Sanguis</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1087,7 +1141,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Hemera</defName>
     <label>赫墨拉</label>
-    <race>MO_Summon_Hemera</race>
+    <description>光明系召唤生物。光之精魂：治疗召唤者一方的伤者。时限已到或被击倒时，它会化回光明。</description>
+    <race>MMT_MOBossRace_Hemera</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1107,7 +1162,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Asteria</defName>
     <label>阿斯特瑞亚</label>
-    <race>MO_Summon_Asteria</race>
+    <description>星光系召唤生物。夜空之魂：猎户三星施击于召唤者的敌人。时限已到或被击倒时，它会化回星光。</description>
+    <race>MMT_MOBossRace_Asteria</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1127,7 +1183,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Kairos</defName>
     <label>凯罗斯</label>
-    <race>MO_Summon_Kairos</race>
+    <description>时间系召唤生物。时间之魂：在召唤者的敌人脚下布下时序裂隙。时限已到或被击倒时，它会化回时间。</description>
+    <race>MMT_MOBossRace_Kairos</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
@@ -1147,7 +1204,8 @@
   <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Thanatos</defName>
     <label>塔纳托斯</label>
-    <race>MO_Summon_Thanatos</race>
+    <description>死亡系召唤生物。死亡之魂：向召唤者的敌人抛出死亡法球。时限已到或被击倒时，它会化回死亡。</description>
+    <race>MMT_MOBossRace_Thanatos</race>
     <combatPower>200</combatPower>
     <modExtensions>
       <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />

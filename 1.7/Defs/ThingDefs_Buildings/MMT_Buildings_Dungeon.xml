@@ -34,25 +34,25 @@
     </costList>
     <comps>
       <li Class="MyModeTest.CompProperties_BossSummoner">
-        <!-- 白名单（无条件入选）：召唤兽 Boss 自 2026-12-11 起改为硬依赖原作 RimWorld: Summons，
-             直接用原作的 PawnKindDef（技能演出由原作 DLL 执行，AI 决策走 MMT 的 CompSummonBossAI）。
+        <!-- 白名单（无条件入选）：召唤兽 Boss 走 MMT 自建 MMT_SummonBoss_* 克隆（生成物
+             MMT_PawnKinds_SummonBoss.xml，只用原作贴图/技能演出，AI 决策走 CompSummonBossAI）。
              白名单之外自动扫描全库 isFighter、combatPower ≥ autoBossMinCombatPower 且可敌对化的单位
              （魔物派系标记/类人/机械/虫族/异常实体，原版/Mod 敌对 Boss 通吃；动物与各 Mod 召唤物等
              无法变成敌对身份的单位不入列）。 -->
         <bossPawnKindDefNames>
           <li>MMT_BossAncientGuardian</li>
           <li>MMT_BossFireElementalLord</li>
-          <li>Summons_Varkhan</li>
-          <li>Summons_Isharu</li>
-          <li>Summons_Saryth</li>
-          <li>Summons_Seylune</li>
-          <li>Summons_Vaelith</li>
-          <li>Summons_Eiravel</li>
-          <li>Summons_Ordrahm</li>
-          <li>Summons_Aeloth</li>
-          <li>Summons_Kaethros</li>
-          <li>Summons_Raizan</li>
-          <li>Summons_Azrakh</li>
+          <li>MMT_SummonBoss_Varkhan</li>
+          <li>MMT_SummonBoss_Isharu</li>
+          <li>MMT_SummonBoss_Saryth</li>
+          <li>MMT_SummonBoss_Seylune</li>
+          <li>MMT_SummonBoss_Vaelith</li>
+          <li>MMT_SummonBoss_Eiravel</li>
+          <li>MMT_SummonBoss_Ordrahm</li>
+          <li>MMT_SummonBoss_Aeloth</li>
+          <li>MMT_SummonBoss_Kaethros</li>
+          <li>MMT_SummonBoss_Raizan</li>
+          <li>MMT_SummonBoss_Azrakh</li>
           <!-- MO 召唤生物 Boss 58 只（硬依赖 Mana Odyssey）：走 MMT 自建 MMT_MOBoss_* PawnKindDef 副本
               （生成物 MMT_PawnKinds_MOBoss.xml，贴图放大一倍+魔物派系标记），AI 走 CompMOSummonBossAI + MO 原版法术管线 -->
           <li>MMT_MOBoss_Leviathan</li>

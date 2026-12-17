@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 召唤兽 Boss 专用 PawnKindDef 克隆：生成物，由 tools/build_mmt_summon_bosses.py 产出。
+       race 指向 MMT 自建克隆 race（MMT_Races_SummonBoss.xml），drawSize/阴影放大一倍
+       + 魔物派系标记 + 中文名写死；原作 PawnKindDef 零改动。 -->
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Varkhan</defName>
+    <label>灰烬之王</label>
+    <race>MMT_SummonBoss_Varkhan</race>
+    <combatPower>500</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Varkhan/Varkhan</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>9.6</drawSize>
+          <shadowData><volume>(2, 1.6, 1)</volume><offset>(0, 0, -1)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Azrakh</defName>
+    <label>锁链者</label>
+    <race>MMT_SummonBoss_Azrakh</race>
+    <combatPower>420</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Azrakh/Azrakh</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>16</drawSize>
+          <shadowData><volume>(4.4, 1, 2)</volume><offset>(0, 0, -3.2)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Eiravel</defName>
+    <label>生命使者</label>
+    <race>MMT_SummonBoss_Eiravel</race>
+    <combatPower>250</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Eiravel/Eiravel</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>8.6</drawSize>
+          <shadowData><volume>(1.4, 1, 0.8)</volume><offset>(0, 0, -1.2)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Isharu</defName>
+    <label>远古守护者</label>
+    <race>MMT_SummonBoss_Isharu</race>
+    <combatPower>400</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Isharu/Isharu</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>8.4</drawSize>
+          <shadowData><volume>(1.8, 1.4, 0.9)</volume><offset>(0, 0, -0.9)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Kaethros</defName>
+    <label>破浪者</label>
+    <race>MMT_SummonBoss_Kaethros</race>
+    <combatPower>320</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Kaethros/Kaethros</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>8.8</drawSize>
+          <shadowData><volume>(1.4, 0.9, 0.8)</volume><offset>(0, 0, -1.3)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Ordrahm</defName>
+    <label>锻造龙</label>
+    <race>MMT_SummonBoss_Ordrahm</race>
+    <combatPower>380</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Ordrahm/Ordrahm</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>11.2</drawSize>
+          <shadowData><volume>(2.2, 1, 1)</volume><offset>(0, 0, -1.8)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Raizan</defName>
+    <label>无主之刃</label>
+    <race>MMT_SummonBoss_Raizan</race>
+    <combatPower>380</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Raizan/Raizan</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>9.2</drawSize>
+          <shadowData><volume>(1.2, 0.7, 0.8)</volume><offset>(0, 0, -1.9)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Saryth</defName>
+    <label>风暴使者</label>
+    <race>MMT_SummonBoss_Saryth</race>
+    <combatPower>260</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Saryth/Saryth</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>6.4</drawSize>
+          <shadowData><volume>(0.9, 0.7, 0.6)</volume><offset>(0, 0, -0.9)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Seylune</defName>
+    <label>雪之女</label>
+    <race>MMT_SummonBoss_Seylune</race>
+    <combatPower>220</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Seylune/Seylune</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>6.8</drawSize>
+          <shadowData><volume>(1, 0.8, 0.6)</volume><offset>(0, 0, -1.1)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Vaelith</defName>
+    <label>冰之炽天使</label>
+    <race>MMT_SummonBoss_Vaelith</race>
+    <combatPower>300</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Vaelith/Vaelith</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>8</drawSize>
+          <shadowData><volume>(1.2, 0.9, 0.7)</volume><offset>(0, 0, -1.2)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>MMT_SummonBoss_Aeloth</defName>
+    <label>驭风者</label>
+    <race>MMT_SummonBoss_Aeloth</race>
+    <combatPower>360</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <canArriveManhunter>false</canArriveManhunter>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Summons/Aeloth/Aeloth</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>14</drawSize>
+          <shadowData><volume>(3.2, 0.8, 1.8)</volume><offset>(0, 0, -1.2)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+</Defs>
