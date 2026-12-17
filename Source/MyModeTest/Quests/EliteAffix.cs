@@ -186,7 +186,7 @@ namespace MyModeTest
             {
                 return;
             }
-            bool active = MMTBossCorePoolUtil.HealthPercent(affixHediff.pawn) <= affix.triggerHpPct;
+            bool active = affixHediff.pawn.health.summaryHealth.SummaryHealthPercent <= affix.triggerHpPct;
             if (active != affixHediff.triggerActive)
             {
                 affixHediff.triggerActive = active;
@@ -394,8 +394,10 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>挂 Boss 分级缩放（tierIndex ≥ 5 挂 MMT_BossRank，severity = tierIndex）+ 按段位掷词缀。
-        /// 副本 worker / Boss 召唤器 / 委托 / 世界 Boss 共用；同时注册到 Boss 血条 HUD。</summary>
+        /// <summary>挂 Boss 分级缩放（全段位挂 MMT_BossRank，severity = tierIndex；F/E 为白板标记档）
+        /// + 按段位掷词缀 + 按位阶表 bossSkillCount 授予技能池技能 + bossPhaseEnabled 段挂通用阶段化 hediff。
+        /// 副本 worker / Boss 召唤器 / 委托 / 世界 Boss 共用；同时注册到 Boss 血条 HUD。
+        /// （mmt-boss-tier-design §5.1：2026-12-17 起去掉 tierIndex≥5 门槛，低段头领怪获得完整 Boss 待遇。）</summary>
         public static void ApplyBossRank(Pawn pawn, int tierIndex)
         {
             if (pawn == null)
@@ -403,16 +405,27 @@ namespace MyModeTest
                 return;
             }
             tierIndex = Mathf.Clamp(tierIndex, 0, WorldBossSeverity);
-            if (tierIndex >= 5 && BossRankDef != null)
+            if (BossRankDef != null)
             {
                 Hediff rank = HediffMaker.MakeHediff(BossRankDef, pawn);
                 rank.Severity = tierIndex;
                 pawn.health.AddHediff(rank);
             }
             MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(Mathf.Min(tierIndex, 8));
-            if (tierIndex >= 5 && Rand.Chance(tier.affixChance))
+            if (Rand.Chance(tier.affixChance))
             {
                 RollAffixes(pawn, tierIndex, Mathf.Max(1, tier.affixCountRange.RandomInRange));
+            }
+            // 技能池授予（§9：C 段起 bossSkillCount>0；池空/无 abilities 静默跳过）
+            BossSkillPool.GrantBossSkills(pawn, tierIndex, tier.bossSkillCount);
+            // 通用阶段化（§5.2：S/SS/SSS 段；世界 Boss 走自己的 MMT_WorldBoss hediff，不经此口）
+            if (tier.bossPhaseEnabled && pawn.health?.hediffSet != null)
+            {
+                HediffDef phaseDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_BossPhase");
+                if (phaseDef != null && !pawn.health.hediffSet.HasHediff(phaseDef))
+                {
+                    pawn.health.AddHediff(HediffMaker.MakeHediff(phaseDef, pawn));
+                }
             }
             pawn.Map?.GetComponent<MMT_MapComponent_BossHud>()?.Register(pawn);
         }

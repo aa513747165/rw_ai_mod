@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace MyModeTest
@@ -11,16 +12,49 @@ namespace MyModeTest
     // Boss = MMT 魔物派系熔火元素领主，挂 §5.1 世界 Boss 行缩放（severity 9）+ 固定 3 条词缀
     // + Hediff_MMTWorldBoss 阶段化（P1 常规 / P2<60% 大招+召唤波 / P3<30% 狂暴词缀）+ 渲染放大 ×1.5。
 
+    /// <summary>阶段化 Boss hediff 接口：CurrentPhase（1-3）由 HediffComp_BossPhase 维护，
+    /// 血条 HUD 经此接口显示阶段徽记（世界 Boss 与通用段位 Boss 通吃，mmt-boss-tier-design §5.2）。</summary>
+    public interface IMMTBossPhaseHediff
+    {
+        int CurrentPhase { get; set; }
+    }
+
     /// <summary>世界 Boss 阶段 hediff：CurrentPhase（1-3）由 HediffComp_BossPhase 维护，血条 HUD 读它显示阶段标记。</summary>
-    public class Hediff_MMTWorldBoss : HediffWithComps
+    public class Hediff_MMTWorldBoss : HediffWithComps, IMMTBossPhaseHediff
     {
         /// <summary>当前阶段（存档字段）。</summary>
         public int CurrentPhase = 1;
+
+        int IMMTBossPhaseHediff.CurrentPhase
+        {
+            get { return CurrentPhase; }
+            set { CurrentPhase = value; }
+        }
 
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Values.Look(ref CurrentPhase, "worldBossPhase", 1);
+        }
+    }
+
+    /// <summary>通用段位 Boss 阶段 hediff（S/SS/SSS 段，ApplyBossRank 挂接；与世界 Boss 同构但 tierDriven，
+    /// 阶段特性按 BossRank severity 查位阶表）。</summary>
+    public class Hediff_MMTBossPhase : HediffWithComps, IMMTBossPhaseHediff
+    {
+        /// <summary>当前阶段（存档字段）。</summary>
+        public int CurrentPhase = 1;
+
+        int IMMTBossPhaseHediff.CurrentPhase
+        {
+            get { return CurrentPhase; }
+            set { CurrentPhase = value; }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref CurrentPhase, "bossPhase", 1);
         }
     }
 
@@ -40,6 +74,14 @@ namespace MyModeTest
         public int summonWaveCount = 3;
         /// <summary>P3 激活的狂暴词缀 defName。</summary>
         public string berserkAffixDefName;
+
+        /// <summary>tierDriven（mmt-boss-tier-design §5.2，通用段位 Boss 用）：阶段特性按 BossRank severity
+        /// 查位阶表——召唤波仅在 bossSummonWave 段触发（SS/SSS），召唤物缺省取 Boss 自身 kind；
+        /// false（世界 Boss）时完全按本 props 的固定参数走，行为与旧版一致。</summary>
+        public bool tierDriven;
+
+        /// <summary>tierDriven 且 SSS 段（位阶表 bossSkillCount ≥ 3）时，P2 从 Boss 技能池追加授予的技能数。</summary>
+        public int p2PoolAbilityCount;
 
         public HediffCompProperties_BossPhase()
         {
@@ -74,12 +116,12 @@ namespace MyModeTest
             {
                 return;
             }
-            float hp = MMTBossCorePoolUtil.HealthPercent(pawn);
+            float hp = pawn.health.summaryHealth.SummaryHealthPercent;
             int phase = hp <= Props.phase3HpPct ? 3 : hp <= Props.phase2HpPct ? 2 : 1;
-            Hediff_MMTWorldBoss worldBoss = parent as Hediff_MMTWorldBoss;
-            if (worldBoss != null)
+            IMMTBossPhaseHediff phaseHediff = parent as IMMTBossPhaseHediff;
+            if (phaseHediff != null)
             {
-                worldBoss.CurrentPhase = phase;
+                phaseHediff.CurrentPhase = phase;
             }
             if (!p1Applied)
             {
@@ -90,13 +132,34 @@ namespace MyModeTest
             {
                 p2Applied = true;
                 GrantAbilities(Props.p2Abilities);
-                SpawnWave(pawn);
+                // tierDriven：SSS 段（bossSkillCount ≥ 3）P2 从技能池追加授予（§5.2）
+                MMT_ProgressionTierDef tier = TierOf(pawn);
+                if (Props.tierDriven && tier != null && tier.bossSkillCount >= 3 && Props.p2PoolAbilityCount > 0)
+                {
+                    BossSkillPool.GrantBossSkills(pawn, tier.tierIndex, Props.p2PoolAbilityCount);
+                }
+                // tierDriven：仅 bossSummonWave 段（SS/SSS）召唤；固定模式照旧召唤
+                if (!Props.tierDriven || tier == null || tier.bossSummonWave)
+                {
+                    SpawnWave(pawn);
+                }
             }
             if (phase >= 3 && !berserkApplied)
             {
                 berserkApplied = true;
                 ApplyBerserk(pawn);
             }
+        }
+
+        /// <summary>tierDriven 模式下按 BossRank severity 查位阶表（无段位信息返回 null，按固定参数处理）。</summary>
+        private MMT_ProgressionTierDef TierOf(Pawn pawn)
+        {
+            if (!Props.tierDriven)
+            {
+                return null;
+            }
+            int rank = EliteAffixUtil.BossRankOf(pawn);
+            return rank >= 0 ? ProgressionProfile.TierByIndex(Mathf.Min(rank, 8)) : null;
         }
 
         /// <summary>授予技能（已有同名技能跳过，读档重复评估安全）。</summary>
@@ -116,11 +179,12 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>P2 召唤小怪波：在 Boss 身边刷若干小怪（派系随 Boss）。</summary>
+        /// <summary>P2 召唤小怪波：在 Boss 身边刷若干小怪（派系随 Boss）。
+        /// tierDriven 模式缺省取 Boss 自身同族 kind（§5.2：召唤物从 Boss 自身同族或预设低阶 kind 取）。</summary>
         private void SpawnWave(Pawn boss)
         {
             PawnKindDef kind = Props.summonWaveKindDefName.NullOrEmpty()
-                ? null
+                ? (Props.tierDriven ? boss.kindDef : null)
                 : DefDatabase<PawnKindDef>.GetNamedSilentFail(Props.summonWaveKindDefName);
             if (kind == null || boss.Map == null)
             {
@@ -177,7 +241,9 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>世界 Boss 渲染放大（§5.3）：postfix GraphicFor 缩放 drawSize ×1.5，不改 def。</summary>
+    /// <summary>Boss 渲染放大（mmt-progression-difficulty-design §5.3 + mmt-boss-tier-design §3）：
+    /// postfix GraphicFor 缩放 drawSize——世界 Boss 特判 ×1.5 保留；其余按 BossRank severity
+    /// 读位阶表 bossRenderScale（F~D=1.0 不放大 … SSS=×1.5）。不改 def。</summary>
     [HarmonyPatch(typeof(PawnRenderNode), nameof(PawnRenderNode.GraphicFor))]
     public static class Patch_WorldBossRenderScale
     {
@@ -192,14 +258,21 @@ namespace MyModeTest
             if (worldBossDef == null)
             {
                 worldBossDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss");
-                if (worldBossDef == null)
-                {
-                    return;
-                }
             }
-            if (pawn.health.hediffSet.HasHediff(worldBossDef))
+            if (worldBossDef != null && pawn.health.hediffSet.HasHediff(worldBossDef))
             {
                 __result = __result.GetCopy(__result.drawSize * 1.5f);
+                return;
+            }
+            int rank = EliteAffixUtil.BossRankOf(pawn);
+            if (rank < 0 || rank >= EliteAffixUtil.WorldBossSeverity)
+            {
+                return;
+            }
+            float scale = ProgressionProfile.TierByIndex(rank).bossRenderScale;
+            if (scale > 1.01f)
+            {
+                __result = __result.GetCopy(__result.drawSize * scale);
             }
         }
     }

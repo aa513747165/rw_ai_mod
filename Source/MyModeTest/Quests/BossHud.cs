@@ -9,7 +9,7 @@ namespace MyModeTest
     /// <summary>
     /// Boss 血条 HUD（mmt-progression-difficulty-design.md §5.4）：在场 Boss 血条显示在屏幕正上方，
     /// 多只并列竖排最多 5 条，超出末条尾部显示「+N」。追踪键 = MMT_BossRank 缩放 hediff（§5.1），
-    /// 未接缩放前以「敌对且 combatPower ≥ BossPool.AutoScanMinCombatPower」回退识别。
+    /// 未接缩放前以「敌对且 combatPower ≥ BossPool.HudFallbackMinCombatPower」回退识别（高门槛防低段误上血条）。
     /// 视觉移植自 GCF（GiantCreatureFramework，MIT）GiantBossHealthBarHUD 的纯代码绘制方案：
     /// 装甲框体+刻度凹槽+标题牌匾、滞后血条（受击残留缓追）、进场展开/退场收起动画、
     /// 可展开的部位树抽屉（通用化为原版 BodyPart 解剖树，断肢置灰，不再依赖 GCF CompGiantRig）、
@@ -156,7 +156,8 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>回退识别：带 Boss 缩放 hediff，或敌对且 combatPower ≥ 自动扫描门槛（§5.4 兼容边界）。</summary>
+        /// <summary>回退识别：带 Boss 缩放 hediff，或敌对且 combatPower ≥ 回退门槛（§5.4 保守项：维持高门槛，
+        /// 低段 Boss 已由 BossRank hediff 追踪，不走回退）。</summary>
         private static bool IsBoss(Pawn pawn)
         {
             if (EliteAffixUtil.BossRankOf(pawn) >= 0)
@@ -164,7 +165,7 @@ namespace MyModeTest
                 return true;
             }
             float cp = pawn.kindDef?.combatPower ?? 0f;
-            if (cp < BossPool.AutoScanMinCombatPower)
+            if (cp < BossPool.HudFallbackMinCombatPower)
             {
                 return false;
             }
@@ -259,8 +260,8 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>刷新主条与部位行的健康快照。血量百分比统一走 MMTBossCorePoolUtil.HealthPercent：
-        /// 带核心血池的 Boss 读池（血条=唯一真实血量）；GCF 巨兽无池，SummaryHealthPercent 已被 GCF 补丁为同步算法。</summary>
+        /// <summary>刷新主条与部位行的健康快照。血量百分比走原版 SummaryHealthPercent：
+        /// 单核心身体 Boss 唯一部件即总血条；GCF 巨兽的 SummaryHealthPercent 已被 GCF 补丁为同步算法。</summary>
         private static void UpdateEntryHealth(BarEntry entry)
         {
             Pawn pawn = entry.Pawn;
@@ -275,7 +276,7 @@ namespace MyModeTest
                 }
                 return;
             }
-            entry.HealthPct = MMTBossCorePoolUtil.HealthPercent(pawn);
+            entry.HealthPct = pawn.health.summaryHealth.SummaryHealthPercent;
             for (int i = 0; i < entry.Rows.Count; i++)
             {
                 PartRow row = entry.Rows[i];
@@ -464,16 +465,9 @@ namespace MyModeTest
         }
 
         /// <summary>按部位求和的具体血量（原版只有汇总百分比；Boss 血条要显示数值）。
-        /// 带激活核心血池的 Boss 直接读池（血条=唯一真实血量）。</summary>
+        /// 单核心身体 Boss 求和即核心当前/最大 HP。</summary>
         private static void GetHpNumbers(Pawn pawn, out float cur, out float max)
         {
-            CompMMTBossCorePool pool = MMTBossCorePoolUtil.GetActive(pawn);
-            if (pool != null)
-            {
-                cur = pool.PoolCur;
-                max = pool.PoolMax;
-                return;
-            }
             cur = 0f;
             max = 0f;
             BodyDef body = pawn.RaceProps?.body;
@@ -673,10 +667,9 @@ namespace MyModeTest
                     GUI.DrawTexture(badgeRect, badge);
                 }
 
-                // ---- 5. 世界 Boss 阶段徽记叠右端盖（缺图回退文本）----
-                Hediff_MMTWorldBoss worldBoss = entry.Pawn.health?.hediffSet?.GetFirstHediffOfDef(
-                    DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss")) as Hediff_MMTWorldBoss;
-                if (worldBoss != null)
+                // ---- 5. 阶段徽记叠右端盖（任意 IMMTBossPhaseHediff：世界 Boss 与通用段位 Boss 通吃；缺图回退文本）----
+                IMMTBossPhaseHediff phaseHediff = FindPhaseHediff(entry.Pawn);
+                if (phaseHediff != null)
                 {
                     float pipSize = barH * 1.45f;
                     Rect pip = new Rect(trackRect.xMax - pipSize * 0.5f,
@@ -688,7 +681,7 @@ namespace MyModeTest
                         GUI.DrawTexture(pip, pipTexNow);
                     }
                     Text.Font = GameFont.Tiny;
-                    ShadowLabel(pip, pipTexNow != null ? worldBoss.CurrentPhase.ToString() : "P" + worldBoss.CurrentPhase,
+                    ShadowLabel(pip, pipTexNow != null ? phaseHediff.CurrentPhase.ToString() : "P" + phaseHediff.CurrentPhase,
                         TextAnchor.MiddleCenter);
                 }
             }
@@ -849,6 +842,25 @@ namespace MyModeTest
 
             GUI.color = Color.white;
             return usedHeight;
+        }
+
+        /// <summary>查找 pawn 身上的阶段化 hediff（IMMTBossPhaseHediff 接口：世界 Boss / 通用段位 Boss 通吃）。</summary>
+        private static IMMTBossPhaseHediff FindPhaseHediff(Pawn pawn)
+        {
+            HediffSet hediffSet = pawn?.health?.hediffSet;
+            if (hediffSet == null)
+            {
+                return null;
+            }
+            List<Hediff> hediffs = hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is IMMTBossPhaseHediff phaseHediff)
+                {
+                    return phaseHediff;
+                }
+            }
+            return null;
         }
 
         /// <summary>缓出三次方（GCF EaseOutCubic 移植）。</summary>

@@ -209,11 +209,21 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 
 | 段 | 血量 | 伤害 | 护甲(钝/利) | 移速 |
 |---|---|---|---|---|
+| F / E | ×1.0（白板档：纯标记+血条） | ×1.0 | — | ×1.0 |
+| D | ×1.1 | ×1.0 | +2% | ×1.0 |
+| C | ×1.1 | ×1.05 | +2% | ×1.0 |
+| B | ×1.2 | ×1.1 | +5% | ×1.0 |
 | A | ×1.2 | ×1.1 | +5% | ×1.0 |
 | S | ×1.5 | ×1.2 | +10% | ×1.05 |
 | SS | ×2.0 | ×1.35 | +15% | ×1.1 |
 | SSS | ×2.8 | ×1.5 | +20% | ×1.15 |
 | 世界Boss | ×5.0 | ×1.8 | +25% | ×1.2 |
+
+（2026-12-17 更新：按 `mmt-boss-tier-design.md` §5.1 补 F~B 五档 severity 0~4，`ApplyBossRank`
+去掉 tierIndex≥5 门槛——全段位 Boss 均挂缩放档；Boss 池门槛 150→40（F 段 cpMax），委托狩猎
+首个目标挂 BossRank 成"头领怪"，副本/委托/扫描 F 段起即出 Boss。机制复杂度梯度
+（技能数/阶段化/召唤波/渲染放大走位阶表 bossSkillCount/bossPhaseEnabled/bossSummonWave/
+bossRenderScale 四字段）与 30 技能池详见 `mmt-boss-tier-design.md` §4/§9。）
 
 - **走 Hediff statFactors，不走 Isekai 的 StatWorker 全局 postfix**：MMT 已有 `RefreshLevelHediff` 先例（历练等级被动同款），侵入小、性能好、不碰全图 pawn、存档安全；
 - 缩放只挂 Boss 个体，不改共享 PawnKindDef（Isekai 世界 Boss 的教训：改 def 会污染同种怪）。
@@ -221,6 +231,8 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 ### 5.2 精英词缀系统（详细设计）
 
 **适用范围**：两类个体——① 精英守卫：A 段以上据点生成时，守卫落位后按概率掷精英（只挂词缀，不挂 §5.1 的 Boss 缩放）；② 全部 Boss（巢位/委托/世界 Boss，词缀与缩放叠加）。
+（2026-12-17 更新：词缀梯度下放 D 段起——位阶表 `affixChance` D 0.15 / C 0.3 / B 0.5，
+词缀 def `minTierIndex` 下放至 2~6 分层，详表见 `mmt-boss-tier-design.md` §5.5；精英守卫掷点维持 A 段起步不动。）
 
 **Def 定义**：新 Def `MMT_EliteAffixDef`（`1.7/Defs/Misc/MMT_EliteAffixes.xml`），数值全走 XML、C# 只留机制：
 

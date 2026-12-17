@@ -725,8 +725,9 @@ namespace MyModeTest
         public const float GuardAnchorMaxPoints = 400f;
 
         /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction × 快照段位
-        /// bossBudgetFactor（F 段 0 = 不出 Boss，开局保护）；生成后按快照段位挂 Boss 缩放 Hediff 与精英词缀。
-        /// BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选；类人 Boss 挂宿主派系入守卫 lord
+        /// bossBudgetFactor（F 段起均 > 0，低段出低战力"头领怪"，mmt-boss-tier-design §5.4）；生成后按快照段位挂
+        /// Boss 缩放 Hediff 与精英词缀。BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选，抽选战力下限按
+        /// 快照段位档位化（MinCombatPowerForTier：F~D 40 / B~A 110 / S+ 150）；类人 Boss 挂宿主派系入守卫 lord
         /// （装备稀有度掷点由 LootRoll 生成钩子自动结算）；魔物/机械/虫/异常等独立派系 Boss 挂守巢 lord
         /// （LordJob_SitePawns：驻守巢位，敌人进入据点索敌范围才进击，不主动进攻——主动进攻仅袭击场景
         /// 走 BossSummoner 的 LordJob_AssaultColony）；动物等无派系强制永久狂暴。
@@ -740,7 +741,7 @@ namespace MyModeTest
             if (budgetFactor <= 0f)
                 return;
             List<PawnKindDef> kinds = BossPool.PickBosses(threatPoints * layout.bossBudgetFraction * budgetFactor,
-                layout.bossCountRange, layout.bossPawnKindDefNames);
+                layout.bossCountRange, layout.bossPawnKindDefNames, BossPool.MinCombatPowerForTier(snapshotTier));
             Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
             for (int i = 0; i < kinds.Count; i++)
                 SpawnOneBoss(map, kinds[i], faction, lord, nestLords, center, center, snapshotTier);

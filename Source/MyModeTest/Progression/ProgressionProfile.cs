@@ -65,6 +65,18 @@ namespace MyModeTest
         /// <summary>敌人装备附魔出现概率（位阶 ≥ A 才出现，A 0.35 → SSS 0.5；低于 A 恒 0）。</summary>
         public float lootEnchantChance;
 
+        /// <summary>生成时授予 Boss 的技能数上限（Boss 技能池，mmt-boss-tier-design §4；0 = 白板）。</summary>
+        public int bossSkillCount;
+
+        /// <summary>是否挂通用阶段化 hediff（MMT_BossPhase，S/SS/SSS 段）。</summary>
+        public bool bossPhaseEnabled;
+
+        /// <summary>阶段化是否含 HP<60% 召唤波（SS/SSS 段；S 段仅残血狂暴）。</summary>
+        public bool bossSummonWave;
+
+        /// <summary>Boss 渲染放大系数（drawSize 倍率；≤1.01 视为不放大）。</summary>
+        public float bossRenderScale = 1f;
+
         /// <summary>解锁提示文本（信件/inspect 展示）。</summary>
         public string unlockHints;
     }
@@ -104,15 +116,22 @@ namespace MyModeTest
             //  affixChance, affixMin~affixMax, eliteGuardChance, lootEnhanceChance, lootMaxLevel, lootEnchantChance)
             (int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite, float lootCh, int lootLv, float lootEn)[] rows =
             {
-                (0, 0f, 0f, 40f, 0.5f, 0f, 200f, 50, 0, 0, 0f, 0, 0, 0f, 0.10f, 3, 0f),
+                (0, 0f, 0f, 40f, 0.5f, 0.2f, 200f, 50, 0, 0, 0f, 0, 0, 0f, 0.10f, 3, 0f),
                 (1, 4f, 35f, 60f, 0.69f, 0.3f, 800f, 90, 0, 0, 0f, 0, 0, 0f, 0.15f, 3, 0f),
-                (2, 11f, 55f, 85f, 0.88f, 0.6f, 1800f, 162, 0, 0, 0f, 0, 0, 0f, 0.20f, 3, 0f),
-                (3, 21f, 80f, 115f, 1.06f, 0.9f, 3200f, 292, 0, 0, 0f, 0, 0, 0f, 0.25f, 3, 0f),
-                (4, 34f, 110f, 155f, 1.25f, 1.2f, 5000f, 525, 2, 0, 0f, 0, 0, 0f, 0.30f, 3, 0f),
+                (2, 11f, 55f, 85f, 0.88f, 0.6f, 1800f, 162, 0, 0, 0.15f, 1, 1, 0f, 0.20f, 3, 0f),
+                (3, 21f, 80f, 115f, 1.06f, 0.9f, 3200f, 292, 0, 0, 0.3f, 1, 1, 0f, 0.25f, 3, 0f),
+                (4, 34f, 110f, 155f, 1.25f, 1.2f, 5000f, 525, 2, 0, 0.5f, 1, 1, 0f, 0.30f, 3, 0f),
                 (5, 51f, 150f, 230f, 1.44f, 1.5f, 7200f, 945, 3, 1, 0.3f, 1, 1, 0.1f, 0.35f, 6, 0.35f),
                 (6, 72f, 220f, 320f, 1.63f, 1.8f, 9800f, 1701, 4, 1, 0.5f, 1, 2, 0.2f, 0.40f, 9, 0.40f),
                 (7, 98f, 300f, 620f, 1.81f, 2.2f, 12800f, 3062, 5, 1, 0.75f, 2, 2, 0.3f, 0.45f, 9, 0.45f),
                 (8, 127f, 600f, 100000f, 2f, 2.6f, 16200f, 5511, 6, 1, 1f, 2, 3, 0.4f, 0.50f, 12, 0.50f),
+            };
+            // Boss 机制复杂度四字段（mmt-boss-tier-design §4）：技能数 / 阶段化 / 召唤波 / 渲染放大
+            (int skills, bool phase, bool wave, float scale)[] bossRows =
+            {
+                (0, false, false, 1.0f), (0, false, false, 1.0f), (0, false, false, 1.0f),
+                (1, false, false, 1.05f), (1, false, false, 1.1f), (1, false, false, 1.15f),
+                (2, true, false, 1.2f), (2, true, true, 1.35f), (3, true, true, 1.5f),
             };
             List<MMT_ProgressionTierDef> list = new List<MMT_ProgressionTierDef>();
             foreach ((int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite, float lootCh, int lootLv, float lootEn) r in rows)
@@ -137,6 +156,10 @@ namespace MyModeTest
                     lootEnhanceChance = r.lootCh,
                     lootMaxLevel = r.lootLv,
                     lootEnchantChance = r.lootEn,
+                    bossSkillCount = bossRows[r.idx].skills,
+                    bossPhaseEnabled = bossRows[r.idx].phase,
+                    bossSummonWave = bossRows[r.idx].wave,
+                    bossRenderScale = bossRows[r.idx].scale,
                 });
             }
             return list;

@@ -1,0 +1,587 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Boss 技能池配套 Hediff（mmt-boss-tier-design.md §9）：技能 buff/debuff 的效果载体，
+       数值全在本文件，技能 AbilityDef 见 MMT_Abilities_BossPool.xml。
+       一次性增益/减益：挂原版 HediffCompProperties_Disappears（时长 = 技能持续时间，到期自动消退）；
+       光环脉冲 hediff（MMT_BSHA_*）：90~120tick 短时消退，光环 comp 每 60tick 经
+       MMTAbilityUtil.ApplyOrRefreshHediff 续期（与精英词缀光环同模式）。
+       带 comps 的 hediff 一律挂 HediffWithComps；debuff isBad=true。 -->
+
+  <!-- ========== 一次性增益（buff） ========== -->
+
+  <!-- 战意狂怒（F）：近战伤害×1.1、远程冷却×0.95，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_WarFury</defName>
+    <label>战意狂怒</label>
+    <description>战意高昂：伤害提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.95</RangedCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 疾风祝福（E）：移速×1.15，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_SwiftWind</defName>
+    <label>疾风祝福</label>
+    <description>身轻如燕：移动速度提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MoveSpeed>1.15</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 巨力灌注（C）：近战伤害×1.2，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_GiantMight</defName>
+    <label>巨力灌注</label>
+    <description>蛮力灌注全身：近战伤害大幅提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.2</MeleeWeapon_DamageMultiplier>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 群体狂怒（B）：伤害×1.1、远程冷却×0.95，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_GroupRage</defName>
+    <label>群体狂怒</label>
+    <description>狂怒感染了整个群体：伤害提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.95</RangedCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 群体迅捷（B）：移速×1.15，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_GroupSwift</defName>
+    <label>群体迅捷</label>
+    <description>群体行动如风：移动速度提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MoveSpeed>1.15</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 战争领主（S）：伤害×1.15、瞄准×0.9，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_Warlord</defName>
+    <label>战争领主</label>
+    <description>领主的号令：伤害与瞄准速度提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.15</MeleeWeapon_DamageMultiplier>
+          <AimingDelayFactor>0.9</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 灭世狂暴（SSS）：伤害×1.4、移速×1.15、远程冷却×0.85，20s -->
+  <HediffDef>
+    <defName>MMT_BSH_Annihilation</defName>
+    <label>灭世狂暴</label>
+    <description>毁天灭地的狂暴：伤害与移速极大提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.4</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>0.85</RangedCooldownFactor>
+          <MoveSpeed>1.15</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1200~1200</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- ========== 一次性减益（debuff） ========== -->
+
+  <!-- 迟缓诅咒（F）：移速×0.8，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_SlowCurse</defName>
+    <label>迟缓诅咒</label>
+    <description>四肢如坠铅块：移动速度降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MoveSpeed>0.8</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 虚弱诅咒（E）：伤害×0.85，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_WeakCurse</defName>
+    <label>虚弱诅咒</label>
+    <description>力量被抽空：造成的伤害降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>0.85</MeleeWeapon_DamageMultiplier>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 破甲诅咒（D）：护甲-6%，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_ArmorBreak</defName>
+    <label>破甲诅咒</label>
+    <description>护甲寸寸碎裂：钝器与利器护甲降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.06</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.06</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 腐蚀吐息（C）：护甲-12%，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_CorrodeBreath</defName>
+    <label>腐蚀吐息</label>
+    <description>强酸腐蚀：护甲大幅削弱。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.12</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.12</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 恐惧咆哮（C）：意识×0.9、射击命中×0.85，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_FearShout</defName>
+    <label>恐惧咆哮</label>
+    <description>深入骨髓的恐惧：意识与射击命中率降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <Consciousness>0.9</Consciousness>
+          <ShootingAccuracyPawn>0.85</ShootingAccuracyPawn>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 群体迟缓（B）：移速×0.75，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_GroupSlow</defName>
+    <label>群体迟缓</label>
+    <description>泥沼般的迟滞：移动速度大幅降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MoveSpeed>0.75</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 目盲迷雾（A）：射击命中×0.7，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_BlindFog</defName>
+    <label>目盲迷雾</label>
+    <description>迷雾遮蔽双眼：射击命中率大幅降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <ShootingAccuracyPawn>0.7</ShootingAccuracyPawn>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 绝望领域（S）：伤害×0.8、移速×0.85，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_DespairRealm</defName>
+    <label>绝望领域</label>
+    <description>绝望笼罩战场：伤害与移动速度降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>0.8</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>1.2</RangedCooldownFactor>
+          <MoveSpeed>0.85</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 灵魂碾压（SSS）：意识×0.7、伤害×0.75，20s -->
+  <HediffDef>
+    <defName>MMT_BSH_SoulCrush</defName>
+    <label>灵魂碾压</label>
+    <description>灵魂被巨力压垮：意识与伤害大幅降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <Consciousness>0.7</Consciousness>
+          <MeleeWeapon_DamageMultiplier>0.75</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>1.3</RangedCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1200~1200</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- ========== 减伤增益 ========== -->
+
+  <!-- 硬化甲壳（D）：承伤×0.85，30s -->
+  <HediffDef>
+    <defName>MMT_BSH_HardCarapace</defName>
+    <label>硬化甲壳</label>
+    <description>甲壳硬化：承受的伤害降低。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <IncomingDamageFactor>0.85</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800~1800</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 不灭壁垒（S）：承伤×0.7，25s -->
+  <HediffDef>
+    <defName>MMT_BSH_UnbreakableWall</defName>
+    <label>不灭壁垒</label>
+    <description>壁垒加身：承受的伤害大幅降低。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <IncomingDamageFactor>0.7</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1500~1500</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- ========== 光环脉冲 hediff（90~120tick 短时，光环 comp 续期） ========== -->
+
+  <!-- 振奋光环（C）：意识+8% -->
+  <HediffDef>
+    <defName>MMT_BSHA_Rally</defName>
+    <label>振奋光环</label>
+    <description>振奋人心的光环：意识提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statOffsets>
+          <Consciousness>0.08</Consciousness>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90~120</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 利刃光环（B）：伤害×1.08 -->
+  <HediffDef>
+    <defName>MMT_BSHA_Blade</defName>
+    <label>利刃光环</label>
+    <description>锋锐之气四溢：伤害提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.08</MeleeWeapon_DamageMultiplier>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90~120</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 铁壁光环（A）：护甲+8% -->
+  <HediffDef>
+    <defName>MMT_BSHA_IronWall</defName>
+    <label>铁壁光环</label>
+    <description>铁壁般的光环：护甲提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Sharp>0.08</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.08</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90~120</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 威压光环（S，敌方）：移速×0.85 -->
+  <HediffDef>
+    <defName>MMT_BSHA_Dread</defName>
+    <label>威压光环</label>
+    <description>霸主威压：移动速度降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MoveSpeed>0.85</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90~120</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 凋零光环（SS，敌方）：伤害×0.85 -->
+  <HediffDef>
+    <defName>MMT_BSHA_Wither</defName>
+    <label>凋零光环</label>
+    <description>生机凋零：造成的伤害降低。</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>0.85</MeleeWeapon_DamageMultiplier>
+          <RangedCooldownFactor>1.15</RangedCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90~120</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+
+  <!-- 霸主领域（SSS）：伤害×1.12、护甲+10% -->
+  <HediffDef>
+    <defName>MMT_BSHA_Overlord</defName>
+    <label>霸主领域</label>
+    <description>霸主的领域展开：伤害与护甲提升。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+        <statOffsets>
+          <ArmorRating_Sharp>0.1</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.1</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MeleeWeapon_DamageMultiplier>1.12</MeleeWeapon_DamageMultiplier>
+        </statFactors>
+      </li>
+    </stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90~120</disappearsAfterTicks></li>
+    </comps>
+  </HediffDef>
+</Defs>

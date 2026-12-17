@@ -6,6 +6,7 @@ using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Verse.AI.Group;
 
 namespace MyModeTest
 {
@@ -166,13 +167,15 @@ namespace MyModeTest
         }
 
         /// <summary>S 级以上 Boss 讨伐委托选怪（§3.2）：BossPool 按段位预算抽 1 只
-        /// （预算 = 段位战力上限 × bossBudgetFactor；类人 Boss 无宿主派系可挂时回退生物池）。</summary>
+        /// （预算 = 段位战力上限 × bossBudgetFactor，下限按段位档位化 MinCombatPowerForTier；
+        /// 类人 Boss 无宿主派系可挂时回退生物池）。</summary>
         public static List<PawnKindDef> PickBossHuntTargets(int rank)
         {
             List<PawnKindDef> result = new List<PawnKindDef>();
             MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(rank);
             float budget = tier.combatPowerRange.max * Mathf.Max(tier.bossBudgetFactor, 0.5f);
-            List<PawnKindDef> picks = BossPool.PickBosses(budget, new IntRange(1, 1), null);
+            List<PawnKindDef> picks = BossPool.PickBosses(budget, new IntRange(1, 1), null,
+                BossPool.MinCombatPowerForTier(rank));
             foreach (PawnKindDef kind in picks)
             {
                 // 类人 Boss 无宿主派系可挂（委托无 lord）：回退生物池同段位目标
@@ -325,7 +328,7 @@ namespace MyModeTest
             }
             string rankName = GuildQuestRank.Names[Mathf.Clamp(rank, 0, GuildQuestRank.Count - 1)];
             string objective = !isWorld
-                ? "目标生物已出现在殖民地附近，尽快猎杀。"
+                ? "目标生物已逼近殖民地并发动袭击，尽快猎杀。"
                 : !linkedSite
                     ? "目标在世界地图的狩猎场出没，组织远征队前往讨伐。"
                     : generatedDungeon
@@ -340,9 +343,13 @@ namespace MyModeTest
                 + (tokenCount > 0 ? "、职业凭证×" + tokenCount : "")
                 + "\n期限：" + (isWorld ? 14 : 7) + " 天。"
                 + "\n\n即使未能完成晋升委托，公会的常规委托也不会中断。";
+            GlobalTargetInfo letterTarget = isWorld
+                ? (GlobalTargetInfo)site
+                : (localTargets.Count > 0 && localTargets[0] != null
+                    ? (GlobalTargetInfo)localTargets[0]
+                    : new GlobalTargetInfo(homeMap.Center, homeMap));
             Find.LetterStack.ReceiveLetter(promotion ? "公会晋升委托（" + rankName + " 级）" : "公会狩猎委托（" + rankName + " 级）", text,
-                promotion ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent,
-                isWorld ? (GlobalTargetInfo)site : new GlobalTargetInfo(homeMap.Center, homeMap));
+                promotion ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent, letterTarget);
         }
 
         private void SpawnLocal()
@@ -353,14 +360,37 @@ namespace MyModeTest
             }
             List<PawnKindDef> kinds = PickTargets();
             bool bossHunt = GuildQuestRank.IsBossHunt(rank);
+            // 头领怪（mmt-boss-tier-design §3：F 段起狩猎目标头领化——首个目标挂 BossRank 获得
+            // 血条/词缀/技能/阶段化 Boss 待遇；bossBudgetFactor>0 即放开，F~E 为白板档纯标记）
+            bool leaderAssigned = false;
+            bool leaderEnabled = !bossHunt && ProgressionProfile.TierByIndex(rank).bossBudgetFactor > 0f;
+            // 派系目标挂进攻 lord（按派系分组，同派系共享一个 lord），像袭击一样主动进攻殖民地；
+            // 动物等无派系目标由 SpawnHostile 挂永久猎杀，同样主动袭击
+            Dictionary<Faction, Lord> assaultLords = new Dictionary<Faction, Lord>();
             foreach (PawnKindDef kind in kinds)
             {
                 IntVec3 cell = CellFinder.RandomEdgeCell(homeMap);
                 Pawn pawn = GuildQuestUtil.SpawnHostile(kind, cell, homeMap);
                 localTargets.Add(pawn);
-                // Boss 讨伐委托：缩放 + 词缀按委托段位结算（§5.1/§5.2）
+                if (pawn.Faction != null && pawn.Faction.HostileTo(Faction.OfPlayer))
+                {
+                    if (!assaultLords.TryGetValue(pawn.Faction, out Lord lord))
+                    {
+                        lord = LordMaker.MakeNewLord(pawn.Faction,
+                            new LordJob_AssaultColony(pawn.Faction, canKidnap: false,
+                                canTimeoutOrFlee: false, canSteal: false), homeMap);
+                        assaultLords[pawn.Faction] = lord;
+                    }
+                    lord.AddPawn(pawn);
+                }
+                // Boss 讨伐委托：缩放 + 词缀按委托段位结算（§5.1/§5.2）；低段狩猎：头领怪待遇
                 if (bossHunt)
                 {
+                    EliteAffixUtil.ApplyBossRank(pawn, rank);
+                }
+                else if (leaderEnabled && !leaderAssigned)
+                {
+                    leaderAssigned = true;
                     EliteAffixUtil.ApplyBossRank(pawn, rank);
                 }
             }
@@ -493,6 +523,31 @@ namespace MyModeTest
             if (!done && signal.tag == TimeoutSignal)
             {
                 EndQuest(QuestEndOutcome.Fail, "委托期限已过，狩猎委托失败。");
+            }
+        }
+
+        /// <summary>任务页跳转定位：世界委托跳站点；本地委托跳到存活的狩猎目标。</summary>
+        public override IEnumerable<GlobalTargetInfo> QuestLookTargets
+        {
+            get
+            {
+                if (isWorld)
+                {
+                    if (site != null && site.Spawned)
+                    {
+                        yield return site;
+                    }
+                }
+                else
+                {
+                    foreach (Pawn target in localTargets)
+                    {
+                        if (target != null && !target.Dead && target.Spawned)
+                        {
+                            yield return target;
+                        }
+                    }
+                }
             }
         }
 
@@ -771,11 +826,14 @@ namespace MyModeTest
                     : "清剿已发现的据点「" + linked.Label + "」。");
             quest.AddPart(part);
             Find.QuestManager.Add(quest);
-            // 完成期限（本地 7 天 / 世界 14 天）
+            // 完成期限（本地 7 天 / 世界 14 天）：inSignalEnable 接启动信号，Accept 后 Initiate 发出即开始计时
             QuestPart_Delay delay = new QuestPart_Delay();
             delay.delayTicks = (isWorld ? 14 : 7) * 60000;
+            delay.inSignalEnable = quest.InitiateSignal;
             delay.outSignalsCompleted.Add(quest.InitiateSignal + ".Timeout");
             quest.AddPart(delay);
+            // 手工拼的 Raw 任务默认 NotYetAccepted：必须接受才会 Initiate，否则 delay 永不计时、任务永远停在"可用"页签
+            quest.Accept(null);
             part.BeginHunt();
         }
 
@@ -801,11 +859,13 @@ namespace MyModeTest
             quest.description = "冒险者公会的晋升委托：检验 " + rankName + " 级段位的实力。完成即正式晋段，纪念物品随奖励空投。";
             quest.AddPart(part);
             Find.QuestManager.Add(quest);
-            // 完成期限（本地 7 天 / 世界 14 天）
+            // 完成期限（本地 7 天 / 世界 14 天）：inSignalEnable 接启动信号，Accept 后 Initiate 发出即开始计时
             QuestPart_Delay delay = new QuestPart_Delay();
             delay.delayTicks = (isWorld ? 14 : 7) * 60000;
+            delay.inSignalEnable = quest.InitiateSignal;
             delay.outSignalsCompleted.Add(quest.InitiateSignal + ".Timeout");
             quest.AddPart(delay);
+            quest.Accept(null);
             part.BeginHunt();
         }
 
@@ -836,6 +896,9 @@ namespace MyModeTest
             }
             record.spawned = true;
             bool bossHunt = GuildQuestRank.IsBossHunt(record.rank);
+            // 头领怪（mmt-boss-tier-design §3：世界狩猎首个目标挂 BossRank，与本地狩猎同口径）
+            bool leaderAssigned = false;
+            bool leaderEnabled = !bossHunt && ProgressionProfile.TierByIndex(record.rank).bossBudgetFactor > 0f;
             foreach (PawnKindDef kind in record.kinds)
             {
                 IntVec3 cell = CellFinderLoose.RandomCellWith(
@@ -846,9 +909,14 @@ namespace MyModeTest
                 }
                 Pawn pawn = GuildQuestUtil.SpawnHostile(kind, cell, map);
                 record.targets.Add(pawn);
-                // Boss 讨伐委托：缩放 + 词缀按委托段位结算（§5.1/§5.2）
+                // Boss 讨伐委托：缩放 + 词缀按委托段位结算（§5.1/§5.2）；低段狩猎：头领怪待遇
                 if (bossHunt)
                 {
+                    EliteAffixUtil.ApplyBossRank(pawn, record.rank);
+                }
+                else if (leaderEnabled && !leaderAssigned)
+                {
+                    leaderAssigned = true;
                     EliteAffixUtil.ApplyBossRank(pawn, record.rank);
                 }
             }

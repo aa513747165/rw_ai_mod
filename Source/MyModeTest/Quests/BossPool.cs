@@ -14,13 +14,27 @@ namespace MyModeTest
     /// </summary>
     public static class BossPool
     {
-        /// <summary>自动扫描战力门槛：isFighter 且 combatPower ≥ 该值视为 Boss 级（与 Boss 召唤器默认阈值一致）。</summary>
-        public const float AutoScanMinCombatPower = 150f;
+        /// <summary>自动扫描战力门槛（mmt-boss-tier-design §5.4：150→40，F 段 combatPowerRange 上限，
+        /// 低段副本即可抽到低战力"头领怪"；更高门槛由 PickBosses/AutoScan 参数过滤）。</summary>
+        public const float AutoScanMinCombatPower = 40f;
+
+        /// <summary>血条 HUD 回退识别门槛（§5.4 保守项：未挂 BossRank hediff 的个体维持高门槛，
+        /// 避免低段普通敌怪误上血条；Boss 一律由 BossRank hediff 追踪）。</summary>
+        public const float HudFallbackMinCombatPower = 150f;
 
         /// <summary>低财富兜底容忍度：池内最弱 Boss 不超过预算的该倍数时仍出 1 只（避免巢穴永远无 Boss）。</summary>
         private const float FallbackBudgetTolerance = 1.5f;
 
         private static List<PawnKindDef> scanCache;
+
+        /// <summary>段位化最低战力档（§5.4）：F~D 段 40 / B~A 段 110 / S 段以上 150。
+        /// 副本 TrySpawnBoss 与委托 Boss 讨伐共用此档位值作为抽选下限。</summary>
+        public static float MinCombatPowerForTier(int tierIndex)
+        {
+            if (tierIndex <= 2)
+                return 40f;
+            return tierIndex <= 5 ? 110f : 150f;
+        }
 
         /// <summary>全库自动扫描（按 AutoScanMinCombatPower 缓存一次；更高门槛从缓存过滤）。只收可敌对化的单位，见 IsHostileCapable。</summary>
         public static List<PawnKindDef> AutoScan(float minCombatPower)
@@ -92,13 +106,17 @@ namespace MyModeTest
         /// 按威胁预算选取 Boss（可多只）：逐只抽选，单只 combatPower ≤ 剩余预算，
         /// 数量上限 countRange（实际只数受预算约束）；权重偏向战力贴近剩余预算者（财富越高越容易出强 Boss），
         /// 已选种类不重复（保证多 Boss 时有变化）。预算抽不出任何 Boss 返回空表（调用方静默退化为大型据点）。
+        /// minCombatPower 为抽选战力下限（默认缓存门槛；调用方按段位传 MinCombatPowerForTier 档位值）。
         /// </summary>
-        public static List<PawnKindDef> PickBosses(float budget, IntRange countRange, IEnumerable<string> whitelist)
+        public static List<PawnKindDef> PickBosses(float budget, IntRange countRange, IEnumerable<string> whitelist,
+            float minCombatPower = -1f)
         {
             List<PawnKindDef> picked = new List<PawnKindDef>();
             if (budget <= 0f)
                 return picked;
-            List<PawnKindDef> pool = Candidates(whitelist, AutoScanMinCombatPower);
+            if (minCombatPower < 0f)
+                minCombatPower = AutoScanMinCombatPower;
+            List<PawnKindDef> pool = Candidates(whitelist, minCombatPower);
             if (pool.Count == 0)
                 return picked;
             int maxCount = Mathf.Max(1, countRange.RandomInRange);

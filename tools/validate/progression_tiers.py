@@ -5,8 +5,9 @@
 校验点：
 - 位阶 XML 字段完备（tierIndex/minEDL/区间/系数/奖励/词缀参数），tierIndex 0~8 连续；
 - EDL 区间连续无空洞（minEDL 严格递增），覆盖 0 起点；
-- combatPower 区间与 BossPool.AutoScanMinCombatPower（150）衔接（A 段下限 = 150）；
-- 词缀门槛与词缀 XML 的 minTierIndex 衔接（A=5 起出现词缀）；
+- combatPower 区间与 BossPool.AutoScanMinCombatPower（40=F 段 cpMax，F 起出 Boss）衔接；
+- Boss 机制四字段（bossSkillCount/bossPhaseEnabled/bossSummonWave/bossRenderScale）逐段断言；
+- 词缀门槛与词缀 XML 的 minTierIndex 衔接（D=2 起出现词缀）；
 - 经验曲线常量与 PawnProgress.cs 一致（MaxLevel=200，公式 100+8×n^1.25）；
 - 设置项（difficultyLevelWeight/difficultyFactor）在 MMTSettings.cs 四处齐全；
 - ProgressionProfile.cs 关键实现接线齐全。
@@ -26,8 +27,9 @@ BOSSPOOL_CS = "Source/MyModeTest/Quests/BossPool.cs"
 
 EXPECTED_RANKS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS"]
 # (minEDL, threatFactor, bossBudget, xpReward) —— threatFactor 线性 0.5（F）→ 2.0（SSS）
+# bossBudgetFactor：F 0.2（F 起出 Boss，mmt-boss-tier-design §6）→ SSS 2.6
 EXPECTED_TABLE = [
-    (0, 0.5, 0.0, 200),
+    (0, 0.5, 0.2, 200),
     (4, 0.69, 0.3, 800),
     (11, 0.88, 0.6, 1800),
     (21, 1.06, 0.9, 3200),
@@ -50,6 +52,23 @@ EXPECTED_LOOT = [
     (0.45, 9, 0.45),
     (0.50, 12, 0.50),
 ]
+
+
+# (bossSkillCount, bossPhaseEnabled, bossSummonWave, bossRenderScale) —— Boss 机制复杂度（mmt-boss-tier-design §4）
+EXPECTED_BOSS = [
+    (0, False, False, 1.0),
+    (0, False, False, 1.0),
+    (0, False, False, 1.0),
+    (1, False, False, 1.05),
+    (1, False, False, 1.1),
+    (1, False, False, 1.15),
+    (2, True, False, 1.2),
+    (2, True, True, 1.35),
+    (3, True, True, 1.5),
+]
+
+# 词缀出现概率逐段断言（D 段下放：D 0.15 / C 0.3 / B 0.5）
+EXPECTED_AFFIX_CHANCE = [0.0, 0.0, 0.15, 0.3, 0.5, 0.3, 0.5, 0.75, 1.0]
 
 
 def _read(path: str) -> str:
@@ -114,19 +133,32 @@ def validate_progression_tiers() -> None:
         # 附魔门槛：位阶 < A 恒 0
         if i < 5 and _float(child_text(node, "lootEnchantChance")) != 0.0:
             fail(f"{rank} lootEnchantChance 应为 0（位阶 A 前无附魔）")
+        # Boss 机制四字段（mmt-boss-tier-design §4）
+        exp_skill, exp_phase, exp_wave, exp_scale = EXPECTED_BOSS[i]
+        assert_equal(child_text(node, "bossSkillCount"), str(exp_skill), f"{rank} bossSkillCount")
+        assert_equal(child_text(node, "bossPhaseEnabled"), str(exp_phase).lower(), f"{rank} bossPhaseEnabled")
+        assert_equal(child_text(node, "bossSummonWave"), str(exp_wave).lower(), f"{rank} bossSummonWave")
+        if _float(child_text(node, "bossRenderScale")) != exp_scale:
+            fail(f"{rank} bossRenderScale: 期望 {exp_scale}，实际 {child_text(node, 'bossRenderScale')}")
+        # 词缀出现概率逐段断言
+        if _float(child_text(node, "affixChance")) != EXPECTED_AFFIX_CHANCE[i]:
+            fail(f"{rank} affixChance: 期望 {EXPECTED_AFFIX_CHANCE[i]}，实际 {child_text(node, 'affixChance')}")
 
-    # combatPower 区间与 BossPool.AutoScanMinCombatPower 衔接：A 段下限 = 150
+    # combatPower 区间与 BossPool.AutoScanMinCombatPower 衔接：= F 段 cpMax（40，F 起出 Boss）
     bosspool = _read(BOSSPOOL_CS)
     m = re.search(r"AutoScanMinCombatPower\s*=\s*(\d+(?:\.\d+)?)f", bosspool)
     if m is None:
         fail("BossPool.cs 缺少 AutoScanMinCombatPower 常量")
     else:
-        a_min = child_text(defs["MMT_Tier_A"], "combatPowerRange").split("~")[0]
-        assert_equal(a_min, m.group(1), "A 段 combatPower 下限 = BossPool.AutoScanMinCombatPower")
+        f_max = child_text(defs["MMT_Tier_F"], "combatPowerRange").split("~")[1]
+        assert_equal(f_max, m.group(1), "F 段 combatPower 上限 = BossPool.AutoScanMinCombatPower")
+    for token in ("MinCombatPowerForTier", "HudFallbackMinCombatPower"):
+        if token not in bosspool:
+            fail(f"BossPool.cs 缺少: {token}")
 
-    # 词缀门槛衔接：A 段（tierIndex 5）起词缀概率 > 0
-    for rank in ("F", "E", "D", "C", "B"):
-        assert_equal(child_text(defs[f"MMT_Tier_{rank}"], "affixChance"), "0", f"{rank} affixChance（A 前无词缀）")
+    # 词缀门槛衔接：F/E 段无词缀，D 段（tierIndex 2）起词缀概率 > 0
+    for rank in ("F", "E"):
+        assert_equal(child_text(defs[f"MMT_Tier_{rank}"], "affixChance"), "0", f"{rank} affixChance（D 前无词缀）")
 
     # 经验曲线常量一致性（§6.4 方案 B：上限 200，100+8×n^1.25）
     progress = _read(PROGRESS_CS)
@@ -150,7 +182,8 @@ def validate_progression_tiers() -> None:
     for token in ("MMT_ProgressionTierDef", "ColonyLevel", "SquadLevel", "WealthLevel", "RawEDL",
                   "GameComponent_Progression", "TierForEDL",
                   "AverageEDL", "SampleNow", "RaidThreatFactor",
-                  "lootEnhanceChance", "lootMaxLevel", "lootEnchantChance"):
+                  "lootEnhanceChance", "lootMaxLevel", "lootEnchantChance",
+                  "bossSkillCount", "bossPhaseEnabled", "bossSummonWave", "bossRenderScale"):
         if token not in profile:
             fail(f"ProgressionProfile.cs 缺少: {token}")
 

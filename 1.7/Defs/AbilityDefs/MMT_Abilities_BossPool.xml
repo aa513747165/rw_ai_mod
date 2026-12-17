@@ -1,0 +1,1194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Boss 技能池（mmt-boss-tier-design.md §9）：30 种支援向技能（增益/减益/加血/减伤/光环），
+       按 DefModExtension_MMTBossSkill.minTierIndex 区分 F~SSS 段可入池；效果桶全部走 SkillFX
+       既有 comp（BuffFX 挂 hediff / SkillHeal 治疗池 / Aura 光环+力场盾），C# 零新效果代码。
+       不开 aiCanUse——施放由 MMT_BossRank hediff 上的 HediffComp_BossSkillAI 驱动
+       （45 tick 节流，ability.GetJob 原版路径），不进原版战斗技能池。
+       池注册=modExtension，新增技能加 XML 即入池。hediff 全部在 MMT_Hediffs_BossSkills.xml。 -->
+
+  <!-- ========== 一、自身增益（7） ========== -->
+
+  <!-- ① 战意狂怒【F】：自身攻击强化 30s（近战伤×1.1/瞄准×0.9）。CD40s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_WarFury</defName>
+    <label>战意狂怒</label>
+    <description>激发战斗本能，短时间内提升自身攻击能力。</description>
+    <iconPath>UI/RoM/enrage</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_WarFury</buffDefName>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/enrage</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>0</minTierIndex>
+        <weight>10</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ② 疾风祝福【E】：自身移速×1.15/瞄准×0.9 持续 30s。CD35s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_SwiftWind</defName>
+    <label>疾风祝福</label>
+    <description>风之力灌注双腿，短时间内提升自身移速与出手速度。</description>
+    <iconPath>UI/RoM/sprint2</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2100</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_SwiftWind</buffDefName>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/sprint2</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>1</minTierIndex>
+        <weight>10</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ③ 巨力灌注【C】：自身近战伤×1.25/承伤×0.9 持续 30s。CD45s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_GiantMight</defName>
+    <label>巨力灌注</label>
+    <description>唤醒沉睡的巨力，短时间内大幅强化自身近战威力。</description>
+    <iconPath>UI/RoM/bestowmight</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2700</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_GiantMight</buffDefName>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/bestowmight</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>3</minTierIndex>
+        <weight>10</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ④ 群体狂怒【B】：半径8友军（含自身）攻击强化 30s。CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_GroupRage</defName>
+    <label>群体狂怒</label>
+    <description>发出震天怒吼，点燃周围所有同伴的战意。</description>
+    <iconPath>UI/RoM/anthem</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_GroupRage</buffDefName>
+        <radius>8</radius>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/anthem</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>4</minTierIndex>
+        <weight>8</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑤ 群体迅捷【B】：半径8友军移速/出手强化 30s。CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_GroupSwift</defName>
+    <label>群体迅捷</label>
+    <description>以自身为中心释放疾风领域，提升周围同伴的机动能力。</description>
+    <iconPath>UI/RoM/MoveOut</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_GroupSwift</buffDefName>
+        <radius>8</radius>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/MoveOut</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>4</minTierIndex>
+        <weight>8</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑥ 战争领主【S】：半径10友军全面强化（攻/防/出手）30s。CD75s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_Warlord</defName>
+    <label>战争领主</label>
+    <description>展现领主威严，大幅强化周围同伴的攻防能力。</description>
+    <iconPath>UI/RoM/commander</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4500</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_Warlord</buffDefName>
+        <radius>10</radius>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/commander</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>6</minTierIndex>
+        <weight>6</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑦ 灭世狂暴【SSS】：自身极限强化（伤×1.4/承伤×0.8/出手×0.75）25s。CD90s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_Annihilation</defName>
+    <label>灭世狂暴</label>
+    <description>燃烧全部生命力进入灭世状态，短时间内化身为纯粹的毁灭机器。</description>
+    <iconPath>UI/RoM/overwhelm</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>5400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_Annihilation</buffDefName>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/overwhelm</iconTexPath>
+        <soundDefName>Thunder_OnMap</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>8</minTierIndex>
+        <weight>6</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ========== 二、减益诅咒（9） ========== -->
+
+  <!-- ⑧ 迟缓诅咒【F】：单体敌移速×0.85 持续 30s。射程25/CD30s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_SlowCurse</defName>
+    <label>迟缓诅咒</label>
+    <description>向敌人投出迟缓诅咒，使其脚步沉重。</description>
+    <iconPath>UI/RoM/fogoftorment</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>24.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_SlowCurse</buffDefName>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/fogoftorment</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>0</minTierIndex>
+        <weight>10</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑨ 虚弱诅咒【E】：单体敌近战伤×0.85/意识-8% 持续 30s。射程25/CD30s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_WeakCurse</defName>
+    <label>虚弱诅咒</label>
+    <description>抽取敌人的生命力，使其变得虚弱无力。</description>
+    <iconPath>UI/RoM/spiritdrain</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>24.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_WeakCurse</buffDefName>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/spiritdrain</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>1</minTierIndex>
+        <weight>10</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑩ 破甲诅咒【D】：单体敌利器/钝器护甲-0.1 持续 30s。射程25/CD35s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_ArmorBreak</defName>
+    <label>破甲诅咒</label>
+    <description>腐蚀目标的护甲，使其防御形同虚设。</description>
+    <iconPath>UI/RoM/rend</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2100</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>24.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_ArmorBreak</buffDefName>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/rend</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>2</minTierIndex>
+        <weight>10</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑪ 腐蚀吐息【C】：单体敌承伤×1.12/意识-10% 持续 25s。射程25/CD45s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_CorrodeBreath</defName>
+    <label>腐蚀吐息</label>
+    <description>喷出腐蚀性的气息，侵蚀目标的肌体与装备。</description>
+    <iconPath>UI/RoM/poison</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2700</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.2</warmupTime>
+      <range>24.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_CorrodeBreath</buffDefName>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/poison</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>3</minTierIndex>
+        <weight>10</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑫ 恐惧咆哮【C】：半径5敌意识-15%/移速×0.85 持续 20s（以敌为目标落点）。射程20/CD50s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_FearShout</defName>
+    <label>恐惧咆哮</label>
+    <description>发出令人胆寒的咆哮，震慑周围的敌人。</description>
+    <iconPath>UI/RoM/waveoffear</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>20.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_FearShout</buffDefName>
+        <radius>5</radius>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/waveoffear</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>3</minTierIndex>
+        <weight>8</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑬ 群体迟缓【B】：半径6敌移速×0.8/瞄准×1.15 持续 25s。射程20/CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_GroupSlow</defName>
+    <label>群体迟缓</label>
+    <description>释放迟滞力场，拖慢周围所有敌人的行动。</description>
+    <iconPath>UI/RoM/smokecloud</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>20.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_GroupSlow</buffDefName>
+        <radius>6</radius>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/smokecloud</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>4</minTierIndex>
+        <weight>8</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑭ 目盲迷雾【A】：半径6敌命中×0.8/瞄准×1.2 持续 25s。射程20/CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_BlindFog</defName>
+    <label>目盲迷雾</label>
+    <description>召唤遮蔽视线的迷雾，大幅降低敌人的命中能力。</description>
+    <iconPath>UI/RoM/veilofshadows</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>20.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_BlindFog</buffDefName>
+        <radius>6</radius>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/veilofshadows</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>5</minTierIndex>
+        <weight>8</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑮ 绝望领域【S】：半径8敌意识-12%/移速×0.85/命中×0.85 持续 25s。射程20/CD75s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_DespairRealm</defName>
+    <label>绝望领域</label>
+    <description>展开绝望领域，让敌人陷入深深的无力与迟缓。</description>
+    <iconPath>UI/RoM/scorn</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4500</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>20.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_DespairRealm</buffDefName>
+        <radius>8</radius>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/scorn</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>6</minTierIndex>
+        <weight>6</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑯ 灵魂碾压【SSS】：半径10敌意识-18%/命中×0.75/移速×0.8 持续 20s。射程22/CD90s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_SoulCrush</defName>
+    <label>灵魂碾压</label>
+    <description>以无上威压碾碎敌人的斗志，大范围压制敌人的全部战斗能力。</description>
+    <iconPath>UI/RoM/hex</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>5400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>21.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>true</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_SoulCrush</buffDefName>
+        <radius>10</radius>
+        <targetFriendly>false</targetFriendly>
+        <iconTexPath>UI/RoM/hex</iconTexPath>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>8</minTierIndex>
+        <weight>6</weight>
+        <aiMode>Debuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ========== 三、治疗（4） ========== -->
+
+  <!-- ⑰ 自我愈合【D】：自身治疗池 25×HealthScale。CD30s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_SelfMend</defName>
+    <label>自我愈合</label>
+    <description>催动自身的再生能力，快速愈合伤口。</description>
+    <iconPath>UI/RoM/Regen</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.2</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <healAmountPerHealthScale>25</healAmountPerHealthScale>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>2</minTierIndex>
+        <weight>10</weight>
+        <aiMode>Heal</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑱ 治愈之环【C】：治疗池 20/人，半径5。射程13/CD40s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_HealRing</defName>
+    <label>治愈之环</label>
+    <description>释放治愈波动，恢复落点附近所有同伴的伤势。</description>
+    <iconPath>UI/RoM/healingcircle</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>12.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <healAmount>20</healAmount>
+        <radius>5</radius>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>3</minTierIndex>
+        <weight>10</weight>
+        <aiMode>Heal</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑲ 群体圣愈【A】：治疗池 30/人，半径8。射程16/CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_MassHeal</defName>
+    <label>群体圣愈</label>
+    <description>降下大范围圣愈之光，同时治疗众多同伴。</description>
+    <iconPath>UI/RoM/advancedheal</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>15.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <healAmount>30</healAmount>
+        <radius>8</radius>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>5</minTierIndex>
+        <weight>8</weight>
+        <aiMode>Heal</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ⑳ 生命潮汐【SS】：治疗池 40×HealthScale/人，半径10。射程16/CD75s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_LifeTide</defName>
+    <label>生命潮汐</label>
+    <description>掀起生命的潮汐，磅礴的治愈之力席卷整个战场。</description>
+    <iconPath>UI/RoM/rayofhope</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4500</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>15.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTSkillHeal">
+        <healAmountPerHealthScale>40</healAmountPerHealthScale>
+        <radius>10</radius>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>7</minTierIndex>
+        <weight>6</weight>
+        <aiMode>Heal</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ========== 四、减伤/护盾（4） ========== -->
+
+  <!-- ㉑ 硬化甲壳【D】：自身承伤×0.85/护甲+0.08 持续 30s。CD40s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_HardCarapace</defName>
+    <label>硬化甲壳</label>
+    <description>体表甲壳瞬间硬化，大幅降低受到的伤害。</description>
+    <iconPath>UI/RoM/thickskin</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>2400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_HardCarapace</buffDefName>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/thickskin</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>2</minTierIndex>
+        <weight>10</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉒ 屏障护体【A】：自身 300 点临时力场护盾 20s（原版投射物拦截泡）。CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_BarrierShield</defName>
+    <label>屏障护体</label>
+    <description>展开贴身能量屏障，拦截来袭的投射物。</description>
+    <iconPath>UI/RoM/Shield</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>EnergyShield_Reset</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <shieldMode>true</shieldMode>
+        <shieldHitPoints>300</shieldHitPoints>
+        <durationTicks>1200</durationTicks>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>5</minTierIndex>
+        <weight>8</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉓ 不灭壁垒【S】：自身承伤×0.75/护甲+0.15 持续 30s。CD60s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_UnbreakableWall</defName>
+    <label>不灭壁垒</label>
+    <description>将躯体化作不灭的壁垒，几乎无视即将到来的攻击。</description>
+    <iconPath>UI/RoM/stoneskin</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTBuffFX">
+        <buffDefName>MMT_BSH_UnbreakableWall</buffDefName>
+        <targetFriendly>true</targetFriendly>
+        <iconTexPath>UI/RoM/stoneskin</iconTexPath>
+        <soundDefName>MMT_Powerup</soundDefName>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>6</minTierIndex>
+        <weight>6</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉔ 能量护罩【SS】：自身 600 点临时力场护盾 25s。CD75s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_EnergyAegis</defName>
+    <label>能量护罩</label>
+    <description>展开重型能量护罩，形成难以击破的防御领域。</description>
+    <iconPath>UI/RoM/psionicbarrier</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4500</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>EnergyShield_Reset</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <shieldMode>true</shieldMode>
+        <shieldHitPoints>600</shieldHitPoints>
+        <durationTicks>1500</durationTicks>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>7</minTierIndex>
+        <weight>6</weight>
+        <aiMode>SelfBuff</aiMode>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ========== 五、持续光环（6）：挂自身的脉冲光环（Thing_MMTSkillAuraBuff），
+       durationTicks 为光环总时长，refreshIntervalTicks 为脉冲间隔，脉冲 hediff 见
+       MMT_Hediffs_BossSkills.xml 的 MMT_BSHA_*（90~120 tick 自然消退）。 ========== -->
+
+  <!-- ㉕ 振奋光环【C】：半径6友军移速×1.08/意识+5%，持续 30s 脉冲。CD70s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_RallyAura</defName>
+    <label>振奋光环</label>
+    <description>展开振奋光环，持续鼓舞周围同伴的士气。</description>
+    <iconPath>UI/RoM/vitalitybrand</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4200</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <buffDefName>MMT_BSHA_Rally</buffDefName>
+        <radius>6</radius>
+        <durationTicks>1800</durationTicks>
+        <refreshIntervalTicks>60</refreshIntervalTicks>
+        <targetFriendly>true</targetFriendly>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>3</minTierIndex>
+        <weight>8</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉖ 利刃光环【B】：半径8友军近战伤×1.1，持续 30s 脉冲。CD70s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_BladeAura</defName>
+    <label>利刃光环</label>
+    <description>展开利刃光环，让周围同伴的攻击愈发致命。</description>
+    <iconPath>UI/RoM/enchantedbody</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4200</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <buffDefName>MMT_BSHA_Blade</buffDefName>
+        <radius>8</radius>
+        <durationTicks>1800</durationTicks>
+        <refreshIntervalTicks>60</refreshIntervalTicks>
+        <targetFriendly>true</targetFriendly>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>4</minTierIndex>
+        <weight>8</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉗ 铁壁光环【A】：半径8友军承伤×0.9，持续 30s 脉冲。CD70s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_IronWallAura</defName>
+    <label>铁壁光环</label>
+    <description>展开铁壁光环，为周围同伴分担受到的伤害。</description>
+    <iconPath>UI/RoM/protectionbrand</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4200</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <buffDefName>MMT_BSHA_IronWall</buffDefName>
+        <radius>8</radius>
+        <durationTicks>1800</durationTicks>
+        <refreshIntervalTicks>60</refreshIntervalTicks>
+        <targetFriendly>true</targetFriendly>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>5</minTierIndex>
+        <weight>8</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉘ 威压光环【S】：半径8敌命中×0.9/意识-6%，持续 30s 脉冲。CD70s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_DreadAura</defName>
+    <label>威压光环</label>
+    <description>展开威压光环，持续压制周围敌人的战斗意志。</description>
+    <iconPath>UI/RoM/suppressiveaura</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4200</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>1.5</warmupTime>
+      <range>1.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <buffDefName>MMT_BSHA_Dread</buffDefName>
+        <radius>8</radius>
+        <durationTicks>1800</durationTicks>
+        <refreshIntervalTicks>60</refreshIntervalTicks>
+        <targetFriendly>false</targetFriendly>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>6</minTierIndex>
+        <weight>6</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉙ 凋零光环【SS】：半径9敌承伤×1.08/移速×0.9，持续 30s 脉冲。CD80s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_WitherAura</defName>
+    <label>凋零光环</label>
+    <description>展开凋零光环，让周围敌人的肌体与装备持续衰弱。</description>
+    <iconPath>UI/RoM/deathmark</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>4800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>Thunder_OnMap</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <buffDefName>MMT_BSHA_Wither</buffDefName>
+        <radius>9</radius>
+        <durationTicks>1800</durationTicks>
+        <refreshIntervalTicks>60</refreshIntervalTicks>
+        <targetFriendly>false</targetFriendly>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>7</minTierIndex>
+        <weight>6</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+
+  <!-- ㉚ 霸主领域【SSS】：半径10友军全面强化（伤×1.15/承伤×0.85/移速×1.1），持续 35s 脉冲。CD90s -->
+  <AbilityDef>
+    <defName>MMT_BSkill_OverlordDomain</defName>
+    <label>霸主领域</label>
+    <description>展开霸主领域，在领域之内，己方即是战场的主宰。</description>
+    <iconPath>UI/RoM/enchantedaura</iconPath>
+    <writeCombatLog>true</writeCombatLog>
+    <showPsycastEffects>false</showPsycastEffects>
+    <cooldownTicksRange>5400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>2.0</warmupTime>
+      <range>1.9</range>
+      <soundCast>MMT_Powerup</soundCast>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MMTAura">
+        <buffDefName>MMT_BSHA_Overlord</buffDefName>
+        <radius>10</radius>
+        <durationTicks>2100</durationTicks>
+        <refreshIntervalTicks>60</refreshIntervalTicks>
+        <targetFriendly>true</targetFriendly>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossSkill">
+        <minTierIndex>8</minTierIndex>
+        <weight>6</weight>
+        <aiMode>AllyBuffAura</aiMode>
+        <minAllies>0</minAllies>
+      </li>
+    </modExtensions>
+  </AbilityDef>
+</Defs>

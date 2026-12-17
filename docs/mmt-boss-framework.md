@@ -101,22 +101,32 @@ AbilityDef（纯 CD）→ PawnKindDef.abilities（1.7 原生授予）→ ThinkTr
 
 ## 7. 难度体系扩展（分级缩放 / 精英词缀 / 血条 HUD / 世界 Boss）
 
-详细设计见 `mmt-progression-difficulty-design.md` §5，本节为索引：
+详细设计见 `mmt-progression-difficulty-design.md` §5 与 `mmt-boss-tier-design.md`（F~SSS 机制分层，
+2026-12-17 已实施），本节为索引：
 
-- **分级缩放**（`MMT_Hediffs_BossRank.xml` + `EliteAffixUtil.ApplyBossRank`）：A/S/SS/SSS/世界 Boss
-  五档 severity 5~9，承伤递减（IncomingDamageFactor 0.83→0.2）+ 伤害/护甲/移速加成，按位阶表
-  `combatPowerRange` 与 BossPool 战力衔接；副本巢位 Boss 与 Boss 召唤器产出均自动挂档。
-- **精英词缀**（`MMT_EliteAffixes.xml` + `EliteAffix.cs`，A 段起）：10 条词缀
+- **分级缩放**（`MMT_Hediffs_BossRank.xml` + `EliteAffixUtil.ApplyBossRank`）：F~SSS/世界 Boss
+  十档 severity 0~9（F/E 白板档纯标记+血条，D 起承伤递减 IncomingDamageFactor 0.91→0.2 +
+  伤害/护甲/移速加成），按位阶表 `combatPowerRange` 与 BossPool 战力衔接；副本巢位 Boss、
+  Boss 召唤器产出与委托狩猎"头领怪"（首个目标）均自动挂档，F 段起出 Boss
+  （BossPool.AutoScanMinCombatPower=40，副本/委托 PickBosses 按 `MinCombatPowerForTier` 传档）。
+- **Boss 技能池**（`BossSkillPool.cs` + `MMT_Abilities_BossPool.xml`，30 技能）：
+  增益/减益/加血/减伤/光环五类支援向技能按 `minTierIndex` 分 F~SSS 段入池，
+  `ApplyBossRank` 按位阶表 `bossSkillCount` 授予，施放由 `HediffComp_BossSkillAI` 驱动；
+  阶段化（S+ 狂暴 / SS+ 召唤波）走 `MMT_BossPhase` hediff（tierDriven），渲染放大走位阶表
+  `bossRenderScale`。详表见 `mmt-boss-tier-design.md` §9。
+- **精英词缀**（`MMT_EliteAffixes.xml` + `EliteAffix.cs`，D 段起）：10 条词缀
   （狂暴/不屈/坚韧/迅捷/再生/吸血/荆棘/督战/庇佑/唤雷），五型 effectKind
   （Stat/Trigger/Sustain/Aura/Skill），互斥组 + 权重抽选，多条乘算 `rewardFactor` 加击杀 XP 与
-  词缀掉落；副本精英守卫按位阶 `eliteGuardChance` 掷 1 条。词缀名前前缀（AffixPrefix）进单位名。
+  词缀掉落；副本精英守卫按位阶 `eliteGuardChance` 掷 1 条（维持 A 段起步）。词缀名前前缀（AffixPrefix）进单位名。
 - **Boss 血条 HUD**（`BossHud.cs`）：屏幕顶部居中最多 5 条（超出「+N」），视觉移植自 GCF
   GiantBossHealthBarHUD 纯代码绘制方案（装甲框体/刻度凹槽/标题牌匾/滞后血条/进退场动画/
   可展开部位树抽屉，原版解剖树通用化、断肢置灰、点击选中跳镜头），保留 MMT 段位徽章/词缀图标/
-  阶段徽记贴图；60tick 扫描注册，combatPower≥150 回退识别。GCF 自带血条经
+  阶段徽记贴图（阶段徽记读 `IMMTBossPhaseHediff` 接口，世界 Boss 与 MMT_BossPhase 通用）；
+  60tick 扫描注册，回退识别门槛 `BossPool.HudFallbackMinCombatPower`=150。GCF 自带血条经
   `Patches/GcfBossBarSuppression.cs` 屏蔽，游戏内只显示本 HUD。
 - **世界 Boss**（`WorldBoss.cs` + `MMT_SitePart_WorldBoss`）：SSS 段位解锁，年度兜底事件 +
   委托池低权重触发；P1/P2/P3 阶段化（60% 大招+召唤波、30% 狂暴），渲染放大 ×1.5，
   固定 3 条词缀，死亡顶格奖励（传奇装备×2 + 凭证 + 结晶×6）。
 - 校验套件：`tools/validate/elite_affixes.py`（词缀字段/互斥组/衔接/接线）+
-  `tools/validate/progression_tiers.py`（位阶表与 Boss 战力衔接）。
+  `tools/validate/progression_tiers.py`（位阶表与 Boss 战力衔接 + Boss 机制四字段）+
+  `tools/validate/bossskillpool.py`（30 技能池完备性/段位覆盖/hediff 引用）。

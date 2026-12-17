@@ -4,7 +4,9 @@
        effectKind：Stat=属性型（CurStage 注入） / Trigger=触发型（HP% 阈值切 stage） /
        Sustain=持续型（吸血/荆棘/再生，补丁或 Comp 结算） / Aura=光环型（Comp 刷新友军增益） /
        Skill=技能型（授予 SkillFX AbilityDef）。conflictGroup 同组一个体最多 1 条。
-       rewardFactor 击杀 XP/掉落倍率（多条乘算）。 -->
+       rewardFactor 击杀 XP/掉落倍率（多条乘算）。
+       minTierIndex 门槛 2026-12-17 下放（mmt-boss-tier-design §5.5）：坚韧/迅捷 D 段（2）起、
+       狂暴/不屈 C 段（3）起、吸血/荆棘 B 段（4）起；再生/督战/庇佑/唤雷者维持高段。 -->
 
   <!-- 狂暴：HP<30% 伤害 ×1.3、移速 ×1.2（stage 切换） -->
   <MyModeTest.MMT_EliteAffixDef>
@@ -12,7 +14,7 @@
     <label>狂暴的</label>
     <description>血量低于 30% 时陷入狂暴：伤害与移速大幅提升。</description>
     <weight>10</weight>
-    <minTierIndex>5</minTierIndex>
+    <minTierIndex>3</minTierIndex>
     <conflictGroup>trigger</conflictGroup>
     <rewardFactor>1.5</rewardFactor>
     <hexColor>#FF5533</hexColor>
@@ -31,7 +33,7 @@
     <label>不屈的</label>
     <description>血量低于 20% 时进入不屈状态：承受伤害大减、更难被击倒。</description>
     <weight>10</weight>
-    <minTierIndex>5</minTierIndex>
+    <minTierIndex>3</minTierIndex>
     <conflictGroup>trigger</conflictGroup>
     <rewardFactor>1.5</rewardFactor>
     <hexColor>#FFD700</hexColor>
@@ -51,7 +53,7 @@
     <label>坚韧的</label>
     <description>皮糙肉厚：承受伤害降低，倒地阈值提高。</description>
     <weight>10</weight>
-    <minTierIndex>5</minTierIndex>
+    <minTierIndex>2</minTierIndex>
     <conflictGroup>stat</conflictGroup>
     <rewardFactor>1.4</rewardFactor>
     <hexColor>#8B7355</hexColor>
@@ -70,7 +72,7 @@
     <label>迅捷的</label>
     <description>行动如风：移速与近战闪避提升。</description>
     <weight>10</weight>
-    <minTierIndex>5</minTierIndex>
+    <minTierIndex>2</minTierIndex>
     <conflictGroup>stat</conflictGroup>
     <rewardFactor>1.3</rewardFactor>
     <hexColor>#33CCFF</hexColor>
@@ -101,7 +103,7 @@
     <label>吸血的</label>
     <description>汲取敌人的生命力：造成伤害的一部分转化为自身治疗。</description>
     <weight>8</weight>
-    <minTierIndex>5</minTierIndex>
+    <minTierIndex>4</minTierIndex>
     <conflictGroup>sustain</conflictGroup>
     <rewardFactor>1.5</rewardFactor>
     <hexColor>#CC00CC</hexColor>
@@ -115,7 +117,7 @@
     <label>荆棘的</label>
     <description>浑身尖刺：将承受的近战伤害反弹一部分给攻击者。</description>
     <weight>8</weight>
-    <minTierIndex>5</minTierIndex>
+    <minTierIndex>4</minTierIndex>
     <conflictGroup>sustain</conflictGroup>
     <rewardFactor>1.4</rewardFactor>
     <hexColor>#999933</hexColor>

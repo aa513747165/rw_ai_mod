@@ -1,8 +1,12 @@
 # MMT 分级 Boss 难度设计（F~SSS 机制分层模型）
 
 > 手工维护设计文档（非生成物）。2026-12-03 初稿。
-> **状态：设计定稿、未实施**（仅文档，代码/XML 未动；实施时按 §6 落地清单执行，
-> 并同步更新 `mmt-progression-difficulty-design.md` §5 与 `mmt-boss-framework.md` §7 口径）。
+> **状态：已实施（2026-12-17）**——§6 落地清单全部执行完毕，并追加 §9 Boss 技能池（30 技能）。
+> 实施偏差记录：①Boss 技能施放 AI 不走 ThinkTree（§5.3 原案），改由 `MMT_BossRank` hediff 上的
+> `HediffComp_BossSkillAI` 驱动（45 tick 节流 + `ability.GetJob` 原版路径，Boss 种族杂不碰思维树）；
+> ②`bossBudgetFactor` F 段 0→0.2，副本 Boss 预算 F 起步（配合 §5.4 池门槛 40 才有怪可抽）；
+> ③委托狩猎（非讨伐类）首个目标挂 `ApplyBossRank` 成"头领怪"，F 段起委托/扫描即出 Boss；
+> ④血条 HUD 回退识别门槛独立为 `BossPool.HudFallbackMinCombatPower=150`（§5.4 保守结论维持）。
 > 定位：把 Boss 难度从"只有数值缩放一个维度"扩展为"数值 + 机制复杂度"双维度梯度，
 > 让 F~SSS 每个段位的 Boss 战都有清晰的区分度。
 
@@ -188,3 +192,53 @@
   本设计的机制框架先行，专属内容按段位逐步补（优先 F~B 低段空白）；
 - 低段扫描怪无技能可授予属合法回退，不为其改 ThinkTree；
 - 全袭击分级、第三方混战维持 `mmt-progression-difficulty-design.md` §7.7 的 backlog 结论，不在本文档范围。
+
+## 9. Boss 技能池（30 技能，2026-12-17 落地）
+
+独立于 §5.3 的 kindDef 截取授予：`ApplyBossRank` 先补授 kindDef 自带技能，剩余名额从
+**Boss 技能池**按权重不重复抽取（`BossSkillPool.GrantBossSkills`，`Source/MyModeTest/Quests/BossSkillPool.cs`）。
+池条目 = 挂 `DefModExtension_MMTBossSkill`（minTierIndex/weight/aiMode/scanRadius/minAllies/
+minInjurySeverity）的 AbilityDef（`1.7/Defs/AbilityDefs/MMT_Abilities_BossPool.xml`），
+C# 扫 `DefDatabase<AbilityDef>` 缓存——新增技能加 XML 即入池，零注册代码。
+效果桶全部走 SkillFX 既有 comp（BuffFX 挂 hediff / SkillHeal 治疗池 / Aura 光环+力场盾），
+hediff 全部在 `1.7/Defs/HediffDefs/MMT_Hediffs_BossSkills.xml`（24 个，带原版 Disappears 时限）。
+施放 AI 四模式：SelfBuff（敌情出现对自身）/ AllyBuffAura（以自己为中心，光环敌我筛选走
+targetFriendly）/ Heal（扫描圈最重伤友军，自身参与评选，伤势门槛防浪费）/ Debuff（射程内敌对目标，
+不追击）。校验套件 `tools/validate/bossskillpool.py`。
+
+| # | 技能 | 段 | 类型 | 效果（时长/CD） |
+|---|---|---|---|---|
+| 1 | 战意狂怒 WarFury | F | 自身增益 | 近战伤×1.1/瞄准×0.9，30s，CD40s |
+| 2 | 疾风祝福 SwiftWind | E | 自身增益 | 移速×1.15/瞄准×0.9，30s，CD35s |
+| 3 | 巨力灌注 GiantMight | C | 自身增益 | 近战伤×1.25/承伤×0.9，30s，CD45s |
+| 4 | 群体狂怒 GroupRage | B | 群体增益 | 半径8友军攻击强化，30s，CD60s |
+| 5 | 群体迅捷 GroupSwift | B | 群体增益 | 半径8友军移速/出手强化，30s，CD60s |
+| 6 | 战争领主 Warlord | S | 群体增益 | 半径10友军攻防全面强化，30s，CD75s |
+| 7 | 灭世狂暴 Annihilation | SSS | 自身增益 | 伤×1.4/承伤×0.8/出手×0.75，25s，CD90s |
+| 8 | 迟缓诅咒 SlowCurse | F | 单体减益 | 敌移速×0.85，30s，射程25，CD30s |
+| 9 | 虚弱诅咒 WeakCurse | E | 单体减益 | 敌近战伤×0.85/意识-8%，30s，CD30s |
+| 10 | 破甲诅咒 ArmorBreak | D | 单体减益 | 敌护甲-0.1，30s，CD35s |
+| 11 | 腐蚀吐息 CorrodeBreath | C | 单体减益 | 敌承伤×1.12/意识-10%，25s，CD45s |
+| 12 | 恐惧咆哮 FearShout | C | 范围减益 | 半径5敌意识-15%/移速×0.85，20s，CD50s |
+| 13 | 群体迟缓 GroupSlow | B | 范围减益 | 半径6敌移速×0.8/瞄准×1.15，25s，CD60s |
+| 14 | 目盲迷雾 BlindFog | A | 范围减益 | 半径6敌命中×0.8/瞄准×1.2，25s，CD60s |
+| 15 | 绝望领域 DespairRealm | S | 范围减益 | 半径8敌意识/移速/命中三压，25s，CD75s |
+| 16 | 灵魂碾压 SoulCrush | SSS | 范围减益 | 半径10敌意识-18%/命中×0.75/移速×0.8，20s，CD90s |
+| 17 | 自我愈合 SelfMend | D | 治疗 | 自身治疗池 25×HealthScale，CD30s |
+| 18 | 治愈之环 HealRing | C | 治疗 | 半径5治疗池 20/人，射程13，CD40s |
+| 19 | 群体圣愈 MassHeal | A | 治疗 | 半径8治疗池 30/人，射程16，CD60s |
+| 20 | 生命潮汐 LifeTide | SS | 治疗 | 半径10治疗池 40×HealthScale/人，CD75s |
+| 21 | 硬化甲壳 HardCarapace | D | 减伤 | 自身承伤×0.85/护甲+0.08，30s，CD40s |
+| 22 | 屏障护体 BarrierShield | A | 护盾 | 自身 300 点力场护盾（原版拦截泡），20s，CD60s |
+| 23 | 不灭壁垒 UnbreakableWall | S | 减伤 | 自身承伤×0.75/护甲+0.15，30s，CD60s |
+| 24 | 能量护罩 EnergyAegis | SS | 护盾 | 自身 600 点力场护盾，25s，CD75s |
+| 25 | 振奋光环 RallyAura | C | 光环（友） | 半径6友军移速×1.08/意识+5%，30s 脉冲，CD70s |
+| 26 | 利刃光环 BladeAura | B | 光环（友） | 半径8友军近战伤×1.1，30s 脉冲，CD70s |
+| 27 | 铁壁光环 IronWallAura | A | 光环（友） | 半径8友军承伤×0.9，30s 脉冲，CD70s |
+| 28 | 威压光环 DreadAura | S | 光环（敌） | 半径8敌命中×0.9/意识-6%，30s 脉冲，CD70s |
+| 29 | 凋零光环 WitherAura | SS | 光环（敌） | 半径9敌承伤×1.08/移速×0.9，30s 脉冲，CD80s |
+| 30 | 霸主领域 OverlordDomain | SSS | 光环（友） | 半径10友军伤×1.15/承伤×0.85/移速×1.1，35s 脉冲，CD90s |
+
+光环类实现说明：光环实体（`Thing_MMTSkillAuraBuff`）挂 Boss 自身随其移动，按
+`refreshIntervalTicks`（60 tick）对范围内 pawn 脉冲施加 `MMT_BSHA_*` 短时效 hediff
+（90~120 tick 自然消退），敌我筛选由 comp `targetFriendly` 控制。

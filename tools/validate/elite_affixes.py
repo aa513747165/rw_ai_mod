@@ -4,11 +4,12 @@
 
 校验点：
 - 词缀 XML 字段完备（weight/minTierIndex/conflictGroup/rewardFactor/hexColor/effectKind）；
-- hexColor 为 #RRGGBB 格式；minTierIndex ∈ [5,8] 且对应位阶 affixChance > 0；
+- hexColor 为 #RRGGBB 格式；minTierIndex ∈ [2,8] 且对应位阶 affixChance > 0；
 - 字段-类型一致性：Trigger 需 triggerHpPct；Sustain 需 regen/leech/thorns 之一；
   Aura 需 auraRadius + 引用存在的光环 HediffDef；Skill 需引用存在的 AbilityDef；
 - conflictGroup 合法（trigger/stat/sustain/aura/skill），同组至少 2 条候选才有互斥意义；
-- BossRank Hediff 5 档 minSeverity 5~9 连续；MMT_WorldBoss 挂 BossPhase comp；
+- BossRank Hediff 10 档 minSeverity 0~9 连续（F 起挂标记）；MMT_WorldBoss 挂 BossPhase comp；
+- MMT_BossPhase hediff（tierDriven 阶段化）存在且接线齐全；
 - 光环 buff 带 TimedExpire；唤雷技能图标贴图存在；
 - Boss 血条 HUD 贴图齐备（10 词缀图标+5 段位徽章+框体+阶段徽记，命名映射 MMT_Affix_X→MMT_AffixIcon_X）；
 - EliteAffix.cs 关键实现接线齐全；BossHud.cs 贴图加载/回退接线齐全。
@@ -38,6 +39,15 @@ VALID_KINDS = {"Stat", "Trigger", "Sustain", "Aura", "Skill"}
 VALID_GROUPS = {"trigger", "stat", "sustain", "aura", "skill"}
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 RANKS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS"]
+
+# 词缀段位门槛逐条断言（mmt-boss-tier-design §5.2 下放：D 段起出词缀）
+EXPECTED_AFFIX_GATES = {
+    "MMT_Affix_Tough": 2, "MMT_Affix_Swift": 2,
+    "MMT_Affix_Berserk": 3, "MMT_Affix_Indomitable": 3,
+    "MMT_Affix_Leech": 4, "MMT_Affix_Thorns": 4,
+    "MMT_Affix_WarCry": 5, "MMT_Affix_HardSkin": 5,
+    "MMT_Affix_Regen": 6, "MMT_Affix_StormCaller": 6,
+}
 
 
 def _read(path: str) -> str:
@@ -71,10 +81,13 @@ def validate_elite_affixes() -> None:
         if weight <= 0:
             fail(f"{name} weight 必须 > 0")
         gate = int(child_text(node, "minTierIndex") or "-1")
-        if gate < 5 or gate > 8:
-            fail(f"{name} minTierIndex 必须 ∈ [5,8]（词缀 A 段起出现），实际 {gate}")
+        if gate < 2 or gate > 8:
+            fail(f"{name} minTierIndex 必须 ∈ [2,8]（词缀 D 段起出现），实际 {gate}")
         elif chance_by_index.get(gate, 0.0) <= 0:
             fail(f"{name} minTierIndex={gate} 对应位阶 {RANKS[gate]} affixChance 为 0，词缀永不出现")
+        exp_gate = EXPECTED_AFFIX_GATES.get(name)
+        if exp_gate is not None and gate != exp_gate:
+            fail(f"{name} minTierIndex: 期望 {exp_gate}，实际 {gate}")
         group = child_text(node, "conflictGroup")
         if group not in VALID_GROUPS:
             fail(f"{name} conflictGroup 非法: {group}")
@@ -116,7 +129,7 @@ def validate_elite_affixes() -> None:
         if count < 2 and group != "skill":
             fail(f"conflictGroup={group} 只有 {count} 条词缀，互斥无意义")
 
-    # BossRank Hediff：5 档 minSeverity 5~9 连续
+    # BossRank Hediff：10 档 minSeverity 0~9 连续（F 起挂标记，0/1 为白板段）
     rank_node = bossrank.get("MMT_BossRank")
     if rank_node is None:
         fail("缺少 MMT_BossRank HediffDef")
@@ -124,8 +137,13 @@ def validate_elite_affixes() -> None:
         severities = [int(s) for s in re.findall(r"<minSeverity>(\d+)</minSeverity>",
                                                  re.search(r"<defName>MMT_BossRank</defName>.*?</HediffDef>",
                                                            _read(BOSSRANK_XML), re.S).group(0))]
-        if severities != [5, 6, 7, 8, 9]:
-            fail(f"MMT_BossRank stage minSeverity 应为 5~9 连续，实际 {severities}")
+        if severities != list(range(10)):
+            fail(f"MMT_BossRank stage minSeverity 应为 0~9 连续，实际 {severities}")
+        if child_text(rank_node, "hediffClass") != "HediffWithComps":
+            fail("MMT_BossRank hediffClass 应为 HediffWithComps（挂 BossSkillAI comp）")
+        comp_cls = [li.attrib.get("Class", "") for li in rank_node.findall("comps/li")]
+        if "MyModeTest.HediffCompProperties_BossSkillAI" not in comp_cls:
+            fail("MMT_BossRank 缺少 HediffCompProperties_BossSkillAI（技能池施法 AI）")
     world = bossrank.get("MMT_WorldBoss")
     if world is None:
         fail("缺少 MMT_WorldBoss HediffDef")
@@ -135,6 +153,20 @@ def validate_elite_affixes() -> None:
         comp_cls = [li.attrib.get("Class", "") for li in world.findall("comps/li")]
         if "MyModeTest.HediffCompProperties_BossPhase" not in comp_cls:
             fail("MMT_WorldBoss 缺少 HediffCompProperties_BossPhase")
+
+    # MMT_BossPhase：位阶驱动的通用阶段化 hediff（S+ 段 Boss 用）
+    phase = bossrank.get("MMT_BossPhase")
+    if phase is None:
+        fail("缺少 MMT_BossPhase HediffDef（位阶驱动阶段化）")
+    else:
+        if child_text(phase, "hediffClass") != "MyModeTest.Hediff_MMTBossPhase":
+            fail("MMT_BossPhase hediffClass 应为 MyModeTest.Hediff_MMTBossPhase")
+        comp_cls = [li.attrib.get("Class", "") for li in phase.findall("comps/li")]
+        if "MyModeTest.HediffCompProperties_BossPhase" not in comp_cls:
+            fail("MMT_BossPhase 缺少 HediffCompProperties_BossPhase")
+        if not re.search(r"<defName>MMT_BossPhase</defName>.*?<tierDriven>true</tierDriven>",
+                         _read(BOSSRANK_XML), re.S):
+            fail("MMT_BossPhase 的 BossPhase comp 应 tierDriven=true")
 
     # 词缀宿主 Hediff + 光环 buff
     host = hediffs.get("MMT_EliteAffix")
@@ -178,7 +210,7 @@ def validate_elite_affixes() -> None:
                   "HediffComp_TimedExpire", "Patch_EliteAffixSustain",
                   "ApplyBossRank", "ApplyEliteGuard", "RollAffixes", "ApplyAffix",
                   "KillRewardFactor", "DropAffixLoot", "AffixPrefix",
-                  "HealWorstInjury", "BossRankOf"):
+                  "HealWorstInjury", "BossRankOf", "GrantBossSkills", "MMT_BossPhase"):
         if token not in cs:
             fail(f"EliteAffix.cs 缺少: {token}")
 
