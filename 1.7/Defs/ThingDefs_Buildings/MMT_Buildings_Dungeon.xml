@@ -53,7 +53,7 @@
           <li>MMT_SummonBoss_Kaethros</li>
           <li>MMT_SummonBoss_Raizan</li>
           <li>MMT_SummonBoss_Azrakh</li>
-          <!-- MO 召唤生物 Boss 58 只（硬依赖 Mana Odyssey）：走 MMT 自建 MMT_MOBoss_* PawnKindDef 副本
+          <!-- MO 召唤生物 Boss 60 只（硬依赖 Mana Odyssey）：走 MMT 自建 MMT_MOBoss_* PawnKindDef 副本
               （生成物 MMT_PawnKinds_MOBoss.xml，贴图放大一倍+魔物派系标记），AI 走 CompMOSummonBossAI + MO 原版法术管线 -->
           <li>MMT_MOBoss_Leviathan</li>
           <li>MMT_MOBoss_Greatstag</li>
@@ -113,6 +113,8 @@
           <li>MMT_MOBoss_SnowFox</li>
           <li>MMT_MOBoss_BrassBeetle</li>
           <li>MMT_MOBoss_ShadeRats</li>
+          <li>MMT_MOBoss_Euterpe</li>
+          <li>MMT_MOBoss_Philia</li>
         </bossPawnKindDefNames>
         <autoBossMinCombatPower>150</autoBossMinCombatPower>
       </li>

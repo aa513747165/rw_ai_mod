@@ -2383,6 +2383,74 @@
     
 
   <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Euterpe</defName>
+    <label>欧忒耳佩</label>
+    <description>声音系召唤生物。歌之精魂：向召唤者的敌人抛出脉动，并将召唤者一方在附近施放的小法术重新唱出。时限已到或被击倒时，它会化回声音中。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>0.77</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
+    <defName>MMT_MOBossRace_Philia</defName>
+    <label>菲莉娅</label>
+    <description>小小爱心系召唤生物。爱之精魂：治愈召唤者一方的伤者，并填满敌人的心。时限已到或被击倒时，它会化回小小爱心中。</description>
+    <statBases>
+      <MoveSpeed>4.6</MoveSpeed>
+      <ArmorRating_Sharp>0.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.2</ArmorRating_Blunt>
+      <PainShockThreshold>999</PainShockThreshold>
+    </statBases>
+    <tools>
+      <li>
+        <label>touch</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7.7</power>
+        <cooldownTime>1.8</cooldownTime>
+      </li>
+    </tools>
+    <race>
+      <body>MMT_Body_BossCore</body>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>2.09</baseHealthScale>
+    </race>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MOSummonBossAI" />
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTBossKernel" />
+    </modExtensions>
+  </ThingDef>
+    
+
+  <ThingDef ParentName="MO_SummonBase">
     <defName>MMT_MOBossRace_Thanatos</defName>
     <label>塔纳托斯</label>
     <description>死亡系召唤生物。死亡之魂：向召唤者的敌人抛出死亡法球。时限已到或被击倒时，它会化回死亡。</description>

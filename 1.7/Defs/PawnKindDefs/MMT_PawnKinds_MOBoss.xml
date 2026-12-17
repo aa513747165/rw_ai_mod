@@ -1202,6 +1202,48 @@
   </PawnKindDef>
 
   <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MMT_MOBoss_Euterpe</defName>
+    <label>欧忒耳佩</label>
+    <description>声音系召唤生物。歌之精魂：向召唤者的敌人抛出脉动，并将召唤者一方在附近施放的小法术重新唱出。时限已到或被击倒时，它会化回声音中。</description>
+    <race>MMT_MOBossRace_Euterpe</race>
+    <combatPower>200</combatPower>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Sound/Euterpe</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(3.24, 3.12)</drawSize>
+          <shadowData><volume>(0.38, 0.4, 0.32)</volume><offset>(0, 0, -2)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MO_SummonKindBase">
+    <defName>MMT_MOBoss_Philia</defName>
+    <label>菲莉娅</label>
+    <description>小小爱心系召唤生物。爱之精魂：治愈召唤者一方的伤者，并填满敌人的心。时限已到或被击倒时，它会化回小小爱心中。</description>
+    <race>MMT_MOBossRace_Philia</race>
+    <combatPower>200</combatPower>
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTMonsterFaction" />
+    </modExtensions>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Summons/Love/Philia</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(2.42, 3.96)</drawSize>
+          <shadowData><volume>(0.3, 0.4, 0.24)</volume><offset>(0, 0, -2.48)</offset></shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="MO_SummonKindBase">
     <defName>MMT_MOBoss_Thanatos</defName>
     <label>塔纳托斯</label>
     <description>死亡系召唤生物。死亡之魂：向召唤者的敌人抛出死亡法球。时限已到或被击倒时，它会化回死亡。</description>

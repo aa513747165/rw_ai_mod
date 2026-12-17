@@ -8,13 +8,13 @@ MMT_Body_BossCore（唯一部件 HP = 总血条，护甲/减伤/治疗走原版�
 按「原身体 Σ部件 hitPoints × 原 scale ÷ 核心部件 hitPoints(1000)」等比换算，总血量与 MO 原版一致。
 
 数据源：
-- MO 召唤生物定义：$MANAODYSSEY_MOD_PATH/Defs/Summons/Summons_Creatures.xml（58 只）
+- MO 召唤生物定义：$MANAODYSSEY_MOD_PATH/Defs/Summons/Summons_Creatures.xml（60 只）
 - MO 官方中文翻译：3848404785 DefInjected PawnKindDef/ThingDef（中文 label/description）
 - 原版身体 Σ部件 hitPoints：$RIMWORLD_PATH/Data/Core/Defs/Bodies/*.xml
 
 产物：
-- 1.7/Defs/PawnKindDefs/MMT_PawnKinds_MOBoss.xml（58 只 kind 副本：drawSize 翻倍+魔物派系标记+中文名）
-- 1.7/Defs/ThingDefs_Races/MMT_Races_MOBoss.xml（58 个 race 克隆：单核心身体 + Boss AI comp
+- 1.7/Defs/PawnKindDefs/MMT_PawnKinds_MOBoss.xml（60 只 kind 副本：drawSize 翻倍+魔物派系标记+中文名）
+- 1.7/Defs/ThingDefs_Races/MMT_Races_MOBoss.xml（60 个 race 克隆：单核心身体 + Boss AI comp
   （7 只顶阶带技能表/登场演出）+ DefModExtension_MMTBossKernel）
 
 用法：
@@ -211,7 +211,7 @@ def _comps_xml(short_name: str) -> str:
 
 
 def generate_races(cn: dict, body_hp: dict) -> str:
-    """58 个 race 克隆：单核心身体 + HP 等比换算 + Boss AI/登场/kernel 标记。"""
+    """60 个 race 克隆：单核心身体 + HP 等比换算 + Boss AI/登场/kernel 标记。"""
     src = os.path.join(MO_MOD_DIR, "Defs", "Summons", "Summons_Creatures.xml")
     root = ET.parse(src).getroot()
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
@@ -258,13 +258,13 @@ def generate_races(cn: dict, body_hp: dict) -> str:
         lines.append("")
         count += 1
     lines.append("</Defs>")
-    if count != 58:
-        raise SystemExit(f"[FAIL] MO 召唤生物数量漂移：预期 58 只，实际解析 {count} 只（{src}）")
+    if count != 60:
+        raise SystemExit(f"[FAIL] MO 召唤生物数量漂移：预期 60 只，实际解析 {count} 只（{src}）")
     return "\n".join(lines) + "\n"
 
 
 def generate_kinds(cn: dict) -> str:
-    """58 只 PawnKindDef 副本：race 指向克隆 race，其余沿用既有规则。"""
+    """60 只 PawnKindDef 副本：race 指向克隆 race，其余沿用既有规则。"""
     src = os.path.join(MO_MOD_DIR, "Defs", "Summons", "Summons_Creatures.xml")
     root = ET.parse(src).getroot()
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
@@ -317,8 +317,8 @@ def generate_kinds(cn: dict) -> str:
         count += 1
     lines.append('</Defs>')
     text = "\n".join(l for l in lines if l is not None) + "\n"
-    if count != 58:
-        raise SystemExit(f"[FAIL] MO 召唤生物数量漂移：预期 58 只，实际解析 {count} 只（{src}）")
+    if count != 60:
+        raise SystemExit(f"[FAIL] MO 召唤生物数量漂移：预期 60 只，实际解析 {count} 只（{src}）")
     return text
 
 
@@ -355,7 +355,7 @@ def main() -> int:
                 print(f"[FAIL] {path} 与生成结果不一致，请重跑 --write")
                 ok = False
         if ok:
-            print("[OK] MO Boss 克隆产物与生成结果一致（58 只 × kinds/races）")
+            print("[OK] MO Boss 克隆产物与生成结果一致（60 只 × kinds/races）")
         return 0 if ok else 1
     for path, text in outputs.items():
         os.makedirs(os.path.dirname(path), exist_ok=True)

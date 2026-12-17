@@ -106,8 +106,10 @@ def _deep_merge(base: ET.Element, child: ET.Element) -> ET.Element:
             merged[ list(merged).index(old) ] = _deep_merge(old, ce)
         else:
             merged[list(merged).index(old)] = copy.deepcopy(ce)
+    # 节点自身属性只保留 child 的（与 RimWorld XML 继承一致）：
+    # 否则基类的 Name/Abstract 会漏进合并结果（Sisters.xml 两只姐妹曾因此
+    # 带上 Summons_SisterBase + Abstract=True → 重名注册失败、race 丢失）。
     merged.attrib.clear()
-    merged.attrib.update(base.attrib)
     merged.attrib.update(child.attrib)
     return merged
 

@@ -1066,7 +1066,7 @@
   
     
 
-  <ThingDef Name="Summons_SisterBase" ParentName="AnimalThingBase" Abstract="True">
+  <ThingDef ParentName="AnimalThingBase">
     <thingCategories Inherit="False" />
     <statBases>
       <MarketValue>0</MarketValue>
@@ -1193,7 +1193,7 @@
   
     
 
-  <ThingDef Name="Summons_SisterBase" ParentName="AnimalThingBase" Abstract="True">
+  <ThingDef ParentName="AnimalThingBase">
     <thingCategories Inherit="False" />
     <statBases>
       <MarketValue>0</MarketValue>

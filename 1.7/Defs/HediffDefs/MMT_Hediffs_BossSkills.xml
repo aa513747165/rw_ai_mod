@@ -285,9 +285,15 @@
         <minSeverity>0</minSeverity>
         <becomeVisible>true</becomeVisible>
         <statFactors>
-          <Consciousness>0.9</Consciousness>
           <ShootingAccuracyPawn>0.85</ShootingAccuracyPawn>
         </statFactors>
+        <!-- 1.7 已删除 Consciousness StatDef（只剩 PawnCapacity），意识×0.9 走 capMods postFactor（1.7 已删 factor 字段） -->
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <postFactor>0.9</postFactor>
+          </li>
+        </capMods>
       </li>
     </stages>
     <comps>
@@ -380,10 +386,16 @@
         <minSeverity>0</minSeverity>
         <becomeVisible>true</becomeVisible>
         <statFactors>
-          <Consciousness>0.7</Consciousness>
           <MeleeWeapon_DamageMultiplier>0.75</MeleeWeapon_DamageMultiplier>
           <RangedCooldownFactor>1.3</RangedCooldownFactor>
         </statFactors>
+        <!-- 1.7 已删除 Consciousness StatDef（只剩 PawnCapacity），意识×0.7 走 capMods postFactor（1.7 已删 factor 字段） -->
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <postFactor>0.7</postFactor>
+          </li>
+        </capMods>
       </li>
     </stages>
     <comps>
@@ -454,9 +466,13 @@
       <li>
         <minSeverity>0</minSeverity>
         <becomeVisible>true</becomeVisible>
-        <statOffsets>
-          <Consciousness>0.08</Consciousness>
-        </statOffsets>
+        <!-- 1.7 已删除 Consciousness StatDef（只剩 PawnCapacity），意识+8% 走 capMods postFactor ×1.08（1.7 已删 factor 字段） -->
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <postFactor>1.08</postFactor>
+          </li>
+        </capMods>
       </li>
     </stages>
     <comps>

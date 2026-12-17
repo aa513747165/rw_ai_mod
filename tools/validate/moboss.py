@@ -10,10 +10,10 @@ MO 原版 Def 唯一改动 = think tree 补 LordDuty 子树（对 MO 召唤物 n
 校验点：
 - About.xml 声明硬依赖与 loadAfter；csproj 引用 AManaOdyssey.dll；
 - 补丁 XML 只剩 think tree LordDuty（comps 补丁已全部迁移进克隆 race）；
-- 生成物 kinds：58 只副本、魔物派系标记、race 指向克隆；
-- 生成物 races：58 个克隆、单核心身体、kernel 标记、PainShockThreshold、
+- 生成物 kinds：60 只副本、魔物派系标记、race 指向克隆；
+- 生成物 races：60 个克隆、单核心身体、kernel 标记、PainShockThreshold、
   顶阶 7 只带技能表+登场演出；
-- 白名单登记全部 58 只 MMT_MOBoss_* defName；
+- 白名单登记全部 60 只 MMT_MOBoss_* defName；
 - 技能表 spell 引用与 MO Defs/Spells 实际名单一致（MO 目录存在时核对）；
 - 生成器 --check 幂等。
 """
@@ -97,24 +97,24 @@ def _check_generated():
             fail(f"缺少生成物 {path}（请跑 {GENERATOR} --write）")
     kinds = _text(GENERATED_KINDS_XML)
     races = _text(GENERATED_RACES_XML)
-    # kinds：58 只副本、魔物派系标记、race 指向克隆
-    if kinds.count('<PawnKindDef ParentName="MO_SummonKindBase">') != 58:
-        fail(f"{GENERATED_KINDS_XML} 副本数量应为 58 只")
-    if kinds.count("DefModExtension_MMTMonsterFaction") != 58:
-        fail(f"{GENERATED_KINDS_XML} 魔物派系标记应为 58 处")
-    if kinds.count("<race>MMT_MOBossRace_") != 58:
+    # kinds：60 只副本、魔物派系标记、race 指向克隆
+    if kinds.count('<PawnKindDef ParentName="MO_SummonKindBase">') != 60:
+        fail(f"{GENERATED_KINDS_XML} 副本数量应为 60 只")
+    if kinds.count("DefModExtension_MMTMonsterFaction") != 60:
+        fail(f"{GENERATED_KINDS_XML} 魔物派系标记应为 60 处")
+    if kinds.count("<race>MMT_MOBossRace_") != 60:
         fail(f"{GENERATED_KINDS_XML} race 应全部指向 MMT_MOBossRace_ 克隆")
-    # races：58 个克隆、单核心身体、kernel、PainShockThreshold、AI comp
-    if races.count("<defName>MMT_MOBossRace_") != 58:
-        fail(f"{GENERATED_RACES_XML} race 克隆应为 58 个")
-    if races.count("<body>MMT_Body_BossCore</body>") != 58:
-        fail(f"{GENERATED_RACES_XML} 单核心身体应为 58 处")
-    if races.count('Class="MyModeTest.DefModExtension_MMTBossKernel"') != 58:
-        fail(f"{GENERATED_RACES_XML} kernel 门控标记应为 58 处")
-    if races.count("<PainShockThreshold>999</PainShockThreshold>") != 58:
-        fail(f"{GENERATED_RACES_XML} PainShockThreshold 999 应为 58 处")
-    if races.count("CompProperties_MOSummonBossAI") != 58:
-        fail(f"{GENERATED_RACES_XML} Boss AI comp 应为 58 处")
+    # races：60 个克隆、单核心身体、kernel、PainShockThreshold、AI comp
+    if races.count("<defName>MMT_MOBossRace_") != 60:
+        fail(f"{GENERATED_RACES_XML} race 克隆应为 60 个")
+    if races.count("<body>MMT_Body_BossCore</body>") != 60:
+        fail(f"{GENERATED_RACES_XML} 单核心身体应为 60 处")
+    if races.count('Class="MyModeTest.DefModExtension_MMTBossKernel"') != 60:
+        fail(f"{GENERATED_RACES_XML} kernel 门控标记应为 60 处")
+    if races.count("<PainShockThreshold>999</PainShockThreshold>") != 60:
+        fail(f"{GENERATED_RACES_XML} PainShockThreshold 999 应为 60 处")
+    if races.count("CompProperties_MOSummonBossAI") != 60:
+        fail(f"{GENERATED_RACES_XML} Boss AI comp 应为 60 处")
     if races.count("CompProperties_MMTBossEntrance") != 7:
         fail(f"{GENERATED_RACES_XML} 登场演出 comp 应为 7 处（顶阶）")
     for name in APEX_NAMES:
@@ -131,8 +131,8 @@ def _check_generated():
 def _check_whitelist():
     text = _text(SUMMONER_XML)
     count = len(re.findall(r"<li>MMT_MOBoss_[A-Za-z]+</li>", text))
-    if count != 58:
-        fail(f"召唤器白名单 MMT_MOBoss_* 应为 58 个，实际 {count} 个")
+    if count != 60:
+        fail(f"召唤器白名单 MMT_MOBoss_* 应为 60 个，实际 {count} 个")
     for name in APEX_NAMES:
         if f"<li>MMT_MOBoss_{name}</li>" not in text:
             fail(f"召唤器白名单缺少顶阶 MMT_MOBoss_{name}")
