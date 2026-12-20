@@ -105,40 +105,126 @@ namespace MyModeTest
                 enabledTiers.Remove(tier);
         }
 
-        /// <summary>缩小截图：按条目类别着色逐格绘制（炮塔红/门黄/满格墙灰/用电橙/其它蓝灰），缓存一次。</summary>
+        /// <summary>缩小截图：用各建筑 uiIcon 真实贴图按 footprint 合成（含朝向旋转与材质着色），取不到贴图回退类别色块；缓存一次。</summary>
         public Texture2D GetThumbnail()
         {
             if (thumbnail != null)
                 return thumbnail;
             int w = Mathf.Max(1, width);
             int h = Mathf.Max(1, height);
-            int px = Mathf.Max(1, 96 / Mathf.Max(w, h));
+            int px = Mathf.Max(4, 160 / Mathf.Max(w, h));
             Texture2D tex = new Texture2D(w * px, h * px, TextureFormat.RGBA32, false);
-            tex.filterMode = FilterMode.Point;
+            tex.filterMode = FilterMode.Bilinear;
             Color32[] pixels = new Color32[tex.width * tex.height];
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = new Color32(20, 24, 32, 160);
-            for (int i = 0; i < entries.Count; i++)
+            // 先画满格墙/地板类垫底，再画门/炮塔/设备，避免压盖
+            for (int pass = 0; pass < 2; pass++)
             {
-                DungeonBlueprintEntry e = entries[i];
-                if (e == null || e.offset.x < 0 || e.offset.x >= w || e.offset.z < 0 || e.offset.z >= h)
-                    continue;
-                Color32 color = EntryColor(e);
-                for (int dx = 0; dx < px; dx++)
+                for (int i = 0; i < entries.Count; i++)
                 {
-                    for (int dz = 0; dz < px; dz++)
-                    {
-                        int x = e.offset.x * px + dx;
-                        int y = e.offset.z * px + dz;
-                        if (x < tex.width && y < tex.height)
-                            pixels[y * tex.width + x] = color;
-                    }
+                    DungeonBlueprintEntry e = entries[i];
+                    if (e == null || e.offset.x < 0 || e.offset.x >= w || e.offset.z < 0 || e.offset.z >= h)
+                        continue;
+                    ThingDef d = e.defName.NullOrEmpty() ? null : DefDatabase<ThingDef>.GetNamedSilentFail(e.defName);
+                    bool fullFill = d != null && d.Fillage == FillCategory.Full;
+                    if ((pass == 0) != fullFill)
+                        continue;
+                    if (d == null || d.uiIcon == null || !TryBlitIcon(pixels, tex.width, tex.height, e, d, px))
+                        FillCell(pixels, tex.width, tex.height, e, px, EntryColor(e));
                 }
             }
             tex.SetPixels32(pixels);
             tex.Apply(false);
             thumbnail = tex;
             return thumbnail;
+        }
+
+        /// <summary>回退：单格类别色块。</summary>
+        private static void FillCell(Color32[] pixels, int texW, int texH, DungeonBlueprintEntry e, int px, Color32 color)
+        {
+            for (int dx = 0; dx < px; dx++)
+            {
+                for (int dz = 0; dz < px; dz++)
+                {
+                    int x = e.offset.x * px + dx;
+                    int y = e.offset.z * px + dz;
+                    if (x < texW && y < texH)
+                        pixels[y * texW + x] = color;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 把建筑 uiIcon 按实际 footprint（GenAdj.OccupiedRect，含东西朝向宽高互换）双线性缩放+旋转 alpha 混合进画布。
+        /// 图标统一朝南：东=逆时针90°、西=顺时针90°、北=180°（uv 变换实现）。失败返回 false 走色块回退。
+        /// </summary>
+        private static bool TryBlitIcon(Color32[] pixels, int texW, int texH, DungeonBlueprintEntry e, ThingDef d, int px)
+        {
+            Texture2D src;
+            Color32[] srcPx;
+            try
+            {
+                src = d.uiIcon;
+                if (src == null || src.width < 2 || src.height < 2)
+                    return false;
+                srcPx = src.GetPixels32();
+            }
+            catch
+            {
+                return false; // 贴图 CPU 不可读
+            }
+            if (srcPx == null || srcPx.Length != src.width * src.height)
+                return false;
+            // 材质着色（木制/石制等按 stuff 颜色乘算）
+            Color tint = Color.white;
+            if (!e.stuffDefName.NullOrEmpty())
+            {
+                ThingDef stuff = DefDatabase<ThingDef>.GetNamedSilentFail(e.stuffDefName);
+                if (stuff != null && stuff.stuffProps != null)
+                    tint = stuff.stuffProps.color;
+            }
+            CellRect rect = GenAdj.OccupiedRect(e.offset, new Rot4(e.rot), d.size);
+            int dx0 = rect.minX * px, dy0 = rect.minZ * px;
+            int dw = rect.Width * px, dh = rect.Height * px;
+            int rot = e.rot & 3;
+            for (int dy = 0; dy < dh; dy++)
+            {
+                int y = dy0 + dy;
+                if (y < 0 || y >= texH)
+                    continue;
+                float v = (dy + 0.5f) / dh;
+                for (int dx = 0; dx < dw; dx++)
+                {
+                    int x = dx0 + dx;
+                    if (x < 0 || x >= texW)
+                        continue;
+                    float u = (dx + 0.5f) / dw;
+                    // 朝向 uv 变换（图标朝南为基准）
+                    float su, sv;
+                    switch (rot)
+                    {
+                        case 1: su = v; sv = 1f - u; break;        // 东
+                        case 3: su = 1f - v; sv = u; break;        // 西
+                        case 0: su = 1f - u; sv = 1f - v; break;   // 北
+                        default: su = u; sv = v; break;            // 南
+                    }
+                    int sx = Mathf.Clamp((int)(su * src.width), 0, src.width - 1);
+                    int sy = Mathf.Clamp((int)(sv * src.height), 0, src.height - 1);
+                    Color32 sp = srcPx[sy * src.width + sx];
+                    if (sp.a < 8)
+                        continue;
+                    // 着色 + alpha 混合
+                    float a = sp.a / 255f;
+                    Color32 dp = pixels[y * texW + x];
+                    pixels[y * texW + x] = new Color32(
+                        (byte)Mathf.RoundToInt(Mathf.Lerp(dp.r, sp.r * tint.r, a)),
+                        (byte)Mathf.RoundToInt(Mathf.Lerp(dp.g, sp.g * tint.g, a)),
+                        (byte)Mathf.RoundToInt(Mathf.Lerp(dp.b, sp.b * tint.b, a)),
+                        (byte)Mathf.Max(dp.a, sp.a));
+                }
+            }
+            return true;
         }
 
         private static Color32 EntryColor(DungeonBlueprintEntry e)
@@ -302,6 +388,18 @@ namespace MyModeTest
             return c.InBounds(Map);
         }
 
+        /// <summary>1.7 拖拽形状由 DrawStyleCategory 决定：实心矩形框选（不声明则单击直接走 DesignateSingleCell 且拖框无高亮）。</summary>
+        public override DrawStyleCategoryDef DrawStyleCategory
+        {
+            get { return DefDatabase<DrawStyleCategoryDef>.GetNamed("FilledRectangle"); }
+        }
+
+        // 1.7 基类 DesignateSingleCell 直接抛 NotImplementedException；DrawStyle 失效时的兜底
+        public override void DesignateSingleCell(IntVec3 c)
+        {
+            DesignateMultiCell(Gen.YieldSingle(c));
+        }
+
         public override void DesignateMultiCell(IEnumerable<IntVec3> cells)
         {
             // 框选矩形归一化
@@ -379,13 +477,32 @@ namespace MyModeTest
 
         public override Vector2 InitialSize
         {
-            get { return new Vector2(420f, 160f); }
+            get { return new Vector2(560f, 220f); }
         }
 
         public override void DoWindowContents(Rect inRect)
         {
+            // 右侧：选区缩略图预览（炮塔红/门黄/墙灰/用电橙/锚点紫青）
+            float previewSize = Mathf.Min(160f, inRect.height);
+            Rect previewOuter = new Rect(inRect.xMax - previewSize, inRect.y, previewSize, previewSize);
+            Widgets.DrawBoxSolid(previewOuter, new Color(0.08f, 0.09f, 0.12f, 0.9f));
+            Widgets.DrawBox(previewOuter);
+            Rect previewInner = previewOuter.ContractedBy(4f);
+            // 按宽高比居中适配，避免 ScaleToFit 贴边变形看不清
+            float aspect = blueprint.height > 0 ? (float)blueprint.width / blueprint.height : 1f;
+            Rect thumb;
+            if (aspect >= 1f)
+                thumb = new Rect(previewInner.x, previewInner.y + (previewInner.height - previewInner.width / aspect) / 2f,
+                    previewInner.width, previewInner.width / aspect);
+            else
+                thumb = new Rect(previewInner.x + (previewInner.width - previewInner.height * aspect) / 2f, previewInner.y,
+                    previewInner.height * aspect, previewInner.height);
+            GUI.DrawTexture(thumb, blueprint.GetThumbnail(), ScaleMode.StretchToFill, true);
+
+            // 左侧：命名与按钮
+            Rect left = new Rect(inRect.x, inRect.y, inRect.width - previewSize - 12f, inRect.height);
             Listing_Standard list = new Listing_Standard();
-            list.Begin(inRect);
+            list.Begin(left);
             list.Label("蓝图名称（" + blueprint.width + "×" + blueprint.height + "，"
                 + blueprint.entries.Count + " 座建筑）：");
             name = Widgets.TextField(list.GetRect(28f), name);

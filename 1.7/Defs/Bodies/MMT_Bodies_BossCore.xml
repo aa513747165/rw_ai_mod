@@ -16,6 +16,9 @@
     <hitPoints>1000</hitPoints>
     <permanentInjuryChanceFactor>0</permanentInjuryChanceFactor>
     <skinCovered>false</skinCovered>
+    <!-- 仅过 BodyDef 校验（cachedPartsVulnerableToFrostbite 要求至少一部件 >0）；
+         数值取最低档，单部件身体下冻伤伤害本就挂总血条、影响可忽略。 -->
+    <frostbiteVulnerability>0.01</frostbiteVulnerability>
     <tags>
       <li>MovingLimbCore</li>
       <li>ManipulationLimbCore</li>
