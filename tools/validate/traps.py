@@ -3,10 +3,10 @@
 """功能性建筑陷阱静态验证（新链，由 tools/validate_new.py 自动发现）：
 
 - 生成器 tools/build_mmt_traps.py --check 幂等；
-- 48 个陷阱 Def（12 种 × T1~T4）字段完整：thingClass/贴图存在/造价材料 defName 有效/
-  研究前置存在/modExtension 效果条目合法；
-- T4 自动化（trapDestroyOnSpring=false + CompPowerTrader + autoRearmTicks + 熄灭态贴图存在），
-  T1~T3 触发即毁；
+- 48 个陷阱 Def（12 种 × TA~TD，defName 禁止数字结尾故用字母阶位）字段完整：
+  thingClass/贴图存在/造价材料 defName 有效/研究前置存在/modExtension 效果条目合法；
+- TD 自动化（trapDestroyOnSpring=false + CompPowerTrader + autoRearmTicks + 熄灭态贴图存在），
+  TA~TC 触发即毁；
 - 引用的 hediff（MMT_Hediffs_Traps.xml 6 个 + 原版 ToxicBuildup）存在且带 Disappears 兜底；
 - 研究链 MMT_TrapTrickery→…→MMT_TrapAutomation 存在且 techLevel 递阶；
 - C# 框架关键路径在（SpringSub 覆盖/再武装/断电暂停）。
@@ -61,7 +61,7 @@ def validate_traps() -> None:
     # ---- 48 个陷阱 Def ----
     traps = def_map(parse_xml(TRAPS_XML))
     for kind in KINDS:
-        for ti, suffix in enumerate(("T1", "T2", "T3", "T4"), start=1):
+        for ti, suffix in enumerate(("TA", "TB", "TC", "TD"), start=1):
             name = f"MMT_Trap{kind}{suffix}"
             d = traps.get(name)
             if d is None:
@@ -86,7 +86,7 @@ def validate_traps() -> None:
             destroy = destroy_node.text if destroy_node is not None else None
             if ti == 4:
                 if destroy != "false":
-                    fail(f"{name}（T4 自动化）trapDestroyOnSpring 应为 false")
+                    fail(f"{name}（TD 自动化）trapDestroyOnSpring 应为 false")
                 if child_text(ext, "autoRearmTicks") is None:
                     fail(f"{name} 缺少 autoRearmTicks")
                 if d.find("comps/li[@Class='CompProperties_Power']") is None:
@@ -116,7 +116,7 @@ def validate_traps() -> None:
             fail(f"{name} 缺少 HediffCompProperties_Disappears（自动消退兜底）")
         stages = h.findall("stages/li")
         if len(stages) != 4:
-            fail(f"{name} 应为 4 档阶段表（对应 T1~T4 严重度），实际 {len(stages)} 档")
+            fail(f"{name} 应为 4 档阶段表（对应 TA~TD 严重度），实际 {len(stages)} 档")
 
     # ---- 研究链：存在 + techLevel 递阶 + 逐级前置 ----
     research = def_map(parse_xml(RESEARCH_XML))

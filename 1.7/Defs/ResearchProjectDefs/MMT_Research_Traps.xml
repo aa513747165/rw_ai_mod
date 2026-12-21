@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 陷阱研究链（tools/validate/traps.py 校验与陷阱 Def 对齐）：
-       机关术 T1 → 机关工程学 T2 → 精密触发 T3 → 自动重装机关 T4（终阶=威力最大+通电自动重装填）。
+       机关术 TA → 机关工程学 TB → 精密触发 TC → 自动重装机关 TD（终阶=威力最大+通电自动重装填）。
        解锁的陷阱 Def 由 tools/build_mmt_traps.py 生成（MMT_Buildings_Traps.xml）。 -->
 
   <ResearchProjectDef>
     <defName>MMT_TrapTrickery</defName>
     <label>机关术</label>
-    <description>整理各族的机关巧术：绊索、踏杆与弹力触发器。\n\n解锁建造：12 种机关级（T1）功能陷阱——冰冻、减速、EMP、迷烟、地刺、爆炸、燃烧、毒镖、酸蚀、锯刃、雷链、灵能震荡。触发即毁。</description>
+    <description>整理各族的机关巧术：绊索、踏杆与弹力触发器。\n\n解锁建造：12 种机关级（TA）功能陷阱——冰冻、减速、EMP、迷烟、地刺、爆炸、燃烧、毒镖、酸蚀、锯刃、雷链、灵能震荡。触发即毁。</description>
     <baseCost>800</baseCost>
     <techLevel>Medieval</techLevel>
     <tab>MMT_ResearchTab</tab>
@@ -21,7 +21,7 @@
   <ResearchProjectDef>
     <defName>MMT_TrapEngineering</defName>
     <label>机关工程学</label>
-    <description>用工业化零件改造陷阱机构：钢制弹簧、导线和压发引信让一切更致命。\n\n解锁建造：工业级（T2）功能陷阱，威力与范围全面提升。触发即毁。</description>
+    <description>用工业化零件改造陷阱机构：钢制弹簧、导线和压发引信让一切更致命。\n\n解锁建造：工业级（TB）功能陷阱，威力与范围全面提升。触发即毁。</description>
     <baseCost>1600</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>MMT_ResearchTab</tab>
@@ -36,13 +36,13 @@
   <ResearchProjectDef>
     <defName>MMT_TrapPrecision</defName>
     <label>精密触发</label>
-    <description>集成电路与微型传感器让陷阱只在最致命的瞬间引爆。\n\n解锁建造：太空级（T3）功能陷阱，魔法系陷阱开始灌注能量晶体。触发即毁。</description>
+    <description>集成电路与微型传感器让陷阱只在最致命的瞬间引爆。\n\n解锁建造：太空级（TC）功能陷阱，魔法系陷阱开始灌注能量晶体。触发即毁。</description>
     <baseCost>2800</baseCost>
     <techLevel>Spacer</techLevel>
     <tab>MMT_ResearchTab</tab>
     <prerequisites>
       <li>MMT_TrapEngineering</li>
-      <li>Microelectronics</li>
+      <li>MicroelectronicsBasics</li>
     </prerequisites>
     <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
     <researchViewX>18.00</researchViewX>
@@ -52,7 +52,7 @@
   <ResearchProjectDef>
     <defName>MMT_TrapAutomation</defName>
     <label>自动重装机关</label>
-    <description>给陷阱装上自动复位的机簧与蓄能器：触发后无需重建，通电即可自动重新武装。\n\n解锁建造：自动化（T4）功能陷阱——全系列威力最大，触发后进入再武装倒计时（需通电，断电暂停），计时满自动恢复。</description>
+    <description>给陷阱装上自动复位的机簧与蓄能器：触发后无需重建，通电即可自动重新武装。\n\n解锁建造：自动化（TD）功能陷阱——全系列威力最大，触发后进入再武装倒计时（需通电，断电暂停），计时满自动恢复。</description>
     <baseCost>4500</baseCost>
     <techLevel>Ultra</techLevel>
     <tab>MMT_ResearchTab</tab>

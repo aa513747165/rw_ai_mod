@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 本文件由 tools/build_mmt_traps.py 生成，请勿手改（要改就改脚本重跑）。
-       12 种功能陷阱 × 4 科技阶（T1 机关 / T2 工业 / T3 太空 / T4 自动化）。
-       T1~T3 触发即毁；T4 通电自动重装填（再武装倒计时，断电暂停）。 -->
+       12 种功能陷阱 × 4 科技阶（TA 机关 / TB 工业 / TC 太空 / TD 自动化）。
+       TA~TC 触发即毁；TD 通电自动重装填（再武装倒计时，断电暂停）。 -->
 
   <ThingDef Name="MMT_TrapBase" ParentName="BuildingBase" Abstract="True">
     <thingClass>MyModeTest.Building_MMTTrapEffect</thingClass>
@@ -38,11 +38,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFreezeT1</defName>
+    <defName>MMT_TrapFreezeTA</defName>
     <label>冰冻陷阱·机关型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFreezeT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFreezeTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -73,11 +73,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFreezeT2</defName>
+    <defName>MMT_TrapFreezeTB</defName>
     <label>冰冻陷阱·工业型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFreezeT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFreezeTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -109,11 +109,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFreezeT3</defName>
+    <defName>MMT_TrapFreezeTC</defName>
     <label>冰冻陷阱·太空型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFreezeT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFreezeTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -145,11 +145,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFreezeT4</defName>
+    <defName>MMT_TrapFreezeTD</defName>
     <label>冰冻陷阱·自动型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFreezeT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFreezeTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -186,7 +186,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapFreezeT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapFreezeTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -194,11 +194,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSlowT1</defName>
+    <defName>MMT_TrapSlowTA</defName>
     <label>减速陷阱·机关型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSlowT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSlowTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -229,11 +229,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSlowT2</defName>
+    <defName>MMT_TrapSlowTB</defName>
     <label>减速陷阱·工业型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSlowT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSlowTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -264,11 +264,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSlowT3</defName>
+    <defName>MMT_TrapSlowTC</defName>
     <label>减速陷阱·太空型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSlowT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSlowTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -299,11 +299,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSlowT4</defName>
+    <defName>MMT_TrapSlowTD</defName>
     <label>减速陷阱·自动型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSlowT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSlowTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -339,7 +339,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapSlowT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapSlowTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -347,11 +347,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapEMPT1</defName>
+    <defName>MMT_TrapEMPTA</defName>
     <label>EMP 陷阱·机关型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapEMPT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapEMPTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -380,11 +380,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapEMPT2</defName>
+    <defName>MMT_TrapEMPTB</defName>
     <label>EMP 陷阱·工业型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapEMPT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapEMPTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -415,11 +415,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapEMPT3</defName>
+    <defName>MMT_TrapEMPTC</defName>
     <label>EMP 陷阱·太空型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapEMPT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapEMPTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -450,11 +450,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapEMPT4</defName>
+    <defName>MMT_TrapEMPTD</defName>
     <label>EMP 陷阱·自动型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapEMPT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapEMPTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -490,7 +490,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapEMPT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapEMPTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -498,11 +498,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSmokeT1</defName>
+    <defName>MMT_TrapSmokeTA</defName>
     <label>迷烟陷阱·机关型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSmokeT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSmokeTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -533,11 +533,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSmokeT2</defName>
+    <defName>MMT_TrapSmokeTB</defName>
     <label>迷烟陷阱·工业型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSmokeT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSmokeTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -568,11 +568,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSmokeT3</defName>
+    <defName>MMT_TrapSmokeTC</defName>
     <label>迷烟陷阱·太空型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSmokeT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSmokeTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -603,11 +603,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSmokeT4</defName>
+    <defName>MMT_TrapSmokeTD</defName>
     <label>迷烟陷阱·自动型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSmokeT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSmokeTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -643,7 +643,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapSmokeT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapSmokeTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -651,11 +651,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSpikeT1</defName>
+    <defName>MMT_TrapSpikeTA</defName>
     <label>地刺陷阱·机关型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSpikeT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSpikeTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -691,11 +691,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSpikeT2</defName>
+    <defName>MMT_TrapSpikeTB</defName>
     <label>地刺陷阱·工业型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSpikeT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSpikeTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -731,11 +731,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSpikeT3</defName>
+    <defName>MMT_TrapSpikeTC</defName>
     <label>地刺陷阱·太空型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSpikeT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSpikeTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -771,11 +771,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSpikeT4</defName>
+    <defName>MMT_TrapSpikeTD</defName>
     <label>地刺陷阱·自动型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSpikeT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSpikeTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -816,7 +816,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapSpikeT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapSpikeTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -824,11 +824,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapBombT1</defName>
+    <defName>MMT_TrapBombTA</defName>
     <label>爆炸陷阱·机关型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapBombT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapBombTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -858,11 +858,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapBombT2</defName>
+    <defName>MMT_TrapBombTB</defName>
     <label>爆炸陷阱·工业型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapBombT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapBombTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -894,11 +894,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapBombT3</defName>
+    <defName>MMT_TrapBombTC</defName>
     <label>爆炸陷阱·太空型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapBombT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapBombTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -930,11 +930,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapBombT4</defName>
+    <defName>MMT_TrapBombTD</defName>
     <label>爆炸陷阱·自动型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapBombT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapBombTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -971,7 +971,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapBombT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapBombTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -979,11 +979,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFlameT1</defName>
+    <defName>MMT_TrapFlameTA</defName>
     <label>燃烧陷阱·机关型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFlameT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFlameTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -1013,11 +1013,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFlameT2</defName>
+    <defName>MMT_TrapFlameTB</defName>
     <label>燃烧陷阱·工业型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFlameT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFlameTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -1049,11 +1049,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFlameT3</defName>
+    <defName>MMT_TrapFlameTC</defName>
     <label>燃烧陷阱·太空型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFlameT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFlameTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -1085,11 +1085,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapFlameT4</defName>
+    <defName>MMT_TrapFlameTD</defName>
     <label>燃烧陷阱·自动型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapFlameT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapFlameTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -1126,7 +1126,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapFlameT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapFlameTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -1134,11 +1134,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapToxicT1</defName>
+    <defName>MMT_TrapToxicTA</defName>
     <label>毒镖陷阱·机关型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapToxicT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapToxicTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -1168,11 +1168,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapToxicT2</defName>
+    <defName>MMT_TrapToxicTB</defName>
     <label>毒镖陷阱·工业型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapToxicT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapToxicTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -1203,11 +1203,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapToxicT3</defName>
+    <defName>MMT_TrapToxicTC</defName>
     <label>毒镖陷阱·太空型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapToxicT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapToxicTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -1238,11 +1238,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapToxicT4</defName>
+    <defName>MMT_TrapToxicTD</defName>
     <label>毒镖陷阱·自动型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapToxicT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapToxicTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -1278,7 +1278,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapToxicT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapToxicTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -1286,11 +1286,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapAcidT1</defName>
+    <defName>MMT_TrapAcidTA</defName>
     <label>酸蚀陷阱·机关型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapAcidT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapAcidTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -1326,11 +1326,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapAcidT2</defName>
+    <defName>MMT_TrapAcidTB</defName>
     <label>酸蚀陷阱·工业型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapAcidT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapAcidTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -1367,11 +1367,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapAcidT3</defName>
+    <defName>MMT_TrapAcidTC</defName>
     <label>酸蚀陷阱·太空型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapAcidT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapAcidTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -1408,11 +1408,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapAcidT4</defName>
+    <defName>MMT_TrapAcidTD</defName>
     <label>酸蚀陷阱·自动型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapAcidT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapAcidTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -1454,7 +1454,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapAcidT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapAcidTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -1462,11 +1462,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSawT1</defName>
+    <defName>MMT_TrapSawTA</defName>
     <label>锯刃陷阱·机关型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSawT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSawTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -1502,11 +1502,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSawT2</defName>
+    <defName>MMT_TrapSawTB</defName>
     <label>锯刃陷阱·工业型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSawT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSawTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -1542,11 +1542,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSawT3</defName>
+    <defName>MMT_TrapSawTC</defName>
     <label>锯刃陷阱·太空型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSawT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSawTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -1582,11 +1582,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapSawT4</defName>
+    <defName>MMT_TrapSawTD</defName>
     <label>锯刃陷阱·自动型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapSawT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapSawTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -1627,7 +1627,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapSawT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapSawTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -1635,11 +1635,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapChainT1</defName>
+    <defName>MMT_TrapChainTA</defName>
     <label>雷链陷阱·机关型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapChainT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapChainTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -1671,11 +1671,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapChainT2</defName>
+    <defName>MMT_TrapChainTB</defName>
     <label>雷链陷阱·工业型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapChainT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapChainTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -1707,11 +1707,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapChainT3</defName>
+    <defName>MMT_TrapChainTC</defName>
     <label>雷链陷阱·太空型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapChainT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapChainTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -1744,11 +1744,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapChainT4</defName>
+    <defName>MMT_TrapChainTD</defName>
     <label>雷链陷阱·自动型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapChainT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapChainTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -1786,7 +1786,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapChainT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapChainTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>
@@ -1794,11 +1794,11 @@
 
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapPsychicT1</defName>
+    <defName>MMT_TrapPsychicTA</defName>
     <label>灵能震荡陷阱·机关型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapPsychicT1</texPath>
+      <texPath>Things/Building/Security/MMT_TrapPsychicTA</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>40</MaxHitPoints>
@@ -1830,11 +1830,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapPsychicT2</defName>
+    <defName>MMT_TrapPsychicTB</defName>
     <label>灵能震荡陷阱·工业型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapPsychicT2</texPath>
+      <texPath>Things/Building/Security/MMT_TrapPsychicTB</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>60</MaxHitPoints>
@@ -1866,11 +1866,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapPsychicT3</defName>
+    <defName>MMT_TrapPsychicTC</defName>
     <label>灵能震荡陷阱·太空型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n触发即毁。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapPsychicT3</texPath>
+      <texPath>Things/Building/Security/MMT_TrapPsychicTC</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>90</MaxHitPoints>
@@ -1903,11 +1903,11 @@
   </ThingDef>
 
   <ThingDef ParentName="MMT_TrapBase">
-    <defName>MMT_TrapPsychicT4</defName>
+    <defName>MMT_TrapPsychicTD</defName>
     <label>灵能震荡陷阱·自动型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
-      <texPath>Things/Building/Security/MMT_TrapPsychicT4</texPath>
+      <texPath>Things/Building/Security/MMT_TrapPsychicTD</texPath>
     </graphicData>
     <statBases>
       <MaxHitPoints>140</MaxHitPoints>
@@ -1945,7 +1945,7 @@
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
-        <disarmedTexPath>Things/Building/Security/MMT_TrapPsychicT4_Disarmed</disarmedTexPath>
+        <disarmedTexPath>Things/Building/Security/MMT_TrapPsychicTD_Disarmed</disarmedTexPath>
         <rearmPowerW>300</rearmPowerW>
       </li>
     </modExtensions>

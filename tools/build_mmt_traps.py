@@ -2,19 +2,22 @@
 # -*- coding: utf-8 -*-
 """功能性建筑陷阱生成器（产物是生成物，要改就改本脚本重跑）。
 
-12 种功能 × 4 科技阶（T1 机关 Medieval / T2 工业 Industrial / T3 太空 Spacer /
-T4 自动化 Ultra）共 48 个建筑 ThingDef，全部共用 thingClass
+12 种功能 × 4 科技阶（TA 机关 Medieval / TB 工业 Industrial / TC 太空 Spacer /
+TD 自动化 Ultra）共 48 个建筑 ThingDef，全部共用 thingClass
 MyModeTest.Building_MMTTrapEffect（Source/MyModeTest/Defense/MMTTraps.cs），
 效果参数走 DefModExtension_MMTTrapEffect XML。原版触发机制（pawn 进格回调，
-武装待命零开销）；T1~T3 触发即毁，T4 通电自动重装填（再武装倒计时）。
+武装待命零开销）；TA~TC 触发即毁，TD 通电自动重装填（再武装倒计时）。
+
+注意：ThingDef defName 禁止以数字结尾（原版 ErrorCheckAllDefs 红字），
+故阶位后缀用 TA/TB/TC/TD 而非 T1~T4。
 
 数据源：本文件内置映射表（KINDS × TIERS）。
 产物：1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Traps.xml
 
 依赖的 hediff（手写）：1.7/Defs/HediffDefs/MMT_Hediffs_Traps.xml
 依赖的研究（手写）：1.7/Defs/ResearchProjectDefs/MMT_Research_Traps.xml
-贴图：1.7/Textures/Things/Building/Security/MMT_Trap<Kind>T<n>.png
-      + T4 熄灭态 MMT_Trap<Kind>T4_Disarmed.png（占位图，终稿直接覆盖同名文件）
+贴图：1.7/Textures/Things/Building/Security/MMT_Trap<Kind>T<L>.png
+      + TD 熄灭态 MMT_Trap<Kind>TD_Disarmed.png（占位图，终稿直接覆盖同名文件）
 
 用法：
     python tools/build_mmt_traps.py --write    # 生成/覆盖
@@ -31,16 +34,16 @@ TEX_DIR = "Things/Building/Security"
 # 阶位模板：sev = 施加的 hediff 严重度（对应阶段表 minSeverity 档），
 # ticks = hediff 持续 tick（3/5/8/12 秒）
 TIERS = [
-    dict(n=1, suffix="T1", label="机关型", research="MMT_TrapTrickery",
+    dict(n=1, suffix="TA", label="机关型", research="MMT_TrapTrickery",
          hp=40, work=1500, skill=3, sev="0.30", ticks=180,
          cost=[("MMT_ComponentMedieval", 2), ("MMT_Bronze", 15), ("WoodLog", 10)]),
-    dict(n=2, suffix="T2", label="工业型", research="MMT_TrapEngineering",
+    dict(n=2, suffix="TB", label="工业型", research="MMT_TrapEngineering",
          hp=60, work=2500, skill=5, sev="0.45", ticks=300,
          cost=[("MMT_SteelBar", 20), ("MMT_Mechanism", 1), ("MMT_Wire", 10)]),
-    dict(n=3, suffix="T3", label="太空型", research="MMT_TrapPrecision",
+    dict(n=3, suffix="TC", label="太空型", research="MMT_TrapPrecision",
          hp=90, work=4000, skill=7, sev="0.60", ticks=480,
          cost=[("MMT_AdvMechanism", 2), ("MMT_IntegratedCircuit", 4), ("MMT_Ceramics", 20)]),
-    dict(n=4, suffix="T4", label="自动型", research="MMT_TrapAutomation",
+    dict(n=4, suffix="TD", label="自动型", research="MMT_TrapAutomation",
          hp=140, work=6000, skill=9, sev="0.80", ticks=720,
          cost=[("MMT_UltraComponent", 1), ("MMT_Microchip", 2), ("MMT_StelliteAlloy", 20)]),
 ]
@@ -123,8 +126,8 @@ KINDS = [
                                stagger=(120, 200, 300, 420)[t])]),
 ]
 
-AUTO_REARM_TICKS = 1800  # T4 再武装时长（30 秒）
-REARM_POWER_W = 300      # T4 再武装期间耗电
+AUTO_REARM_TICKS = 1800  # TD 再武装时长（30 秒）
+REARM_POWER_W = 300      # TD 再武装期间耗电
 
 
 def _fmt(v) -> str:
@@ -235,8 +238,8 @@ def build_xml() -> str:
     out.write('<?xml version="1.0" encoding="utf-8"?>\n')
     out.write("<Defs>\n")
     out.write("  <!-- 本文件由 tools/build_mmt_traps.py 生成，请勿手改（要改就改脚本重跑）。\n")
-    out.write("       12 种功能陷阱 × 4 科技阶（T1 机关 / T2 工业 / T3 太空 / T4 自动化）。\n")
-    out.write("       T1~T3 触发即毁；T4 通电自动重装填（再武装倒计时，断电暂停）。 -->\n\n")
+    out.write("       12 种功能陷阱 × 4 科技阶（TA 机关 / TB 工业 / TC 太空 / TD 自动化）。\n")
+    out.write("       TA~TC 触发即毁；TD 通电自动重装填（再武装倒计时，断电暂停）。 -->\n\n")
     # 抽象基类：共享原版陷阱机制（进格触发、隐蔽、不可相邻、友军免疫）
     out.write('  <ThingDef Name="MMT_TrapBase" ParentName="BuildingBase" Abstract="True">\n')
     out.write("    <thingClass>MyModeTest.Building_MMTTrapEffect</thingClass>\n")
