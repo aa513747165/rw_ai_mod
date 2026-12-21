@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 陷阱用状态 hediff（tools/build_mmt_traps.py 生成的陷阱 Def 引用）：
+       全部为阶段表（minSeverity 分档对应 T1~T4 施加的 0.30/0.45/0.60/0.80），
+       带 HediffComp_Disappears 自动消退——持续时间为 XML 兜底值，运行时由陷阱按阶
+       写回 ticksToDisappear（T1~T4 ≈ 3/5/8/12 秒），重复触发刷新。 -->
+
+  <!-- 冻僵（冰冻陷阱）：踉跄定身由陷阱代码直接给，本 hediff 是解冻后的残余僵冷减速 -->
+  <HediffDef>
+    <defName>MMT_Hediff_TrapFreeze</defName>
+    <label>冻僵</label>
+    <description>被陷阱的急冻寒气侵袭，肢体冻得僵硬，行动迟缓。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.30</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>180~180</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors><MoveSpeed>0.50</MoveSpeed></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <statFactors><MoveSpeed>0.35</MoveSpeed></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.60</minSeverity>
+        <statFactors><MoveSpeed>0.20</MoveSpeed></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <statFactors><MoveSpeed>0.08</MoveSpeed></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 粘液缠身（减速陷阱） -->
+  <HediffDef>
+    <defName>MMT_Hediff_TrapSlow</defName>
+    <label>粘液缠身</label>
+    <description>被陷阱喷出的强力粘液缠住双腿，举步维艰。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.30</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300~300</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors><MoveSpeed>0.50</MoveSpeed></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <statFactors><MoveSpeed>0.40</MoveSpeed></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.60</minSeverity>
+        <statFactors><MoveSpeed>0.30</MoveSpeed></statFactors>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <statFactors><MoveSpeed>0.22</MoveSpeed></statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 酸液蚀甲（酸蚀陷阱）：三甲 offset 削减 -->
+  <HediffDef>
+    <defName>MMT_Hediff_TrapAcid</defName>
+    <label>酸液蚀甲</label>
+    <description>强酸泼溅在护甲与皮肤上，防护层被持续腐蚀削弱。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.30</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>480~480</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.15</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.15</ArmorRating_Blunt>
+          <ArmorRating_Heat>-0.15</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.25</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.25</ArmorRating_Blunt>
+          <ArmorRating_Heat>-0.25</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.60</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.40</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.40</ArmorRating_Blunt>
+          <ArmorRating_Heat>-0.40</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>-0.60</ArmorRating_Sharp>
+          <ArmorRating_Blunt>-0.60</ArmorRating_Blunt>
+          <ArmorRating_Heat>-0.60</ArmorRating_Heat>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 撕裂伤（地刺/锯刃陷阱）：放大整体失血速度（陷阱本身造成的伤口即被放大） -->
+  <HediffDef>
+    <defName>MMT_Hediff_TrapBleed</defName>
+    <label>撕裂伤</label>
+    <description>伤口被锯齿状刃口撕裂，血流不止。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.30</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>600~600</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <totalBleedFactor>2.0</totalBleedFactor>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <totalBleedFactor>2.5</totalBleedFactor>
+      </li>
+      <li>
+        <minSeverity>0.60</minSeverity>
+        <totalBleedFactor>3.0</totalBleedFactor>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <totalBleedFactor>4.0</totalBleedFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 迷烟呛目（迷烟陷阱）：视力压制 = 命中率下降 -->
+  <HediffDef>
+    <defName>MMT_Hediff_TrapSmoke</defName>
+    <label>迷烟呛目</label>
+    <description>刺激性烟雾呛入双眼，泪流不止，难以瞄准。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.30</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300~300</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods><li><capacity>Sight</capacity><offset>-0.30</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <capMods><li><capacity>Sight</capacity><offset>-0.45</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.60</minSeverity>
+        <capMods><li><capacity>Sight</capacity><offset>-0.60</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <capMods><li><capacity>Sight</capacity><offset>-0.75</offset></li></capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 灵能震荡（灵能震荡陷阱）：意识压制，配合陷阱给的踉跄定身形成硬控 -->
+  <HediffDef>
+    <defName>MMT_Hediff_TrapPsychicStun</defName>
+    <label>灵能震荡</label>
+    <description>大脑被灵能冲击震荡，意识模糊，难以自控。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad>
+    <initialSeverity>0.30</initialSeverity>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>240~240</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods><li><capacity>Consciousness</capacity><offset>-0.30</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.45</minSeverity>
+        <capMods><li><capacity>Consciousness</capacity><offset>-0.45</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.60</minSeverity>
+        <capMods><li><capacity>Consciousness</capacity><offset>-0.60</offset></li></capMods>
+      </li>
+      <li>
+        <minSeverity>0.80</minSeverity>
+        <capMods><li><capacity>Consciousness</capacity><offset>-0.80</offset></li></capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>
