@@ -5,7 +5,7 @@
        带 HediffComp_Disappears 自动消退——持续时间为 XML 兜底值，运行时由陷阱按阶
        写回 ticksToDisappear（T1~T4 ≈ 3/5/8/12 秒），重复触发刷新。 -->
 
-  <!-- 冻僵（冰冻陷阱）：踉跄定身由陷阱代码直接给，本 hediff 是解冻后的残余僵冷减速 -->
+  <!-- 冻僵（冰冻陷阱）：冻结定身（StunFor 硬控）由陷阱代码直接给，本 hediff 是解冻后的残余僵冷减速 -->
   <HediffDef>
     <defName>MMT_Hediff_TrapFreeze</defName>
     <label>冻僵</label>
@@ -181,7 +181,7 @@
     </stages>
   </HediffDef>
 
-  <!-- 灵能震荡（灵能震荡陷阱）：意识压制，配合陷阱给的踉跄定身形成硬控 -->
+  <!-- 灵能震荡（灵能震荡陷阱）：意识压制，配合陷阱给的踉跄减速（1.7 stagger=爬行减速）形成软控 -->
   <HediffDef>
     <defName>MMT_Hediff_TrapPsychicStun</defName>
     <label>灵能震荡</label>

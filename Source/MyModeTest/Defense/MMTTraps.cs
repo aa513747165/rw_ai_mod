@@ -7,12 +7,14 @@ using Verse.Sound;
 namespace MyModeTest
 {
     // ========== 功能性建筑陷阱框架 ==========
-    // 扩展原版陷阱：12 种功能 × 4 科技阶（机关 T1 / 工业 T2 / 太空 T3 / 自动化 T4），
+    // 扩展原版陷阱：12 种功能 × 4 科技阶（机关 TA / 工业 TB / 太空 TC / 自动化 TD），
     // 全部由 tools/build_mmt_traps.py 生成 XML（MMT_Buildings_Traps.xml 为生成物）。
-    // 性能设计：继承原版 Building_Trap 的"pawn 进格路径回调"触发，武装待命零开销，
-    // 效果只在 Spring 触发瞬间执行一帧。T1~T3 触发即毁（同原版）；T4 自动化：
+    // 性能设计：1.7 基类 Building_Trap 每 tick 扫描本格新进 pawn 触发（武装待命零开销），
+    // 效果只在 Spring 触发瞬间执行一帧。TA~TC 触发即毁（同原版）；TD 自动化：
     // 触发后进入再武装倒计时（仅再武装期间 tick + 耗电，断电暂停），计时满自动恢复。
     // 效果参数全部走 DefModExtension_MMTTrapEffect XML，C# 不硬编码数值。
+    // 1.7 注意：stagger 已弱化为按 StaggerMoveSpeedFactor(0.17) 龟速爬行而非定身，
+    // 冰冻的"当场冻结"须用 stunner.StunFor 真定身（FullBodyBusy 阻断移动与作业）。
 
     /// <summary>陷阱效果类型。</summary>
     public enum MMTTrapEffectKind
@@ -21,7 +23,7 @@ namespace MyModeTest
         Damage,
         /// <summary>原版爆炸结算（GenExplosion；爆炸/燃烧/EMP 三系共用）。</summary>
         Explosion,
-        /// <summary>挂 Hediff（可叠踉跄定身；冰冻/减速/酸蚀/流血/迷烟/灵能共用）。</summary>
+        /// <summary>挂 Hediff（可叠眩晕定身/踉跄减速；冰冻/减速/酸蚀/流血/迷烟/灵能共用）。</summary>
         Hediff,
         /// <summary>连锁闪电（调 SkillFX 的 MMTChainLightningUtil）。</summary>
         ChainLightning,
@@ -40,8 +42,12 @@ namespace MyModeTest
         public float hediffSeverity;
         /// <summary>Hediff 持续时间 tick（写回 HediffComp_Disappears 计时）。</summary>
         public int hediffTicks = 300;
-        /// <summary>踉跄定身 tick（冰冻/灵能硬控用，0 = 不定身）。</summary>
+        /// <summary>true = hediff 严重度累加（毒素类反复触发叠毒）；false = 取较高者刷新。</summary>
+        public bool hediffAccumulate;
+        /// <summary>踉跄减速 tick（1.7 stagger=爬行减速，非定身；灵能恍惚用，0 = 不给）。</summary>
         public int staggerTicks;
+        /// <summary>眩晕定身 tick（StunFor 真硬控，冰冻冻结用，0 = 不眩晕）。</summary>
+        public int stunTicks;
         /// <summary>雷链：额外弹跳次数 / 每次弹跳最大距离（格）。</summary>
         public int bounceCount;
         public float bounceRange = 5f;
@@ -116,8 +122,8 @@ namespace MyModeTest
             Scribe_Values.Look(ref rearmTicksLeft, "rearmTicksLeft");
         }
 
-        /// <summary>触发效果（1.7 起 Spring 由基类密封：音效/销毁走 XML trapDestroyOnSpring，
-        /// T1~T3 置 true 触发即毁；T4 置 false，此处转再武装倒计时）。</summary>
+        /// <summary>触发效果（1.7 基类 Spring 只调 SpringSub + 按 trapDestroyOnSpring 销毁，
+        /// 音效须自播；TA~TC 置 true 触发即毁，TD 置 false 转再武装倒计时）。</summary>
         protected override void SpringSub(Pawn p)
         {
             if (!armed)
@@ -129,11 +135,11 @@ namespace MyModeTest
             {
                 return;
             }
-            if (!ext.soundDefName.NullOrEmpty())
-            {
-                DefDatabase<SoundDef>.GetNamedSilentFail(ext.soundDefName)
-                    ?.PlayOneShot(new TargetInfo(Position, Map));
-            }
+            // 1.7 基类 Spring 不再播音效（原版子类自播 TrapSpring），缺省补同款
+            SoundDef sound = ext.soundDefName.NullOrEmpty()
+                ? SoundDefOf.TrapSpring
+                : DefDatabase<SoundDef>.GetNamedSilentFail(ext.soundDefName);
+            sound?.PlayOneShot(new TargetInfo(Position, Map));
             foreach (MMTTrapEffectEntry entry in ext.effects)
             {
                 ApplyEntry(entry, p);
@@ -237,7 +243,10 @@ namespace MyModeTest
                 if (hediffDef != null)
                 {
                     Hediff hediff = MMTAbilityUtil.ApplyOrRefreshHediff(target, hediffDef);
-                    hediff.Severity = Mathf.Max(hediff.Severity, entry.hediffSeverity);
+                    // 累加类（毒素）叠量；其余取较高者刷新
+                    hediff.Severity = entry.hediffAccumulate
+                        ? Mathf.Min(1f, hediff.Severity + entry.hediffSeverity)
+                        : Mathf.Max(hediff.Severity, entry.hediffSeverity);
                     if (hediff is HediffWithComps hwc)
                     {
                         HediffComp_Disappears dis = hwc.TryGetComp<HediffComp_Disappears>();
@@ -246,6 +255,11 @@ namespace MyModeTest
                             dis.ticksToDisappear = entry.hediffTicks;
                         }
                     }
+                }
+                if (entry.stunTicks > 0 && !target.Downed)
+                {
+                    // 真定身（FullBodyBusy）：1.7 stagger 只剩爬行减速，硬控必须 StunFor
+                    target.stances.stunner.StunFor(entry.stunTicks, this);
                 }
                 if (entry.staggerTicks > 0 && !target.Downed)
                 {

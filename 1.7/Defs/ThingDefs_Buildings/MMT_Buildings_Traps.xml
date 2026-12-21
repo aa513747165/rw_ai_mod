@@ -40,7 +40,7 @@
   <ThingDef ParentName="MMT_TrapBase">
     <defName>MMT_TrapFreezeTA</defName>
     <label>冰冻陷阱·机关型</label>
-    <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
+    <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTA</texPath>
     </graphicData>
@@ -65,7 +65,7 @@
           <hediffDefName>MMT_Hediff_TrapFreeze</hediffDefName>
           <hediffSeverity>0.30</hediffSeverity>
           <hediffTicks>180</hediffTicks>
-          <staggerTicks>150</staggerTicks>
+          <stunTicks>90</stunTicks>
         </li>
         </effects>
       </li>
@@ -75,7 +75,7 @@
   <ThingDef ParentName="MMT_TrapBase">
     <defName>MMT_TrapFreezeTB</defName>
     <label>冰冻陷阱·工业型</label>
-    <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
+    <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTB</texPath>
     </graphicData>
@@ -101,7 +101,7 @@
           <hediffDefName>MMT_Hediff_TrapFreeze</hediffDefName>
           <hediffSeverity>0.45</hediffSeverity>
           <hediffTicks>300</hediffTicks>
-          <staggerTicks>240</staggerTicks>
+          <stunTicks>150</stunTicks>
         </li>
         </effects>
       </li>
@@ -111,7 +111,7 @@
   <ThingDef ParentName="MMT_TrapBase">
     <defName>MMT_TrapFreezeTC</defName>
     <label>冰冻陷阱·太空型</label>
-    <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
+    <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTC</texPath>
     </graphicData>
@@ -137,7 +137,7 @@
           <hediffDefName>MMT_Hediff_TrapFreeze</hediffDefName>
           <hediffSeverity>0.60</hediffSeverity>
           <hediffTicks>480</hediffTicks>
-          <staggerTicks>360</staggerTicks>
+          <stunTicks>240</stunTicks>
         </li>
         </effects>
       </li>
@@ -147,7 +147,7 @@
   <ThingDef ParentName="MMT_TrapBase">
     <defName>MMT_TrapFreezeTD</defName>
     <label>冰冻陷阱·自动型</label>
-    <description>触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTD</texPath>
     </graphicData>
@@ -182,7 +182,7 @@
           <hediffDefName>MMT_Hediff_TrapFreeze</hediffDefName>
           <hediffSeverity>0.80</hediffSeverity>
           <hediffTicks>720</hediffTicks>
-          <staggerTicks>540</staggerTicks>
+          <stunTicks>360</stunTicks>
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
@@ -373,6 +373,7 @@
           <kind>Explosion</kind>
           <radius>1.9</radius>
           <damageDefName>EMP</damageDefName>
+          <damageAmount>25</damageAmount>
         </li>
         </effects>
       </li>
@@ -408,6 +409,7 @@
           <kind>Explosion</kind>
           <radius>2.9</radius>
           <damageDefName>EMP</damageDefName>
+          <damageAmount>35</damageAmount>
         </li>
         </effects>
       </li>
@@ -443,6 +445,7 @@
           <kind>Explosion</kind>
           <radius>3.9</radius>
           <damageDefName>EMP</damageDefName>
+          <damageAmount>50</damageAmount>
         </li>
         </effects>
       </li>
@@ -487,6 +490,7 @@
           <kind>Explosion</kind>
           <radius>4.9</radius>
           <damageDefName>EMP</damageDefName>
+          <damageAmount>80</damageAmount>
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>
@@ -1159,8 +1163,9 @@
         <li>
           <kind>Hediff</kind>
           <hediffDefName>ToxicBuildup</hediffDefName>
-          <hediffSeverity>0.30</hediffSeverity>
+          <hediffSeverity>0.25</hediffSeverity>
           <hediffTicks>180</hediffTicks>
+          <hediffAccumulate>true</hediffAccumulate>
         </li>
         </effects>
       </li>
@@ -1194,8 +1199,9 @@
           <kind>Hediff</kind>
           <radius>1.5</radius>
           <hediffDefName>ToxicBuildup</hediffDefName>
-          <hediffSeverity>0.45</hediffSeverity>
+          <hediffSeverity>0.32</hediffSeverity>
           <hediffTicks>300</hediffTicks>
+          <hediffAccumulate>true</hediffAccumulate>
         </li>
         </effects>
       </li>
@@ -1229,8 +1235,9 @@
           <kind>Hediff</kind>
           <radius>2.5</radius>
           <hediffDefName>ToxicBuildup</hediffDefName>
-          <hediffSeverity>0.60</hediffSeverity>
+          <hediffSeverity>0.4</hediffSeverity>
           <hediffTicks>480</hediffTicks>
+          <hediffAccumulate>true</hediffAccumulate>
         </li>
         </effects>
       </li>
@@ -1273,8 +1280,9 @@
           <kind>Hediff</kind>
           <radius>3.5</radius>
           <hediffDefName>ToxicBuildup</hediffDefName>
-          <hediffSeverity>0.80</hediffSeverity>
+          <hediffSeverity>0.5</hediffSeverity>
           <hediffTicks>720</hediffTicks>
+          <hediffAccumulate>true</hediffAccumulate>
         </li>
         </effects>
         <autoRearmTicks>1800</autoRearmTicks>

@@ -5,8 +5,13 @@
 12 种功能 × 4 科技阶（TA 机关 Medieval / TB 工业 Industrial / TC 太空 Spacer /
 TD 自动化 Ultra）共 48 个建筑 ThingDef，全部共用 thingClass
 MyModeTest.Building_MMTTrapEffect（Source/MyModeTest/Defense/MMTTraps.cs），
-效果参数走 DefModExtension_MMTTrapEffect XML。原版触发机制（pawn 进格回调，
-武装待命零开销）；TA~TC 触发即毁，TD 通电自动重装填（再武装倒计时）。
+效果参数走 DefModExtension_MMTTrapEffect XML。原版触发机制（基类每 tick 扫描
+本格新进 pawn，武装待命零开销）；TA~TC 触发即毁，TD 通电自动重装填（再武装倒计时）。
+
+1.7 效果语义要点：
+- 冰冻真定身用 stunTicks（StunFor 硬控）；stagger 已弱化为爬行减速，只给灵能；
+- EMP 必须 damage>0（0 伤害爆炸不触发眩晕，原版 defaultDamage=50）；
+- 毒镖 ToxicBuildup 用 hediffAccumulate 累加叠毒（阶段阈值 0.04/0.2/0.4/0.6）。
 
 注意：ThingDef defName 禁止以数字结尾（原版 ErrorCheckAllDefs 红字），
 故阶位后缀用 TA/TB/TC/TD 而非 T1~T4。
@@ -60,25 +65,30 @@ MAGIC_EXTRA = {
 }
 
 # 效果条目字段：kind 必填，其余按类选用（radius/damageDef/damage/armorPen/
-# hediff/sev/ticks/stagger/bounce/bounceRange/arcTint）
-def _h(hediff, radius, stagger=0):
-    """Hediff 条目工厂：sev/ticks 按阶填入（在 _effects 里展开）。"""
-    return dict(kind="Hediff", hediff=hediff, radius=radius, stagger=stagger)
+# hediff/sev(默认取 tier.sev，可条目级覆盖)/ticks/stagger/stun/accumulate/
+# bounce/bounceRange/arcTint）
+def _h(hediff, radius, stagger=0, stun=0, accumulate=False, sev=None):
+    """Hediff 条目工厂：sev/ticks 按阶填入（sev 为 None 时取 tier.sev）。"""
+    return dict(kind="Hediff", hediff=hediff, radius=radius, stagger=stagger,
+                stun=stun, accumulate=accumulate, sev=sev)
 
 
 # 12 种陷阱：key / 中文名 / 类别 / 描述要点 / 每阶效果条目（len=4）
 KINDS = [
     dict(key="Freeze", name="冰冻陷阱", extra=None,
-         desc="触发后喷出急冻寒气，将敌人当场冻结（踉跄定身），解冻后仍四肢僵冷。",
+         desc="触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。",
+         # 1.7 stagger 已弱化为爬行减速，真冻结用 StunFor 硬控（1.5/2.5/4/6 秒）
          effects=lambda t: [_h("MMT_Hediff_TrapFreeze", (0, 1.5, 2.5, 3.5)[t],
-                               stagger=(150, 240, 360, 540)[t])]),
+                               stun=(90, 150, 240, 360)[t])]),
     dict(key="Slow", name="减速陷阱", extra=None,
          desc="触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。",
          effects=lambda t: [_h("MMT_Hediff_TrapSlow", (1.5, 2.5, 3.5, 4.5)[t])]),
     dict(key="EMP", name="EMP 陷阱", extra="explosive",
          desc="触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。",
+         # EMP 伤害必须 >0（原版 EMP defaultDamage=50，伤害 0 的爆炸不触发眩晕）
          effects=lambda t: [dict(kind="Explosion", damageDef="EMP",
-                                 radius=(1.9, 2.9, 3.9, 4.9)[t], damage=0)]),
+                                 radius=(1.9, 2.9, 3.9, 4.9)[t],
+                                 damage=(25, 35, 50, 80)[t])]),
     dict(key="Smoke", name="迷烟陷阱", extra=None,
          desc="触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。",
          effects=lambda t: [_h("MMT_Hediff_TrapSmoke", (1.5, 2.5, 3.5, 4.5)[t])]),
@@ -100,7 +110,9 @@ KINDS = [
                                  damage=(20, 35, 55, 85)[t])]),
     dict(key="Toxic", name="毒镖陷阱", extra=None,
          desc="触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。",
-         effects=lambda t: [_h("ToxicBuildup", (0, 1.5, 2.5, 3.5)[t])]),
+         # 原版 ToxicBuildup 阶段阈值 0.04/0.2/0.4/0.6，毒素须累加（反复触发叠毒）
+         effects=lambda t: [_h("ToxicBuildup", (0, 1.5, 2.5, 3.5)[t],
+                               accumulate=True, sev=(0.25, 0.32, 0.40, 0.50)[t])]),
     dict(key="Acid", name="酸蚀陷阱", extra=None,
          desc="触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。",
          effects=lambda t: [dict(kind="Damage", damageDef="Burn", radius=0,
@@ -149,10 +161,15 @@ def _entry_xml(e: dict, tier: dict) -> list[str]:
         lines.append(f"          <armorPenetration>{_fmt(e['armorPen'])}</armorPenetration>")
     if "hediff" in e:
         lines.append(f"          <hediffDefName>{e['hediff']}</hediffDefName>")
-        lines.append(f"          <hediffSeverity>{tier['sev']}</hediffSeverity>")
+        sev = e.get("sev") if e.get("sev") is not None else tier["sev"]
+        lines.append(f"          <hediffSeverity>{_fmt(sev)}</hediffSeverity>")
         lines.append(f"          <hediffTicks>{tier['ticks']}</hediffTicks>")
+        if e.get("accumulate"):
+            lines.append("          <hediffAccumulate>true</hediffAccumulate>")
     if e.get("stagger"):
         lines.append(f"          <staggerTicks>{e['stagger']}</staggerTicks>")
+    if e.get("stun"):
+        lines.append(f"          <stunTicks>{e['stun']}</stunTicks>")
     if e.get("bounce"):
         lines.append(f"          <bounceCount>{e['bounce']}</bounceCount>")
         lines.append(f"          <bounceRange>{_fmt(e['bounceRange'])}</bounceRange>")

@@ -136,8 +136,9 @@ def validate_traps() -> None:
     # ---- C# 框架关键路径 ----
     cs = _text(CS_FILE)
     for token in ("Building_Trap", "SpringSub", "autoRearmTicks", "PowerOutput",
-                  "StaggerFor", "GenExplosion.DoExplosion", "MMTChainLightningUtil.Fire",
-                  "HediffComp_Disappears", "RawPawnsInRadius"):
+                  "StaggerFor", "StunFor", "hediffAccumulate", "GenExplosion.DoExplosion",
+                  "MMTChainLightningUtil.Fire", "HediffComp_Disappears",
+                  "RawPawnsInRadius", "SoundDefOf.TrapSpring"):
         if token not in cs:
             fail(f"MMTTraps.cs 缺少 {token}")
     # 性能红线：不得引入每 tick 扫描类逻辑
