@@ -211,6 +211,31 @@ namespace MyModeTest
     /// <summary>折跃传送台公用扫描与载体处理。</summary>
     internal static class TeleportPadUtility
     {
+        /// <summary>把一批人员直接折跃到目标地图指定格附近（mmt-maze-design §6 共用工具）：
+        /// 已生成者先以 teleporting 标记 DeSpawn（抑制离图副作用），未生成者（刚从旧图撤出）直接落位；
+        /// 统一复位 teleporting 并 Notify_Teleported。携带物/背包随 pawn 自然迁移。</summary>
+        public static void TeleportPawnsTo(List<Pawn> pawns, Map map, IntVec3 nearCell)
+        {
+            if (map == null || pawns == null || pawns.Count == 0)
+                return;
+            IntVec3 landing = nearCell.IsValid && nearCell.InBounds(map) ? nearCell : map.Center;
+            foreach (Pawn pawn in pawns)
+            {
+                if (pawn == null || pawn.Dead)
+                    continue;
+                pawn.teleporting = true;
+                if (pawn.Spawned)
+                    pawn.DeSpawn(DestroyMode.Vanish);
+                IntVec3 cell;
+                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(landing, map, out cell, 10))
+                    cell = landing;
+                GenSpawn.Spawn(pawn, cell, map, Rot4.Random);
+                pawn.teleporting = false;
+                pawn.Notify_Teleported();
+            }
+            TeleportFx.Play(landing, map);
+        }
+
         /// <summary>把折跃载体舱内货物在指定位置全部吐出，然后销毁载体（防止货物随载体消失）。</summary>
         public static void DumpShuttleCargoAndDestroy(Thing shuttle, IntVec3 cell, Map map)
         {

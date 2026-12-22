@@ -48,6 +48,9 @@ namespace MyModeTest
         public List<HediffDef> perks = new List<HediffDef>();
         /// <summary>天赋点（v2：每级 +1，天赋树加点货币）。</summary>
         public int talentPoints;
+        /// <summary>IOK 体术阶段上限（mmt-martial-compat-design.md §2.2：替代 IOK 原生全局威胁封顶，
+        /// 0 阶起步，每次「体术突破」凭证 +1，满 17 阶）。</summary>
+        public int martialStageCap;
         /// <summary>已解锁天赋节点（"treeDefName:nodeId"）。</summary>
         public List<string> unlockedTalents = new List<string>();
         /// <summary>旧档迁移完成标记。</summary>
@@ -301,6 +304,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref perkPoints, "perkPoints");
             Scribe_Collections.Look(ref perks, "perks", LookMode.Def);
             Scribe_Values.Look(ref talentPoints, "talentPoints");
+            Scribe_Values.Look(ref martialStageCap, "martialStageCap");
             Scribe_Collections.Look(ref unlockedTalents, "unlockedTalents", LookMode.Value);
             Scribe_Values.Look(ref perkMigrated, "perkMigrated");
             if (perks == null)
@@ -465,6 +469,13 @@ namespace MyModeTest
             }
             // 精英词缀奖励倍率（§5.2：各词缀 rewardFactor 乘积）
             xp *= EliteAffixUtil.KillRewardFactor(__instance);
+            // 迷宫层级经验倍率（mmt-maze-design §2.5）：受害者位于迷宫图时按当前层数放大
+            if ((__instance.Corpse?.MapHeld ?? __instance.MapHeld)?.Parent is MMT_MazeSite)
+            {
+                GameComponent_MazeProgress maze = GameComponent_MazeProgress.Current;
+                if (maze != null)
+                    xp *= MazeTier.XpFactor(maze.currentLayer);
+            }
             comp.AddXp(xp, showMote: true);
             // 词缀额外掉落（§5.2：每带 1 条词缀额外掉 1 件强化装备）
             EliteAffixUtil.DropAffixLoot(__instance);

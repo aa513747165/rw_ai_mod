@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 迷宫难度表（docs/mmt-maze-design.md §2）：层级系数 = (baseFactor + growthPerLayer×(N-1))
+       × stepFactor^floor((N-1)/bossLayerInterval)；每 bossLayerInterval 层一个 BOSS 层，
+       BOSS 层威胁 × bossThreatFactor；经验倍率默认与威胁曲线同源（xpFactorOverride>0 时覆盖）；
+       BOSS 层奖励档位 = rewardTierFloor 起每 rewardTierStepLayers 层 +1（封顶 V）。
+       全部参数在此调整，C# 只查表（XML 缺失时回退同值内置默认）。 -->
+  <MMT_MazeTierDef>
+    <defName>MMT_MazeTier_Default</defName>
+    <label>迷宫难度表</label>
+    <description>无限层地下迷宫的难度曲线参数表。</description>
+    <baseFactor>1.0</baseFactor>
+    <growthPerLayer>0.1</growthPerLayer>
+    <stepFactor>1.5</stepFactor>
+    <bossLayerInterval>10</bossLayerInterval>
+    <bossThreatFactor>2.0</bossThreatFactor>
+    <guardBudgetFraction>0.7</guardBudgetFraction>
+    <bossBudgetFraction>0.5</bossBudgetFraction>
+    <bossCountRange>1~3</bossCountRange>
+    <xpFactorOverride>0</xpFactorOverride>
+    <rewardTierFloor>3</rewardTierFloor>
+    <rewardTierStepLayers>20</rewardTierStepLayers>
+    <mapSize>150</mapSize>
+    <mazeRegionSize>111</mazeRegionSize>
+    <minRoomSize>13</minRoomSize>
+    <wallDefName>Wall</wallDefName>
+    <bossPawnKindDefNames>
+      <li>MMT_BossAncientGuardian</li>
+      <li>MMT_BossFireElementalLord</li>
+    </bossPawnKindDefNames>
+  </MMT_MazeTierDef>
+
+  <!-- 迷宫传送门研究：折跃技术的地下应用（docs/mmt-maze-design.md §6.1） -->
+  <ResearchProjectDef>
+    <defName>MMT_Research_MazePortal</defName>
+    <label>迷宫传送门</label>
+    <description>把折跃传送技术锚定在地下遗迹坐标上，解锁迷宫传送门：建造后可选中殖民者折跃进入无限层地下迷宫。层数越高威胁越大，历练经验也越丰厚；每 10 层为一处 BOSS 巢穴层，击败 BOSS 可获得巢穴战利品。迷宫进度全殖民地共享，可随时重置回第 1 层。</description>
+    <baseCost>4000</baseCost>
+    <techLevel>Ultra</techLevel>
+    <tab>MMT_ResearchTab</tab>
+    <prerequisites>
+      <li>MMT_Teleportation</li>
+    </prerequisites>
+    <researchViewX>13.00</researchViewX>
+    <researchViewY>6.00</researchViewY>
+  </ResearchProjectDef>
+
+  <!-- 迷宫传送门（基地可建造）：gizmo 进入迷宫 / 重置迷宫（CompMazePortal）。
+       进度全殖民地共享：层数、段位快照存 GameComponent_MazeProgress。 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MMT_MazePortal</defName>
+    <label>迷宫传送门</label>
+    <description>锚定地下遗迹坐标的折跃门。选中殖民者后启动即可折跃进入无限层地下迷宫：普通层只产出历练经验（随层级放大），每 10 层为 BOSS 巢穴层，击败 BOSS 可获得巢穴战利品。层数越高威胁越大；迷宫进度全殖民地共享，可随时重置回第 1 层。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/MMT_MazePortal</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(4,4)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.3</fillPercent>
+    <rotatable>false</rotatable>
+    <designationCategory>MMT_Production</designationCategory>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsProduction</li>
+    </thingCategories>
+    <statBases>
+      <WorkToBuild>8000</WorkToBuild>
+      <MaxHitPoints>400</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <Mass>80</Mass>
+    </statBases>
+    <costList>
+      <Steel>150</Steel>
+      <ComponentIndustrial>8</ComponentIndustrial>
+    </costList>
+    <researchPrerequisites>
+      <li>MMT_Research_MazePortal</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MazePortal" />
+    </comps>
+  </ThingDef>
+
+  <!-- 下行传送门（迷宫图内清层后生成，不可建造、不可摧毁） -->
+  <ThingDef>
+    <defName>MMT_MazePortalDown</defName>
+    <label>下行传送门</label>
+    <description>通往迷宫更深层的折跃门。深入后图内全部存活己方人员将一同迁移到下一层，当前层的地图与遗留物将被销毁。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/MMT_MazePortalDown</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <useHitPoints>false</useHitPoints>
+    <destroyable>false</destroyable>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MazePortalDown" />
+    </comps>
+  </ThingDef>
+
+  <!-- 返回传送门（迷宫图内入口常驻，不可建造、不可摧毁） -->
+  <ThingDef>
+    <defName>MMT_MazePortalReturn</defName>
+    <label>返回传送门</label>
+    <description>回到地表的折跃门。选中人员后启动即可传送回基地任一座迷宫传送门旁。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/MMT_MazePortalReturn</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <useHitPoints>false</useHitPoints>
+    <destroyable>false</destroyable>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <comps>
+      <li Class="MyModeTest.CompProperties_MazePortalReturn" />
+    </comps>
+  </ThingDef>
+
+  <!-- 迷宫世界对象：隐藏地图载体（世界地图上图标存活期间短暂可见，无图时自动移除，
+       见 GameComponent_MazeProgress 清理；层数进度不存此处，存 GameComponent）。 -->
+  <WorldObjectDef>
+    <defName>MMT_MazeSite</defName>
+    <label>地下迷宫</label>
+    <description>折跃门锚定的地下迷宫空间。</description>
+    <worldObjectClass>MyModeTest.MMT_MazeSite</worldObjectClass>
+    <texture>World/WorldObjects/Sites/GenericSite</texture>
+    <expandingIcon>false</expandingIcon>
+  </WorldObjectDef>
+</Defs>
