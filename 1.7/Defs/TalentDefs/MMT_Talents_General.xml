@@ -96,6 +96,17 @@
         <moAffinity>Fire</moAffinity>
       </li>
       <li>
+        <nodeId>G_Martial</nodeId>
+        <label>武术觉醒</label>
+        <description>觉醒武道之路（需安装 MANA ODYSSEY: MARTIAL ARTS UNLIMITED）：解锁 Mana 页签内的「身体」页签，可消耗历练点学习武术门派/招式、在连段锻造中编排连段。淬体进度顶到阶段上限后，需用亲和调谐凭证「体术突破」提升上限。近战命中 +1。</description>
+        <nodeType>Notable</nodeType>
+        <icon>UI/TalentTree/Icons/dumbbell</icon>
+        <x>10.7</x>
+        <y>0.6</y>
+        <cost>3</cost>
+        <hediff>MMT_Talent_G_Martial</hediff>
+      </li>
+      <li>
         <nodeId>G_C2</nodeId>
         <label>基础射击</label>
         <description>射击精度 ×1.03。</description>
@@ -1402,6 +1413,7 @@
       <li>G_Chef~G_Brawler</li>
       <li>G_Brawler~G_FR3</li>
       <li>G_FR3~G_MO_Fire</li>
+      <li>G_FR3~G_Martial</li>
       <li>G_Start~G_C2</li>
       <li>G_C2~G_EX1</li>
       <li>G_EX1~G_EX2</li>

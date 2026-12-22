@@ -104,6 +104,21 @@
         "moAffinity": "Fire"
       },
       {
+        "nodeId": "G_Martial",
+        "label": "武术觉醒",
+        "description": "觉醒武道之路（需安装 MANA ODYSSEY: MARTIAL ARTS UNLIMITED）：解锁 Mana 页签内的「身体」页签，可消耗历练点学习武术门派/招式、在连段锻造中编排连段。淬体进度顶到阶段上限后，需用亲和调谐凭证「体术突破」提升上限。近战命中 +1。",
+        "nodeType": "Notable",
+        "icon": "UI/TalentTree/Icons/dumbbell",
+        "x": 10.7,
+        "y": 0.6,
+        "cost": 3,
+        "effects": {
+          "statOffsets": {
+            "MeleeHitChance": 1
+          }
+        }
+      },
+      {
         "nodeId": "G_C2",
         "label": "基础射击",
         "description": "射击精度 ×1.03。",
@@ -1633,6 +1648,7 @@
       "G_Chef~G_Brawler",
       "G_Brawler~G_FR3",
       "G_FR3~G_MO_Fire",
+      "G_FR3~G_Martial",
       "G_Start~G_C2",
       "G_C2~G_EX1",
       "G_EX1~G_EX2",

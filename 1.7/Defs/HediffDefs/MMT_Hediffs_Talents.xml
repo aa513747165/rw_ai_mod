@@ -77,6 +77,21 @@
     </stages>
   </HediffDef>
   <HediffDef>
+    <defName>MMT_Talent_G_Martial</defName>
+    <label>武术觉醒</label>
+    <description>觉醒武道之路（需安装 MANA ODYSSEY: MARTIAL ARTS UNLIMITED）：解锁 Mana 页签内的「身体」页签，可消耗历练点学习武术门派/招式、在连段锻造中编排连段。淬体进度顶到阶段上限后，需用亲和调谐凭证「体术突破」提升上限。近战命中 +1。</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+        <statOffsets>
+          <MeleeHitChance>1</MeleeHitChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
     <defName>MMT_Talent_G_C2</defName>
     <label>基础射击</label>
     <description>射击精度 ×1.03。</description>

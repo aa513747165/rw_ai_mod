@@ -40,6 +40,12 @@
       <displayName>MANA ODYSSEY</displayName>
       <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3846855664</steamWorkshopUrl>
     </li>
+    <!-- IOK 武术扩展（MO 附属）：洞察并入历练池/体术凭证门禁等桥补丁直接编译期引用其类型，故为硬依赖 -->
+    <li>
+      <packageId>hito.isekaioverkill</packageId>
+      <displayName>MANA ODYSSEY: MARTIAL ARTS UNLIMITED</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3855918334</steamWorkshopUrl>
+    </li>
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
@@ -49,6 +55,7 @@
     <li>brrainz.harmony</li>
     <li>patrickschwarzer.summons</li>
     <li>JellyCreative.AManaOdyssey</li>
+    <li>hito.isekaioverkill</li>
     <!-- GCF 为可选软依赖（GCFBoss 条件挂载），仅排序提示 -->
     <li>sanguo.giantcreatureframework</li>
   </loadAfter>

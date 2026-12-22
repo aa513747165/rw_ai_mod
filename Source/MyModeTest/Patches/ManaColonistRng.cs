@@ -163,7 +163,9 @@ namespace MyModeTest
 
         /// <summary>ITab_ManaCore.IsVisible postfix：未解锁亲和的殖民者隐藏 MO 原生面板入口
         /// （统一走 MMT 历练天赋 gizmo）；已解锁亲和（AttunedCount&gt;0）的觉醒者放行——
-        /// 2026-12-02 起历练页签不再隐藏，两页签并存。</summary>
+        /// 2026-12-02 起历练页签不再隐藏，两页签并存。
+        /// 2026-12-22 IOK 兼容：IOK 的武术学校/身体页签挂在 Mana 页签内，武术觉醒者
+        /// （G_Martial 节点 hediff）同样放行，否则非法师武者永远打不开武术 UI。</summary>
         private static void ItabVisiblePostfix(object __instance, ref bool __result)
         {
             if (!__result)
@@ -175,7 +177,8 @@ namespace MyModeTest
                 ITab tab = __instance as ITab;
                 Pawn pawn = tab == null ? null : Traverse.Create(tab).Property("SelThing").GetValue<Thing>() as Pawn;
                 if (pawn?.Faction != null && pawn.Faction.IsPlayer
-                    && ManaOdysseyBridge.AttunedCount(pawn) <= 0)
+                    && ManaOdysseyBridge.AttunedCount(pawn) <= 0
+                    && !MartialBridge.HasMartialAwakening(pawn))
                 {
                     __result = false;
                 }

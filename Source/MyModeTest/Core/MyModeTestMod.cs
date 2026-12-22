@@ -37,6 +37,12 @@ namespace MyModeTest
             ManaPointsBridge.TryPatch(harmony);
             // MO 锻造台过滤：殖民者锻造自定义法术时，亲和选项与外观图标条只列出已学习的
             ManaForgeFilter.TryPatch(harmony);
+            // IOK 武术桥（硬依赖）：练武历练 XP 钩子 + Body 成员句柄探测（洞察桥/体术门禁的前置）
+            MartialBridge.TryPatch(harmony);
+            // IOK 洞察并入历练池（获取清零/显示走池/扣除物化，与 MO 法术点同池）
+            MartialPointsBridge.TryPatch(harmony);
+            // IOK 体术阶段门禁：殖民者淬体封顶改走 MMT 凭证突破口径
+            MartialStageGate.TryPatch(harmony);
             // GCF 自带 Boss 血条屏蔽（未安装 GCF 时静默跳过）：游戏内只显示 MMT BossHud
             GcfBossBarSuppression.TryPatch(harmony);
             // Elite Raid Plus 软兼容（未安装时静默跳过）：压缩精英按强度补掷 LootRoll 强化/附魔

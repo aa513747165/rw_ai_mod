@@ -15,6 +15,10 @@ namespace MyModeTest
     // （法阵特效+浮空，时长结束才结算），高阶位还要求法阵槽位构件就位；
     // 结算仍走 DoBreakthrough → ManaOdysseyBridge.TryBreakthrough 升一阶（MO 原生升阶通告）。
     // MO 未安装（桥缺席）时全部静默，不产生任何选项。
+    //
+    // 2026-12-22 IOK 兼容（mmt-martial-compat-design.md §2.2）：凭证第三用途「体术突破」——
+    // 武术觉醒的殖民者淬体进度（IOK Body.Practice）顶到 MMT 阶段上限时，消耗凭证 cap+1
+    // （MartialStageGate 已把 IOK 封顶改接到 martialStageCap）。体术突破直结，不走法阵仪式。
 
     /// <summary>魔核突破 comp 参数（无字段，挂载标记用）。</summary>
     public class CompProperties_ManaBreakthrough : CompProperties
@@ -77,37 +81,80 @@ namespace MyModeTest
             ConsumeToken(selPawn);
         }
 
+        /// <summary>体术突破（直结，不走法阵）：先确认背包有凭证（失败不扣），突破成功后再消耗。</summary>
+        internal void DoMartialBreakthrough(Pawn selPawn)
+        {
+            if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+            {
+                Messages.Message("需要随身携带 " + parent.Label, selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            if (!MartialBridge.TryMartialBreakthrough(selPawn, out string fail))
+            {
+                Messages.Message("体术突破失败：" + fail, selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            ConsumeToken(selPawn);
+            Messages.Message(selPawn.LabelShortCap + " 体术突破成功，淬体上限提升至 "
+                + MartialBridge.MartialStageCap(selPawn) + " 阶。",
+                selPawn, MessageTypeDefOf.PositiveEvent, false);
+        }
+
         /// <summary>右键 FloatMenu：凭证在地上时选中殖民者右键（背包物品不走这里，由下方 Pawn gizmo 补丁覆盖）。</summary>
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
         {
-            if (!ManaOdysseyBridge.Available || !ManaOdysseyBridge.StageGateAvailable
-                || selPawn?.Faction == null || !selPawn.Faction.IsPlayer || !selPawn.RaceProps.Humanlike)
+            bool basic = selPawn?.Faction != null && selPawn.Faction.IsPlayer && selPawn.RaceProps.Humanlike;
+            // —— 魔核突破（法师，走法阵仪式） ——
+            if (basic && ManaOdysseyBridge.Available && ManaOdysseyBridge.StageGateAvailable)
             {
-                yield break;
-            }
-            string label = "魔核突破";
-            if (!ManaOdysseyBridge.BreakthroughReady(selPawn, out string reason))
-            {
-                // 非法师等硬条件不显示（与槽调谐一致），仅经验未满/顶阶类软原因给出置灰提示
-                if (ManaOdysseyBridge.IsMage(selPawn) && reason != null)
+                string label = "魔核突破";
+                if (!ManaOdysseyBridge.BreakthroughReady(selPawn, out string reason))
                 {
-                    yield return new FloatMenuOption(label + "（" + reason + "）", null);
+                    // 非法师等硬条件不显示（与槽调谐一致），仅经验未满/顶阶类软原因给出置灰提示
+                    if (ManaOdysseyBridge.IsMage(selPawn) && reason != null)
+                    {
+                        yield return new FloatMenuOption(label + "（" + reason + "）", null);
+                    }
                 }
-                yield break;
+                else if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+                {
+                    yield return new FloatMenuOption(label + "（需要随身携带 " + parent.Label + "）", null);
+                }
+                else
+                {
+                    int stage = ManaOdysseyBridge.Stage(selPawn);
+                    yield return new FloatMenuOption(label + "（前往魔法阵举行仪式，消耗 " + parent.Label + "×1，魔核 " + stage + "→" + (stage + 1) + " 阶）",
+                        delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Breakthrough); });
+                }
             }
-            if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+            // —— 体术突破（武术觉醒者，直结不走法阵） ——
+            if (basic && MartialBridge.Available && MartialBridge.HasMartialAwakening(selPawn))
             {
-                yield return new FloatMenuOption(label + "（需要随身携带 " + parent.Label + "）", null);
-                yield break;
+                string label = "体术突破";
+                int cap = MartialBridge.MartialStageCap(selPawn);
+                if (cap >= MartialBridge.MaxStage)
+                {
+                    yield break;
+                }
+                if (!MartialBridge.PracticeAtCapTop(selPawn))
+                {
+                    yield return new FloatMenuOption(label + "（淬体进度未达当前阶段上限）", null);
+                    yield break;
+                }
+                if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+                {
+                    yield return new FloatMenuOption(label + "（需要随身携带 " + parent.Label + "）", null);
+                    yield break;
+                }
+                yield return new FloatMenuOption(label + "（消耗 " + parent.Label + "×1，淬体上限 " + cap + "→" + (cap + 1) + " 阶）",
+                    delegate { DoMartialBreakthrough(selPawn); });
             }
-            int stage = ManaOdysseyBridge.Stage(selPawn);
-            yield return new FloatMenuOption(label + "（前往魔法阵举行仪式，消耗 " + parent.Label + "×1，魔核 " + stage + "→" + (stage + 1) + " 阶）",
-                delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Breakthrough); });
         }
     }
 
     /// <summary>
-    /// 魔核突破的小人指令入口：选中玩家殖民者法师且背包带 MMT_ClassToken 时，在指令栏追加「魔核突破」。
+    /// 突破凭证的小人指令入口：选中玩家殖民者且背包带 MMT_ClassToken 时追加突破指令——
+    /// 法师出「魔核突破」（走法阵仪式），武术觉醒者出「体术突破」（直结）。
     /// （1.7 装备栏不绘制物品 gizmo、Pawn.GetGizmos 原生也不遍历背包，同 ManaSlotTune 的补丁模式。）
     /// </summary>
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
@@ -121,10 +168,8 @@ namespace MyModeTest
             {
                 yield return g;
             }
-            if (!ManaOdysseyBridge.Available || !ManaOdysseyBridge.StageGateAvailable
-                || __instance?.Faction == null || !__instance.Faction.IsPlayer
-                || __instance.RaceProps == null || !__instance.RaceProps.Humanlike || __instance.inventory == null
-                || !ManaOdysseyBridge.IsMage(__instance))
+            if (__instance?.Faction == null || !__instance.Faction.IsPlayer
+                || __instance.RaceProps == null || !__instance.RaceProps.Humanlike || __instance.inventory == null)
             {
                 yield break;
             }
@@ -137,29 +182,56 @@ namespace MyModeTest
                 }
             }
             Thing token = __instance.inventory.innerContainer.FirstOrDefault(t => t.def == tokenDef);
-            if ((token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>() == null)
+            CompManaBreakthrough comp = (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>();
+            if (comp == null)
             {
                 yield break;
             }
-            int stage = ManaOdysseyBridge.Stage(__instance);
-            float through = ManaOdysseyBridge.StageThrough(__instance);
-            Command_Action cmd = new Command_Action
+            // —— 魔核突破（法师） ——
+            if (ManaOdysseyBridge.Available && ManaOdysseyBridge.StageGateAvailable
+                && ManaOdysseyBridge.IsMage(__instance))
             {
-                defaultLabel = "魔核突破",
-                defaultDesc = "前往魔法阵举行突破仪式：消耗背包中的 " + token.Label + "×1，让魔核突破到下一阶位（当前 "
-                    + stage + " 阶，本阶经验 " + (int)(through * 100f) + "%）。魔核经验靠冥想积累，满槽后方可突破。高阶位突破还要求魔法阵周围的槽位上安放对应的仪式构件。",
-                icon = tokenDef.uiIcon,
-                action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Breakthrough); },
-            };
-            if (!ManaOdysseyBridge.BreakthroughReady(__instance, out string reason))
-            {
-                cmd.Disable(reason ?? "魔核突破不可用");
+                int stage = ManaOdysseyBridge.Stage(__instance);
+                float through = ManaOdysseyBridge.StageThrough(__instance);
+                Command_Action cmd = new Command_Action
+                {
+                    defaultLabel = "魔核突破",
+                    defaultDesc = "前往魔法阵举行突破仪式：消耗背包中的 " + token.Label + "×1，让魔核突破到下一阶位（当前 "
+                        + stage + " 阶，本阶经验 " + (int)(through * 100f) + "%）。魔核经验靠冥想积累，满槽后方可突破。高阶位突破还要求魔法阵周围的槽位上安放对应的仪式构件。",
+                    icon = tokenDef.uiIcon,
+                    action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Breakthrough); },
+                };
+                if (!ManaOdysseyBridge.BreakthroughReady(__instance, out string reason))
+                {
+                    cmd.Disable(reason ?? "魔核突破不可用");
+                }
+                else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.Breakthrough, out string circleReason))
+                {
+                    cmd.Disable(circleReason);
+                }
+                yield return cmd;
             }
-            else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.Breakthrough, out string circleReason))
+            // —— 体术突破（武术觉醒者，直结不走法阵） ——
+            if (MartialBridge.Available && MartialBridge.HasMartialAwakening(__instance))
             {
-                cmd.Disable(circleReason);
+                int cap = MartialBridge.MartialStageCap(__instance);
+                if (cap < MartialBridge.MaxStage)
+                {
+                    Command_Action cmd = new Command_Action
+                    {
+                        defaultLabel = "体术突破",
+                        defaultDesc = "消耗背包中的 " + token.Label + "×1，让淬体上限突破到下一阶位（当前上限 " + cap
+                            + " 阶）。淬体进度靠武术训练/对练/战斗积累，顶到当前阶段上限后方可突破。",
+                        icon = tokenDef.uiIcon,
+                        action = delegate { comp.DoMartialBreakthrough(__instance); },
+                    };
+                    if (!MartialBridge.PracticeAtCapTop(__instance))
+                    {
+                        cmd.Disable("淬体进度未达当前阶段上限");
+                    }
+                    yield return cmd;
+                }
             }
-            yield return cmd;
         }
     }
 }

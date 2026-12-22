@@ -17,6 +17,9 @@
     <!-- Mana Odyssey（硬依赖，MO 召唤生物 Boss 的法术演出走它的 SpellRun 管线），仅编译期引用不复制 -->
     <ManaOdysseyModPath Condition="'$(ManaOdysseyModPath)' == '' and '$(MANAODYSSEY_MOD_PATH)' != ''">$(MANAODYSSEY_MOD_PATH)</ManaOdysseyModPath>
     <ManaOdysseyModPath Condition="'$(ManaOdysseyModPath)' == ''">D:\SteamLibrary\steamapps\workshop\content\294100\3846855664</ManaOdysseyModPath>
+    <!-- MANA ODYSSEY: MARTIAL ARTS UNLIMITED（IOK，硬依赖，武术桥补丁直接引用其 Body 等类型），仅编译期引用不复制 -->
+    <IsekaiOverkillModPath Condition="'$(IsekaiOverkillModPath)' == '' and '$(ISEKAIOVERKILL_MOD_PATH)' != ''">$(ISEKAIOVERKILL_MOD_PATH)</IsekaiOverkillModPath>
+    <IsekaiOverkillModPath Condition="'$(IsekaiOverkillModPath)' == ''">D:\steamcmd\steamapps\workshop\content\294100\3855918334</IsekaiOverkillModPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -45,6 +48,11 @@
       <HintPath>$(ManaOdysseyModPath)\Assemblies\AManaOdyssey.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- IOK 武术扩展主程序集（Body/MartialTuning 等桥补丁目标类型），仅编译期引用；IOK 直接挂根目录，无 1.7 子文件夹 -->
+    <Reference Include="IsekaiOverkill">
+      <HintPath>$(IsekaiOverkillModPath)\Assemblies\IsekaiOverkill.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <Target Name="ValidateRimWorldPath" BeforeTargets="ResolveReferences">
@@ -58,5 +66,7 @@
            Text="未找到 RimWorldSummons.dll。请通过 -p:SummonsModPath=原作mod目录 或 SUMMONS_MOD_PATH 指定 RimWorld: Summons 的本地安装目录（须含 1.7\Assemblies\RimWorldSummons.dll）。" />
     <Error Condition="!Exists('$(ManaOdysseyModPath)\Assemblies\AManaOdyssey.dll')"
            Text="未找到 AManaOdyssey.dll。请通过 -p:ManaOdysseyModPath=原作mod目录 或 MANAODYSSEY_MOD_PATH 指定 Mana Odyssey 的本地安装目录（须含 Assemblies\AManaOdyssey.dll）。" />
+    <Error Condition="!Exists('$(IsekaiOverkillModPath)\Assemblies\IsekaiOverkill.dll')"
+           Text="未找到 IsekaiOverkill.dll。请通过 -p:IsekaiOverkillModPath=原作mod目录 或 ISEKAIOVERKILL_MOD_PATH 指定 MANA ODYSSEY: MARTIAL ARTS UNLIMITED 的本地安装目录（须含 Assemblies\IsekaiOverkill.dll）。" />
   </Target>
 </Project>
