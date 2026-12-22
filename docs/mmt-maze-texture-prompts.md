@@ -25,6 +25,6 @@
 
 ## 状态
 
-- [ ] MMT_MazePortal（占位图已就位）
-- [ ] MMT_MazePortalDown（占位图已就位）
-- [ ] MMT_MazePortalReturn（占位图已就位）
+- [x] MMT_MazePortal（已出图，512×512，2026-12-22）
+- [x] MMT_MazePortalDown（已出图，256×256，2026-12-22）
+- [x] MMT_MazePortalReturn（已出图，256×256，2026-12-22）
