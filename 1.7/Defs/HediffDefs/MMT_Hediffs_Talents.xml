@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 生成物：tools/build_mmt_talent_trees.py 由 tools/data/mmt_talent_tree_mapping.json 生成，请勿手改 -->
+<!-- 旧通用历练树被动 Hediff 存档兼容保留（2026-12-22 起通用树已移除，新节点不再发放这些被动；
+     旧存档小人身上已挂载的 Hediff 引用这些 defName，删除会报缺 Def 红字，故整表保留不再由生成器覆盖；
+     其中 MMT_Talent_G_Martial 仍由 Isekai 星座树武术觉醒节点发放，作为 IOK 武术觉醒凭证） -->
 <Defs>
   <HediffDef>
     <defName>MMT_Talent_G_Start</defName>

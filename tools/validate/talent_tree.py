@@ -1,55 +1,56 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""天赋树系统静态验证（ROM 职业体系移除后：仅通用历练树）。
+"""星座特殊节点系统静态验证（2026-12-22 起取代旧通用历练树套件）。
 
 校验点：
-- 生成物齐全：通用树 XML、节点被动 Hediff XML、Isekai 授权贴图；
-- 图结构：唯一 Start(cost 0)、连线引用有效、全图从 Start 连通、cost 规则；
-- 19 个旧 perk 全部节点化；
-- 引用闭环：节点 hediff/icon 全部存在；被动 stat 对照游戏 StatDef 白名单；
-- C# 接线：TalentTreeDef/TalentTreeWindow/GuildQuest/PawnProgress 关键符号。
+- 旧 MMT 通用历练树产物/面板/内嵌页文件已删除，C# 源码无 TalentTreeUtil / TalentTreePanel /
+  MMT_TalentTreeDef / IsekaiTalentTreeEmbed / Window_MagicPanel 残留引用；
+- 生成器 build_mmt_talent_trees.py --check 幂等；
+- 注入补丁 1.7/Patches/MMT_Patch_IsekaiConstellation.xml：18 个特殊节点（17 MO 亲和 + G_Martial），
+  挂在原生对应树度=1 的非 Start 末端锚点外侧、自身为叶子（度=1），坐标不压原生节点、图标存在；
+- C# IsekaiConstellationBridge.cs 门禁/效果/统一历练池物化写回/洗点联动回退 MO 与 IOK/旧档迁移接线齐全；
+- PawnProgress.cs 点池字段、奇偶点数、旧档迁移、gizmo 直达原生星座窗口；
+- 旧被动 Hediff 存档兼容表与公会世界图标仍完整。
 """
 from __future__ import annotations
 
+import json
+import math
 import os
 import re
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 from validate_mod import ROOT, fail, require_files
 
-GAME_STATS = r"D:/RimWorld v1.7.4979/Data/Core/Defs/Stats"
-GAME_ROYALTY = r"D:/RimWorld v1.7.4979/Data/Royalty/Defs"
-GENERAL_XML = os.path.join(ROOT, "1.7/Defs/TalentDefs/MMT_Talents_General.xml")
+PATCH_XML = os.path.join(ROOT, "1.7/Patches/MMT_Patch_IsekaiConstellation.xml")
+MAPPING_JSON = os.path.join(ROOT, "tools/data/mmt_talent_tree_mapping.json")
+GENERATOR = os.path.join(ROOT, "tools/build_mmt_talent_trees.py")
 HEDIFFS_XML = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml")
-PERKS_XML = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_PawnProgress.xml")
 SITE_XML = os.path.join(ROOT, "1.7/Defs/WorldObjectDefs/MMT_WorldObjects_GuildQuest.xml")
 TEX_DIR = os.path.join(ROOT, "1.7/Textures")
-PROGRESS_CS = os.path.join(ROOT, "Source/MyModeTest/Progression/PawnProgress.cs")
-TREE_CS = os.path.join(ROOT, "Source/MyModeTest/Progression/TalentTreeDef.cs")
-WINDOW_CS = os.path.join(ROOT, "Source/MyModeTest/Progression/TalentTreeWindow.cs")
-QUEST_CS = os.path.join(ROOT, "Source/MyModeTest/Quests/GuildQuest.cs")
+SOURCE_DIR = os.path.join(ROOT, "Source/MyModeTest")
+BRIDGE_CS = os.path.join(SOURCE_DIR, "Progression/IsekaiConstellationBridge.cs")
+PROGRESS_CS = os.path.join(SOURCE_DIR, "Progression/PawnProgress.cs")
+LEVEL_BRIDGE_CS = os.path.join(SOURCE_DIR, "Progression/IsekaiLevelBridge.cs")
+QUEST_CS = os.path.join(SOURCE_DIR, "Quests/GuildQuest.cs")
+ISEKAI = os.environ.get("ISEKAILEVELING_MOD_PATH", r"D:\steamcmd\steamapps\workshop\content\294100\3657580708")
+ISEKAI_TREES_DIR = os.path.join(ISEKAI, "Defs/PassiveTrees")
+ISEKAI_TEX_DIR = os.path.join(ISEKAI, "Textures")
 
-TREE_TAG = "MyModeTest.MMT_TalentTreeDef"
-
-# 与生成器 STAT_WHITELIST 同步
-STAT_WHITELIST = {
-    "MeleeHitChance", "MeleeDodgeChance", "ShootingAccuracyPawn", "AimingDelayFactor",
-    "MoveSpeed", "ArmorRating_Sharp", "ArmorRating_Blunt", "ArmorRating_Heat",
-    "PainShockThreshold", "MentalBreakThreshold", "ToxicResistance",
-    "PsychicSensitivity", "PsychicEntropyMax", "PsychicEntropyRecoveryRate", "MeditationFocusGain",
-    "WorkSpeedGlobal", "GeneralLaborSpeed", "PlantWorkSpeed", "ResearchSpeed", "GlobalLearningFactor",
-    "ImmunityGainSpeed", "InjuryHealingFactor", "MedicalTendQuality",
-    "SocialImpact", "NegotiationAbility", "TradePriceImprovement",
-    "TameAnimalChance", "TrainAnimalChance", "ArrestSuccessChance",
-}
-
-PERK_DEFS = [
-    "MMT_Perk_Veteran", "MMT_Perk_Brawler", "MMT_Perk_Tough", "MMT_Perk_Fleet",
-    "MMT_Perk_FastHeal", "MMT_Perk_BattleSense", "MMT_Perk_Deft", "MMT_Perk_Miner",
-    "MMT_Perk_Farmer", "MMT_Perk_Builder", "MMT_Perk_Scholar", "MMT_Perk_Chef",
-    "MMT_Perk_IronBody", "MMT_Perk_EfficientGut", "MMT_Perk_DeepSleep", "MMT_Perk_MindWall",
-    "MMT_Perk_GritMind", "MMT_Perk_PackMule", "MMT_Perk_Masterwork",
+REMOVED_FILES = [
+    "1.7/Defs/TalentDefs/MMT_Talents_General.xml",
+    "Source/MyModeTest/Progression/TalentTreeDef.cs",
+    "Source/MyModeTest/Progression/TalentTreeWindow.cs",
+    "Source/MyModeTest/Progression/MagicPanelWindow.cs",
+    "Source/MyModeTest/Progression/IsekaiTalentTreeEmbed.cs",
 ]
+
+BANNED_CSHARP_TOKENS = (
+    "TalentTreeUtil", "TalentTreePanel", "MMT_TalentTreeDef", "TalentNodeRecord",
+    "IsekaiTalentTreeEmbed", "Window_TalentTree", "Window_MagicPanel",
+)
 
 
 def _read(path: str) -> str:
@@ -57,156 +58,212 @@ def _read(path: str) -> str:
         return f.read()
 
 
-def _game_stats() -> set[str]:
-    stats: set[str] = set()
-    for d in (GAME_STATS, os.path.join(GAME_ROYALTY, "Stats")):
-        if not os.path.isdir(d):
-            continue
-        for fn in os.listdir(d):
-            if fn.endswith(".xml"):
-                for m in re.findall(r"<defName>([^<]+)</defName>", _read(os.path.join(d, fn))):
-                    stats.add(m)
-    return stats
-
-
-def _parse_tree(path: str):
-    """返回 [(defName, kind, nodes, connections)]；nodes 为 dict。"""
-    root = ET.parse(path).getroot()
-    trees = []
-    for el in root.findall(TREE_TAG):
-        nodes = {}
-        for li in el.find("nodes") or []:
-            nid = li.findtext("nodeId")
-            nodes[nid] = {
-                "nodeType": li.findtext("nodeType") or "Minor",
-                "cost": int(li.findtext("cost") or 1),
-                "hediff": li.findtext("hediff"),
-                "icon": li.findtext("icon"),
-            }
-        conns = [c.text for c in el.find("connections") or []]
-        trees.append({
-            "defName": el.findtext("defName"),
-            "treeKind": el.findtext("treeKind"),
-            "nodes": nodes,
-            "connections": conns,
-        })
-    return trees
-
-
-def _check_tree_graph(tree):
-    name = tree["defName"]
-    nodes = tree["nodes"]
-    starts = [n for n, nd in nodes.items() if nd["nodeType"] == "Start"]
-    if len(starts) != 1:
-        fail(f"{name}: Start 节点数 {len(starts)} != 1")
-    for nid in starts:
-        if nodes[nid]["cost"] != 0:
-            fail(f"{name}: Start 节点 {nid} cost 应为 0")
-    adj = {n: set() for n in nodes}
-    for conn in tree["connections"]:
-        a, _, b = (conn or "").partition("~")
-        if a not in nodes or b not in nodes:
-            fail(f"{name}: 连线引用未知节点 {conn}")
-            continue
-        adj[a].add(b)
-        adj[b].add(a)
-    # 连通性（从 Start BFS）
-    if starts:
-        seen = set()
-        stack = list(starts)
-        while stack:
-            cur = stack.pop()
-            if cur in seen:
-                continue
-            seen.add(cur)
-            stack.extend(adj[cur])
-        orphan = set(nodes) - seen
-        if orphan:
-            fail(f"{name}: {len(orphan)} 个节点与 Start 不连通（如 {sorted(orphan)[:3]}）")
-    for nid, nd in nodes.items():
-        if nd["cost"] < 0:
-            fail(f"{name}.{nid}: cost 为负")
-        if nd["nodeType"] == "Keystone" and nd["cost"] < 2:
-            fail(f"{name}.{nid}: Keystone cost 应 >= 2")
-
-
 def validate_talent_tree():
-    require_files([os.path.relpath(p, ROOT) for p in
-                   [GENERAL_XML, HEDIFFS_XML, SITE_XML, TREE_CS, WINDOW_CS, QUEST_CS, PROGRESS_CS]])
-    # 贴图
-    for name in ("NodeMinor", "NodeNotable", "NodeKeystone", "NodeStart",
-                 "NodeMinorActive", "NodeNotableActive", "NodeKeystoneActive", "NodeStartActive"):
-        if not os.path.isfile(os.path.join(TEX_DIR, "UI/TalentTree", name + ".png")):
-            fail(f"天赋树节点形状贴图缺失: UI/TalentTree/{name}.png")
-    icons_dir = os.path.join(TEX_DIR, "UI/TalentTree/Icons")
-    if not os.path.isdir(icons_dir) or len([f for f in os.listdir(icons_dir) if f.endswith(".png")]) < 20:
-        fail("天赋树通用图标目录缺失或数量不足（UI/TalentTree/Icons）")
+    require_files([
+        os.path.relpath(p, ROOT) for p in
+        [PATCH_XML, MAPPING_JSON, GENERATOR, HEDIFFS_XML, SITE_XML, BRIDGE_CS, PROGRESS_CS, LEVEL_BRIDGE_CS, QUEST_CS]
+    ])
+
+    for rel in REMOVED_FILES:
+        if os.path.isfile(os.path.join(ROOT, rel)):
+            fail(f"旧通用历练树文件应已删除: {rel}")
+
+    # 全 C# 源码扫描旧框架符号残留
+    for dirpath, _dirs, files in os.walk(SOURCE_DIR):
+        for fn in files:
+            if fn.endswith(".cs"):
+                text = _read(os.path.join(dirpath, fn))
+                for tok in BANNED_CSHARP_TOKENS:
+                    if tok in text:
+                        fail(f"{os.path.relpath(os.path.join(dirpath, fn), ROOT)} 残留旧天赋树符号: {tok}")
+
+    # 生成器幂等
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    proc = subprocess.run([sys.executable, GENERATOR, "--check"],
+                          capture_output=True, text=True, encoding="utf-8", env=env)
+    if proc.returncode != 0:
+        fail("build_mmt_talent_trees.py --check 未通过：\n" + (proc.stdout + proc.stderr)[-2000:])
+
+    # 解析 Isekai 原生树
+    native_nodes_by_def = {}
+    native_adj_by_def = {}
+    all_native_ids = set()
+    for fn in os.listdir(ISEKAI_TREES_DIR):
+        if not fn.endswith(".xml"):
+            continue
+        for tr in ET.parse(os.path.join(ISEKAI_TREES_DIR, fn)).getroot():
+            dn = tr.findtext("defName")
+            nodes = {li.findtext("nodeId"): (float(li.findtext("x")), float(li.findtext("y")), li.findtext("nodeType"))
+                     for li in tr.find("nodes").findall("li")}
+            adj = {k: set() for k in nodes}
+            for c in tr.find("connections").findall("li"):
+                a, b = c.text.split("~")
+                adj[a].add(b)
+                adj[b].add(a)
+            native_nodes_by_def[dn] = nodes
+            native_adj_by_def[dn] = adj
+            all_native_ids.update(nodes.keys())
+
+    mapping = json.load(open(MAPPING_JSON, encoding="utf-8"))
+    spec = mapping.get("constellation") or {}
+    map_nodes = {n["nodeId"]: n for n in spec.get("nodes", [])}
+    if len(map_nodes) != 18 or len(spec.get("nodes", [])) != 18:
+        fail(f"mapping constellation.nodes 应为 18 个不重复节点，实际 {len(spec.get('nodes', []))}")
+
+    # 解析补丁 XML（按 Operation 的 xpath 归属目标树）
+    patch_root = ET.parse(PATCH_XML).getroot()
+    added_nodes = {}  # nid -> (tree_def, cost, x, y, icon)
+    added_edges = []
+    for op in patch_root.findall("Operation"):
+        if op.attrib.get("Class") != "PatchOperationAdd":
+            fail("补丁只允许 PatchOperationAdd 操作")
+        xp = op.findtext("xpath") or ""
+        m = re.match(r'^/Defs/IsekaiLeveling\.SkillTree\.PassiveTreeDef\[defName="([^"]+)"\]/(nodes|connections)$', xp)
+        if not m:
+            fail(f"补丁 xpath 非法: {xp}")
+        tree_def, target_field = m.group(1), m.group(2)
+        if tree_def not in native_nodes_by_def:
+            fail(f"补丁目标 PassiveTreeDef 在 Isekai 中不存在: {tree_def}")
+        val = op.find("value")
+        for li in (list(val) if val is not None else []):
+            if target_field == "nodes":
+                nid = li.findtext("nodeId")
+                if not nid or nid in added_nodes or nid in all_native_ids:
+                    fail(f"补丁 nodeId 为空/重复/撞原生 ID: {nid}")
+                added_nodes[nid] = (
+                    tree_def, int(li.findtext("cost") or 0),
+                    float(li.findtext("x")), float(li.findtext("y")), li.findtext("icon") or "",
+                )
+                if li.findtext("nodeType") != "Keystone":
+                    fail(f"{nid}: 注入节点 nodeType 应为 Keystone")
+                if li.find("bonuses") is None or len(li.find("bonuses")) != 0:
+                    fail(f"{nid}: 觉醒节点 bonuses 应为空列表 <bonuses />")
+            else:
+                conn = (li.text or "").strip()
+                parts = conn.split("~")
+                if len(parts) != 2:
+                    fail(f"非法连线: {conn}")
+                added_edges.append((parts[0], parts[1]))
+
+    if set(added_nodes) != set(map_nodes):
+        fail(f"补丁节点集合与 mapping 不一致: {sorted(set(added_nodes) ^ set(map_nodes))}")
+
+    for nid, mn in map_nodes.items():
+        tree_def, cost, px, py, icon = added_nodes[nid]
+        tdn = f"PassiveTree_{mn['treeClass']}"
+        if tree_def != tdn:
+            fail(f"{nid}: 注入树 {tree_def} 与 mapping 期望 {tdn} 不符")
+        if cost != int(mn["cost"]) or not (2 <= cost <= 4):
+            fail(f"{nid}: cost 不符 ({cost} vs mapping {mn['cost']})")
+        if not icon.startswith("SkillTree/Icons/") or not os.path.isfile(os.path.join(ISEKAI_TEX_DIR, icon + ".png")):
+            fail(f"{nid}: 图标在 Isekai Textures 下不存在: {icon}")
+
+        # 连线必须恰好一条，且连向 mapping 指定 anchor
+        my_edges = [e for e in added_edges if nid in e]
+        if len(my_edges) != 1:
+            fail(f"{nid}: 注入连线数应为 1（叶子），实际 {len(my_edges)}")
+        e0 = my_edges[0]
+        other = e0[1] if e0[0] == nid else e0[0]
+        anc = mn["anchor"]
+        if other != anc:
+            fail(f"{nid}: 注入连线另一端 {other} 应为 mapping 锚点 {anc}")
+
+        # 原生锚点须为度=1 的非 Start 叶节点；注入后锚点度=2、新节点度=1
+        n_nodes = native_nodes_by_def[tree_def]
+        n_adj = native_adj_by_def[tree_def]
+        if anc not in n_nodes or n_nodes[anc][2] == "Start" or len(n_adj[anc]) != 1:
+            fail(f"{nid}: 锚点 {anc} 非原生度=1 非 Start 末端叶节点")
+        ax, ay, _ = n_nodes[anc]
+        dist_anchor = math.hypot(px - ax, py - ay)
+        if abs(dist_anchor - float(spec.get("stepDistance", 2.0))) > 0.08:
+            fail(f"{nid}: 距锚点距离 {dist_anchor:.2f} 偏离延伸步长 2.0")
+        for other_id, (ox, oy, _) in n_nodes.items():
+            if other_id == anc:
+                continue
+            d = math.hypot(px - ox, py - oy)
+            if d < 1.5:
+                fail(f"{nid} ({px},{py}) 与原生节点 {other_id} 距离过近 ({d:.2f})")
+
+    # 全图原生 + 注入后自原生 Start 全连通（任意注入点不应成孤岛）
+    for tree_def, n_nodes in native_nodes_by_def.items():
+        own_added = {nid for nid, v in added_nodes.items() if v[0] == tree_def}
+        valid_ids = set(n_nodes) | own_added
+        adj = {k: set(v) for k, v in native_adj_by_def[tree_def].items()}
+        for nid in own_added:
+            adj[nid] = set()
+        for a, b in added_edges:
+            if a in valid_ids and b in valid_ids:
+                adj[a].add(b)
+                adj[b].add(a)
+        start = next(k for k, v in n_nodes.items() if v[2] == "Start")
+        seen = {start}
+        q = [start]
+        while q:
+            cur = q.pop(0)
+            for nb in adj.get(cur, ()):
+                if nb not in seen:
+                    seen.add(nb)
+                    q.append(nb)
+        expect = set(n_nodes) | {nid for nid, v in added_nodes.items() if v[0] == tree_def}
+        if expect - seen:
+            fail(f"{tree_def}: 注入后仍有节点从原生 Start 不可达: {sorted(expect - seen)}")
+
+    # C# 接线核对
+    cs = _read(BRIDGE_CS)
+    for token in (
+        "SpecialNodes", "ManaOdysseyBridge.GrantAffinity", "MartialAwakeningHediff",
+        "ForceUnlockNode", "constellationUnlocks", "ReconcileRemovedSpecials", "MigrateLegacyTalentTree",
+        "availablePoints", "talentPoints", "TryUnlockChain", "FullRespec", "ResetToFresh",
+        "OnLevelUp", "RetroactiveGrant", "CompUseEffect_StarFragment", "Window_SkillTree",
+        "CheckSpecialGate", "AttunedCount", "AffinitySlots",
+        "RevokeMartialAwakening", "RevokeNodeAffinity", "DemoteMageIfNoAttuned",
+        "mmtGrantedMage", "BeginRespecOrResetOp", "EndRespecOrResetOp",
+    ):
+        if token not in cs:
+            fail(f"IsekaiConstellationBridge.cs 缺少: {token}")
+    for stale in ("BeginPreservingOp", "EnsureLedgerRestored", "s_preservedCost"):
+        if stale in cs:
+            fail(f"IsekaiConstellationBridge.cs 仍残留旧洗点保留逻辑: {stale}")
+
+    mo_bridge = _read(os.path.join(SOURCE_DIR, "Patches/ManaOdysseyBridge.cs"))
+    for token in ("RevokeNodeAffinity", "DemoteMageIfNoAttuned", "attuned.RemoveAll", "DivergentsOf(baseKey)"):
+        if token not in mo_bridge:
+            fail(f"ManaOdysseyBridge.cs 缺少洗点回退 MO 方法/接线: {token}")
+
+    martial_bridge = _read(os.path.join(SOURCE_DIR, "Patches/MartialBridge.cs"))
+    for token in ("RevokeMartialAwakening", "schools", "BodyType, \"Respec\"", "RemoveHediff(h)"):
+        if token not in martial_bridge:
+            fail(f"MartialBridge.cs 缺少洗点回退 IOK 接线: {token}")
+
+    progress = _read(PROGRESS_CS)
+    for token in (
+        "public const int MaxLevel = int.MaxValue;", "level % 2 == 0 ? 2 : 1",
+        "constellationUnlocks", "mmtGrantedMage", "isekaiConstellationMigrated", "MigrateLegacyTalentTree",
+        "SyncPoolForPawn", "new IsekaiLeveling.UI.Window_SkillTree(pawn)",
+        "talentPoints", "MMT_Perk_Masterwork",
+    ):
+        if token not in progress:
+            fail(f"PawnProgress.cs 缺少: {token}")
+
+    lb = _read(LEVEL_BRIDGE_CS)
+    if "DevAddLevel" not in lb or "SyncLevelToIsekai" not in lb:
+        fail("IsekaiLevelBridge.cs 等级同步接缝缺失")
+
+    hediffs_text = _read(HEDIFFS_XML)
+    if "<defName>MMT_Talent_G_Martial</defName>" not in hediffs_text or "<MeleeHitChance>1</MeleeHitChance>" not in hediffs_text:
+        fail("MMT_Hediffs_Talents.xml 缺少带命中加成的 MMT_Talent_G_Martial")
+
     for name in ("Isekai_Expedition", "Isekai_Hunt", "Isekai_Raid"):
         if not os.path.isfile(os.path.join(TEX_DIR, "UI/TalentTree/World", name + ".png")):
             fail(f"公会站点世界图标缺失: UI/TalentTree/World/{name}.png")
 
-    general = _parse_tree(GENERAL_XML)
-    if len(general) != 1 or general[0]["treeKind"] != "General":
-        fail("通用树文件应含且仅含一棵 General 树")
-        return
-    gtree = general[0]
-    _check_tree_graph(gtree)
-
-    # 19 perk 节点化
-    perk_nodes = {nd["hediff"] for nd in gtree["nodes"].values() if nd["hediff"]}
-    for perk in PERK_DEFS:
-        if perk not in perk_nodes:
-            fail(f"旧 perk {perk} 未在通用树节点化")
-
-    # 节点 hediff 引用闭环
-    gen_hediffs = set(re.findall(r"<defName>(MMT_Talent_[^<]+)</defName>", _read(HEDIFFS_XML)))
-    perk_hediffs = set(re.findall(r"<defName>(MMT_Perk_[^<]+)</defName>", _read(PERKS_XML)))
-    for nid, nd in gtree["nodes"].items():
-        h = nd["hediff"]
-        if h and h not in gen_hediffs and h not in perk_hediffs:
-            fail(f"通用树.{nid}: hediff {h} 未定义")
-        icon = nd["icon"]
-        if icon and not os.path.isfile(os.path.join(TEX_DIR, icon + ".png")):
-            fail(f"通用树.{nid}: 图标缺失 {icon}.png")
-
-    # 被动 stat 白名单 + 游戏 StatDef
-    game_stats = _game_stats()
-    hediffs_text = _read(HEDIFFS_XML)
-    for stat in STAT_WHITELIST:
-        if stat not in game_stats:
-            fail(f"白名单 stat {stat} 在游戏 StatDef 中不存在（拼写？）")
-    for m in re.finditer(r"<(statOffsets|statFactors)>((?:\s*<[A-Za-z]+>[^<]*</[A-Za-z]+>)+)\s*</\1>", hediffs_text):
-        for stat in re.findall(r"<([A-Za-z]+)>", m.group(2)):
-            if stat not in game_stats:
-                fail(f"天赋被动 Hediff 引用未知 stat: {stat}")
-
-    # C# 接线
-    tree_cs = _read(TREE_CS)
-    for token in ("class MMT_TalentTreeDef", "class TalentNodeRecord", "CanUnlock", "FindUnlockChain",
-                  "TryUnlockWithChain", "public static void Migrate"):
-        if token not in tree_cs:
-            fail(f"TalentTreeDef.cs 缺少: {token}")
-    # ROM 职业残留扫描（本套件范围内）
-    for token in ("ClassUnlock", "PawnClassUtil", "classBaseName", "requireTier"):
-        if token in tree_cs:
-            fail(f"TalentTreeDef.cs 存在 ROM 职业残留: {token}")
-    window_cs = _read(WINDOW_CS)
-    for token in ("class Window_TalentTree", "ClipSegment", "HandlePanZoom"):
-        if token not in window_cs:
-            fail(f"TalentTreeWindow.cs 缺少: {token}")
     quest_cs = _read(QUEST_CS)
     for token in ("class QuestPart_MMTHunt", "class GameComponent_GuildQuests",
                   "class SitePartWorker_MMT_GuildHunt", "CheckCompletion"):
         if token not in quest_cs:
             fail(f"GuildQuest.cs 缺少: {token}")
-    progress_cs = _read(PROGRESS_CS)
-    if "public const int MaxLevel = 200;" not in progress_cs:
-        fail("CompPawnProgress.MaxLevel 应为 200（难度设计 §6.4 方案 B）")
-    for field in ("talentPoints", "unlockedTalents", "perkMigrated"):
-        if field not in progress_cs:
-            fail(f"CompPawnProgress 缺少字段 {field}")
 
-    print(f"talent_tree: OK（通用树 {len(gtree['nodes'])} 节点，{len(gen_hediffs)} 被动 Hediff）")
+    print(f"talent_tree: OK（Isekai 星座注入 {len(added_nodes)} 个特殊节点，统一历练池与洗点 MO/IOK 回退已接线）")
 
 
 SUITES = {"talent_tree": validate_talent_tree}

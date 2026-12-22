@@ -10,8 +10,9 @@ using Verse.AI.Group;
 
 namespace MyModeTest
 {
-    // 支柱二·公会狩猎委托（mmt-class-design.md v2，架构参照 Isekai 公会任务）：
-    // GameComponent 定时器按间隔生成委托（不走 QuestScriptDef 节点脚本，Quest.MakeRaw 手工拼）；
+    // 支柱二·统一公会委托池（mmt-class-design.md v2 + Isekai 委托合并）：
+    // GameComponent_GuildQuests 为唯一公会定时调度器，混合产出 MMT 狩猎委托与 Isekai 狩猎/悬赏/裂隙契约/深层问卷；
+    // MMT 自有的狩猎委托不走 QuestScriptDef 节点脚本，Quest.MakeRaw 手工拼；
     // F-D 级本地图边缘刷怪狩猎，B-A 级世界站点群猎（3-8 只），S-SSS 级站点单 Boss；
     // 据点联动：世界委托优先挂载扫描仪已发现未清剿的据点（清剿即完成，战利品+报酬双份收益）；
     // 无既有据点时按 guildQuestDungeonChance 概率直建新副本（DungeonSiteGen.GenerateRandomSite，与扫描仪同池同公式，段位映射档位），否则回退自建狩猎场；
@@ -763,7 +764,8 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>生成一张狩猎委托（force 供 Debug 用）。</summary>
+        /// <summary>统一委托池入口：按占比在 MMT 狩猎委托、Isekai 狩猎/悬赏、Isekai 裂隙契约/深层问卷中抽一种；
+        /// 原 mod 分支失败或未开启对应设置时回退 MMT 狩猎委托。force 供 Debug 用。</summary>
         public void TryOfferQuest(bool force = false)
         {
             Map home = Find.AnyPlayerHomeMap;
@@ -776,6 +778,25 @@ namespace MyModeTest
             {
                 return;
             }
+
+            float huntShare = MMTSettings.UnifiedIsekaiHuntShare;
+            float dungeonShare = Mathf.Min(MMTSettings.UnifiedDungeonQuestShare, Mathf.Max(0f, 1f - huntShare));
+            float roll = Rand.Value;
+            if (roll < huntShare && UnifiedQuestBridge.TryTriggerIsekaiHunt(home))
+            {
+                return;
+            }
+            if (roll >= huntShare && roll < huntShare + dungeonShare
+                && UnifiedQuestBridge.TryTriggerIsekaiDungeonQuest(home))
+            {
+                return;
+            }
+            TryOfferMmtHunt(home);
+        }
+
+        /// <summary>原 MMT 狩猎委托生成（含 SSS 世界 Boss 池、据点联动与直建新副本）。</summary>
+        private void TryOfferMmtHunt(Map home)
+        {
             int rank = GuildQuestRank.ForColony(home);
             // SSS 段位：世界 Boss 事件进入委托池（低权重，§5.3）；触发成功则占用本期委托位
             if (rank >= 8 && Rand.Chance(0.15f)

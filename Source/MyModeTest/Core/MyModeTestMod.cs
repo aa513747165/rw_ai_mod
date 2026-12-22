@@ -118,11 +118,20 @@ namespace MyModeTest
             s.xpMultiplier = list.SliderLabeled(
                 "历练 XP 倍率 ×" + s.xpMultiplier.ToString("F2"),
                 s.xpMultiplier, 0.1f, 5f, 0.6f, "全源历练经验统一倍率（0.1-5）。");
-            list.CheckboxLabeled("公会狩猎委托（每日狩猎任务，奖励含职业凭证/能量结晶）", ref s.talentQuestsEnabled,
-                "关闭后不再生成新的狩猎委托（进行中的不受影响）。");
+            list.CheckboxLabeled("统一公会委托池（合并 MMT 与 Isekai 狩猎/悬赏/裂隙副本，奖励含职业凭证/能量结晶）", ref s.talentQuestsEnabled,
+                "关闭后不再生成新的公会委托（进行中的不受影响）。开启时原 Isekai 每日狩猎计时器与裂隙契约独立排期关闭，统一由此池按间隔产出。");
             s.guildQuestIntervalDays = list.SliderLabeled(
                 "公会委托间隔 " + s.guildQuestIntervalDays.ToString("F1") + " 天",
-                s.guildQuestIntervalDays, 0.5f, 5f, 0.6f, "两次狩猎委托之间的间隔天数（0.5-5）。");
+                s.guildQuestIntervalDays, 0.5f, 5f, 0.6f, "统一委托池两次生成委托之间的间隔天数（0.5-5）。");
+            s.unifiedIsekaiHuntShare = list.SliderLabeled(
+                "Isekai 狩猎/悬赏占比 " + s.unifiedIsekaiHuntShare.ToString("P0"),
+                s.unifiedIsekaiHuntShare, 0f, 0.8f, 0.6f, "统一委托池每期抽到 Isekai 原生狩猎/悬赏任务的概率占比（失败自动回退 MMT 狩猎委托）。");
+            s.unifiedDungeonQuestShare = list.SliderLabeled(
+                "Isekai 副本契约/问卷占比 " + s.unifiedDungeonQuestShare.ToString("P0"),
+                s.unifiedDungeonQuestShare, 0f, 0.6f, 0.6f, "统一委托池每期抽到 Isekai 裂隙契约或深层多层地下城问卷的概率占比（失败自动回退 MMT 狩猎委托）。");
+            s.nativeDungeonClearXpFactor = list.SliderLabeled(
+                "原生地下城清层历练倍率 ×" + s.nativeDungeonClearXpFactor.ToString("F2"),
+                s.nativeDungeonClearXpFactor, 0f, 3f, 0.6f, "原 mod 非 MMT 迷宫的地下城清层/破袭经验，折算为 MMT 位阶表任务 xpReward 的倍率后发给每位在场殖民者。");
             s.guildQuestDungeonChance = list.SliderLabeled(
                 "委托直建新副本概率 " + s.guildQuestDungeonChance.ToString("P0"),
                 s.guildQuestDungeonChance, 0f, 1f, 0.6f, "世界委托无既有据点可挂载时，按此概率直接生成一处新据点（与深空扫描同池同规则），清剿即完成委托并拿据点战利品。");

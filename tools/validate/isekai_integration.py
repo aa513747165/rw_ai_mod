@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Isekai 统一成长 / 星座特殊节点注入与点池统一 / 合并委托池 / 扫描副本接缝静态校验。"""
+from __future__ import annotations
+
+from validate_mod import fail, parse_xml, require_files, child_text
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def validate_isekai_integration() -> None:
+    bridge = "Source/MyModeTest/Progression/IsekaiLevelBridge.cs"
+    const_bridge = "Source/MyModeTest/Progression/IsekaiConstellationBridge.cs"
+    const_patch = "1.7/Patches/MMT_Patch_IsekaiConstellation.xml"
+    quest = "Source/MyModeTest/Quests/UnifiedQuestBridge.cs"
+    progress = "Source/MyModeTest/Progression/PawnProgress.cs"
+    guild = "Source/MyModeTest/Quests/GuildQuest.cs"
+    maze = "Source/MyModeTest/Quests/Maze/MazeBridgePatches.cs"
+    explorer = "Source/MyModeTest/Quests/Exploration.cs"
+    patch_xml = "1.7/Patches/MMT_Patch_PawnProgress.xml"
+    explorer_xml = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Exploration.xml"
+
+    require_files([bridge, const_bridge, const_patch, quest, progress, guild, maze, explorer, patch_xml, explorer_xml])
+
+    b = _read(bridge)
+    for token in ("int.MaxValue",
+                  "DevAddLevel", "ResetToNewborn", "PawnStatGenerator",
+                  "WorldBossReward", "dungeon clear", "dungeon boss slain",
+                  "Patch_Unified_BlockIsekaiNativeLevelUp", '"LevelUp"',
+                  "Patch_Unified_IsekaiHuntAwardXp", "AwardXP", "PayIsekaiHuntMmtXp",
+                  "EdlTierIndexFor", "SyncEdlRankToIsekai", "GetRankString", "AssignRankTrait"):
+        if token not in b:
+            fail(f"IsekaiLevelBridge.cs 缺少: {token}")
+
+    cb = _read(const_bridge)
+    for token in ("Window_SkillTree", "PassiveTreeTracker", "SpecialNodes",
+                  "talentPoints", "availablePoints", "TryUnlockChain", "constellationUnlocks",
+                  "ReconcileRemovedSpecials", "RevokeMartialAwakening", "RevokeNodeAffinity"):
+        if token not in cb:
+            fail(f"IsekaiConstellationBridge.cs 缺少: {token}")
+
+    q = _read(quest)
+    for token in ("GetTicksBetweenQuests", "GuildQuestSettings", "ApplySettings",
+                  "DungeonQuestTracker", "TickSchedule", "TryExecute",
+                  "DungeonContractFactory.TryPost", "MultiFloorReports.TryPost",
+                  "baseChance = 0f"):
+        if token not in q:
+            fail(f"UnifiedQuestBridge.cs 缺少: {token}")
+
+    p = _read(progress)
+    for token in ("public const int MaxLevel = int.MaxValue;", "level % 2 == 0 ? 2 : 1",
+                  "IsekaiLevelBridge.SyncLevelToIsekai", "new IsekaiLeveling.UI.Window_SkillTree(pawn)"):
+        if token not in p:
+            fail(f"PawnProgress.cs 缺少: {token}")
+
+    g = _read(guild)
+    for token in ("TryTriggerIsekaiHunt", "TryTriggerIsekaiDungeonQuest", "TryOfferMmtHunt",
+                  "MMTSettings.UnifiedIsekaiHuntShare", "MMTSettings.UnifiedDungeonQuestShare"):
+        if token not in g:
+            fail(f"GuildQuest.cs 统一委托池缺少: {token}")
+
+    m = _read(maze)
+    for token in ("Patch_Maze_SyncCurrentLayer", "NotifyFloorEntered", "gc.currentLayer = floor"):
+        if token not in m:
+            fail(f"MazeBridgePatches.cs 缺少层数同步接缝: {token}")
+
+    ex = _read(explorer)
+    for token in ("IsekaiMultiFloor", "IsekaiContract", "TryGenerateIsekaiMultiFloor",
+                  "TryGenerateIsekaiContract", "MultiFloorQuest.Post"):
+        if token not in ex:
+            fail(f"Exploration.cs 缺少 Isekai 副本扫描: {token}")
+
+    root = parse_xml(explorer_xml)
+    sources = {}
+    for comp in root.iter("li"):
+        if comp.attrib.get("Class") == "MyModeTest.CompProperties_DeepSpaceScanner":
+            for li in comp.findall("sitePool/li"):
+                src = (li.findtext("source") or "MMT").strip()
+                if src != "MMT":
+                    sources[src] = float(child_text(li, "weight"))
+    for need in ("IsekaiMultiFloor", "IsekaiContract"):
+        if sources.get(need, 0) <= 0:
+            fail(f"扫描仪 sitePool 缺少 Isekai 副本条目 {need}")
+
+    px = _read(patch_xml)
+    if "CompProperties_PawnProgress" not in px or "ITab_Pawn_Progress" in px:
+        fail("MMT_Patch_PawnProgress.xml 应挂历练 comp 且不再挂旧独立 ITab")
+
+    print("isekai_integration: OK")
+
+
+SUITES = {"isekai_integration": validate_isekai_integration}

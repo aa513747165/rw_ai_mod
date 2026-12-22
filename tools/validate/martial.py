@@ -8,8 +8,9 @@
   MartialStageGate（StageCapFor 门禁），均已在 MyModeTestMod 注册；
 - 页签放行：ManaColonistRng.ItabVisiblePostfix 含 HasMartialAwakening；
 - 体术突破：ManaBreakthrough 含 DoMartialBreakthrough；
-- 天赋树：通用树生成物含 G_Martial 叶子（挂 G_FR3 烈焰淬体之下、深度 7）与 MMT_Talent_G_Martial hediff；
-- 天赋树生成器 --check 幂等。
+- 星座武术觉醒：Isekai 星座注入补丁含 G_Martial 末端叶节点（挂决斗家分支末端锚点、cost 3）与 MMT_Talent_G_Martial hediff，
+  IsekaiConstellationBridge 负责解锁时发放该 hediff；
+- 星座补丁生成器 --check 幂等。
 """
 from __future__ import annotations
 
@@ -32,8 +33,9 @@ GATE_CS = "Source/MyModeTest/Patches/MartialStageGate.cs"
 RNG_CS = "Source/MyModeTest/Patches/ManaColonistRng.cs"
 BREAKTHROUGH_CS = "Source/MyModeTest/Progression/ManaBreakthrough.cs"
 ENTRY_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
-TREE_XML = "1.7/Defs/TalentDefs/MMT_Talents_General.xml"
+PATCH_XML = "1.7/Patches/MMT_Patch_IsekaiConstellation.xml"
 HEDIFF_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml"
+CONST_BRIDGE_CS = "Source/MyModeTest/Progression/IsekaiConstellationBridge.cs"
 GENERATOR = "tools/build_mmt_talent_trees.py"
 
 
@@ -43,7 +45,7 @@ def _text(path: str) -> str:
 
 def validate_martial() -> None:
     require_files([ABOUT_XML, CSPROJ, BRIDGE_CS, POINTS_CS, GATE_CS,
-                   RNG_CS, BREAKTHROUGH_CS, ENTRY_CS, TREE_XML, HEDIFF_XML])
+                   RNG_CS, BREAKTHROUGH_CS, ENTRY_CS, PATCH_XML, HEDIFF_XML, CONST_BRIDGE_CS])
 
     # ---- 硬依赖接线 ----
     about = _text(ABOUT_XML)
@@ -93,39 +95,41 @@ def validate_martial() -> None:
         if token not in bt:
             fail(f"ManaBreakthrough.cs 缺少 {token}")
 
-    # ---- 天赋树生成物：G_Martial 叶子挂 G_FR3 之下、深度 7、hediff 生成 ----
-    tree_root = parse_xml(TREE_XML)
-    node_ids = []
+    # ---- 星座注入补丁：G_Martial 叶子挂决斗家分支末端、cost 3，解锁发 MMT_Talent_G_Martial hediff ----
+    patch_root = parse_xml(PATCH_XML)
+    martial_nodes = []
     conns = []
-    for li in tree_root.iter("li"):
-        nid = li.findtext("nodeId")
-        if nid and nid.strip():
-            node_ids.append(nid.strip())
-        elif li.text and "~" in li.text:
-            conns.append(li.text.strip())
-    if "G_Martial" not in node_ids:
-        fail("通用树生成物缺少 G_Martial 节点（重跑 build_mmt_talent_trees.py）")
-    if "G_FR3~G_Martial" not in conns and "G_Martial~G_FR3" not in conns:
-        fail("通用树缺少 G_FR3~G_Martial 连线（武术觉醒须挂烈焰淬体之下）")
-    # 深度校验：BFS 自 G_Start
-    adj = {}
-    for c in conns:
-        a, b = c.split("~")
-        adj.setdefault(a, []).append(b)
-        adj.setdefault(b, []).append(a)
-    depth = {"G_Start": 0}
-    queue = ["G_Start"]
-    while queue:
-        u = queue.pop(0)
-        for v in adj.get(u, []):
-            if v not in depth:
-                depth[v] = depth[u] + 1
-                queue.append(v)
-    if depth.get("G_Martial", 0) < 7:
-        fail("G_Martial 深度 %s < 7（与亲和叶同级要求）" % depth.get("G_Martial"))
+    for op in patch_root.findall("Operation"):
+        val = op.find("value")
+        if val is None:
+            continue
+        for li in val.findall("li"):
+            nid = li.findtext("nodeId")
+            if nid and nid.strip():
+                if nid.strip() == "G_Martial":
+                    martial_nodes.append((op.findtext("xpath") or "", li))
+            elif li.text and "~" in li.text:
+                conns.append(li.text.strip())
+    if len(martial_nodes) != 1:
+        fail("Isekai 星座注入补丁应恰好 1 个 G_Martial 节点（重跑 build_mmt_talent_trees.py）")
+    xp, mnode = martial_nodes[0]
+    if "PassiveTree_Duelist" not in xp:
+        fail(f"G_Martial 应注入决斗家星座 PassiveTree_Duelist，实际 xpath={xp}")
+    if (mnode.findtext("cost") or "") != "3":
+        fail("G_Martial cost 应为 3")
+    degree = sum(1 for c in conns if "G_Martial" in c.split("~"))
+    if degree != 1:
+        fail(f"G_Martial 必须为叶子节点（注入连线度={degree}）")
+    if not any("~G_Martial" in c or c.startswith("G_Martial~") for c in conns):
+        fail("G_Martial 缺少与宿主分支末端的连线")
+
     hediffs = def_map(parse_xml(HEDIFF_XML))
     if "MMT_Talent_G_Martial" not in hediffs:
-        fail("MMT_Hediffs_Talents.xml 缺少 MMT_Talent_G_Martial（重跑生成器）")
+        fail("MMT_Hediffs_Talents.xml 缺少 MMT_Talent_G_Martial（存档兼容表必须保留）")
+    cb = _text(CONST_BRIDGE_CS)
+    for token in ('["G_Martial"]', "MartialAwakeningHediff", "pawn.health.AddHediff(hdef)"):
+        if token not in cb:
+            fail(f"IsekaiConstellationBridge.cs 缺少武术觉醒解锁接线: {token}")
 
     # ---- 生成器幂等 ----
     env = dict(os.environ)

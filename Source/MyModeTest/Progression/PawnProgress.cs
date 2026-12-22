@@ -10,11 +10,12 @@ using Verse;
 namespace MyModeTest
 {
     // 支柱二·历练/Perk 框架（mmt-rpg-design.md §2.1/§2.2）：
-    // CompPawnProgress 经 XPath 补丁挂到 Human ThingDef，记录历练 XP/等级/perk 点/已选 perk；
+    // CompPawnProgress 经 XPath 补丁挂到 Human ThingDef，记录历练 XP/等级/天赋点（统一历练池）；
     // XP 五源制（mmt-progression-difficulty-design.md §6.2）：冥想/击杀/任务/施法/历练书，
     // 其余来源（伤害/技能学习/工作/品质/社交/贸易/招募/捕获/熵/集中）2026-12-03 起全部移除；
     // 每级被动走 MMT_PawnProgress Hediff 的 20 个 severity stage（becomeVisible=false 隐藏）；
-    // 品质暴击为第 19 个 perk（MMT_Perk_Masterwork，2 点），Harmony postfix 品质生成点。
+    // 2026-12-22：旧 MMT 通用历练树移除，17 个 MO 亲和觉醒 + 武术觉醒注入 Isekai 星座树分支末端
+    // （见 IsekaiConstellationBridge）；天赋点与 MO 法术点、IOK 洞察、Isekai 星座节点共用同一池。
 
     /// <summary>历练 comp 参数（无字段，挂载标记用）。</summary>
     public class CompProperties_PawnProgress : CompProperties
@@ -26,18 +27,19 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 小人历练成长：XP/等级(1-200)/天赋点（历练池，与 MO 法术点统一）/已解锁天赋节点/已选 perk(旧)。
+    /// 小人历练成长：XP/不限等级/天赋点（统一历练池，与 MO 法术点、IOK 洞察、Isekai 星座节点共用）。
     /// 存档字段全部带默认值，旧存档小人补挂 comp 后从 1 级开始。
-    /// v2 天赋树：每级 +1 天赋点；perkPoints/perks 为旧字段（迁移后停写，见 TalentTreeUtil.Migrate）。
-    /// 2026-12-03 难度体系（mmt-progression-difficulty-design.md §6.4 方案 B）：上限 1000→200，
-    /// 曲线重定为 100+8×n^1.25；XP 收紧为五源制——冥想/击杀/任务/施法/历练书，
-    /// 伤害/技能学习/工作/品质/社交/贸易/招募/捕获/熵/集中钩子已全部移除。
-    /// 旧存档兼容：xp/level 字段不变，按新曲线续升（可能一次性连跳几级，可接受）。
+    /// 点数规则：升到奇数级给 1 点、偶数级给 2 点；perkPoints/perks 为旧字段（保留存档兼容）。
+    /// XP 五源制——冥想/击杀/任务/施法/历练书（曲线 100+8×n^1.25）；Isekai 等级作为镜像跟随本等级，
+    /// Isekai 位阶由 MMT EDL 位阶替换（见 IsekaiLevelBridge），MMT EDL 位阶在等级锚 400 时达到 SSS。
     /// </summary>
     public class CompPawnProgress : ThingComp
     {
-        /// <summary>历练等级上限（方案 B：200 级 = 199 点，103 点满树 + 96 点富余给 MO 法术池）。</summary>
-        public const int MaxLevel = 200;
+        /// <summary>历练等级不设上限（保留 int.MaxValue 作整型溢出安全上界，XP 曲线与点数按等级无限延伸）。</summary>
+        public const int MaxLevel = int.MaxValue;
+
+        /// <summary>升级 XP 查表预计算级数（高频区间 O(1) 查表，更高等级直接算公式，避免超大数组）。</summary>
+        private const int XpTablePrecomputeCap = 1000;
 
         /// <summary>总 XP 之外另记当前级进度，升级曲线 N→N+1 需 100+8×N^1.25（方案 B，常数项防开头速升）。</summary>
         public float xp;
@@ -46,13 +48,19 @@ namespace MyModeTest
         public int perkPoints;
         /// <summary>旧 perk 列表（迁移时标记为通用树节点，Hediff 保留）。</summary>
         public List<HediffDef> perks = new List<HediffDef>();
-        /// <summary>天赋点（v2：每级 +1，天赋树加点货币）。</summary>
+        /// <summary>天赋点（历练池：与 MO 法术点、IOK 洞察、Isekai 星座节点解锁共用的唯一货币）。</summary>
         public int talentPoints;
         /// <summary>IOK 体术阶段上限（mmt-martial-compat-design.md §2.2：替代 IOK 原生全局威胁封顶，
         /// 0 阶起步，每次「体术突破」凭证 +1，满 17 阶）。</summary>
         public int martialStageCap;
-        /// <summary>已解锁天赋节点（"treeDefName:nodeId"）。</summary>
+        /// <summary>旧通用历练树已解锁节点键（仅存档兼容保留，新逻辑不再写入；迁移后清空）。</summary>
         public List<string> unlockedTalents = new List<string>();
+        /// <summary>已解锁的 Isekai 星座 MMT 特殊节点 nodeId 账本（洗点时据此定位需回退 MO/IOK 的节点）。</summary>
+        public List<string> constellationUnlocks = new List<string>();
+        /// <summary>当前法师身份是否由 MMT 亲和觉醒节点首次授予（用于洗点回退时只在节点授予的法师身份且无剩余亲和才降级）。</summary>
+        public bool mmtGrantedMage;
+        /// <summary>旧通用树迁移到 Isekai 星座节点完成标记。</summary>
+        public bool isekaiConstellationMigrated;
         /// <summary>旧档迁移完成标记。</summary>
         public bool perkMigrated;
 
@@ -91,24 +99,26 @@ namespace MyModeTest
 
         private static float[] BuildXpTable()
         {
-            float[] table = new float[MaxLevel + 1];
-            for (int i = 1; i <= MaxLevel; i++)
+            float[] table = new float[XpTablePrecomputeCap + 1];
+            for (int i = 1; i <= XpTablePrecomputeCap; i++)
             {
                 table[i] = 100f + 8f * (float)Math.Pow(i, 1.25);
             }
             return table;
         }
 
-        /// <summary>N 级升到 N+1 级所需 XP。</summary>
+        /// <summary>N 级升到 N+1 级所需 XP（无上限，任意 n ≥ 1 均按曲线计算）。</summary>
         public static float XpForLevel(int n)
         {
-            return n >= 1 && n <= MaxLevel ? XpTable[n] : 100f + 8f * (float)Math.Pow(n, 1.25);
+            if (n >= 1 && n <= XpTablePrecomputeCap)
+                return XpTable[n];
+            return 100f + 8f * (float)Math.Pow(Math.Max(1, n), 1.25);
         }
 
-        /// <summary>当前级进度 0-1（满级返回 1）。</summary>
+        /// <summary>当前级进度 0-1（不限等级，始终按当前级曲线计算）。</summary>
         public float LevelProgress
         {
-            get { return level >= MaxLevel ? 1f : Mathf.Clamp01(xp / XpForLevel(level)); }
+            get { return Mathf.Clamp01(xp / XpForLevel(level)); }
         }
 
         /// <summary>获得 XP（总开关关闭时直接丢弃；既有数据保留）。</summary>
@@ -129,21 +139,30 @@ namespace MyModeTest
             {
                 MoteMaker.ThrowText(pawn.DrawPos, pawn.MapHeld, "+" + amount.ToString("F0") + " 历练", 3f);
             }
-            while (level < MaxLevel && xp >= XpForLevel(level))
+            int startLevel = level;
+            int gainedPoints = 0;
+            int safetyLoops = 0;
+            while (level < MaxLevel && xp >= XpForLevel(level) && safetyLoops < 100000)
             {
                 xp -= XpForLevel(level);
                 level++;
-                talentPoints++;
-                OnLevelUp(pawn);
+                gainedPoints += level % 2 == 0 ? 2 : 1;
+                safetyLoops++;
+            }
+            talentPoints += gainedPoints;
+            if (level > startLevel)
+            {
+                // 每级被动：刷新 MMT_PawnProgress Hediff 的 stage（severity=等级，20 档封顶，20 级后成长走天赋树与 Isekai 六维）
+                RefreshLevelHediff(pawn);
+                IsekaiLevelBridge.SyncLevelToIsekai(pawn);
+                int deltaLv = level - startLevel;
+                Messages.Message(deltaLv == 1
+                        ? pawn.LabelShort + " 历练提升到 " + level + " 级，获得 " + gainedPoints + " 点天赋点"
+                        : pawn.LabelShort + " 历练连续提升 " + deltaLv + " 级至 " + level + " 级，共获得 " + gainedPoints + " 点天赋点",
+                    pawn, MessageTypeDefOf.PositiveEvent);
             }
         }
 
-        private void OnLevelUp(Pawn pawn)
-        {
-            // 每级被动：刷新 MMT_PawnProgress Hediff 的 stage（severity=等级，20 档封顶，20 级后成长走天赋树）
-            RefreshLevelHediff(pawn);
-            Messages.Message(pawn.LabelShort + " 历练提升到 " + level + " 级，获得 1 点天赋点", pawn, MessageTypeDefOf.PositiveEvent);
-        }
 
         /// <summary>确保历练 Hediff 存在并把 severity 同步到当前等级。</summary>
         public void RefreshLevelHediff(Pawn pawn)
@@ -241,8 +260,7 @@ namespace MyModeTest
             return string.Join("，", parts);
         }
 
-        /// <summary>历练天赋 gizmo（总开关关闭隐藏）。恒开 MMT 历练天赋树窗口（2026-12-02 起不再按觉醒路由 MO 面板；
-        /// MO 图鉴/亲和树经 MO 原生 Mana 页签进入，觉醒后 ManaColonistRng 放行）。</summary>
+        /// <summary>历练天赋 gizmo（总开关关闭隐藏）。直接打开 Isekai 原生星座树窗口（默认定位本职业星座）。</summary>
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             Pawn pawn = Pawn;
@@ -253,21 +271,20 @@ namespace MyModeTest
             yield return new Command_Action
             {
                 defaultLabel = talentPoints > 0 ? "历练天赋（可用 " + talentPoints + " 点）" : "历练天赋",
-                defaultDesc = "打开历练天赋树：消耗历练点学习天赋，点亮「亲和觉醒」节点可定向解锁魔法亲和。",
+                defaultDesc = "打开 Isekai 星座树：在各职业星座分支末端解锁「亲和觉醒」与「武术觉醒」节点。点数与 MO 法术点、IOK 洞察共用历练池；进入非主职星座需先吸收星碎片解锁起点。洗点会退还节点点数并同步回退对应的 MO 亲和与 IOK 武术觉醒/所学学派。",
                 icon = TexCommand.GatherSpotActive,
                 action = delegate { OpenMagicPanel(pawn); },
             };
         }
 
-        /// <summary>历练天赋树统一入口：无论是否觉醒都打开 MMT 历练天赋树窗口
-        /// （2026-12-02 用户确认：历练标签不再路由 MO 魔法面板，觉醒后也不再隐藏历练页签）。</summary>
+        /// <summary>历练天赋入口：直接打开 Isekai 原生星座树窗口（窗口原生逻辑自动选中 assignedTree 主职星座）。</summary>
         public static void OpenMagicPanel(Pawn pawn)
         {
             if (pawn == null)
             {
                 return;
             }
-            Find.WindowStack.Add(new Window_MagicPanel(pawn));
+            Find.WindowStack.Add(new IsekaiLeveling.UI.Window_SkillTree(pawn));
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -275,9 +292,9 @@ namespace MyModeTest
             base.PostSpawnSetup(respawningAfterLoad);
             if (!respawningAfterLoad)
             {
-                // 新生成小人：补发通用树 Start 节点（迁移逻辑对旧档走 PostExposeData）
-                TalentTreeUtil.Migrate(this);
+                IsekaiConstellationBridge.MigrateLegacyTalentTree(this);
             }
+            IsekaiLevelBridge.SyncLevelToIsekai(Pawn, this);
         }
 
         /// <summary>冥想经验（五源制之一，8 XP/次、同 pawn 2500 tick 冷却，与 Patch_TalentMeditationXp 同频）：
@@ -285,7 +302,12 @@ namespace MyModeTest
         public override void CompTickRare()
         {
             base.CompTickRare();
-            if (!MMTSettings.PawnProgressEnabled || !ManaOdysseyBridge.Available)
+            if (!MMTSettings.PawnProgressEnabled)
+            {
+                return;
+            }
+            IsekaiConstellationBridge.SyncPoolForPawn(Pawn);
+            if (!ManaOdysseyBridge.Available)
             {
                 return;
             }
@@ -306,6 +328,9 @@ namespace MyModeTest
             Scribe_Values.Look(ref talentPoints, "talentPoints");
             Scribe_Values.Look(ref martialStageCap, "martialStageCap");
             Scribe_Collections.Look(ref unlockedTalents, "unlockedTalents", LookMode.Value);
+            Scribe_Collections.Look(ref constellationUnlocks, "constellationUnlocks", LookMode.Value);
+            Scribe_Values.Look(ref mmtGrantedMage, "mmtGrantedMage");
+            Scribe_Values.Look(ref isekaiConstellationMigrated, "isekaiConstellationMigrated");
             Scribe_Values.Look(ref perkMigrated, "perkMigrated");
             if (perks == null)
             {
@@ -315,54 +340,17 @@ namespace MyModeTest
             {
                 unlockedTalents = new List<string>();
             }
+            if (constellationUnlocks == null)
+            {
+                constellationUnlocks = new List<string>();
+            }
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
-                TalentTreeUtil.Migrate(this);
+                IsekaiConstellationBridge.MigrateLegacyTalentTree(this);
+                IsekaiConstellationBridge.SyncPoolForPawn(Pawn);
+                if (level < 1)
+                    level = 1;
             }
-        }
-    }
-
-    /// <summary>小人"历练"页签：等级/XP 进度/天赋点/已解锁节点（mmt-rpg-design.md §2.4）。
-    /// 2026-12-02 起觉醒后不再隐藏（与 MO Mana 页签并存），加点始终走 MMT 历练天赋树窗口。</summary>
-    public class ITab_Pawn_Progress : ITab
-    {
-        public ITab_Pawn_Progress()
-        {
-            size = new Vector2(420f, 360f);
-            labelKey = "MMT_TabPawnProgress";
-        }
-
-        protected override void FillTab()
-        {
-            Pawn pawn = SelPawn;
-            CompPawnProgress comp = CompPawnProgress.Get(pawn);
-            if (comp == null)
-            {
-                return;
-            }
-            Rect rect = new Rect(0f, 0f, size.x, size.y).ContractedBy(10f);
-            Listing_Standard listing = new Listing_Standard();
-            listing.Begin(rect);
-
-            listing.Label("历练等级：" + comp.level + " / " + CompPawnProgress.MaxLevel);
-            Rect barRect = listing.GetRect(22f);
-            Widgets.FillableBar(barRect, comp.LevelProgress);
-            string xpText = comp.level >= CompPawnProgress.MaxLevel
-                ? "已满级"
-                : comp.xp.ToString("F0") + " / " + CompPawnProgress.XpForLevel(comp.level).ToString("F0") + " XP";
-            Widgets.Label(barRect, "  " + xpText);
-            listing.Gap(4f);
-
-            listing.Label("可用天赋点：" + comp.talentPoints);
-            listing.Gap(4f);
-
-            listing.Label("已解锁天赋节点：" + comp.unlockedTalents.Count + " 个");
-            listing.Gap(8f);
-            if (listing.ButtonText("打开历练天赋树"))
-            {
-                CompPawnProgress.OpenMagicPanel(pawn);
-            }
-            listing.End();
         }
     }
 
@@ -386,11 +374,22 @@ namespace MyModeTest
     /// <summary>Dev 模式快速刷历练（mmt-rpg-design.md 调试便利）。</summary>
     public static class ProgressDebugActions
     {
+        [DebugAction("MMT 历练", "天赋点 +10（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void GiveTalentPoints(Pawn pawn)
+        {
+            CompPawnProgress comp = CompPawnProgress.Get(pawn);
+            if (comp != null)
+            {
+                comp.talentPoints += 10;
+                IsekaiConstellationBridge.SyncPoolForPawn(pawn);
+            }
+        }
+
         [DebugAction("MMT 历练", "历练升 1 级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void LevelUpOnce(Pawn pawn)
         {
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
-            if (comp == null || comp.level >= CompPawnProgress.MaxLevel)
+            if (comp == null)
             {
                 return;
             }
@@ -400,8 +399,8 @@ namespace MyModeTest
             comp.AddXp(need);
         }
 
-        [DebugAction("MMT 历练", "历练直升满级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void LevelToMax(Pawn pawn)
+        [DebugAction("MMT 历练", "历练连升 10 级（选中者）", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void LevelUpTen(Pawn pawn)
         {
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
             if (comp == null)
@@ -410,7 +409,7 @@ namespace MyModeTest
             }
             float mult = Math.Max(0.01f, MMTSettings.XpMultiplier);
             float need = 0f;
-            for (int n = comp.level; n < CompPawnProgress.MaxLevel; n++)
+            for (int n = comp.level; n < comp.level + 10; n++)
             {
                 need += CompPawnProgress.XpForLevel(n);
             }
@@ -469,13 +468,8 @@ namespace MyModeTest
             }
             // 精英词缀奖励倍率（§5.2：各词缀 rewardFactor 乘积）
             xp *= EliteAffixUtil.KillRewardFactor(__instance);
-            // 迷宫层级经验倍率（mmt-maze-design §2.5）：受害者位于迷宫图时按当前层数放大
-            if ((__instance.Corpse?.MapHeld ?? __instance.MapHeld)?.Parent is MMT_MazeSite)
-            {
-                GameComponent_MazeProgress maze = GameComponent_MazeProgress.Current;
-                if (maze != null)
-                    xp *= MazeTier.XpFactor(maze.currentLayer);
-            }
+            // 迷宫层级经验倍率（非迷宫图返回 1；原 mod Isekai 经验已在迷宫内拦截，不重复计算）
+            xp *= MMTMazeBridge.MazeXpFactor(__instance?.Corpse?.MapHeld ?? __instance?.MapHeld);
             comp.AddXp(xp, showMote: true);
             // 词缀额外掉落（§5.2：每带 1 条词缀额外掉 1 件强化装备）
             EliteAffixUtil.DropAffixLoot(__instance);

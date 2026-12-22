@@ -1,6 +1,7 @@
 using System.Collections.Generic;
-using System.Linq;
+using IsekaiDungeons;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -9,17 +10,8 @@ namespace MyModeTest
     [DefOf]
     public static class MMT_MazeDefOf
     {
-        /// <summary>迷宫传送门（基地可建造）。</summary>
+        /// <summary>迷宫传送门（基地可建造，进入原 mod 多层迷宫 / 重置迷宫）。</summary>
         public static ThingDef MMT_MazePortal;
-
-        /// <summary>下行传送门（迷宫图内清层后生成，不可建造）。</summary>
-        public static ThingDef MMT_MazePortalDown;
-
-        /// <summary>返回传送门（迷宫图内入口常驻，不可建造）。</summary>
-        public static ThingDef MMT_MazePortalReturn;
-
-        /// <summary>迷宫世界对象（隐藏地图载体）。</summary>
-        public static WorldObjectDef MMT_MazeSite;
 
         static MMT_MazeDefOf()
         {
@@ -36,13 +28,12 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 迷宫传送门（mmt-maze-design.md §6.1）：基地可建造建筑。
-    /// gizmo：进入迷宫（选中的存活己方殖民者折跃进入当前层）/ 重置迷宫（层数归 1）；
-    /// Dev 模式附加跳层工具。层数进度全殖民地共享（GameComponent_MazeProgress）。
+    /// 迷宫传送门（基地可建造）：gizmo「进入迷宫」把选中的存活己方殖民者送进原 mod
+    /// 多层迷宫（MultiFloorFloors.Open 开当前层口袋地图并落位入口，迷宫内守层台阶/返回出口
+    /// 由补丁改为我方规则）。「重置迷宫」层数归 1 并销毁全部已开迷宫层。Dev 模式含跳层工具。
     /// </summary>
     public class CompMazePortal : ThingComp
     {
-        /// <summary>当前选中的本图存活己方殖民者（未倒地）。</summary>
         private List<Pawn> SelectedPawns()
         {
             List<Pawn> result = new List<Pawn>();
@@ -64,12 +55,14 @@ namespace MyModeTest
             GameComponent_MazeProgress gc = GameComponent_MazeProgress.Current;
 
             Command_Action enter = new Command_Action();
-            enter.defaultLabel = "进入迷宫";
-            enter.defaultDesc = "把当前选中的存活己方殖民者（连携带物）折跃进入地下迷宫当前层。层数越高难度越大：威胁与历练经验随层级递增；每 10 层为 BOSS 层，产出巢穴战利品；其余层只产出历练经验。";
+            int layer = gc?.currentLayer ?? 1;
+            enter.defaultLabel = "进入迷宫（第 " + layer + " 层"
+                + (MazeTier.IsBossLayer(layer) ? "·BOSS" : "") + "）";
+            enter.defaultDesc = "把当前选中的存活己方殖民者直接送进地下迷宫当前层（原 mod 地下迷宫：房间探索、按房拉怪、守层台阶深入下一层、入口楼梯返回）。每 10 层为 BOSS 层掉落 MMT 巢穴战利品，普通层只奖励历练经验。";
             enter.icon = parent.def.uiIcon;
-            if (gc == null)
+            if (gc == null || MazeTier.PlanDef == null)
             {
-                enter.Disable("迷宫进度组件未就绪");
+                enter.Disable("迷宫依赖的 Isekai Dungeons 内容未就绪");
             }
             else
             {
@@ -83,22 +76,18 @@ namespace MyModeTest
 
             Command_Action reset = new Command_Action();
             reset.defaultLabel = "重置迷宫";
-            reset.defaultDesc = "把迷宫层数重置回第 1 层，并清空本次探险的段位快照（下次进入重新取样）。迷宫内有己方人员时不可重置。";
+            reset.defaultDesc = "把迷宫重置回第 1 层：销毁全部已打开的迷宫层地图与层记录（迷宫内有存活己方人员时不可重置）。";
             reset.icon = parent.def.uiIcon;
             if (gc == null)
             {
                 reset.Disable("迷宫进度组件未就绪");
-            }
-            else if (MazeOccupied(gc))
-            {
-                reset.Disable("迷宫内仍有殖民者，请先让他们返回");
             }
             else
             {
                 reset.action = delegate
                 {
                     Dialog_MessageBox.CreateConfirmation(
-                        "确认重置迷宫？层数将回到第 1 层。",
+                        "确认重置迷宫？所有已打开的迷宫层都将销毁，层数回到第 1 层。",
                         delegate
                         {
                             string reason;
@@ -129,35 +118,38 @@ namespace MyModeTest
             }
         }
 
-        private bool MazeOccupied(GameComponent_MazeProgress gc)
-        {
-            MMT_MazeSite site = gc.Site;
-            return site != null && site.HasMap
-                && site.Map.mapPawns.AllPawnsSpawned.Any(p => p.Faction == Faction.OfPlayer && !p.Dead);
-        }
-
-        /// <summary>进入迷宫：取样段位快照 → 生成/复用迷宫层地图 → 选中人员折跃到入口落点。</summary>
+        /// <summary>进入：取/建迷宫实例 → 已有活层直接用（回到正在进行的层），否则调原 mod
+        /// MultiFloorFloors.Open 事务式生成层地图 → 选中人员落位入口并触发原 mod 进入钩子。</summary>
         private void EnterMaze(GameComponent_MazeProgress gc, List<Pawn> pawns)
         {
             Map homeMap = parent.Map;
-            if (gc.snapshotTier < 0)
-                gc.snapshotTier = ProgressionProfile.TierOf(homeMap).tierIndex;
+            if (gc.snapshotEdlTier < 0)
+                gc.snapshotEdlTier = ProgressionProfile.TierOf(homeMap).tierIndex;
+            int layer = gc.currentLayer;
             TeleportFx.Play(parent.Position, homeMap);
             LongEventHandler.QueueLongEvent(delegate
             {
-                MMT_MazeSite site = gc.GetOrCreateSite(homeMap);
-                int size = MazeTier.Cfg.mapSize;
-                Map map = GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile,
-                    new IntVec3(size, 0, size), MMT_MazeDefOf.MMT_MazeSite);
-                MapComponent_MazeClearWatch watch = map.GetComponent<MapComponent_MazeClearWatch>();
-                if (watch != null && !watch.populated)
-                    MazeGen.Populate(map, gc.currentLayer, gc.snapshotTier);
-                IntVec3 landing = watch != null && watch.entryCell.IsValid ? watch.entryCell : map.Center;
-                TeleportPadUtility.TeleportPawnsTo(pawns, map, landing);
-                Messages.Message("已进入迷宫第 " + gc.currentLayer + " 层（"
-                    + (MazeTier.IsBossLayer(gc.currentLayer) ? "BOSS 层" : "普通层") + "）",
-                    new LookTargets(landing, map), MessageTypeDefOf.PositiveEvent, false);
-                CameraJumper.TryJump(landing, map);
+                WorldObject_MultiFloorDungeon dungeon = gc.GetOrCreateDungeon(homeMap);
+                if (dungeon == null)
+                {
+                    Messages.Message("进入迷宫失败：无法创建迷宫世界实例", parent, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
+                Map map = gc.FindLiveFloor(layer) ?? MultiFloorFloors.Open(dungeon, layer);
+                if (map == null)
+                {
+                    Messages.Message("迷宫第 " + layer + " 层地图生成失败（已清理半成品，人员未移动）",
+                        parent, MessageTypeDefOf.RejectInput, false);
+                    return;
+                }
+                IntVec3 arrival = TowerFloors.ArrivalCell(map);
+                TeleportPadUtility.TeleportPawnsTo(pawns, map, arrival);
+                MultiFloorFloors.NotifyFloorEntered(dungeon, layer, map);
+
+                string tag = MazeTier.IsBossLayer(layer) ? "（BOSS 层）" : "";
+                Messages.Message("队伍已抵达迷宫第 " + layer + " 层" + tag,
+                    new LookTargets(arrival, map), MessageTypeDefOf.PositiveEvent, false);
+                CameraJumper.TryJumpAndSelect(new GlobalTargetInfo(arrival, map));
             }, "GeneratingMapForNewEncounter", false, null);
         }
 
@@ -166,14 +158,14 @@ namespace MyModeTest
             GameComponent_MazeProgress gc = GameComponent_MazeProgress.Current;
             if (gc == null)
                 return null;
-            string tierLabel = gc.snapshotTier >= 0
-                ? ProgressionProfile.TierByIndex(Mathf.Clamp(gc.snapshotTier, 0, 8)).label
+            string tierLabel = gc.snapshotEdlTier >= 0
+                ? ProgressionProfile.TierByIndex(Mathf.Clamp(gc.snapshotEdlTier, 0, 8)).label
                 : "进入时取样";
             return "迷宫层数：" + gc.currentLayer
-                + (MazeTier.IsBossLayer(gc.currentLayer) ? "（BOSS 层）" : "")
-                + "\n威胁系数 ×" + MazeTier.LayerFactor(gc.currentLayer).ToString("F2")
-                + "　经验倍率 ×" + MazeTier.XpFactor(gc.currentLayer).ToString("F2")
-                + "\n段位快照：" + tierLabel;
+                + (MazeTier.IsBossLayer(gc.currentLayer) ? "（BOSS 层）" : "（普通层）")
+                + "\n层级难度系数 ×" + MazeTier.LayerFactor(gc.currentLayer).ToString("F2")
+                + "　历练经验倍率 ×" + MazeTier.XpFactor(gc.currentLayer).ToString("F2")
+                + "\nEDL 位阶快照：" + tierLabel;
         }
     }
 }

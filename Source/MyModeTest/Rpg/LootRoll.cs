@@ -210,10 +210,13 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>袭击者位阶获取（武器/防具两条生成钩子与 ERP 桥共用）：仅敌对派系，无图跳过。</summary>
+        /// <summary>袭击者位阶获取（武器/防具两条生成钩子与 ERP 桥共用）：仅敌对派系，无图跳过；
+        /// 迷宫内屏蔽装备掷点（避免绕开 MMT 房间预算额外放大怪物强度，难度统一由预算与位阶决定）。</summary>
         public static bool TryRaiderTier(Pawn pawn, out int tierIndex)
         {
             tierIndex = 0;
+            if (MMTMazeBridge.SuppressEnemyBuffs(pawn))
+                return false;
             Faction faction = pawn?.Faction;
             // 世界生成阶段（派系领袖生成）玩家派系尚不存在，必须用 SilentFail 版避免红字
             Faction player = Faction.OfPlayerSilentFail;

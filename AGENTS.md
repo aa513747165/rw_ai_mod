@@ -9,9 +9,10 @@
 ## 关键路径与环境
 
 - 游戏目录：`D:\RimWorld v1.7.4979`（1.7，DLC 全）；可用环境变量 `RIMWORLD_PATH` 或 `-p:RimWorldPath=` 覆盖。开发目录：`D:\project\rw`。
-- 只读参考（**不要改动**）：`Hardcore-SK/`（HSK 克隆，资源已授权；`1.6` 子目录为中文翻译参考）；RoM（`D:\steamcmd\steamapps\workshop\content\294100\3823345404`，贴图/音效授权保留，职业系统已整体移除）；Isekai（`...\294100\3657580708`，天赋树参照+UI 贴图，授权；中文翻译 `...\294100\3729464643`）；`GiantCreatureFramework/`（GCF 巨兽框架克隆，MIT，BOSS 指南 `docs/mmt-gcf-boss-guide.md`）。
+- 只读参考（**不要改动**）：`Hardcore-SK/`（HSK 克隆，资源已授权；`1.6` 子目录为中文翻译参考）；RoM（`D:\steamcmd\steamapps\workshop\content\294100\3823345404`，贴图/音效授权保留，职业系统已整体移除）；Isekai（`...\294100\3657580708`，星座被动树/成长与委托参照，中文翻译 `...\294100\3729464643`）；`GiantCreatureFramework/`（GCF 巨兽框架克隆，MIT，BOSS 指南 `docs/mmt-gcf-boss-guide.md`）。
+- 迷宫双硬依赖（目录同样只读勿改）：Isekai RPG Leveling（`...\294100\3657580708`，packageId `JellyCreative.IsekaiLeveling`，编译引用 `Assemblies/IsekaiLeveling.dll`，路径变量 `IsekaiLevelingModPath` / `ISEKAILEVELING_MOD_PATH`）+ Isekai Dungeons Add-on（`...\294100\3813394602`，packageId `Poupun.IsekaiDungeonsAddon`，编译引用 `Assemblies/IsekaiDungeons.dll`，路径变量 `IsekaiDungeonsModPath` / `ISEKAIDUNGEONS_MOD_PATH`）。无限层迷宫直接跑原 mod `MultiFloor` 多层下行原代码 + Harmony 接缝补丁改我方入口/MMT难度/每10层BOSS/历练经验/MMT BOSS掉落（只作用于 `MMT_IsekaiMazePlan`，原 mod 其它裂隙门/公会任务/百层塔不受影响）。怪物增益口径：MMT 预算/位阶完全主导（迷宫生成作用域内 `BudgetFor` 精确写为 `TargetRoomBudget`、关 `ThreatParity` 与房间事件、`NormalizeRank` 非人形精确 `SetRankOverride`、屏蔽 MMT LootRoll/爆墙炸弹敌怪增益），Isekai 只负责按位阶换算属性倍率；设计 `docs/mmt-maze-design.md`，校验 `tools/validate/maze.py`。
 - Mana Odyssey（MO，`D:\SteamLibrary\steamapps\workshop\content\294100\3846855664`）：**硬依赖**（About.xml modDependency + csproj 编译期引用，`MANAODYSSEY_MOD_PATH` 可覆盖）。反射桥保留在 `Patches/ManaOdysseyBridge.cs`（设计 `docs/mmt-mo-magic-panel-design.md`）；Boss 内容经 XPath 追加补丁接线（只插 MMT 自有节点）。MO 官方中文翻译：`D:\steamcmd\steamapps\workshop\content\294100\3848404785`。
-- MANA ODYSSEY: MARTIAL ARTS UNLIMITED（IOK，`D:\steamcmd\steamapps\workshop\content\294100\3855918334`，MO 武术扩展）：**硬依赖**（About.xml modDependency `hito.isekaioverkill` + csproj 编译期引用 `Assemblies/IsekaiOverkill.dll`，`ISEKAIOVERKILL_MOD_PATH` 可覆盖）。桥三件套 `Patches/MartialBridge.cs`（探测+练武 XP 钩子+体术突破 API）/`MartialPointsBridge.cs`（洞察并入历练池，镜像 ManaPointsBridge）/`MartialStageGate.cs`（StageCapFor 改接 martialStageCap 凭证门禁）；页签放行改在 `ManaColonistRng.ItabVisiblePostfix`（武术觉醒 hediff `MMT_Talent_G_Martial` 放行）；凭证第三用途「体术突破」在 `Progression/ManaBreakthrough.cs`；觉醒入口=通用历练树 G_FR3「烈焰淬体」下的 G_Martial 叶子。设计 `docs/mmt-martial-compat-design.md`，校验 `tools/validate/martial.py`。
+- MANA ODYSSEY: MARTIAL ARTS UNLIMITED（IOK，`D:\steamcmd\steamapps\workshop\content\294100\3855918334`，MO 武术扩展）：**硬依赖**（About.xml modDependency `hito.isekaioverkill` + csproj 编译期引用 `Assemblies/IsekaiOverkill.dll`，`ISEKAIOVERKILL_MOD_PATH` 可覆盖）。桥三件套 `Patches/MartialBridge.cs`（探测+练武 XP 钩子+体术突破 API）/`MartialPointsBridge.cs`（洞察并入历练池，镜像 ManaPointsBridge）/`MartialStageGate.cs`（StageCapFor 改接 martialStageCap 凭证门禁）；页签放行改在 `ManaColonistRng.ItabVisiblePostfix`（武术觉醒 hediff `MMT_Talent_G_Martial` 放行）；凭证第三用途「体术突破」在 `Progression/ManaBreakthrough.cs`；觉醒入口=Isekai 决斗家星座（PassiveTree_Duelist）`DL_CP_PerfectCounter` 末端外接的 `G_Martial` 节点（由 `MMT_Patch_IsekaiConstellation.xml` 注入，`IsekaiConstellationBridge` 解锁时发 `MMT_Talent_G_Martial`）。设计 `docs/mmt-martial-compat-design.md`，校验 `tools/validate/martial.py`。
 - 生成 AI 贴图前，先让 AI 详述贴图元素再生成，尽量立体符合风格；技能特效不要压缩贴图，保持宽高。
 
 ## 目录结构
@@ -35,7 +36,7 @@ python tools/validate_new.py <链名>                       # 新链单套件
 生成器脚本（产物 XML/md 均为**生成物**，要改就改映射表/脚本重跑，均支持 `--check` 幂等校验）：
 - `build_mmt_weapons_from_hsk.py`：HSK/CE → 武器 Def（覆盖表 `tools/data/mmt_weapon_mapping.json`）。
 - `build_mmt_bionics_from_hsk.py`：HSK → 仿生链全套 Def+贴图。
-- `build_mmt_talent_trees.py`：天赋树（维护点 `tools/data/mmt_talent_tree_mapping.json`）。
+- `build_mmt_talent_trees.py`：Isekai 星座特殊节点注入补丁 `1.7/Patches/MMT_Patch_IsekaiConstellation.xml`（17 个 MO 亲和 + 武术觉醒挂原生分支末端；维护点 `tools/data/mmt_talent_tree_mapping.json` 的 `constellation` 段）。旧 `MMT_Talents_General.xml` 通用历练树已移除，旧被动 Hediff 表 `MMT_Hediffs_Talents.xml` 仅为存档兼容保留不再生成。
 - `build_mmt_mo_boss_kinds.py`：MO 召唤生物 → 58 只 MMT_MOBoss 克隆 kind+race（顶阶 7 只带 AI 技能表+登场演出）。
 - `build_mmt_summon_bosses.py`：RimWorld: Summons 11 只 Boss → 克隆 kind+race。
 - `build_mmt_traps.py`：陷阱 12 种 × 4 科技阶 → 48 个建筑 ThingDef。
@@ -56,7 +57,7 @@ python tools/validate_new.py <链名>                       # 新链单套件
 - `Rpg/`：装备强化/附魔掷点（`LootRoll.RollForTier` 唯一入口，EDL 位阶表驱动）、强化价值 StatPart、品质重铸、护盾系列、模块系统、传送系列。
 - `Raid/`：机械体中枢、爆墙炸弹、精英爆破手、精英支援小队（注入门槛：位阶≥A 且财富>50 万）、精英护盾、敌意感应开关、商队订单、训练假人。
 - `Defense/`：防御位系统（移植自 Defensive Positions，去 HugsLib）：槽位/编队/热键/gizmo/Harmony 补丁 + 陷阱框架 `MMTTraps.cs`（`Building_MMTTrapEffect` 按 XML 效果条目结算，T4 自动重装填）。
-- `Progression/`：历练 XP/等级/天赋树、五源 XP 钩子、EDL 难度档案（位阶 F~SSS 驱动威胁/Boss/掷点）、袭击威胁缩放、MO 魔法面板（亲和槽调谐、魔核突破、法阵仪式）。
+- `Progression/`：历练 XP/等级（无上限，奇 1 偶 2 点）与统一历练池 `talentPoints`（MO 法术点/IOK 洞察/Isekai 星座节点共用，星座特殊节点与洗点 MO/IOK 回退桥 `IsekaiConstellationBridge.cs`（洗点洗掉节点时回退 MO 调和亲和/节点授予的法师身份与 IOK 觉醒 hediff/所学学派招式，节点费与 IOK 招式洞察返还进统一池）、等级/位阶/经验镜像桥 `IsekaiLevelBridge.cs`）、五源 XP 钩子、EDL 难度档案（位阶 F~SSS 驱动威胁/Boss/掷点，400 级锚定 SSS）、袭击威胁缩放、MO 魔法面板（亲和槽调谐、魔核突破、法阵仪式）。
 - `Quests/`：公会狩猎委托、据点/副本 Debug 工具、深空扫描仪、任务链、副本生成、Boss 池/词缀/技能池/护盾/单核心门控（`BossKernel.cs`）、Boss 血条 HUD、世界 Boss、钢铁环垒弹体。
 - `SummonBoss/`：召唤兽 Boss 全自建克隆体系（只借原作贴图与技能演出，race/PawnKind 全为 MMT 生成物副本）：Summon 系 11 只（`SummonBossAI.cs`）+ MO 系 58 只（`MOSummonBossAI.cs`，技能=MO 原版法术 SpellRun 同路径施放）+ 登场演出 `BossEntrance.cs`。注意：敌对 Boss 禁止走原作 SummonUtility.Spawn/Bind，必须 PawnGenerator 生成+敌对阵营；MO Boss 不上 MO_Summoned hediff。
 - `Patches/`：杂项补丁（火元素爆燃、ImmobilePawn 位移锁死、GCF 血条屏蔽、ERP/MO 软兼容反射桥——MO 已转硬依赖但桥保留；IOK 武术桥三件套 MartialBridge/MartialPointsBridge/MartialStageGate）。

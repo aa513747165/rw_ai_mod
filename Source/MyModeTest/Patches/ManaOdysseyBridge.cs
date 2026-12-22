@@ -56,6 +56,12 @@ namespace MyModeTest
         private static FieldInfo extraSlotsField;
         private static FieldInfo spellPointsField;
         private static FieldInfo mageField;
+        // 洗点回退用字段（可选探测：缺失只停用回退，不影响 MO 其它桥功能）
+        private static FieldInfo attunedField;
+        private static FieldInfo affinityField;
+        private static FieldInfo castableField;
+        private static FieldInfo battleField;
+        private static FieldInfo bonusesField;
 
         private static Type affinitiesType;
         private static PropertyInfo affinitiesAllProp;
@@ -114,6 +120,11 @@ namespace MyModeTest
                 extraSlotsField = AccessTools.Field(coreType, "extraSlots");
                 spellPointsField = AccessTools.Field(coreType, "spellPoints");
                 mageField = AccessTools.Field(coreType, "mage");
+                attunedField = AccessTools.Field(coreType, "attuned");
+                affinityField = AccessTools.Field(coreType, "affinity");
+                castableField = AccessTools.Field(coreType, "castable");
+                battleField = AccessTools.Field(coreType, "battle");
+                bonusesField = AccessTools.Field(coreType, "bonuses");
                 affinitiesType = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Core.Affinities");
                 affinitiesAllProp = AccessTools.Property(affinitiesType, "All");
                 affinitiesLabelMethod = AccessTools.Method(affinitiesType, "Label", new[] { typeof(string) });
@@ -147,7 +158,7 @@ namespace MyModeTest
                 UIAvailable = grimoireOpenMethod != null && magicTreeOpenMethod != null;
                 if (!UIAvailable)
                 {
-                    Log.Warning("[myModeTest] Mana Odyssey 桥：MO 窗口未找到，面板路由退化为 MMT 历练树窗口。");
+                    Log.Warning("[myModeTest] Mana Odyssey 桥：MO 窗口未找到，MO 图鉴/亲和树直达入口不可用（不影响亲和觉醒节点）。");
                 }
             }
             catch (Exception e)
@@ -543,6 +554,80 @@ namespace MyModeTest
             {
                 failReason = "反射调用失败：" + e.Message;
                 Log.Warning("[myModeTest] GrantAffinity 失败：" + e);
+                return false;
+            }
+        }
+
+        private static void InvalidateCoreCaches(object core)
+        {
+            castableField?.SetValue(core, null);
+            battleField?.SetValue(core, null);
+            bonusesField?.SetValue(core, null);
+        }
+
+        /// <summary>洗点回退（星座桥专用）：从 attuned 列表移除指定 MO 基础亲和及其全部分歧变异
+        /// （与 GrantAffinity 的抽取池 {baseKey}∪DivergentsOf(baseKey) 完全一致；不同 MMT 节点对应不同基础亲和，
+        /// 集合互不重叠，不会误删其它节点或原生字段 affinity 授予的调和）。不动 extraSlots（凭证扩槽）与已学法术表。</summary>
+        public static int RevokeNodeAffinity(Pawn pawn, string baseKey)
+        {
+            if (!Available || attunedField == null || pawn == null || string.IsNullOrEmpty(baseKey))
+                return 0;
+            if (!TryGetCore(pawn, out object core))
+                return 0;
+            try
+            {
+                if (!(attunedField.GetValue(core) is List<string> attuned) || attuned.Count == 0)
+                    return 0;
+                HashSet<string> keys = new HashSet<string> { baseKey };
+                foreach (string div in DivergentsOf(baseKey))
+                {
+                    if (!string.IsNullOrEmpty(div))
+                        keys.Add(div);
+                }
+                int removed = attuned.RemoveAll(k => k != null && keys.Contains(k));
+                if (removed > 0)
+                {
+                    InvalidateCoreCaches(core);
+                    syncTraitsMethod?.Invoke(core, null);
+                    InvalidateCoreCaches(core);
+                }
+                return removed;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] MO 洗点回退亲和失败：" + e);
+                return 0;
+            }
+        }
+
+        /// <summary>洗点回退法师身份：仅当当前仍是法师、attuned 列表与原生 affinity 字段均已无任何调和时才降级
+        /// 为非法师（清 MO 起源与亲和槽特质，由 MMT 节点下次重新觉醒）；原生法师或仍有其它亲和的法师不动。</summary>
+        public static bool DemoteMageIfNoAttuned(Pawn pawn)
+        {
+            if (!Available || mageField == null || attunedField == null || affinityField == null || pawn == null)
+                return false;
+            if (!TryGetCore(pawn, out object core))
+                return false;
+            try
+            {
+                if (!IsMage(pawn))
+                    return false;
+                List<string> attuned = attunedField.GetValue(core) as List<string>;
+                string originAffinity = affinityField.GetValue(core) as string;
+                if ((attuned != null && attuned.Count > 0) || originAffinity != null)
+                    return false;
+
+                // SyncTraits 在 traitMemo 漂移时会先从特质反推 mage 字段，故先写 false 跑一遍、再写 false 跑第二遍确保特质清理落稳
+                mageField.SetValue(core, false);
+                syncTraitsMethod?.Invoke(core, null);
+                mageField.SetValue(core, false);
+                syncTraitsMethod?.Invoke(core, null);
+                InvalidateCoreCaches(core);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] MO 洗点回退法师身份失败：" + e);
                 return false;
             }
         }

@@ -158,7 +158,7 @@
             <threatFactor>1.4</threatFactor>
             <factionGuards>true</factionGuards>
           </li>
-          <!-- Boss 巢穴：低概率进池（权重 4/104 ≈ 3.8%），受 bossEncountersEnabled 设置门控 -->
+          <!-- Boss 巢穴：低概率进池（权重 4/130 ≈ 3.1%，随池内总权重浮动），受 bossEncountersEnabled 设置门控 -->
           <li>
             <sitePart>MMT_SitePart_BossLair</sitePart>
             <label>远古守卫巢穴</label>
@@ -166,6 +166,19 @@
             <threatFactor>2.0</threatFactor>
             <factionGuards>true</factionGuards>
             <requiresBossEncounters>true</requiresBossEncounters>
+          </li>
+          <!-- Isekai 副本扫描条目：无 sitePart，由 C# 按 source 在世界地图放置原 mod 多层地下城 / 裂隙门契约副本 -->
+          <li>
+            <source>IsekaiMultiFloor</source>
+            <label>Isekai 多层地下城</label>
+            <weight>14</weight>
+            <threatFactor>1.2</threatFactor>
+          </li>
+          <li>
+            <source>IsekaiContract</source>
+            <label>Isekai 裂隙门副本</label>
+            <weight>12</weight>
+            <threatFactor>1.3</threatFactor>
           </li>
         </sitePool>
       </li>

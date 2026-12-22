@@ -46,6 +46,18 @@
       <displayName>MANA ODYSSEY: MARTIAL ARTS UNLIMITED</displayName>
       <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3855918334</steamWorkshopUrl>
     </li>
+    <!-- Isekai 基础 + Isekai Dungeons 扩展：地下迷宫直接复用其多层地下城（MultiFloor）地图/怪物/跨层代码，
+         仅通过补丁修改入口、难度、每10层BOSS、历练经验与BOSS掉落，故为硬依赖 -->
+    <li>
+      <packageId>JellyCreative.IsekaiLeveling</packageId>
+      <displayName>ISEKAI RPG LEVELING</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3657580708</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Poupun.IsekaiDungeonsAddon</packageId>
+      <displayName>ISEKAI DUNGEONS ADD-ON - Isekai RPG Leveling</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/workshop/filedetails/?id=3813394602</steamWorkshopUrl>
+    </li>
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
@@ -56,6 +68,8 @@
     <li>patrickschwarzer.summons</li>
     <li>JellyCreative.AManaOdyssey</li>
     <li>hito.isekaioverkill</li>
+    <li>JellyCreative.IsekaiLeveling</li>
+    <li>Poupun.IsekaiDungeonsAddon</li>
     <!-- GCF 为可选软依赖（GCFBoss 条件挂载），仅排序提示 -->
     <li>sanguo.giantcreatureframework</li>
   </loadAfter>

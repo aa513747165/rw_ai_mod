@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  生成物：tools/build_mmt_talent_trees.py 由 tools/data/mmt_talent_tree_mapping.json 生成，请勿手改。
+  向 Isekai 12 棵原生星座树（PassiveTreeDef）对应主题分支末端追加 MMT 特殊节点：
+  17 个 MO 亲和觉醒（moAffinity）+ 1 个武术觉醒（G_Martial）。节点均为叶子（Keystone 外观），
+  效果/门禁由 Source/MyModeTest/Progression/IsekaiConstellationBridge.cs 按 nodeId 驱动；
+  bonuses 留空（纯觉醒效果节点），点数走 Isekai availablePoints 与 MMT talentPoints 同一历练池。
+-->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Knight"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Earth</nodeId>
+        <label>大地亲和</label>
+        <description>「大地」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「骑士」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/shield</icon>
+        <x>8.91</x><y>11.26</y>
+        <cost>2</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Knight"]/connections</xpath>
+    <value>
+      <li>WR_JG_Fortress~G_MO_Earth</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Mage"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Dark</nodeId>
+        <label>黑暗亲和</label>
+        <description>「黑暗」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「法师」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/chess-knight</icon>
+        <x>-0.27</x><y>-14.2</y>
+        <cost>4</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_MO_Star</nodeId>
+        <label>星辰亲和</label>
+        <description>「星辰」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「法师」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/star</icon>
+        <x>-10.25</x><y>9.91</y>
+        <cost>4</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_MO_Time</nodeId>
+        <label>时光亲和</label>
+        <description>「时光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「法师」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/medal</icon>
+        <x>0</x><y>12</y>
+        <cost>4</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Mage"]/connections</xpath>
+    <value>
+      <li>MG_VT_Untouchable~G_MO_Dark</li>
+      <li>MG_AS_GrandLibrary~G_MO_Star</li>
+      <li>MG_AM_ArchmageAscension~G_MO_Time</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Paladin"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Light</nodeId>
+        <label>圣光亲和</label>
+        <description>「圣光」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「圣骑士」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/crown</icon>
+        <x>3.28</x><y>-13.98</y>
+        <cost>4</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Paladin"]/connections</xpath>
+    <value>
+      <li>ST_SH_ShepherdOfFallen~G_MO_Light</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Sage"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_AntiMagic</nodeId>
+        <label>反魔法亲和</label>
+        <description>「反魔法」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「贤者」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/brain</icon>
+        <x>12.42</x><y>7.24</y>
+        <cost>4</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_MO_Cloud</nodeId>
+        <label>云雾亲和</label>
+        <description>「云雾」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「贤者」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/ghost</icon>
+        <x>0</x><y>11.6</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Sage"]/connections</xpath>
+    <value>
+      <li>SG_MK_Unshakeable~G_MO_AntiMagic</li>
+      <li>SG_AC_PerfectStillness~G_MO_Cloud</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Ranger"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Wind</nodeId>
+        <label>疾风亲和</label>
+        <description>「疾风」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「游侠」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/feather-pointed</icon>
+        <x>2.88</x><y>14.08</y>
+        <cost>2</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Ranger"]/connections</xpath>
+    <value>
+      <li>RG_SK_Windstrider~G_MO_Wind</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Duelist"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Death</nodeId>
+        <label>死亡亲和</label>
+        <description>「死亡」亲和觉醒（原初亲和，最为稀有）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「决斗家」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/skull</icon>
+        <x>9.87</x><y>-10.45</y>
+        <cost>4</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_MO_Lightning</nodeId>
+        <label>雷霆亲和</label>
+        <description>「雷霆」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「决斗家」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/bolt</icon>
+        <x>12.83</x><y>6.41</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_Martial</nodeId>
+        <label>武术觉醒</label>
+        <description>觉醒武道之路（需安装 MANA ODYSSEY: MARTIAL ARTS UNLIMITED）：解锁 Mana 页签内的「身体」页签，可消耗历练点学习武术门派/招式、在连段锻造中编排连段。淬体进度顶到阶段上限后，需用亲和调谐凭证「体术突破」提升上限。近战命中 +1。（位于 Isekai「决斗家」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/dumbbell</icon>
+        <x>0</x><y>11.6</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Duelist"]/connections</xpath>
+    <value>
+      <li>DL_EX_Reaper~G_MO_Death</li>
+      <li>DL_FW_Untouchable~G_MO_Lightning</li>
+      <li>DL_CP_PerfectCounter~G_Martial</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Crafter"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Metal</nodeId>
+        <label>金属亲和</label>
+        <description>「金属」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「工匠」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/gavel</icon>
+        <x>-12.44</x><y>8.14</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Crafter"]/connections</xpath>
+    <value>
+      <li>CR_AR_ArtisanSupreme~G_MO_Metal</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Survivor"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Ice</nodeId>
+        <label>寒冰亲和</label>
+        <description>「寒冰」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「生存者」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/shield-halved</icon>
+        <x>6.45</x><y>12.26</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Survivor"]/connections</xpath>
+    <value>
+      <li>SV_RS_DiamondBody~G_MO_Ice</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Berserker"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Blood</nodeId>
+        <label>鲜血亲和</label>
+        <description>「鲜血」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「狂战士」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/khanda</icon>
+        <x>-12.04</x><y>-9.07</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_MO_Fire</nodeId>
+        <label>火焰亲和</label>
+        <description>「火焰」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「狂战士」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/explosion</icon>
+        <x>-12.04</x><y>9.07</y>
+        <cost>2</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Berserker"]/connections</xpath>
+    <value>
+      <li>BK_BL_Key~G_MO_Blood</li>
+      <li>BK_CG_Key~G_MO_Fire</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Alchemist"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Explosion</nodeId>
+        <label>爆裂亲和</label>
+        <description>「爆裂」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「炼金术士」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/burst</icon>
+        <x>-12.78</x><y>-10.03</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+      <li>
+        <nodeId>G_MO_Water</nodeId>
+        <label>流水亲和</label>
+        <description>「流水」亲和觉醒：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「炼金术士」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/heart</icon>
+        <x>12.78</x><y>10.03</y>
+        <cost>2</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Alchemist"]/connections</xpath>
+    <value>
+      <li>AL_SY_Key~G_MO_Explosion</li>
+      <li>AL_HB_Key~G_MO_Water</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Beastmaster"]/nodes</xpath>
+    <value>
+      <li>
+        <nodeId>G_MO_Wood</nodeId>
+        <label>林木亲和</label>
+        <description>「林木」亲和觉醒（中级亲和，稀有度高于基础四系）：在本体与其分歧变异中随机觉醒其一（占一格亲和槽），非法师同时觉醒为法师。调和后可使用 Mana Odyssey 魔法面板学习该系法术。（位于 Isekai「驯兽师」星座对应分支末端；进入非主职星座需消耗星碎片解锁其起点。消耗点数与历练点、MO 法术点、IOK 洞察共用同一历练池。）</description>
+        <nodeType>Keystone</nodeType>
+        <icon>SkillTree/Icons/paw</icon>
+        <x>-12.78</x><y>-10.03</y>
+        <cost>3</cost>
+        <bonuses />
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/IsekaiLeveling.SkillTree.PassiveTreeDef[defName="PassiveTree_Beastmaster"]/connections</xpath>
+    <value>
+      <li>BM_GR_Key~G_MO_Wood</li>
+    </value>
+  </Operation>
+</Patch>

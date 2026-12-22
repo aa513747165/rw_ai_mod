@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using IsekaiDungeons;
+using IsekaiLeveling.MobRanking;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -62,6 +66,29 @@ namespace MyModeTest
 
         /// <summary>需要 Boss 巢穴设置开关（bossEncountersEnabled）开启才可入池（Boss 巢穴低概率扫描结果）。</summary>
         public bool requiresBossEncounters;
+
+        /// <summary>目标来源："MMT"（默认，sitePart 生成 Site）/ "IsekaiMultiFloor"（原 mod 多层地下城世界对象）/
+        /// "IsekaiContract"（原 mod 裂隙门契约地下城 Site 并附契约任务）。</summary>
+        public string source = "MMT";
+
+        /// <summary>IsekaiMultiFloor 专用：可选固定 MultiFloorDungeonDef defName；留空则按原 mod 可玩池随机。</summary>
+        public string planDefName;
+    }
+
+    /// <summary>扫描仪生成契约时抑制原 mod 重复英文/模板信（统一发 MMT 中文扫描结果信，契约任务仍正常挂入任务列表）。</summary>
+    public static class ScannerContractLetterSuppress
+    {
+        [System.ThreadStatic]
+        public static bool Suppress;
+    }
+
+    [HarmonyPatch(typeof(DungeonContractNarrative), nameof(DungeonContractNarrative.SendLetter))]
+    public static class Patch_Scanner_SuppressDuplicateContractLetter
+    {
+        public static bool Prefix()
+        {
+            return !ScannerContractLetterSuppress.Suppress;
+        }
     }
 
     /// <summary>深空扫描仪参数（XML 可配置）。</summary>
@@ -390,8 +417,8 @@ namespace MyModeTest
         {
             ScanTier tierCfg = GetTierConfig(scanTier);
             ScanSiteEntry entry = PickSiteEntry();
-            Site site = entry == null ? null : TryGenerateSite(entry, tierCfg);
-            if (site == null)
+            WorldObject targetObj = entry == null ? null : TryGenerateScanTarget(entry, tierCfg);
+            if (targetObj == null)
             {
                 // 找不到合适世界格（极端情况）：退还一半蓄电，发提示信
                 batteryComp?.TryDrain(-(batteryComp.MaxChargeWd * 0.5f));
@@ -399,10 +426,27 @@ namespace MyModeTest
                     LetterDefOf.NeutralEvent, new LookTargets(parent));
                 return;
             }
-            Find.LetterStack.ReceiveLetter("深空扫描完成：" + entry.label,
-                "扫描仪（" + tierCfg.label + "）定位到一处" + entry.label + "。坐标已同步至世界地图（30 天后信号消失）。\n\n派出折跃小队前往探索，取回里面的远古材料。",
-                LetterDefOf.PositiveEvent, new LookTargets(site));
-            Messages.Message("深空扫描完成：" + entry.label + " 已出现在世界地图", new LookTargets(parent),
+            string body;
+            if (targetObj is WorldObject_MultiFloorDungeon mf)
+            {
+                int floors = mf.Def?.floorCount ?? 0;
+                body = "扫描仪（" + tierCfg.label + "）在世界地图定位到 Isekai 多层地下城「" + (mf.Def?.LabelCap ?? entry.label)
+                    + "」（共 " + floors + " 层）。\n\n坐标已同步至世界地图，并已加入任务列表的地下城条目。派商队或远征队前往探索，逐层清剿下行；"
+                    + "清层与地下城任务经验按 MMT 统一历练规则结算，通关另有原 mod 巢穴战利品与公会赏金。";
+            }
+            else if (entry.source == "IsekaiContract" && targetObj is Site cs)
+            {
+                body = "扫描仪（" + tierCfg.label + "）在世界地图定位到 Isekai 裂隙门地下城「" + cs.Label
+                    + "」，对应公会契约已同步至任务列表。\n\n派远征队前往进入裂隙清剿，地下城清层历练经验按 MMT 统一位阶规则结算。";
+            }
+            else
+            {
+                body = "扫描仪（" + tierCfg.label + "）定位到一处" + entry.label
+                    + "。坐标已同步至世界地图（30 天后信号消失）。\n\n派出折跃小队前往探索，取回里面的远古材料。";
+            }
+            Find.LetterStack.ReceiveLetter("深空扫描完成：" + entry.label, body,
+                LetterDefOf.PositiveEvent, new LookTargets(targetObj));
+            Messages.Message("深空扫描完成：" + entry.label + " 已出现在世界地图", new LookTargets(targetObj),
                 MessageTypeDefOf.PositiveEvent, false);
             // 任务链「远古军械库」触发钩子（20% 概率；内部有开关/财富/冷却门控）
             GameComponent_RpgQuestChain.Current?.NotifyScanCompleted(parent.Map);
@@ -449,18 +493,121 @@ namespace MyModeTest
             return null;
         }
 
-        /// <summary>条目是否可入池：权重 > 0、sitePart 有效、设置开关满足（Boss 巢穴受 bossEncountersEnabled 门控）。</summary>
+        /// <summary>条目是否可入池：权重 > 0、目标定义有效、设置开关满足（Boss 巢穴受 bossEncountersEnabled 门控）。</summary>
         private static bool EntryAvailable(ScanSiteEntry e)
         {
-            if (e == null || e.sitePart == null || e.weight <= 0f)
+            if (e == null || e.weight <= 0f)
                 return false;
             if (e.requiresBossEncounters && !MMTSettings.BossEncountersEnabled)
                 return false;
-            return true;
+            if (e.source == "IsekaiMultiFloor")
+                return HasIsekaiMultiFloorPlanAvailable(e.planDefName);
+            if (e.source == "IsekaiContract")
+                return DefDatabase<SitePartDef>.GetNamedSilentFail("IsekaiDungeons_DungeonContractPart") != null;
+            return e.sitePart != null;
         }
 
         /// <summary>生成据点：副本类走派系守卫路径，其余走旧版机械集群路径
         /// （§4.1 威胁 = 基础财富点 × 类型系数 × (0.7×段位威胁系数+0.3)，不再由档位决定）。</summary>
+        private WorldObject TryGenerateScanTarget(ScanSiteEntry entry, ScanTier tierCfg)
+        {
+            Map homeMap = parent.Map;
+            if (entry.source == "IsekaiMultiFloor")
+                return TryGenerateIsekaiMultiFloor(homeMap, entry);
+            if (entry.source == "IsekaiContract")
+                return TryGenerateIsekaiContract(homeMap);
+            return TryGenerateSite(entry, tierCfg);
+        }
+
+        private static bool HasIsekaiMultiFloorPlanAvailable(string fixedPlanName)
+        {
+            if (!fixedPlanName.NullOrEmpty())
+            {
+                MultiFloorDungeonDef fixedPlan = DefDatabase<MultiFloorDungeonDef>.GetNamedSilentFail(fixedPlanName);
+                return fixedPlan != null && fixedPlan.selectionWeight > 0f && fixedPlan.Playable && !MMTMazeBridge.IsMazePlan(fixedPlan);
+            }
+            List<MultiFloorDungeonDef> defs = DefDatabase<MultiFloorDungeonDef>.AllDefsListForReading;
+            for (int i = 0; i < defs.Count; i++)
+            {
+                MultiFloorDungeonDef d = defs[i];
+                if (d != null && d.selectionWeight > 0f && d.Playable && !MMTMazeBridge.IsMazePlan(d))
+                    return true;
+            }
+            return false;
+        }
+
+        private static MultiFloorDungeonDef PickIsekaiMultiFloorPlan(Map homeMap, string fixedPlanName)
+        {
+            if (!fixedPlanName.NullOrEmpty())
+            {
+                MultiFloorDungeonDef fixedPlan = DefDatabase<MultiFloorDungeonDef>.GetNamedSilentFail(fixedPlanName);
+                if (fixedPlan != null && fixedPlan.selectionWeight > 0f && fixedPlan.Playable && !MMTMazeBridge.IsMazePlan(fixedPlan))
+                    return fixedPlan;
+            }
+            MobRankTier colonyRank = (MobRankTier)Mathf.Clamp(ProgressionProfile.TierOf(homeMap).tierIndex, 0, 8);
+            List<MultiFloorDungeonDef> all = new List<MultiFloorDungeonDef>();
+            List<MultiFloorDungeonDef> defs = DefDatabase<MultiFloorDungeonDef>.AllDefsListForReading;
+            for (int i = 0; i < defs.Count; i++)
+            {
+                MultiFloorDungeonDef d = defs[i];
+                if (d == null || d.selectionWeight <= 0f || !d.Playable || MMTMazeBridge.IsMazePlan(d))
+                    continue;
+                all.Add(d);
+            }
+            List<MultiFloorDungeonDef> inBand = all.FindAll(d => d.minColonyRank <= colonyRank);
+            List<MultiFloorDungeonDef> pool = inBand.Count > 0 ? inBand : all;
+            if (pool.Count == 0)
+                return null;
+            return pool.RandomElementByWeightWithFallback(d => Mathf.Max(0.01f, d.selectionWeight));
+        }
+
+        private static WorldObject_MultiFloorDungeon TryGenerateIsekaiMultiFloor(Map homeMap, ScanSiteEntry entry)
+        {
+            if (homeMap == null || !homeMap.Tile.Valid)
+                return null;
+            MultiFloorDungeonDef plan = PickIsekaiMultiFloorPlan(homeMap, entry.planDefName);
+            if (plan == null || !DungeonContractFactory.TryFindContractTile(homeMap.Tile, plan.minRank, out PlanetTile tile))
+                return null;
+
+            WorldObject_MultiFloorDungeon dungeon = (WorldObject_MultiFloorDungeon)WorldObjectMaker.MakeWorldObject(
+                IsekaiDungeonsDefOf.IsekaiDungeons_MultiFloorDungeon);
+            dungeon.planDef = plan;
+            dungeon.Tile = tile;
+            dungeon.lastActiveTick = Find.TickManager.TicksGame;
+            Find.WorldObjects.Add(dungeon);
+            MultiFloorQuest.Post(dungeon);
+            return dungeon;
+        }
+
+        private static Site TryGenerateIsekaiContract(Map homeMap)
+        {
+            if (homeMap == null)
+                return null;
+            float r = Rand.Value;
+            DungeonQuestKind kind = r < 0.2f
+                ? DungeonQuestKind.Broken
+                : r < 0.4f ? DungeonQuestKind.FactionRescue : DungeonQuestKind.Located;
+            Quest q;
+            ScannerContractLetterSuppress.Suppress = true;
+            try
+            {
+                q = DungeonContractFactory.TryPost(homeMap, kind);
+            }
+            finally
+            {
+                ScannerContractLetterSuppress.Suppress = false;
+            }
+            if (q == null)
+                return null;
+            List<QuestPart> parts = q.PartsListForReading;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (parts[i] is QuestPart_DungeonContract part && part.site != null)
+                    return part.site;
+            }
+            return null;
+        }
+
         private Site TryGenerateSite(ScanSiteEntry entry, ScanTier tierCfg)
         {
             Map homeMap = parent.Map;
@@ -480,7 +627,7 @@ namespace MyModeTest
                 yield return g;
             Command_Action scan = new Command_Action();
             scan.defaultLabel = IsScanning ? "扫描中…" : "启动深空扫描";
-            scan.defaultDesc = "消耗全部蓄电与矿物声纳模块，扫描一段时间后在世界地图生成一处探索据点（30 天过期）。\n\n五档可选（浅层/深层/全域/深渊/绝境）：档位按公会段位逐步解锁——档位决定奖励上限，威胁随段位动态结算，段位越高奖励越好。";
+            scan.defaultDesc = "消耗全部蓄电与矿物声纳模块，扫描一段时间后在世界地图定位探索据点或副本（含 MMT 据点、Isekai 多层地下城与裂隙门副本）。\n\n五档可选（浅层/深层/全域/深渊/绝境）：档位按公会段位逐步解锁——档位决定奖励上限与可入池范围，威胁随段位动态结算，副本历练经验按统一任务规则结算。";
             scan.icon = parent.def.uiIcon;
             string reason = GlobalBlockReason();
             if (reason != null)

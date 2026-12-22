@@ -62,7 +62,9 @@ namespace MyModeTest
             {
                 return;
             }
-            CompPawnProgress.Get(dinfo.Value.Instigator as Pawn)?.AddXp(TalentXpUtil.KillBonusXp(__instance));
+            // 迷宫图击杀加成同样乘迷宫层级经验倍率（非迷宫图倍率为 1）
+            CompPawnProgress.Get(dinfo.Value.Instigator as Pawn)?.AddXp(
+                TalentXpUtil.KillBonusXp(__instance) * MMTMazeBridge.MazeXpFactor(__instance?.Corpse?.MapHeld ?? __instance?.MapHeld));
         }
     }
 

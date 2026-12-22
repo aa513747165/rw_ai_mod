@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-  <!-- 支柱二：给 Human 挂历练 comp 与"历练"页签（mmt-rpg-design.md §2.1/§2.4） -->
+  <!-- 支柱二：给 Human 挂历练 comp（亲和/武术觉醒节点已注入 Isekai 原生星座树，不再挂独立 ITab 或内嵌页） -->
 
   <Operation Class="PatchOperationConditional">
     <xpath>Defs/ThingDef[defName="Human" and not(comps)]</xpath>
@@ -17,18 +17,4 @@
     </value>
   </Operation>
 
-  <Operation Class="PatchOperationConditional">
-    <xpath>Defs/ThingDef[defName="Human" and not(inspectorTabs)]</xpath>
-    <match Class="PatchOperationAdd">
-      <xpath>Defs/ThingDef[defName="Human" and not(inspectorTabs)]</xpath>
-      <value><inspectorTabs /></value>
-    </match>
-  </Operation>
-
-  <Operation Class="PatchOperationAdd">
-    <xpath>Defs/ThingDef[defName="Human"]/inspectorTabs</xpath>
-    <value>
-      <li>MyModeTest.ITab_Pawn_Progress</li>
-    </value>
-  </Operation>
 </Patch>

@@ -7,8 +7,10 @@
    CompProperties_ManaBreakthrough（升阶突破），无职业 comp 残留；
 2. mapping JSON 的 moAffinity 节点：key 全在 17 个 MO 基础亲和白名单、不与 perk/effects 共存、
    nodeId 前缀 G_MO_、cost 2..4；moSpells 段已随历练亲和树移除（不得再出现）；
-3. 生成物 MMT_Talents_General.xml 的 moAffinity 标签集合与 mapping 一致；
-4. 连线完整性：17 个亲和节点均有邻接线，且各支路中间节点 >= 6（散状星座布局，2026-12-03 起 G_MO0 中枢节点取消）；
+3. 注入补丁 1.7/Patches/MMT_Patch_IsekaiConstellation.xml 的 17 个亲和节点集合与 mapping 一致，
+   且 IsekaiConstellationBridge.cs 的 SpecialNodes 表 moAffinity 映射一致；
+4. 分支末端规则：每个亲和节点挂在指定原生树分支末端锚点（原生度=1、非 Start），自身为叶子，
+   且锚点在原生树中距该树 Start 的深度 >= 6；
 5. 历练亲和树（MMTGeneral MO 镜像）移除扫描：Source/1.7/1.7 Languages 中无 MMTGeneral /
    ManaTreeInject / ManaTreeSync / MO_Affinity_MMTGeneral 残留，镜像三件套文件不存在；
 6. ROM 残留扫描：1.7/Defs 与 Source 无 MMT_Abilities_RoM/MMT_Hediffs_RoMClasses/PawnClass 等引用。
@@ -24,7 +26,10 @@ from validate_mod import ROOT, fail, require_files
 
 TOKEN_XML = os.path.join(ROOT, "1.7/Defs/ThingDefs_Items/MMT_Items_ClassToken.xml")
 MAPPING_JSON = os.path.join(ROOT, "tools/data/mmt_talent_tree_mapping.json")
-GENERAL_XML = os.path.join(ROOT, "1.7/Defs/TalentDefs/MMT_Talents_General.xml")
+PATCH_XML = os.path.join(ROOT, "1.7/Patches/MMT_Patch_IsekaiConstellation.xml")
+ISEKAI_TREES_DIR = os.environ.get(
+    "ISEKAILEVELING_MOD_PATH", r"D:\steamcmd\steamapps\workshop\content\294100\3657580708"
+) + "/Defs/PassiveTrees"
 DEFS_DIR = os.path.join(ROOT, "1.7/Defs")
 PATCHES_DIR = os.path.join(ROOT, "1.7/Patches")
 LANG_DIR = os.path.join(ROOT, "1.7/Languages")
@@ -53,7 +58,7 @@ BRIDGE_CS = [
     "Source/MyModeTest/Patches/ManaPointsBridge.cs",
     "Source/MyModeTest/Progression/ManaSlotTune.cs",
     "Source/MyModeTest/Progression/ManaBreakthrough.cs",
-    "Source/MyModeTest/Progression/MagicPanelWindow.cs",
+    "Source/MyModeTest/Progression/IsekaiConstellationBridge.cs",
 ]
 
 
@@ -63,7 +68,7 @@ def _read(path: str) -> str:
 
 
 def validate_mana_bridge() -> None:
-    require_files([os.path.relpath(p, ROOT) for p in [TOKEN_XML, MAPPING_JSON, GENERAL_XML]] + BRIDGE_CS)
+    require_files([os.path.relpath(p, ROOT) for p in [TOKEN_XML, MAPPING_JSON, PATCH_XML]] + BRIDGE_CS)
 
     # 1. ClassToken：调谐 comp + 突破 comp + 无职业 comp 残留
     token = _read(TOKEN_XML)
@@ -80,58 +85,116 @@ def validate_mana_bridge() -> None:
 
     # 2. mapping JSON moAffinity 节点规则
     mapping = json.load(open(MAPPING_JSON, encoding="utf-8"))
-    g = mapping["generalTree"]
+    if "generalTree" in mapping:
+        fail("mapping JSON 不得再含 generalTree 段（旧通用历练树已移除）")
+    g = mapping.get("constellation") or {}
     if g.get("moSpells"):
         fail("mapping JSON 不得再含 moSpells 段（历练亲和树已移除）")
     mo_nodes = {}
-    for n in g["nodes"]:
+    mo_meta = {}
+    for n in g.get("nodes", []):
         key = n.get("moAffinity")
         if not key:
             continue
         nid = n["nodeId"]
         if key not in MO_BASE_AFFINITIES:
             fail(f"{nid}: moAffinity '{key}' 不在 MO 基础亲和白名单")
-        if n.get("perk") or n.get("effects"):
-            fail(f"{nid}: moAffinity 不得与 perk/effects 共存")
+        if n.get("martial"):
+            fail(f"{nid}: moAffinity 不得与 martial 共存")
         if not nid.startswith("G_MO_"):
             fail(f"{nid}: moAffinity 节点 nodeId 应以 G_MO_ 前缀")
         cost = int(n.get("cost", 1))
         if not (2 <= cost <= 4):
             fail(f"{nid}: moAffinity 节点 cost 应在 2..4，实际 {cost}")
         mo_nodes[nid] = key
+        mo_meta[nid] = n
     if len(mo_nodes) != 17:
         fail(f"moAffinity 节点应为 17 个（全 MO 基础亲和），实际 {len(mo_nodes)}")
     if set(mo_nodes.values()) != MO_BASE_AFFINITIES:
         fail(f"moAffinity 覆盖不全：缺 {sorted(MO_BASE_AFFINITIES - set(mo_nodes.values()))}")
 
-    # 3. 生成物 moAffinity 集合与 mapping 一致
-    gen = ET.parse(GENERAL_XML).getroot()
-    gen_mo = sorted(t.text for t in gen.iter("moAffinity"))
-    if gen_mo != sorted(mo_nodes.values()):
-        fail(f"生成物 moAffinity 与 mapping 不一致：{gen_mo} vs {sorted(mo_nodes.values())}（需重跑生成器）")
+    # Isekai 原生 12 树索引（只读）
+    native_by_class = {}
+    native_def_to_class = {}
+    for fn in os.listdir(ISEKAI_TREES_DIR):
+        if not fn.endswith(".xml"):
+            continue
+        for tr in ET.parse(os.path.join(ISEKAI_TREES_DIR, fn)).getroot():
+            tc = tr.findtext("treeClass")
+            dn = tr.findtext("defName")
+            native_def_to_class[dn] = tc
+            nodes = {li.findtext("nodeId"): li.findtext("nodeType") for li in tr.find("nodes").findall("li")}
+            adj = {k: set() for k in nodes}
+            for c in tr.find("connections").findall("li"):
+                a, b = c.text.split("~")
+                adj[a].add(b)
+                adj[b].add(a)
+            start = next(k for k, t in nodes.items() if t == "Start")
+            depth = {start: 0}
+            q = [start]
+            while q:
+                cur = q.pop(0)
+                for nxt in adj[cur]:
+                    if nxt not in depth:
+                        depth[nxt] = depth[cur] + 1
+                        q.append(nxt)
+            native_by_class[tc] = {"adj": adj, "types": nodes, "depth": depth, "defName": dn}
 
-    # 4. 连线完整性：17 个亲和节点均有邻接线，且支路中间节点 >= 6（散状星座布局，2026-12-03）
-    node_ids = {n["nodeId"] for n in g["nodes"]}
-    adj = {}
-    for conn in g["connections"]:
-        a, _, b = conn.partition("~")
-        adj.setdefault(a, []).append(b)
-        adj.setdefault(b, []).append(a)
-    for nid in mo_nodes:
-        if nid not in adj:
-            fail(f"{nid}: 亲和节点无邻接线")
-    # 支路深度：从 G_Start BFS，觉醒节点深度-1 = 中间节点数
-    depth = {"G_Start": 0}
-    queue = ["G_Start"]
-    while queue:
-        cur = queue.pop(0)
-        for nxt in adj.get(cur, []):
-            if nxt not in depth:
-                depth[nxt] = depth[cur] + 1
-                queue.append(nxt)
-    for nid in mo_nodes:
-        if depth.get(nid, 0) - 1 < 6:
-            fail(f"{nid}: 支路中间节点不足 6 个（路径深度 {depth.get(nid, -1)}）")
+    # 3. 注入补丁节点集合与 mapping 一致 + C# SpecialNodes 映射一致
+    patch_root = ET.parse(PATCH_XML).getroot()
+    patch_nodes = {}
+    patch_conns = []
+    for op in patch_root.findall("Operation"):
+        xp = op.findtext("xpath") or ""
+        val = op.find("value")
+        if val is None:
+            continue
+        for li in val.findall("li"):
+            if li.find("nodeId") is not None:
+                nid = li.findtext("nodeId")
+                patch_nodes[nid] = (xp, int(li.findtext("cost") or 0))
+            elif li.text and "~" in li.text:
+                patch_conns.append(li.text.strip())
+
+    expected_ids = set(mo_nodes) | {"G_Martial"}
+    if set(patch_nodes) != expected_ids:
+        fail(f"补丁注入节点集合不符：{sorted(set(patch_nodes) ^ expected_ids)}")
+
+    cs_special = _read(os.path.join(ROOT, "Source/MyModeTest/Progression/IsekaiConstellationBridge.cs"))
+    cs_mo = {}
+    for m in re.finditer(r'\["([^"]+)"\]\s*=\s*new ConstellationSpecialNode\s*\{[^}]*moAffinity\s*=\s*(?:"([^"]+)"|null)', cs_special):
+        cs_mo[m.group(1)] = m.group(2)
+    for nid, key in mo_nodes.items():
+        if cs_mo.get(nid) != key:
+            fail(f"C# SpecialNodes[{nid}] moAffinity 不符：{cs_mo.get(nid)} vs {key}")
+    if cs_mo.get("G_Martial") is not None or "G_Martial" not in cs_mo:
+        fail("C# SpecialNodes 缺少 moAffinity=null 的 G_Martial 条目")
+
+    # 4. 分支末端叶节点与原生路径深度校验
+    for nid, n in mo_meta.items():
+        tc = n.get("treeClass")
+        anc = n.get("anchor")
+        if tc not in native_by_class:
+            fail(f"{nid}: 未知 treeClass {tc}")
+            continue
+        nt = native_by_class[tc]
+        if anc not in nt["adj"]:
+            fail(f"{nid}: 锚点 {anc} 不在 {tc} 原生树中")
+            continue
+        if nt["types"][anc] == "Start" or len(nt["adj"][anc]) != 1:
+            fail(f"{nid}: 锚点 {anc} 必须是原生非 Start 末端叶节点（邻居数={len(nt['adj'][anc])}）")
+        if nt["depth"].get(anc, 0) < 6:
+            fail(f"{nid}: 锚点 {anc} 距原生 Start 深度 {nt['depth'].get(anc, 0)} < 6，不在深分支末端")
+        xp, cost = patch_nodes[nid]
+        if f'defName="{nt["defName"]}"' not in xp:
+            fail(f"{nid}: 补丁 XPath 目标树 defName 不符：{xp}")
+        if cost != int(n.get("cost", 1)):
+            fail(f"{nid}: 补丁 cost {cost} 与 mapping 不一致")
+        if f"{anc}~{nid}" not in patch_conns and f"{nid}~{anc}" not in patch_conns:
+            fail(f"{nid}: 补丁缺少与锚点 {anc} 的连线")
+        deg = sum(1 for c in patch_conns if nid in c.split("~"))
+        if deg != 1:
+            fail(f"{nid}: 注入节点必须是叶子（注入连线度={deg}，期望 1）")
 
     # 5. 历练亲和树移除扫描（2026-12-02：MMTGeneral 镜像已整体下线）
     for rel in REMOVED_FILES:

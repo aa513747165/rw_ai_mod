@@ -239,11 +239,24 @@ namespace MyModeTest
 
         // ---- 合成（§2.3，权重走设置默认 7:3；× 难度系数设置） ----
 
-        /// <summary>即时 EDL（不含移动平均）。</summary>
+        /// <summary>等级锚达到 SSS 的参考历练等级（等级 400 对应 EDL SSS）。</summary>
+        public const float SssAnchorLevel = 400f;
+
+        /// <summary>历练等级映射为 EDL 等级锚值：按 SSS 档 minEDL 与当前等级权重反算，使 level=400 时
+        /// 零财富、难度系数 1 下的即时 EDL 恰好等于 SSS minEDL（127）；level 超过 400 后继续线性上升（位阶仍封顶 SSS）。</summary>
+        public static float LevelEdlAnchor(float level)
+        {
+            MMT_ProgressionTierDef sss = TierByIndex(8);
+            float sssMinEdl = sss != null ? sss.minEDL : 127f;
+            float lw = Mathf.Clamp(MMTSettings.DifficultyLevelWeight, 0.05f, 1f);
+            return sssMinEdl / lw * (level / SssAnchorLevel);
+        }
+
+        /// <summary>即时 EDL（不含移动平均；等级锚经 LevelEdlAnchor 映射）。</summary>
         public static float RawEDL(Map homeMap)
         {
             float levelWeight = MMTSettings.DifficultyLevelWeight;
-            float edl = levelWeight * ColonyLevel()
+            float edl = levelWeight * LevelEdlAnchor(ColonyLevel())
                 + (1f - levelWeight) * WealthLevel(homeMap?.wealthWatcher?.WealthTotal ?? 0f);
             return edl * MMTSettings.DifficultyFactor;
         }
@@ -259,9 +272,11 @@ namespace MyModeTest
             return comp.AverageEDL(RawEDL(homeMap));
         }
 
-        /// <summary>当前殖民地段位。</summary>
+        /// <summary>当前殖民地段位（等级锚达到 400 时直接锁定 SSS，不等 10 天移动平均追平；否则按 EDL 区间查表）。</summary>
         public static MMT_ProgressionTierDef TierOf(Map homeMap)
         {
+            if (ColonyLevel() >= SssAnchorLevel)
+                return TierByIndex(8);
             return TierForEDL(EDL(homeMap));
         }
 

@@ -109,6 +109,8 @@ namespace MyModeTest
             Pawn pawn = __result;
             // 过滤：人类 + 敌对玩家
             if (pawn?.RaceProps == null || !pawn.RaceProps.Humanlike) return;
+            // 迷宫内不额外配发爆墙炸弹（敌人强度统一由 MMT 预算与位阶决定；生成期 pawn.Map 为空故用桥判定）
+            if (MMTMazeBridge.SuppressEnemyBuffs(pawn)) return;
             if (pawn.Faction == null || !pawn.Faction.HostileTo(Faction.OfPlayerSilentFail)) return;
             // 财富概率：破墙者全概率，其他单位半概率
             float chance = BreachChargeUtil.EquipChance();

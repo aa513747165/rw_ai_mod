@@ -7,7 +7,7 @@
 - 19 个 perk Hediff 与 PawnProgress.cs PerkTable 一致（defName/花费）；
 - perk/历练 stat 引用有效（对照游戏 StatDef）；
 - 凭证 defName/贴图有效；
-- Human comp/ITab 补丁与 Keyed 齐全。
+- Human comp 补丁齐全（历练树已内嵌 Isekai 面板，不再挂旧 ITab）。
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ HEDIFFS_XML = os.path.join(ROOT, "1.7/Defs/HediffDefs/MMT_Hediffs_PawnProgress.x
 PATCH_XML = os.path.join(ROOT, "1.7/Patches/MMT_Patch_PawnProgress.xml")
 PROGRESS_CS = os.path.join(ROOT, "Source/MyModeTest/Progression/PawnProgress.cs")
 TOKEN_XML = os.path.join(ROOT, "1.7/Defs/ThingDefs_Items/MMT_Items_ClassToken.xml")
-KEYED_XML = os.path.join(ROOT, "1.7/Languages/ChineseSimplified/Keyed/MMT_InspectorTabs.xml")
 
 
 def _read(path: str) -> str:
@@ -45,7 +44,7 @@ def _game_stats() -> set[str]:
 
 
 def validate_pawn_progress() -> None:
-    require_files([os.path.relpath(p, ROOT) for p in [HEDIFFS_XML, PATCH_XML, PROGRESS_CS, TOKEN_XML, KEYED_XML]])
+    require_files([os.path.relpath(p, ROOT) for p in [HEDIFFS_XML, PATCH_XML, PROGRESS_CS, TOKEN_XML]])
     xml = _read(HEDIFFS_XML)
     cs = _read(PROGRESS_CS)
     stats = _game_stats()
@@ -76,12 +75,12 @@ def validate_pawn_progress() -> None:
     if 'MMT_Perk_Masterwork", ("生产", 2)' not in cs:
         fail("MMT_Perk_Masterwork 应为生产支、消耗 2 点")
 
-    # 补丁与 Keyed
+    # 补丁：历练 comp 挂载 Human；历练树已内嵌 Isekai 面板，不再单独挂旧 ITab
     patch = _read(PATCH_XML)
-    if "CompProperties_PawnProgress" not in patch or "ITab_Pawn_Progress" not in patch:
-        fail("Human comp/ITab 补丁不完整")
-    if "MMT_TabPawnProgress" not in _read(KEYED_XML):
-        fail("缺少 Keyed MMT_TabPawnProgress")
+    if "CompProperties_PawnProgress" not in patch:
+        fail("Human comp 补丁不完整")
+    if "ITab_Pawn_Progress" in patch or "ITab_Pawn_Progress" in cs:
+        fail("旧独立 ITab_Pawn_Progress 应已移除（改由 Isekai 内嵌页签承载）")
 
     # 凭证
     token = _read(TOKEN_XML)

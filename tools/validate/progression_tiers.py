@@ -8,7 +8,7 @@
 - combatPower 区间与 BossPool.AutoScanMinCombatPower（40=F 段 cpMax，F 起出 Boss）衔接；
 - Boss 机制四字段（bossSkillCount/bossPhaseEnabled/bossSummonWave/bossRenderScale）逐段断言；
 - 词缀门槛与词缀 XML 的 minTierIndex 衔接（D=2 起出现词缀）；
-- 经验曲线常量与 PawnProgress.cs 一致（MaxLevel=200，公式 100+8×n^1.25）；
+- 经验曲线常量与 PawnProgress.cs 一致（MaxLevel=int.MaxValue 不限等级，公式 100+8×n^1.25，奇偶点 1/2）；
 - 设置项（difficultyLevelWeight/difficultyFactor）在 MMTSettings.cs 四处齐全；
 - ProgressionProfile.cs 关键实现接线齐全。
 """
@@ -160,10 +160,14 @@ def validate_progression_tiers() -> None:
     for rank in ("F", "E"):
         assert_equal(child_text(defs[f"MMT_Tier_{rank}"], "affixChance"), "0", f"{rank} affixChance（D 前无词缀）")
 
-    # 经验曲线常量一致性（§6.4 方案 B：上限 200，100+8×n^1.25）
+    # 经验曲线常量一致性（不限等级：奇数级 1 点、偶数级 2 点；曲线保持 100+8×n^1.25）
     progress = _read(PROGRESS_CS)
-    if not re.search(r"MaxLevel\s*=\s*200\b", progress):
-        fail("PawnProgress.cs MaxLevel 应为 200（方案 B）")
+    if not re.search(r"MaxLevel\s*=\s*int\.MaxValue\b", progress):
+        fail("PawnProgress.cs MaxLevel 应为 int.MaxValue（不限等级上限）")
+    if "level % 2 == 0 ? 2 : 1" not in progress:
+        fail("PawnProgress.cs 缺少奇数级 1 点、偶数级 2 点的点数规则")
+    if "LevelToMax" in progress:
+        fail("PawnProgress.cs 不应保留满级直升（无等级上限，应改为连升级调试动作）")
     for token in ("100f", "8f", "1.25", "BuildXpTable", "XpForLevel"):
         if token not in progress:
             fail(f"PawnProgress.cs 缺少曲线常量/方法: {token}")
@@ -180,6 +184,7 @@ def validate_progression_tiers() -> None:
     # ProgressionProfile 关键实现接线
     profile = _read(PROFILE_CS)
     for token in ("MMT_ProgressionTierDef", "ColonyLevel", "SquadLevel", "WealthLevel", "RawEDL",
+                  "LevelEdlAnchor", "SssAnchorLevel",
                   "GameComponent_Progression", "TierForEDL",
                   "AverageEDL", "SampleNow", "RaidThreatFactor",
                   "lootEnhanceChance", "lootMaxLevel", "lootEnchantChance",

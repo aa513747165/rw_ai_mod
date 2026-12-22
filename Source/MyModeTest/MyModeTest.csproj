@@ -20,6 +20,12 @@
     <!-- MANA ODYSSEY: MARTIAL ARTS UNLIMITED（IOK，硬依赖，武术桥补丁直接引用其 Body 等类型），仅编译期引用不复制 -->
     <IsekaiOverkillModPath Condition="'$(IsekaiOverkillModPath)' == '' and '$(ISEKAIOVERKILL_MOD_PATH)' != ''">$(ISEKAIOVERKILL_MOD_PATH)</IsekaiOverkillModPath>
     <IsekaiOverkillModPath Condition="'$(IsekaiOverkillModPath)' == ''">D:\steamcmd\steamapps\workshop\content\294100\3855918334</IsekaiOverkillModPath>
+    <!-- Isekai RPG Leveling（硬依赖，迷宫怪物的位阶数值缩放组件/怪物强度由它提供），仅编译期引用不复制 -->
+    <IsekaiLevelingModPath Condition="'$(IsekaiLevelingModPath)' == '' and '$(ISEKAILEVELING_MOD_PATH)' != ''">$(ISEKAILEVELING_MOD_PATH)</IsekaiLevelingModPath>
+    <IsekaiLevelingModPath Condition="'$(IsekaiLevelingModPath)' == ''">D:\steamcmd\steamapps\workshop\content\294100\3657580708</IsekaiLevelingModPath>
+    <!-- Isekai Dungeons Add-on（硬依赖，迷宫本体直接调用其 MultiFloor 多层下行/布局/怪物生成/跨层迁移代码），仅编译期引用不复制 -->
+    <IsekaiDungeonsModPath Condition="'$(IsekaiDungeonsModPath)' == '' and '$(ISEKAIDUNGEONS_MOD_PATH)' != ''">$(ISEKAIDUNGEONS_MOD_PATH)</IsekaiDungeonsModPath>
+    <IsekaiDungeonsModPath Condition="'$(IsekaiDungeonsModPath)' == ''">D:\steamcmd\steamapps\workshop\content\294100\3813394602</IsekaiDungeonsModPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -53,6 +59,16 @@
       <HintPath>$(IsekaiOverkillModPath)\Assemblies\IsekaiOverkill.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- Isekai 基础主程序集（MobRankComponent/NormalizeRank 怪物位阶缩放、IsekaiComponent.GainXP 经验接缝），仅编译期引用 -->
+    <Reference Include="IsekaiLeveling">
+      <HintPath>$(IsekaiLevelingModPath)\Assemblies\IsekaiLeveling.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Isekai Dungeons Add-on 主程序集（MultiFloor 多层下行引擎、TowerFloors 跨层 Retire、Carve 布局与门挡雾），仅编译期引用 -->
+    <Reference Include="IsekaiDungeons">
+      <HintPath>$(IsekaiDungeonsModPath)\Assemblies\IsekaiDungeons.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <Target Name="ValidateRimWorldPath" BeforeTargets="ResolveReferences">
@@ -68,5 +84,9 @@
            Text="未找到 AManaOdyssey.dll。请通过 -p:ManaOdysseyModPath=原作mod目录 或 MANAODYSSEY_MOD_PATH 指定 Mana Odyssey 的本地安装目录（须含 Assemblies\AManaOdyssey.dll）。" />
     <Error Condition="!Exists('$(IsekaiOverkillModPath)\Assemblies\IsekaiOverkill.dll')"
            Text="未找到 IsekaiOverkill.dll。请通过 -p:IsekaiOverkillModPath=原作mod目录 或 ISEKAIOVERKILL_MOD_PATH 指定 MANA ODYSSEY: MARTIAL ARTS UNLIMITED 的本地安装目录（须含 Assemblies\IsekaiOverkill.dll）。" />
+    <Error Condition="!Exists('$(IsekaiLevelingModPath)\Assemblies\IsekaiLeveling.dll')"
+           Text="未找到 IsekaiLeveling.dll。请通过 -p:IsekaiLevelingModPath=原作mod目录 或 ISEKAILEVELING_MOD_PATH 指定 Isekai RPG Leveling 的本地安装目录（须含 Assemblies\IsekaiLeveling.dll）。" />
+    <Error Condition="!Exists('$(IsekaiDungeonsModPath)\Assemblies\IsekaiDungeons.dll')"
+           Text="未找到 IsekaiDungeons.dll。请通过 -p:IsekaiDungeonsModPath=原作mod目录 或 ISEKAIDUNGEONS_MOD_PATH 指定 Isekai Dungeons Add-on 的本地安装目录（须含 Assemblies\IsekaiDungeons.dll）。" />
   </Target>
 </Project>

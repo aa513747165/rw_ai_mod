@@ -43,7 +43,7 @@
 
 **MartialBridge.cs**（探测总入口 + 共用 API + 练武 XP 钩子）：
 - `TryPatch(harmony)`：探测 `Body` 的 `Temper`/`Practice` 字段等，挂练武 XP 钩子。
-- `HasMartialAwakening(Pawn)`：查节点 hediff `MMT_Talent_G_Martial`（生成器自 G_Martial 节点 effects 产出的节点被动，兼作觉醒标记）。
+- `HasMartialAwakening(Pawn)`：查 hediff `MMT_Talent_G_Martial`（Isekai 星座 `G_Martial` 节点解锁时发放的觉醒标记，含近战命中 +1）。
 - `MartialStageCap(Pawn)`：读 `CompPawnProgress.martialStageCap`（新增 int 字段，默认 0，scribe 存档）。
 - `TryMartialBreakthrough(Pawn, out fail)`：cap<17 时 `martialStageCap++`（IOK 的 Temper 封顶随之放行，无需直写 Practice）。
 - XP 钩子：`Body.Temper` postfix → `CompPawnProgress.AddXp`（combat 每次招式 +1，训练每小时 +4；对标冥想 8/次、施法 15+10×tier）。仅玩家派系。
@@ -65,20 +65,20 @@
 
 ### 2.4 天赋树「武术觉醒」叶子
 
-- 通用历练树（`tools/data/mmt_talent_tree_mapping.json` generalTree）**不开独立支路**：叶子挂既有深度 6 节点 **G_FR3「烈焰淬体」**（火焰支路，主题契合淬体）之下，深度 7 与 17 个亲和叶同级（用户确认：树只需保证最短路径 ≥6，允许交叉相邻）。
-- 节点 `G_Martial`：nodeType Notable，cost 3，effects 近战命中 +1（生成器据此产出节点 hediff `MMT_Talent_G_Martial`，兼作觉醒标记），坐标避让 G_MO_Fire(10.7, 0.0) 取 (10.7, 0.6)。
-- 解锁机制零 C# 改动：`TalentTreeDef.Unlock` 既有 hediff 分支自动挂标记 hediff。
+- **2026-12-22 起（取代旧通用树 G_FR3 挂法）**：注入 Isekai 决斗家星座（`PassiveTree_Duelist`）主支 Keystone `DL_CP_PerfectCounter`（完美反击 / Blade Dance 剑刃之舞分支末端）外侧 2.0 格处，由 `MMT_Patch_IsekaiConstellation.xml` 写入（进非主职星座沿用原生星碎片门槛）。
+- 节点 `G_Martial`：nodeType Keystone 叶节点（bonuses 为空），cost 3；`IsekaiConstellationBridge` 在解锁成功时发放 hediff `MMT_Talent_G_Martial`（`MMT_Hediffs_Talents.xml` 保留，内含近战命中 +1 与觉醒标记），旧档已觉醒者经 `constellationUnlocks` 账本直接登记解锁。
+- 解锁与洗点回退：`IsekaiConstellationBridge` 的 `PassiveTreeTracker.Unlock` Prefix 拦截特殊节点，完成门禁与扣点后 `pawn.health.AddHediff` 发放标记 hediff，并记入 `constellationUnlocks` 账本；洗点（Isekai `Respec`/`FullRespec`/`ResetToFresh`）洗掉该节点时退还节点 cost，并由 `MartialBridge.RevokeMartialAwakening` 移除标记 hediff、调 IOK 原生 `Respec(seal)` 洗掉已开学派与招式（返还洞察经 `MartialPointsBridge` 并入统一池；Practice 与已突破 `martialStageCap` 保留）。MO 亲和节点同理调 `ManaOdysseyBridge.RevokeNodeAffinity` 移除该系调和，满足条件时回退节点授予的法师身份。
 - 重跑 `python tools/build_mmt_talent_trees.py` 落盘生成物，`--check` 幂等。
 
 ## 三、玩家流程（设计意图）
 
 1. 任意殖民者天生带 Body（IOK 原生），训练/战斗可累积 Practice 与洞察——但洞察即时并入历练池，武术 UI 不可见，体术封顶 0 阶。
-2. 通用历练树点出「武术觉醒」（深 7，cost 3）→ Mana 页签放行，Body 页可用，可用历练池点数学门派/招式/编连段。
+2. Isekai 决斗家星座（或本职业跨树兼职）点出「武术觉醒」`G_Martial`（cost 3，与历练池同池）→ Mana 页签放行，Body 页可用，可用历练池点数学门派/招式/编连段。
 3. Practice 顶到当前 cap 上限后停涨 → 用亲和调谐凭证「体术突破」→ cap+1 继续修炼，直至 17 阶。
 
 ## 四、校验与文档
 
-- 新套件 `tools/validate/martial.py`（`SUITES = {"martial": ...}`）：About.xml 依赖项、天赋树生成物含 G_Martial 且深度 ≥7、标记 hediff 存在、内嵌生成器 `--check`。
+- 套件 `tools/validate/martial.py`（`SUITES = {"martial": ...}`）：About.xml 依赖项、星座注入补丁含 `G_Martial` 叶节点且挂在 `PassiveTree_Duelist`、cost 3、标记 hediff 存在与桥解锁接线、生成器 `--check` 幂等。
 - AGENTS.md 同步：IOK 硬依赖条目、Patches/ 三个桥文件、校验名单。
 
 ## 五、数值锚点（可调）

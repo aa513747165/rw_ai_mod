@@ -28,6 +28,8 @@ namespace MyModeTest
         public static readonly Type BodyType = typeof(IsekaiOverkill.Arts.Body);
 
         private static FieldInfo practiceField;
+        private static FieldInfo schoolsField;
+        private static MethodInfo respecSchoolMethod;
 
         /// <summary>桥探测成功才挂补丁；任何失败只记日志。</summary>
         public static void TryPatch(Harmony harmony)
@@ -48,7 +50,7 @@ namespace MyModeTest
                 awakeningHediff = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_Talent_G_Martial");
                 if (awakeningHediff == null)
                 {
-                    Log.Warning("[myModeTest] IOK 桥：MMT_Talent_G_Martial 缺失（天赋树生成物未更新？），页签放行不可用。");
+                    Log.Warning("[myModeTest] IOK 桥：MMT_Talent_G_Martial 缺失（MMT_Hediffs_Talents.xml 未加载？），页签放行暂不可用（觉醒时会重试查找）。");
                 }
                 harmony.Patch(temper, postfix: new HarmonyMethod(typeof(MartialBridge), nameof(TemperXpPostfix)));
                 patched = true;
@@ -86,9 +88,11 @@ namespace MyModeTest
             return pawn?.Faction != null && pawn.Faction.IsPlayer;
         }
 
-        /// <summary>武术觉醒：通用历练树「武术觉醒」节点（G_Martial）解锁后挂上的节点 hediff（生成物 MMT_Talent_G_Martial）。</summary>
+        /// <summary>武术觉醒：Isekai 星座树内 MMT「武术觉醒」节点（G_Martial，挂决斗家星座）解锁后挂上的 hediff。</summary>
         public static bool HasMartialAwakening(Pawn pawn)
         {
+            if (awakeningHediff == null)
+                awakeningHediff = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_Talent_G_Martial");
             return awakeningHediff != null && pawn?.health != null
                 && pawn.health.hediffSet.HasHediff(awakeningHediff);
         }
@@ -146,7 +150,7 @@ namespace MyModeTest
             }
             if (!HasMartialAwakening(pawn))
             {
-                failReason = "尚未觉醒武术（历练天赋树）";
+                failReason = "尚未觉醒武术（需点亮星座树武术觉醒节点）";
                 return false;
             }
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
@@ -167,6 +171,56 @@ namespace MyModeTest
             }
             comp.martialStageCap++;
             return true;
+        }
+
+        /// <summary>洗点回退（星座桥专用）：移除武术觉醒 hediff MMT_Talent_G_Martial，并用 IOK 原生 Respec(seal)
+        /// 洗掉全部已开武学学派及其招式/强化（原生 half-refund 经 Award 发放，由 MartialPointsBridge 自动并入统一历练池）。
+        /// 保留靠训练时间攒的 Practice/Stage 与已突破的 martialStageCap（非历练池点数购买）。返回洗掉学派数。</summary>
+        public static int RevokeMartialAwakening(Pawn pawn)
+        {
+            if (pawn == null)
+                return 0;
+            if (awakeningHediff == null)
+                awakeningHediff = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_Talent_G_Martial");
+            if (awakeningHediff != null && pawn.health?.hediffSet != null)
+            {
+                for (int i = pawn.health.hediffSet.hediffs.Count - 1; i >= 0; i--)
+                {
+                    Hediff h = pawn.health.hediffSet.hediffs[i];
+                    if (h?.def == awakeningHediff)
+                        pawn.health.RemoveHediff(h);
+                }
+            }
+
+            ThingComp body = BodyOf(pawn);
+            if (body == null)
+                return 0;
+            try
+            {
+                if (schoolsField == null)
+                    schoolsField = AccessTools.Field(BodyType, "schools");
+                if (respecSchoolMethod == null)
+                    respecSchoolMethod = AccessTools.Method(BodyType, "Respec", new[] { typeof(string), typeof(int).MakeByRefType() });
+                if (schoolsField?.GetValue(body) is not List<string> rawSchools || respecSchoolMethod == null)
+                    return 0;
+
+                List<string> snapshot = new List<string>(rawSchools);
+                int done = 0;
+                foreach (string seal in snapshot)
+                {
+                    if (string.IsNullOrEmpty(seal))
+                        continue;
+                    object[] args = { seal, 0 };
+                    if (respecSchoolMethod.Invoke(body, args) is bool ok && ok)
+                        done++;
+                }
+                return done;
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] IOK 武术洗点回退学派失败：" + e);
+                return 0;
+            }
         }
 
         /// <summary>练武 XP 钩子：Temper 是 IOK 训练/对练/战斗招式唯一增长出口，postfix 给历练 XP。</summary>

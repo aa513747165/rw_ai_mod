@@ -1,5 +1,9 @@
 # MMT 天赋树系统（历练 × 职业深度绑定）v1.0
 
+> **【2026-12-22 已取代】** 旧 MMT 通用历练树（`MMT_Talents_General.xml`、`TalentTreePanel` 内嵌页、独立 `TalentTreeDef` 框架）已整体删除。
+> 现行方案：17 个 MO 亲和觉醒 + 1 个武术觉醒（`G_Martial`）作为 Keystone 叶节点注入 Isekai 12 棵原生星座树语义匹配的分支末端（跨树沿用原生星碎片门槛），与 MO 法术点/IOK 洞察共用 `CompPawnProgress.talentPoints` 统一历练池。
+> 维护点 `tools/data/mmt_talent_tree_mapping.json`（`constellation` 段）→ 生成器 `tools/build_mmt_talent_trees.py` → 生成物 `1.7/Patches/MMT_Patch_IsekaiConstellation.xml`；运行逻辑 `Source/MyModeTest/Progression/IsekaiConstellationBridge.cs`；洗点洗掉特殊节点时同步退还节点 cost 并回退 MO 亲和/法师身份与 IOK 觉醒/学派招式（回退明细见 AGENTS.md `Progression/` 条目）；校验 `tools/validate/talent_tree.py`。下文仅作历史设计存档参考。
+
 > 本文是天赋树系统的全览手册（设计 + 数值 + 操作 + 管线）。
 > 变更溯源见 `docs/mmt-class-design.md` §9；实现参照 Isekai RPG Leveling（workshop 3657580708，贴图已获授权，代码仅作参考不复制）。
 

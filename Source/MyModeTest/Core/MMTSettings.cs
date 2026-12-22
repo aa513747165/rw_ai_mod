@@ -58,6 +58,12 @@ namespace MyModeTest
         public float guildQuestIntervalDays = 1f;
         /// <summary>世界委托直建新副本概率（0-1；无既有据点可挂载时按此概率生成扫描仪同池据点）。</summary>
         public float guildQuestDungeonChance = 0.35f;
+        /// <summary>统一委托池中 Isekai 狩猎/悬赏委托的抽取权重占比（0-0.8）。</summary>
+        public float unifiedIsekaiHuntShare = 0.30f;
+        /// <summary>统一委托池中 Isekai 裂隙契约/深层地下城问卷的抽取占比（0-0.6）。</summary>
+        public float unifiedDungeonQuestShare = 0.20f;
+        /// <summary>非 MMT 迷宫的原 mod 地下城清层/破袭 Boss 经验折算为 MMT 位阶表 xpReward 的倍率。</summary>
+        public float nativeDungeonClearXpFactor = 0.5f;
 
         // —— 武器附魔特效（附魔2 借鉴词条；危险类另有单件武器 gizmo 开关） ——
         /// <summary>危险命中特效总开关（爆炸/引雷/毒气/燃烧；与武器 gizmo 两层门控）。</summary>
@@ -394,6 +400,21 @@ namespace MyModeTest
             get { return Instance != null ? Mathf.Clamp01(Instance.guildQuestDungeonChance) : 0.35f; }
         }
 
+        public static float UnifiedIsekaiHuntShare
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.unifiedIsekaiHuntShare, 0f, 0.8f) : 0.30f; }
+        }
+
+        public static float UnifiedDungeonQuestShare
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.unifiedDungeonQuestShare, 0f, 0.6f) : 0.20f; }
+        }
+
+        public static float NativeDungeonClearXpFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.nativeDungeonClearXpFactor, 0f, 3f) : 0.5f; }
+        }
+
         public static bool ApparelHazardEffects
         {
             get { return Instance == null || Instance.apparelHazardEffects; }
@@ -600,6 +621,9 @@ namespace MyModeTest
             talentQuestsEnabled = true;
             guildQuestIntervalDays = 1f;
             guildQuestDungeonChance = 0.35f;
+            unifiedIsekaiHuntShare = 0.30f;
+            unifiedDungeonQuestShare = 0.20f;
+            nativeDungeonClearXpFactor = 0.5f;
             apparelHazardEffects = true;
             enableApparelThorns = true;
             enableApparelDischarge = true;
@@ -672,6 +696,9 @@ namespace MyModeTest
             Scribe_Values.Look(ref talentQuestsEnabled, "talentQuestsEnabled", true);
             Scribe_Values.Look(ref guildQuestIntervalDays, "guildQuestIntervalDays", 1f);
             Scribe_Values.Look(ref guildQuestDungeonChance, "guildQuestDungeonChance", 0.35f);
+            Scribe_Values.Look(ref unifiedIsekaiHuntShare, "unifiedIsekaiHuntShare", 0.30f);
+            Scribe_Values.Look(ref unifiedDungeonQuestShare, "unifiedDungeonQuestShare", 0.20f);
+            Scribe_Values.Look(ref nativeDungeonClearXpFactor, "nativeDungeonClearXpFactor", 0.5f);
             Scribe_Values.Look(ref apparelHazardEffects, "apparelHazardEffects", true);
             Scribe_Values.Look(ref enableApparelThorns, "enableApparelThorns", true);
             Scribe_Values.Look(ref enableApparelDischarge, "enableApparelDischarge", true);

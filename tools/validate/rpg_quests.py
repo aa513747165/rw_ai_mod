@@ -110,18 +110,28 @@ def validate_rpg_quests() -> None:
     pool_parts = {}
     total_weight = 0.0
     for li in pool:
-        part = child_text(li, "sitePart")
-        if not part:
-            fail("据点池条目缺少 sitePart")
-        if part not in mmt_defs:
-            fail(f"据点池引用了不存在的 SitePartDef: {part}")
+        part = (li.findtext("sitePart") or "").strip()
+        source = (li.findtext("source") or "").strip() or "MMT"
+        key = part
+        if source == "MMT":
+            if not part:
+                fail("MMT 据点池条目缺少 sitePart")
+            if part not in mmt_defs:
+                fail(f"据点池引用了不存在的 SitePartDef: {part}")
+        elif source in ("IsekaiMultiFloor", "IsekaiContract"):
+            # Isekai 副本条目无 sitePart，由 C# 在世界地图生成原 mod 多层地下城/契约 Site
+            key = source
+        else:
+            fail(f"未知据点池 source: {source}")
+            continue
         weight = float(child_text(li, "weight") or "0")
         if weight <= 0:
-            fail(f"据点池 {part} 权重必须 > 0")
+            fail(f"据点池 {key} 权重必须 > 0")
         total_weight += weight
         if not child_text(li, "label"):
-            fail(f"据点池 {part} 缺少 label")
-        pool_parts[part] = li
+            fail(f"据点池 {key} 缺少 label")
+        if source == "MMT":
+            pool_parts[part] = li
     boss = pool_parts.get("MMT_SitePart_BossLair")
     if boss is None:
         fail("据点池缺少 Boss 巢穴（MMT_SitePart_BossLair 应低概率在池）")
