@@ -13,7 +13,7 @@
 | RM2喷火器（`MMT_FlamethrowerRM`） | 5 | 0 | 20 | 17 | 20×3 | 2.0 | 0.39 | 105.3 | 29.9 | 爆炸半径1.2；Flame | 重型炮塔 | 制作≥12 | 武器加工台、先进武器加工台 |
 | AK-47突击步枪（`MMT_Gun_AK47Gun`） | 17 | 0.06 | 139 | 45 | 6×6 | 0.78 | 0.58 | 204.0 | 54.8 | — | 步枪 II | 制作≥12 | 先进武器加工台 |
 | PTRD反坦克步枪（`MMT_Gun_ATR`） | 53 | 0.18 | 178 | 68 | 1×— | 3.1 | 1.8 | — | 10.8 | — | 狙击步枪 III | 制作≥15 | 先进武器加工台 |
-| 斯太尔AUG突击步枪（`MMT_Gun_AUG`） | 14 | 0.06 | 168 | 48 | 5×6 | 0.86 | 0.72 | 175.0 | 35.4 | — | 步枪 III | 制作≥15 | 先进武器加工台 |
+| 斯太尔AUG突击步枪（`MMT_Gun_AUG`） | 18 | 0.12 | 172 | 48 | 5×6 | 0.86 | 0.72 | 225.0 | 45.5 | — | 步枪 III | 制作≥15 | 先进武器加工台 |
 | AA-12自动霰弹枪（`MMT_Gun_AssaultShotgun`） | 8 | 0.04 | 83 | 16 | 5×16 | 1.5 | 1.15 | 37.5 | 10.8 | — | 枪械 II | 制作≥14 | 先进武器加工台 |
 | 法玛斯G2突击步枪（`MMT_Gun_FAMAS`） | 14 | 0.06 | 168 | 45 | 5×5 | 0.62 | 0.47 | 210.0 | 49.2 | — | 步枪 II | 制作≥13 | 先进武器加工台 |
 | M249班用机枪（`MMT_Gun_HHMG`） | 14 | 0.06 | 168 | 50 | 30×4 | 1.6 | 0.6 | 217.2 | 101.6 | — | 重型炮塔 | 制作≥12 | 先进武器加工台 |
@@ -28,14 +28,14 @@
 | M79榴弹发射器（`MMT_Gun_M79GL`） | 22 | 0 | 27 | 36 | 1×— | 1.52 | 1.75 | — | 6.7 | 爆炸半径1.0；Bomb | 枪械 II | 制作≥9 | 武器加工台、先进武器加工台 |
 | M82A1反器材步枪（`MMT_Gun_M82Gun`） | 42 | 0.14 | 163 | 78 | 1×— | 3.1 | 1.4 | — | 9.3 | — | 狙击步枪 III | 制作≥17 | 先进武器加工台 |
 | MP5A3冲锋枪（`MMT_Gun_MP5Gun`） | 11 | 0.04 | 83 | 32 | 8×4 | 0.58 | 0.51 | 188.6 | 56.5 | — | 反冲作用 | 制作≥7 | 武器加工台、先进武器加工台 |
-| TAR-21突击步枪（`MMT_Gun_MarineSturmRifle`） | 14 | 0.06 | 168 | 45 | 8×4 | 0.74 | 0.64 | 240.0 | 60.6 | — | 步枪 III | 制作≥12 | 先进武器加工台 |
+| TAR-21突击步枪（`MMT_Gun_MarineSturmRifle`） | 18 | 0.12 | 172 | 45 | 8×4 | 0.74 | 0.64 | 308.6 | 78.0 | — | 步枪 III | 制作≥12 | 先进武器加工台 |
 | 米尔科姆榴弹发射器（`MMT_Gun_MilkorMGL`） | 22 | 0 | 27 | 52 | 1×— | 1.27 | 1.5 | — | 7.9 | 爆炸半径1.0；Bomb | 发射器 I | 制作≥13 | 先进武器加工台 |
 | RPG-7火箭筒（`MMT_Gun_RPG`） | 304 | 5 | 73 | 65 | 1×— | 2 | 1.8 | — | 80.0 | — | 火箭弹 I | 制作≥13 | 先进武器加工台 |
 | FN SCAR-H突击步枪（`MMT_Gun_SCAR_H`） | 20 | 0.07 | 156 | 55 | 3×7 | 0.99 | 0.8 | 257.1 | 29.7 | — | 步枪 III | 制作≥15 | 先进武器加工台 |
 | 西格SG553突击步枪（`MMT_Gun_SG553Gun`） | 14 | 0.06 | 168 | 42 | 5×5 | 0.58 | 0.40 | 210.0 | 53.3 | — | 步枪 III | 制作≥15 | 先进武器加工台 |
 | SRS99反器材狙击步枪（`MMT_Gun_TAMSR`） | 53 | 0.18 | 178 | 80 | 2×3 | 3.6 | 3 | 2120.0 | 15.9 | — | 狙击步枪 III | 制作≥18 | 先进武器加工台 |
 | M90近程突击霰弹枪（`MMT_Gun_TacticalAutoShotgun`） | 8 | 0.04 | 83 | 16 | 3×16 | 0.79 | 1 | 45.0 | 10.3 | — | 枪械 II | 制作≥14 | 先进武器加工台 |
-| MA5 ICWS突击步枪（`MMT_Gun_TacticalCombatRifle`） | 14 | 0.06 | 168 | 45 | 8×4 | 0.73 | 0.68 | 240.0 | 59.7 | — | 步枪 III | 制作≥13 | 先进武器加工台 |
+| MA5 ICWS突击步枪（`MMT_Gun_TacticalCombatRifle`） | 18 | 0.12 | 172 | 45 | 8×4 | 0.73 | 0.68 | 308.6 | 76.7 | — | 步枪 III | 制作≥13 | 先进武器加工台 |
 | M45战术霰弹枪（`MMT_Gun_TacticalShotgun`） | 8 | 0.04 | 83 | 16 | 3×16 | 0.72 | 1.05 | 45.0 | 10.4 | — | 枪械 II | 制作≥12 | 先进武器加工台 |
 | UMP45冲锋枪（`MMT_Gun_UMP45Gun`） | 12 | 0.04 | 67 | 32 | 7×6 | 0.56 | 0.53 | 140.0 | 49.7 | — | 反冲作用 | 制作≥6 | 武器加工台、先进武器加工台 |
 | 伯莱塔93R冲锋手枪（`MMT_RF_Gun_93R`） | 11 | 0.04 | 83 | 28 | 3×10 | 0.4 | 0.28 | 99.0 | 32.6 | — | 枪械制造 | 制作≥7 | 武器加工台、先进武器加工台 |
@@ -53,7 +53,7 @@
 | K10“短剑”冲锋枪（`MMT_RF_Gun_Vector`） | 12 | 0.04 | 67 | 28 | 7×4 | 0.52 | 0.41 | 210.0 | 63.2 | — | 反冲作用 | 制作≥7 | 武器加工台、先进武器加工台 |
 | 维克多CP1手枪（`MMT_RF_Gun_VektorCP`） | 11 | 0.04 | 83 | 28 | 1×— | 0.22 | 0.24 | — | 23.9 | — | 枪械制造 | 制作≥8 | 武器加工台、先进武器加工台 |
 | 瓦尔特WA2000狙击步枪（`MMT_RF_Gun_WA2K`） | 20 | 0.07 | 156 | 70 | 2×3 | 2.2 | 1.9 | 800.0 | 9.6 | — | 精密膛线 | 制作≥16 | 先进武器加工台 |
-| XM8军用步枪（`MMT_RF_Gun_XMeight`） | 14 | 0.06 | 168 | 48 | 6×4 | 0.8 | 0.53 | 252.0 | 50.5 | — | 步枪 III | 制作≥14 | 先进武器加工台 |
+| XM8军用步枪（`MMT_RF_Gun_XMeight`） | 18 | 0.12 | 172 | 48 | 6×4 | 0.8 | 0.53 | 324.0 | 64.9 | — | 步枪 III | 制作≥14 | 先进武器加工台 |
 | M16突击步枪（`Gun_AssaultRifle`） | 14 | 0.06 | 168 | 45 | 5×4 | 0.66 | 0.44 | 262.5 | 51.2 | — | 步枪 II | 制作≥13 | 先进武器加工台 |
 | 帕拉军工P14手枪（`Gun_Autopistol`） | 12 | 0.04 | 67 | 28 | 1×— | 0.35 | 0.32 | — | 17.9 | — | 枪械制造 | 制作≥7 | 武器加工台、先进武器加工台 |
 | 李-恩菲尔德步枪（`Gun_BoltActionRifle`） | 20 | 0.07 | 147 | 50 | 1×— | 1 | 1.6 | — | 7.7 | — | 导气式 | 制作≥3 | 武器加工台、先进武器加工台 |
@@ -76,17 +76,14 @@
 | firefoam grenade（`MMT_CE_Weapon_GrenadeFirefoam`） | 1 | 0 | 12 | 10 | 1×— | 0.8 | 1 | — | 0.6 | 爆炸半径6.5；Extinguish | 手榴弹 I | 制作≥7 | 弹药工作台 |
 | flashbang grenade（`MMT_CE_Weapon_GrenadeFlashbang`） | 10 | 0 | 10 | 10 | 1×— | 0.8 | 1 | — | 5.6 | 爆炸半径4；Stun | 手榴弹 I | 制作≥9 | 弹药工作台 |
 | smoke grenade（`MMT_CE_Weapon_GrenadeSmoke`） | 1 | 0 | 12 | 10 | 1×— | 0.8 | 1 | — | 0.6 | 爆炸半径4；Smoke | 手榴弹 II | 制作≥9 | 弹药工作台 |
-| stick bomb（`MMT_CE_Weapon_GrenadeStickBomb`） | 234 | 0 | 12 | 7.0 | 1×— | 1.6 | 1 | — | 90.0 | 爆炸半径2.5；Bomb | 反曲弓 | 制作≥3 | CraftingSpot、弹药工作台 |
+| stick bomb（`MMT_CE_Weapon_GrenadeStickBomb`） | 234 | 0 | 12 | 7.0 | 1×— | 1.6 | 1 | — | 90.0 | 爆炸半径2.5；Bomb | 手榴弹 I | 制作≥3 | CraftingSpot、弹药工作台 |
 | 弩（`MMT_Crossbow`） | 18 | 0.04 | 72 | 36 | 1×— | 1.25 | 1.28 | — | 7.1 | Arrow | — | — | — |
 | 复合弩（`MMT_Crossbow_Compound`） | 18 | 0.04 | 72 | 50 | 1×— | 1.00 | 1.1 | — | 8.6 | Arrow | — | — | — |
 | 诺巴弓（`MMT_NorbalBow_Grape`） | 6 | 0 | 31 | 40 | 1×— | 0.8 | 0.85 | — | 3.6 | Arrow | — | — | — |
 | 蝎弩（`MMT_Norbal_Scorpion`） | 18 | 0.04 | 72 | 40 | 1×— | 1.25 | 1.3 | — | 7.1 | Arrow | — | — | — |
 | 奥丁之锤（`MMT_Norbhammar`） | 45 | 0 | 9 | 11 | 1×— | 1.6 | 1 | — | 17.3 | 爆炸半径2；Bomb | — | — | — |
-| 电荷手榴弹（`MMT_Weapon_GrenadeChargedFrag`） | 105 | 0 | 9 | 12 | 1×— | 1.35 | 0.8 | — | 48.8 | 爆炸半径2.5；Bomb | 充能射击 | 制作≥14 | 未来武器工作台 |
 | 燃烧手榴弹（`MMT_Weapon_GrenadeFlame`） | 20 | 0 | 9 | 12 | 1×— | 1.3 | 0.65 | — | 10.3 | 爆炸半径2.5；Flame | 手榴弹 II | 制作≥9 | 弹药工作台 |
-| 温压手榴弹（`MMT_Weapon_GrenadeFusion`） | 205 | 0 | 9 | 12 | 1×— | 1.5 | 0.6 | — | 97.6 | 爆炸半径2.5；Bomb | 充能射击 | 制作≥14 | 未来武器工作台 |
 | 高爆手榴弹（`MMT_Weapon_GrenadeHighExplosive`） | 90 | 0 | 9 | 12 | 1×— | 1.25 | 0.5 | — | 51.4 | 爆炸半径1.5；Bomb | 手榴弹 I | 制作≥6 | 弹药工作台 |
-| 等离子手榴弹（`MMT_Weapon_GrenadePlasma`） | 130 | 0 | 9 | 12 | 1×— | 1.4 | 0.75 | — | 60.5 | 爆炸半径2.5；Flame | 充能射击 | 制作≥14 | 未来武器工作台 |
 | 毒气手雷（`MMT_Weapon_GrenadeTox`） | — | — | — | 10 | 1×— | 0.8 | 1 | — | — | 弹药 Proj_GrenadeTox 非本 mod 定义 | ToxGas | — | — |
 | EMP手榴弹（`Weapon_GrenadeEMP`） | — | — | — | 12 | 1×— | 1.4 | 0.5 | — | — | 弹药 Proj_GrenadeEMP 非本 mod 定义 | 手榴弹 II | 制作≥11 | 弹药工作台 |
 | 破片手榴弹（`Weapon_GrenadeFrag`） | — | — | — | 12 | 1×— | 1.35 | 0.5 | — | — | 弹药 Proj_GrenadeFrag 非本 mod 定义 | 手榴弹 II | 制作≥7 | 弹药工作台 |
@@ -144,6 +141,9 @@
 | M8“亡魂”光束枪（`MMT_LaserRifle`） | 20 | 0 | 200 | 60 | 3×8 | 0.7 | 0.7 | 225.0 | 36.0 | Burn | 激光武器 I | 制作≥15 | 未来武器工作台 |
 | 超凡科技框架 B-1「大剑」（`MMT_MeleeWeapon_Archotech2H`） | 70 | 0.6 | 15 | 11 | 1×— | 1.5 | 0.2 | — | 41.2 | Blunt | — | — | — |
 | 超凡科技仿制品 B-1「大剑」（`MMT_MeleeWeapon_Archotech2H_Prototype`） | 70 | 0.6 | 15 | 11 | 1×— | 1.5 | 0.2 | — | 41.2 | Blunt | — | — | — |
+| 温压手榴弹（`MMT_Weapon_GrenadeFusion`） | 205 | 0 | 9 | 12 | 1×— | 1.5 | 0.6 | — | 97.6 | 爆炸半径2.5；Bomb | 充能射击 | 制作≥14 | 未来武器工作台 |
+| 电荷手榴弹（`MMT_Weapon_GrenadeChargedFrag`） | 105 | 0 | 9 | 12 | 1×— | 1.35 | 0.8 | — | 48.8 | 爆炸半径2.5；Bomb | 充能射击 | 制作≥14 | 未来武器工作台 |
+| 等离子手榴弹（`MMT_Weapon_GrenadePlasma`） | 130 | 0 | 9 | 12 | 1×— | 1.4 | 0.75 | — | 60.5 | 爆炸半径2.5；Flame | 充能射击 | 制作≥14 | 未来武器工作台 |
 | M6“螳螂”光束枪（`Gun_ChargeLance`） | 40 | 0 | 70 | 80 | 1×— | 0.78 | 1.2 | — | 20.2 | Burn | 激光武器 I | 制作≥14 | 未来武器工作台 |
 | R3“溶媒”电荷步枪（`Gun_ChargeRifle`） | 13 | 0.15 | 151 | 55 | 3×5 | 0.60 | 0.65 | 234.0 | 27.5 | — | 激光武器 I | 制作≥14 | 未来武器工作台 |
 
@@ -158,7 +158,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M2勃朗宁重机枪（`MMT_Gun_M2Browning`） | 42 | 0.14 | 163 | 60 | 15×6 | 1.20 | 1.6 | 450.0 | 150.0 | — | — | — | — |
 | 20x102mm厄利孔机炮（`MMT_Gun_Oerlikonautocannon`） | 55 | 0.27 | 180 | 75 | 15×8 | 1.80 | 1.8 | 442.0 | 150.9 | — | — | — | — |
-| M134型速射机枪（`MMT_Gun_TurretMinigun`） | 20 | 0.07 | 156 | 55 | 100×2 | 1.40 | 1.8 | 606.1 | 307.7 | — | — | — | — |
+| M134型速射机枪（`MMT_Gun_TurretMinigun`） | 20 | 0.07 | 156 | 55 | 35×2 | 1.40 | 1.8 | 617.6 | 161.5 | — | — | — | — |
 | 14.5mm KPV重机枪（`MMT_Gun_KPV`） | 53 | 0.18 | 178 | 40 | 8×6 | 1.50 | 1.8 | 605.7 | 106.0 | — | — | — | — |
 
 ## NPC/特殊武器（MMT_Weapons_NPC.xml）
@@ -187,17 +187,17 @@
 
 | 武器 | defName | 类型 | 弹药伤害 | 射程 | 预热s | 冷却s | 连发×间隔tick | 弹匣/换弹 | 源文件 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 弩炮 | `Medieval_Ballista_Turret` | 远程 | 50 | 60 | 1.60 | 2.0 | 1×None | 1/2.50s | Weapons_Turrets_Heavy.xml |
-| 投石机 | `Artillery_Medieval_Catapult_Top` | 远程 | 120 | 150 | 4.40 | 3.0 | 1×None | 1/8.5s | Weapons_Turrets_Heavy.xml |
-| AGL榴弹发射器 | `Gun_AGLGrenadeLauncher` | 远程 | 22 | 90 | 3.70 | 1.7 | 5×9 | 25/6.5s | Weapons_Turrets_Heavy.xml |
-| 120mm坦克炮 | `Gun_CannonTurret` | 远程 | 405 | 140 | 2.00 | 2.5 | — | 1/8.5s | Weapons_Turrets_Heavy.xml |
-| 155mm榴弹炮 | `Gun_HowitzerTurret` | 远程 | 546 | 320 | 2.40 | 3.5 | — | 1/8.8s | Weapons_Turrets_Heavy.xml |
-| FGM-148“标枪”反坦克导弹 | `Gun_ATML` | 远程 | 111 | 130 | 1.20 | 3 | 1×None | 1/3.50s | Weapons_Turrets_Launchers.xml |
-| BGM-71“陶式”反坦克导弹 | `Artillery_TOWMissile` | 远程 | 111 | 110 | 1.10 | 3 | 1×None | 1/4.5s | Weapons_Turrets_Launchers.xml |
-| 中型导弹系统 | `Gun_MissileSystem` | 远程 | 250 | 370 | 2.80 | 6 | 2×20 | 2/13.0s | Weapons_Turrets_Launchers.xml |
-| 重型导弹系统 | `Gun_RL` | 远程 | 250 | 370 | 3.00 | 8 | 3×20 | 3/17.00s | Weapons_Turrets_Launchers.xml |
-| 复仇者机炮 | `Gun_Avenger` | 远程 | 65 | 85 | 1.80 | 2 | 15×5 | 56/6.00s | Weapons_Turrets_Machineguns.xml |
-| 火神炮 | `Gun_VulcanCannon` | 远程 | 55 | 70.0 | 1.80 | 2 | 30×3 | 200/7.00s | Weapons_Turrets_Machineguns.xml |
-| 哨戒机炮 | `Gun_NavalGun` | 远程 | 65 | 75 | 2.20 | 1 | 3×17 | 60/8.00s | Weapons_Turrets_Sentry.xml |
-| 哨戒火箭发射器 | `Gun_SentryRocketLauncher` | 远程 | 111 | 120 | 2.60 | 1 | 1×12 | 9/1.600s | Weapons_Turrets_Sentry.xml |
+| Medieval_Ballista_Turret | `Medieval_Ballista_Turret` | 远程 | 50 | 60 | 1.60 | 2.0 | 1×None | 1/2.50s | Weapons_Turrets_Heavy.xml |
+| Artillery_Medieval_Catapult_Top | `Artillery_Medieval_Catapult_Top` | 远程 | 120 | 150 | 4.40 | 3.0 | 1×None | 1/8.5s | Weapons_Turrets_Heavy.xml |
+| Gun_AGLGrenadeLauncher | `Gun_AGLGrenadeLauncher` | 远程 | 22 | 90 | 3.70 | 1.7 | 5×9 | 25/6.5s | Weapons_Turrets_Heavy.xml |
+| Gun_CannonTurret | `Gun_CannonTurret` | 远程 | 405 | 140 | 2.00 | 2.5 | — | 1/8.5s | Weapons_Turrets_Heavy.xml |
+| Gun_HowitzerTurret | `Gun_HowitzerTurret` | 远程 | 546 | 320 | 2.40 | 3.5 | — | 1/8.8s | Weapons_Turrets_Heavy.xml |
+| Gun_ATML | `Gun_ATML` | 远程 | 111 | 130 | 1.20 | 3 | 1×None | 1/3.50s | Weapons_Turrets_Launchers.xml |
+| Artillery_TOWMissile | `Artillery_TOWMissile` | 远程 | 111 | 110 | 1.10 | 3 | 1×None | 1/4.5s | Weapons_Turrets_Launchers.xml |
+| Gun_MissileSystem | `Gun_MissileSystem` | 远程 | 250 | 370 | 2.80 | 6 | 2×20 | 2/13.0s | Weapons_Turrets_Launchers.xml |
+| Gun_RL | `Gun_RL` | 远程 | 250 | 370 | 3.00 | 8 | 3×20 | 3/17.00s | Weapons_Turrets_Launchers.xml |
+| Gun_Avenger | `Gun_Avenger` | 远程 | 65 | 85 | 1.80 | 2 | 15×5 | 56/6.00s | Weapons_Turrets_Machineguns.xml |
+| Gun_VulcanCannon | `Gun_VulcanCannon` | 远程 | 55 | 70.0 | 1.80 | 2 | 30×3 | 200/7.00s | Weapons_Turrets_Machineguns.xml |
+| Gun_NavalGun | `Gun_NavalGun` | 远程 | 65 | 75 | 2.20 | 1 | 3×17 | 60/8.00s | Weapons_Turrets_Sentry.xml |
+| Gun_SentryRocketLauncher | `Gun_SentryRocketLauncher` | 远程 | 111 | 120 | 2.60 | 1 | 1×12 | 9/1.600s | Weapons_Turrets_Sentry.xml |
 

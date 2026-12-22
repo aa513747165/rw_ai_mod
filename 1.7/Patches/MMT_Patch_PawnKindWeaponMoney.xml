@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
 	<!-- MMT 武器重定价（HSK 价位）后，部分原版 PawnKind 的 weaponMoney 下限买不起带对应 weaponTags 的最便宜武器，
-	     触发 "could end up weaponless" 配置错误。本补丁把下限抬到对应最便宜武器价位（上限保持不低于原值）。 -->
+	     触发 "could end up weaponless" 配置错误。本补丁把下限抬到对应最便宜武器价位（上限保持不低于原值）。
+	     IndustrialGunAdvanced 池下限 600 = MMT 改价后池底重冲锋枪（HeavySMG 355→600，MMT_Patch_VanillaWeapons.xml）。 -->
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/PawnKindDef[defName="Villager"]/weaponMoney</xpath>
 		<value><weaponMoney>230~250</weaponMoney></value>
@@ -56,47 +57,47 @@
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="Mercenary_Elite"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="Mercenary_EliteTox"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="Mercenary_Elite_Acidifier"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="Mercenary_Elite_Yttakin"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="PirateBoss"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="PirateBossTox"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="Salvager_Elite"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="TradersGuild_Elite"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="TradersGuild_Magister"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="AncientSoldier_Leader"]</xpath>
-		<value><weaponMoney>555~1400</weaponMoney></value>
+		<value><weaponMoney>600~1400</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/PawnKindDef[defName="WellEquippedTraveler"]/weaponMoney</xpath>
-		<value><weaponMoney>555~600</weaponMoney></value>
+		<value><weaponMoney>600~700</weaponMoney></value>
 	</Operation>
 	<Operation Class="PatchOperationAdd">
 		<xpath>Defs/PawnKindDef[defName="Grenadier_EMP"]</xpath>
