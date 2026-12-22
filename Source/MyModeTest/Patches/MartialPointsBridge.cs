@@ -57,6 +57,23 @@ namespace MyModeTest
                 harmony.Patch(boost, prefix: matPre, postfix: matPost);
                 harmony.Patch(create, prefix: matPre, postfix: matPost);
                 harmony.Patch(migrate, postfix: new HarmonyMethod(typeof(MartialPointsBridge), nameof(MigrateSweepPostfix)));
+                // IOK 武学 Respec(seal) 的半数退款也走 Body.Award（ILDUMP 核实）：
+                // Respec 全程挂属性点发放抑制，退款正常经 AwardSweepPostfix 入历练池但不重复发 Isekai 属性点
+                int respecCount = 0;
+                foreach (MethodInfo m in AccessTools.GetDeclaredMethods(bodyType))
+                {
+                    if (m != null && m.Name == "Respec")
+                    {
+                        harmony.Patch(m,
+                            prefix: new HarmonyMethod(typeof(MartialPointsBridge), nameof(RespecSuppressPrefix)),
+                            postfix: new HarmonyMethod(typeof(MartialPointsBridge), nameof(RespecSuppressPostfix)));
+                        respecCount++;
+                    }
+                }
+                if (respecCount == 0)
+                {
+                    Log.Warning("[myModeTest] IOK 洞察桥：未找到 Body.Respec，洗学派退款属性点防重发补丁未挂。");
+                }
                 patched = true;
                 Log.Message("[myModeTest] IOK 洞察并入历练池已应用（殖民者洞察获取即入池）。");
             }
@@ -120,6 +137,28 @@ namespace MyModeTest
             }
             WriteInsight(__instance, Math.Max(0, ReadInsight(__instance) - (int)delta));
             comp.talentPoints += (int)delta;
+            // 非抑制期 Award 属洞察净收入 → 按历练点增量发属性点；Respec 抑制期内则只并入池并推进基线
+            IsekaiStatPointBridge.SyncFromTalentPool(comp.Pawn);
+        }
+
+        private static void RespecSuppressPrefix()
+        {
+            IsekaiStatPointBridge.PushSuppress();
+        }
+
+        private static void RespecSuppressPostfix(object __instance)
+        {
+            try
+            {
+                ThingComp body = __instance as ThingComp;
+                CompPawnProgress comp = ColonistComp(body);
+                if (comp != null)
+                    IsekaiStatPointBridge.SyncFromTalentPool(comp.Pawn);
+            }
+            finally
+            {
+                IsekaiStatPointBridge.PopSuppress();
+            }
         }
 
         /// <summary>显示走池：IOK 界面看到的洞察 = 历练池。</summary>
@@ -157,6 +196,7 @@ namespace MyModeTest
                 int left = ReadInsight(__instance);
                 comp.talentPoints = left > 0 ? left : 0;
                 WriteInsight(__instance, 0);
+                IsekaiStatPointBridge.SyncFromTalentPool(comp.Pawn);
             }
             finally
             {
@@ -178,8 +218,18 @@ namespace MyModeTest
             {
                 return;
             }
-            comp.talentPoints += left;
-            WriteInsight(__instance, 0);
+            // 旧档迁移余额并入属存量转换而非新收入，抑制属性点发放并推进基线
+            IsekaiStatPointBridge.PushSuppress();
+            try
+            {
+                comp.talentPoints += left;
+                WriteInsight(__instance, 0);
+                IsekaiStatPointBridge.SyncFromTalentPool(comp.Pawn);
+            }
+            finally
+            {
+                IsekaiStatPointBridge.PopSuppress();
+            }
         }
     }
 }

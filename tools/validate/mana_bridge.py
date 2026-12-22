@@ -156,7 +156,7 @@ def validate_mana_bridge() -> None:
             elif li.text and "~" in li.text:
                 patch_conns.append(li.text.strip())
 
-    expected_ids = set(mo_nodes) | {"G_Martial"}
+    expected_ids = set(mo_nodes)
     if set(patch_nodes) != expected_ids:
         fail(f"补丁注入节点集合不符：{sorted(set(patch_nodes) ^ expected_ids)}")
 
@@ -167,8 +167,8 @@ def validate_mana_bridge() -> None:
     for nid, key in mo_nodes.items():
         if cs_mo.get(nid) != key:
             fail(f"C# SpecialNodes[{nid}] moAffinity 不符：{cs_mo.get(nid)} vs {key}")
-    if cs_mo.get("G_Martial") is not None or "G_Martial" not in cs_mo:
-        fail("C# SpecialNodes 缺少 moAffinity=null 的 G_Martial 条目")
+    if "G_Martial" in cs_mo:
+        fail("独立武术节点 G_Martial 已移除，C# SpecialNodes 不应再含该条目")
 
     # 4. 分支末端叶节点与原生路径深度校验
     for nid, n in mo_meta.items():

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using IsekaiDungeons;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -156,10 +157,26 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>回退识别：带 Boss 缩放 hediff，或敌对且 combatPower ≥ 回退门槛（§5.4 保守项：维持高门槛，
-        /// 低段 Boss 已由 BossRank hediff 追踪，不走回退）。</summary>
+        /// <summary>回退识别：MMT 迷宫层的层主（原 mod DungeonMapComponent.boss）、带 Boss 缩放 hediff，
+        /// 或敌对且 combatPower ≥ 回退门槛（§5.4 保守项：维持高门槛，低段 Boss 已由 BossRank hediff 追踪，不走回退）。
+        /// 迷宫层主多为野生无派系怪，且 Isekai 位阶倍率不改 kindDef.combatPower，故须按 boss 字段精确识别。</summary>
         private static bool IsBoss(Pawn pawn)
         {
+            if (pawn == null)
+            {
+                return false;
+            }
+            Map map = pawn.MapHeld ?? pawn.Map;
+            if (map != null && MMTMazeBridge.IsMazeMap(map))
+            {
+                DungeonMapComponent dungeonComp = map.GetComponent<DungeonMapComponent>();
+                if (dungeonComp != null && ReferenceEquals(dungeonComp.boss, pawn))
+                {
+                    return true;
+                }
+                // 迷宫内血条只认层主：CP≥150 且进入狂暴的普通小怪（含混编高 CP 怪）不再回退误挂 Boss 血条
+                return false;
+            }
             if (EliteAffixUtil.BossRankOf(pawn) >= 0)
             {
                 return true;

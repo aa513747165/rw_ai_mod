@@ -18,7 +18,7 @@ namespace MyModeTest
     //
     // 2026-12-22 IOK 兼容（mmt-martial-compat-design.md §2.2）：凭证第三用途「体术突破」——
     // 武术觉醒的殖民者淬体进度（IOK Body.Practice）顶到 MMT 阶段上限时，消耗凭证 cap+1
-    // （MartialStageGate 已把 IOK 封顶改接到 martialStageCap）。体术突破直结，不走法阵仪式。
+    // （MartialStageGate 已把 IOK 封顶改接到 martialStageCap）。体术突破与魔核突破同规格：走法阵仪式+构件校验，结束扣凭证。
 
     /// <summary>魔核突破 comp 参数（无字段，挂载标记用）。</summary>
     public class CompProperties_ManaBreakthrough : CompProperties
@@ -81,7 +81,7 @@ namespace MyModeTest
             ConsumeToken(selPawn);
         }
 
-        /// <summary>体术突破（直结，不走法阵）：先确认背包有凭证（失败不扣），突破成功后再消耗。</summary>
+        /// <summary>体术突破结算入口（法阵仪式结束时调用）：先确认背包有凭证（失败不扣），突破成功后再消耗。</summary>
         internal void DoMartialBreakthrough(Pawn selPawn)
         {
             if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
@@ -127,7 +127,7 @@ namespace MyModeTest
                         delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Breakthrough); });
                 }
             }
-            // —— 体术突破（武术觉醒者，直结不走法阵） ——
+            // —— 体术突破（武术觉醒者，走法阵仪式） ——
             if (basic && MartialBridge.Available && MartialBridge.HasMartialAwakening(selPawn))
             {
                 string label = "体术突破";
@@ -146,15 +146,20 @@ namespace MyModeTest
                     yield return new FloatMenuOption(label + "（需要随身携带 " + parent.Label + "）", null);
                     yield break;
                 }
-                yield return new FloatMenuOption(label + "（消耗 " + parent.Label + "×1，淬体上限 " + cap + "→" + (cap + 1) + " 阶）",
-                    delegate { DoMartialBreakthrough(selPawn); });
+                if (!ManaRitualCircleUtil.CanStartRitual(selPawn, ManaRitualKind.MartialBreakthrough, out string circleReason))
+                {
+                    yield return new FloatMenuOption(label + "（" + circleReason + "）", null);
+                    yield break;
+                }
+                yield return new FloatMenuOption(label + "（前往魔法阵举行仪式，消耗 " + parent.Label + "×1，淬体上限 " + cap + "→" + (cap + 1) + " 阶）",
+                    delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.MartialBreakthrough); });
             }
         }
     }
 
     /// <summary>
     /// 突破凭证的小人指令入口：选中玩家殖民者且背包带 MMT_ClassToken 时追加突破指令——
-    /// 法师出「魔核突破」（走法阵仪式），武术觉醒者出「体术突破」（直结）。
+    /// 法师出「魔核突破」（走法阵仪式），武术觉醒者出「体术突破」（同走法阵仪式）。
     /// （1.7 装备栏不绘制物品 gizmo、Pawn.GetGizmos 原生也不遍历背包，同 ManaSlotTune 的补丁模式。）
     /// </summary>
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
@@ -211,7 +216,7 @@ namespace MyModeTest
                 }
                 yield return cmd;
             }
-            // —— 体术突破（武术觉醒者，直结不走法阵） ——
+            // —— 体术突破（武术觉醒者，走法阵仪式） ——
             if (MartialBridge.Available && MartialBridge.HasMartialAwakening(__instance))
             {
                 int cap = MartialBridge.MartialStageCap(__instance);
@@ -220,14 +225,18 @@ namespace MyModeTest
                     Command_Action cmd = new Command_Action
                     {
                         defaultLabel = "体术突破",
-                        defaultDesc = "消耗背包中的 " + token.Label + "×1，让淬体上限突破到下一阶位（当前上限 " + cap
-                            + " 阶）。淬体进度靠武术训练/对练/战斗积累，顶到当前阶段上限后方可突破。",
+                        defaultDesc = "前往魔法阵举行体术突破仪式：消耗背包中的 " + token.Label + "×1，让淬体上限突破到下一阶位（当前上限 "
+                            + cap + " 阶）。淬体进度靠武术训练/对练/战斗积累，顶到当前阶段上限后方可突破；高阶位突破与魔核突破一样要求法阵槽位构件就位。",
                         icon = tokenDef.uiIcon,
-                        action = delegate { comp.DoMartialBreakthrough(__instance); },
+                        action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.MartialBreakthrough); },
                     };
                     if (!MartialBridge.PracticeAtCapTop(__instance))
                     {
                         cmd.Disable("淬体进度未达当前阶段上限");
+                    }
+                    else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.MartialBreakthrough, out string circleReason))
+                    {
+                        cmd.Disable(circleReason);
                     }
                     yield return cmd;
                 }

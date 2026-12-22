@@ -25,6 +25,8 @@ namespace MyModeTest
             Log.Message("[myModeTest] Mod loaded.");
             Harmony harmony = new Harmony("MyModeTest.Harmony");
             harmony.PatchAll();
+            // 迷宫兼容补丁（Isekai Creatures 为软依赖：压制未开房穿墙狂暴、血统蛋掉落与边缘传奇怪乱入/烧全档降临事件）
+            MazeCreatureModCompat.TryPatch(harmony);
             // Mana Odyssey 软兼容（未安装时静默跳过）：MO 伤害法术可对沙袋人偶施放
             ManaOdysseyCompat.TryPatch(harmony);
             // Mana Odyssey 反射桥（亲和觉醒/面板路由/历练池的共用基础，未安装 MO 时全部停用）
@@ -47,6 +49,8 @@ namespace MyModeTest
             GcfBossBarSuppression.TryPatch(harmony);
             // Elite Raid Plus 软兼容（未安装时静默跳过）：压缩精英按强度补掷 LootRoll 强化/附魔
             EliteRaidPlusCompat.TryPatch(harmony);
+            // GUILD FACTION ADD-ON 公会委托板软兼容（未安装时静默跳过）：每日刷新注入 MMT 委托条目供玩家接取
+            GuildBoardQuestBridge.TryPatch(harmony);
         }
 
         public override string SettingsCategory()
@@ -135,6 +139,14 @@ namespace MyModeTest
             s.guildQuestDungeonChance = list.SliderLabeled(
                 "委托直建新副本概率 " + s.guildQuestDungeonChance.ToString("P0"),
                 s.guildQuestDungeonChance, 0f, 1f, 0.6f, "世界委托无既有据点可挂载时，按此概率直接生成一处新据点（与深空扫描同池同规则），清剿即完成委托并拿据点战利品。");
+            list.CheckboxLabeled("注入 MMT 委托到公会委托板（GUILD FACTION ADD-ON 联动）", ref s.guildBoardIntegrationEnabled,
+                "安装 GUILD FACTION ADD-ON - Isekai RPG Leveling 后生效：公会委托板每日刷新时额外列出 MMT 委托（含能量结晶/职业凭证奖励），点击 Accept 接取才正式发单并加公会好感。开启期间 MMT 独立定时委托池暂停自动发新单（进行中委托与晋升委托不受影响）。未安装该扩展时无效果。");
+            if (s.guildBoardIntegrationEnabled)
+            {
+                s.guildBoardMmtCount = (int)list.SliderLabeled(
+                    "公会板每次注入 MMT 委托 " + s.guildBoardMmtCount + " 条",
+                    s.guildBoardMmtCount, 1f, 5f, 0.6f, "公会委托板每次每日刷新追加的 MMT 委托条数（1-5，默认 3）。");
+            }
             // —— 统一难度体系（mmt-progression-difficulty-design.md §7.1） ——
             float levelWeightPct = s.difficultyLevelWeight * 100f;
             s.difficultyLevelWeight = list.SliderLabeled(

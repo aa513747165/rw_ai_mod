@@ -59,6 +59,8 @@ namespace MyModeTest
 
         public static bool InMazeGeneration => generatingMazeMap != null;
 
+        internal static Map GeneratingMazeMap => generatingMazeMap;
+
         public static int GeneratingMazeLayer
         {
             get
@@ -80,6 +82,50 @@ namespace MyModeTest
         internal static void PopGenMap(Map prev)
         {
             generatingMazeMap = prev;
+        }
+
+        // 开层时的进入人数记录：Open 生成地图早于殖民者传送/Retire 落图，不能在新图上现场数人头。
+        // 传送门进入/追加投放通过 PushExplicitEnterCount 显式传入本次派队人数；下楼梯等路径回退统计已开迷宫层在场自由殖民者。
+        [ThreadStatic] private static int explicitEnterCount;
+        [ThreadStatic] internal static int generatingEnterCount;
+
+        internal static int ExplicitEnterCount => explicitEnterCount;
+        public static int GeneratingEnterCount => generatingEnterCount;
+
+        internal static int PushExplicitEnterCount(int count)
+        {
+            int prev = explicitEnterCount;
+            explicitEnterCount = count;
+            return prev;
+        }
+
+        internal static void PopExplicitEnterCount(int prev)
+        {
+            explicitEnterCount = prev;
+        }
+
+        /// <summary>统计当前已开启的该迷宫实例各层地图上的存活自由殖民者人数（下楼梯 Descend 时旧层尚未销毁，正好就是整队人数）。</summary>
+        public static int CountLiveMazeColonists(WorldObject_MultiFloorDungeon dungeon)
+        {
+            int count = 0;
+            List<Map> maps = Find.Maps;
+            for (int i = 0; i < maps.Count; i++)
+            {
+                Map m = maps[i];
+                if (!IsMazeMap(m) || m.mapPawns == null)
+                    continue;
+                MultiFloorMapParent mf = m.Parent as MultiFloorMapParent;
+                if (dungeon != null && mf != null && mf.ownerId != dungeon.ID)
+                    continue;
+                List<Pawn> free = m.mapPawns.FreeColonists;
+                for (int j = 0; j < free.Count; j++)
+                {
+                    Pawn p = free[j];
+                    if (p != null && p.Spawned && !p.Dead)
+                        count++;
+                }
+            }
+            return count;
         }
 
         /// <summary>迷宫内（含生成期 pawn.Map 尚未挂上的瞬间）屏蔽 MMT 额外敌怪增益（装备掷点/爆墙炸弹）。</summary>
@@ -154,6 +200,29 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>Open 期间记录本层进入人数（地图生成早于殖民者落图）：优先用调用方显式传入的派队人数，
+    /// 否则统计已开迷宫层在场自由殖民者（覆盖下行阶梯 Descend 先 Open 后 Retire 的路径）；Finalizer 保证恢复。</summary>
+    [HarmonyPatch(typeof(MultiFloorFloors), nameof(MultiFloorFloors.Open))]
+    public static class Patch_Maze_OpenEnterCount
+    {
+        public static void Prefix(WorldObject_MultiFloorDungeon dungeon, out int __state)
+        {
+            __state = MMTMazeBridge.generatingEnterCount;
+            if (MMTMazeBridge.IsMazePlan(dungeon?.Def))
+            {
+                int count = MMTMazeBridge.ExplicitEnterCount;
+                if (count <= 0)
+                    count = MMTMazeBridge.CountLiveMazeColonists(dungeon);
+                MMTMazeBridge.generatingEnterCount = count;
+            }
+        }
+
+        public static void Finalizer(int __state)
+        {
+            MMTMazeBridge.generatingEnterCount = __state;
+        }
+    }
+
     // ==================== 2. 难度与增益口径：MMT 预算/位阶完全主导，Isekai 只做属性倍率换算 ====================
 
     /// <summary>标记迷宫刷怪 GenStep 的同步生成作用域（支持嵌套恢复，异常时 Finalizer 必清理）。</summary>
@@ -163,6 +232,32 @@ namespace MyModeTest
         public static void Prefix(Map map, out Map __state)
         {
             __state = MMTMazeBridge.PushGenMap(map);
+            MazeLeftoverUpgrade.ResetFloorStats();
+            if (MMTMazeBridge.InMazeGeneration)
+            {
+                MazeSpawnPool.GenIcNormal = MazeSpawnPool.GenOtherNormal = 0;
+                MazeSpawnPool.GenIcBoss = MazeSpawnPool.GenOtherBoss = 0;
+                MazeSpawnPool.GenMixedActive = false;
+            }
+        }
+
+        public static void Postfix(Map map)
+        {
+            if (!MMTMazeBridge.IsMazeMap(map))
+                return;
+            Log.Message($"[MMT] 迷宫第 {MMTMazeBridge.GeneratingMazeLayer} 层单房预算："
+                + MazeTier.DescribeRoomBudget(MMTMazeBridge.GeneratingMazeLayer, MMTMazeBridge.SnapshotEdlTier(), map));
+            string leftoverSummary = MazeLeftoverUpgrade.DescribeFloorStats();
+            if (leftoverSummary != null)
+                Log.Message($"[MMT] 迷宫第 {MMTMazeBridge.GeneratingMazeLayer} 层{leftoverSummary}。");
+            if (!MazeSpawnPool.GenMixedActive)
+                return;
+            int ic = MazeSpawnPool.GenIcNormal;
+            int other = MazeSpawnPool.GenOtherNormal;
+            int total = ic + other;
+            string pct = total > 0 ? $"{ic * 100f / total:F1}%" : "-";
+            Log.Message($"[MMT] 迷宫第 {MMTMazeBridge.GeneratingMazeLayer} 层混编完成：小怪抽 IC {ic} 次 / 其它池 {other} 次"
+                + $"（IC 占比 {pct}，目标 {MazeSpawnPool.IcShare:P0}）；Boss 抽 IC {MazeSpawnPool.GenIcBoss} 次 / 其它池 {MazeSpawnPool.GenOtherBoss} 次。");
         }
 
         public static void Finalizer(Map __state)
@@ -172,15 +267,16 @@ namespace MyModeTest
     }
 
     /// <summary>BudgetFor（私有静态，GenStep 内 roomBudgets 唯一来源）直接改写为精确 MMT 目标预算：
-    /// roomBaseBudget × LayerFactor(N) × EDL快照threatFactor。不再叠原 mod 的 kind 曲线取值、前房 0.6~末房 1.4
-    /// 深度爬坡 f、支线/冠军房系数、玩家设置里的全局/深层刷怪倍率，预算与数量严格由 MMT 公式控制。</summary>
+    /// 默认走副本袭击点公式（BaseThreatPoints × 进入人数占比 × 据点系数 × 守卫占比 × LayerFactor，均摊到各战斗房），</summary>
+    /// 可切回旧公式 roomBaseBudget × LayerFactor × EDL系数；同样不叠原 mod 深度爬坡 f/kind 曲线/全局倍率。</summary>
     [HarmonyPatch(typeof(GenStep_DungeonPopulation), "BudgetFor")]
     public static class Patch_Maze_BudgetFor
     {
         public static void Postfix(ref float __result)
         {
             if (MMTMazeBridge.InMazeGeneration)
-                __result = MazeTier.TargetRoomBudget(MMTMazeBridge.GeneratingMazeLayer, MMTMazeBridge.SnapshotEdlTier());
+                __result = MazeTier.TargetRoomBudgetForMap(MMTMazeBridge.GeneratingMazeLayer,
+                    MMTMazeBridge.SnapshotEdlTier(), MMTMazeBridge.GeneratingMazeMap);
         }
     }
 

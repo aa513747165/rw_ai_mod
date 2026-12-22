@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 公会狩猎委托手工拼装任务（Quest.MakeRaw）的占位 root：原版 Quest.MakeRaw 不赋 Quest.root，
+       而 Quest.End → CleanupQuestParts 会无条件访问 quest.root.successHistoryEvent / failedOrExpiredHistoryEvent
+       与 quest.root.hideOnCleanup，root 为 null 时必抛 NRE。
+       不设 <root> 节点、rootSelectionWeight=0、randomlySelectable=false，不进任何随机任务池；
+       successHistoryEvent / failedOrExpiredHistoryEvent 留空，不触发额外意识形态历史事件。 -->
+  <QuestScriptDef>
+    <defName>MMT_GuildHuntRawScript</defName>
+    <label>公会狩猎委托</label>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <randomlySelectable>false</randomlySelectable>
+    <autoAccept>false</autoAccept>
+    <hideOnCleanup>false</hideOnCleanup>
+  </QuestScriptDef>
+</Defs>

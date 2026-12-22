@@ -7,7 +7,7 @@ MO 亲和与武术觉醒改为直接注入 Isekai 12 棵原生星座树（Passiv
 
 输入（唯一人工维护点）：
   - tools/data/mmt_talent_tree_mapping.json 的 constellation 段（nodeId/label/description/icon/cost/
-    moAffinity 或 martial/treeClass/anchor）
+    moAffinity/treeClass/anchor）
   - Isekai 只读原生源文件 3657580708/Defs/PassiveTrees/*.xml（校验锚点存在、度=1 的末端叶节点、
     计算延伸坐标、校验与全部原生节点不重叠、nodeId 不与原生冲突）
 
@@ -16,7 +16,7 @@ MO 亲和与武术觉醒改为直接注入 Isekai 12 棵原生星座树（Passiv
 
 不产出也不删除：
   - 1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml 保留不动（旧存档已挂载的被动 hediff 引用不丢失、避免红字；
-    其中 MMT_Talent_G_Martial 继续作为武术觉醒凭证由 IsekaiConstellationBridge 发放）。
+    其中 MMT_Talent_G_Martial 由 IsekaiConstellationBridge 在解锁 MO 亲和节点时同步发放）。
   - 1.7/Textures/UI/TalentTree/World/* 世界图标仍供公会委托站点使用，节点 UI 贴图不再使用。
 
 用法：
@@ -113,7 +113,6 @@ def build_patch_text() -> str:
     trees, all_native_ids = load_isekai_trees()
     seen_ids = set()
     mo_keys = []
-    martial_count = 0
     planned = {}  # nodeId -> (treeClass, anchor, x, y, entry)
 
     for e in entries:
@@ -164,17 +163,13 @@ def build_patch_text() -> str:
             mo_keys.append(mo)
             if mo not in MO_BASE_AFFINITIES:
                 err(f"{nid}: moAffinity {mo} 不在 MO 基础 17 亲和白名单")
-        elif e.get("martial"):
-            martial_count += 1
-            if nid != "G_Martial":
-                err(f"{nid}: martial 觉醒节点 nodeId 应为 G_Martial")
         else:
-            err(f"{nid}: 必须配置 moAffinity 或 martial=true")
+            err(f"{nid}: 必须配置 moAffinity（独立武术节点已移除，武术随 MO 亲和同步觉醒）")
 
     if sorted(mo_keys) != sorted(MO_BASE_AFFINITIES) or len(mo_keys) != 17:
         err(f"MO 亲和节点集合不等于基础 17 亲和: {mo_keys}")
-    if martial_count != 1:
-        err(f"武术觉醒节点应恰好 1 个，实际 {martial_count}")
+    if any(nid in seen_ids for nid in ("G_Martial",)):
+        err("独立武术觉醒节点 G_Martial 已移除，不应再注入")
     if not os.path.isfile(LEGACY_HEDIFFS_XML) or "MMT_Talent_G_Martial" not in open(LEGACY_HEDIFFS_XML, encoding="utf-8").read():
         err("1.7/Defs/HediffDefs/MMT_Hediffs_Talents.xml 缺少 MMT_Talent_G_Martial（旧档兼容与武术觉醒凭证必须保留）")
 
@@ -183,8 +178,8 @@ def build_patch_text() -> str:
         "<!--",
         "  生成物：tools/build_mmt_talent_trees.py 由 tools/data/mmt_talent_tree_mapping.json 生成，请勿手改。",
         "  向 Isekai 12 棵原生星座树（PassiveTreeDef）对应主题分支末端追加 MMT 特殊节点：",
-        "  17 个 MO 亲和觉醒（moAffinity）+ 1 个武术觉醒（G_Martial）。节点均为叶子（Keystone 外观），",
-        "  效果/门禁由 Source/MyModeTest/Progression/IsekaiConstellationBridge.cs 按 nodeId 驱动；",
+        "  17 个 MO 亲和觉醒（moAffinity）。节点均为叶子（Keystone 外观），武术随 MO 亲和解锁同步觉醒，",
+        "  亲和效果与同步武术觉醒由 Source/MyModeTest/Progression/IsekaiConstellationBridge.cs 按 nodeId 驱动；",
         "  bonuses 留空（纯觉醒效果节点），点数走 Isekai availablePoints 与 MMT talentPoints 同一历练池。",
         "-->",
         "<Patch>",

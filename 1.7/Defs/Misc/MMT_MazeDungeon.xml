@@ -4,18 +4,19 @@
        迷宫本体（Carve 挖岩房间、门挡雾、按房苏醒拉怪、Boss/小怪位阶缩放、跨层 Retire 迁移）
        全部由硬依赖 Isekai Dungeons Add-on（Poupun.IsekaiDungeonsAddon）原代码运行；
        本表只调 MMT 接缝参数：层级难度系数、个体 rankIndex 爬升、主题 kind 候选、经验倍率、BOSS 层奖励档位。
-       - 每战斗房间怪物预算（combatPower 点）精确 = roomBaseBudget * LayerFactor(N) * EDL位阶threatFactor：
-         layerFactor = (baseFactor + growthPerLayer*(N-1)) * stepFactor^floor((N-1)/bossLayerInterval)。
-         补丁直接把 GenStep_DungeonPopulation.BudgetFor 返回值改写为该目标预算（不叠 kind 曲线、深度爬坡 f、
-         支线系数或全局设置倍率），并在迷宫生成作用域内关闭 ThreatParity 与房间事件；
-         非人形怪位阶由 NormalizeRank 补丁精确 SetRankOverride 到房间 tier，Isekai 只负责按位阶换算属性倍率。
+       - 每战斗房间怪物预算默认走副本袭击点口径（budgetUseDungeonThreatPoints=true）：
+         整层守卫总点 = BaseThreatPoints(homeMap) × (进入人数/殖民总人数) × dungeonSiteThreatFactor × dungeonGuardFraction(0.7) × LayerFactor(N)，
+         再按本层普通战斗房数均摊到每房（BaseThreatPoints 已含原版财富/难度/适应度曲线与 MMT EDL 系数，不重复乘）。
+         若改 budgetUseDungeonThreatPoints=false 则回退旧公式：roomBaseBudget(150) × LayerFactor(N) × 快照EDL系数。
        - 个体怪物 rankIndex = EDL 位阶快照 + (N-1)/rankLayersPerTier（封顶 maxRankIndex），
          驱动原 mod NormalizeRank 位阶缩放与 boss 抽选（原 mod RankForFloor 取自 RankIndexForFloor）。
        - normalKindNames：普通层主题 DungeonKindDef defName 候选（惰性解析，Available 者按层号轮换）；
-         默认留空 → 全部普通层使用 fallbackKindDefName（IsekaiDungeons_BreakDungeon 通用按 rank 抽怪池，
-         自动涵盖原版与已装 mod 的战斗生物，不依赖 Isekai Creatures 魔物包）。
-         若装有 Isekai Creatures，可填入如 IsekaiDungeons_MF_SlimeCistern 等主题 kind 获得主题层。 -->
-  <MMT_MazeTierDef>
+         默认留空 → 全部普通层使用 fallbackKindDefName（IsekaiDungeons_BreakDungeon 通用按 rank 抽怪壳）。
+       - 全 mod 混编（MazeSpawnPool）：层段位低于 mixStartTier（默认 B）走原 mod 抽怪链（装有 Isekai Creatures
+         时即 IC 池）；达到 B 起普通怪、随从与 BOSS 均按 icSpawnShareFromMixTier（默认 0.5）在 IC 池与「其它
+         全 mod 池」之间混编。其它池涵盖原版动物/机械族/虫族/异形实体与所有已装 mod 生物及 MMT 自建 Boss
+         （MO/Summons/GCF/火元素等，走副本 BossPool + 全库安全过滤；排除未开房穿墙狂暴、卡关特殊实体）。 -->
+  <MyModeTest.MMT_MazeTierDef>
     <defName>MMT_MazeTier_Default</defName>
     <label>迷宫难度与映射表</label>
     <description>无限层地下迷宫的 MMT 接缝难度参数（迷宫本体由 Isekai Dungeons 运行）。</description>
@@ -29,11 +30,57 @@
     <rankLayersPerTier>25</rankLayersPerTier>
     <maxRankIndex>9</maxRankIndex>
     <roomBaseBudget>150</roomBaseBudget>
+    <!-- 袭击点公式：默认 true 按副本口径 = BaseThreatPoints(homeMap) × 人数占比(进入人数/殖民总人数) × 据点类型系数(默认1.0，Boss巢穴参考2.0) × 守卫占比(0.7) × LayerFactor(N)；
+         默认按战斗房数均摊（budgetSpreadAcrossCombatRooms=true），false 则每房拿全额（易满30只上限）。
+         budgetScaleByEnteringRatio=false 可关掉人数占比（始终按 100% 人数算）。
+         置 budgetUseDungeonThreatPoints=false 可切回旧公式 roomBaseBudget(150) × LayerFactor(N) × 快照EDL系数。 -->
+    <budgetUseDungeonThreatPoints>true</budgetUseDungeonThreatPoints>
+    <budgetScaleByEnteringRatio>true</budgetScaleByEnteringRatio>
+    <dungeonSiteThreatFactor>1.0</dungeonSiteThreatFactor>
+    <dungeonGuardFraction>0.7</dungeonGuardFraction>
+    <budgetSpreadAcrossCombatRooms>true</budgetSpreadAcrossCombatRooms>
+    <!-- 剩余预算转化：普通房刷完预算后有剩余（满30只上限或余额买不起下一只）时，转为本房已生成怪的强化，默认全开。
+         顺序轮流分配：装备 LootRoll 强化/附魔补掷(只升不降) → MMT 精英词缀 → ERP 压缩精英强化(装了 Elite Raid Plus 才启用) → Isekai 精英化。 -->
+    <spendLeftoverBudgetOnUpgrades>true</spendLeftoverBudgetOnUpgrades>
+    <leftoverUpgradeBudgetFraction>1.0</leftoverUpgradeBudgetFraction>
+    <leftoverEquipRollCost>35</leftoverEquipRollCost>
+    <leftoverEquipRollsPerPawn>2</leftoverEquipRollsPerPawn>
+    <leftoverAffixCost>60</leftoverAffixCost>
+    <leftoverMaxAffixesPerPawn>2</leftoverMaxAffixesPerPawn>
+    <leftoverMinAffixTierIndex>2</leftoverMinAffixTierIndex>
+    <leftoverUseErpEnhancement>true</leftoverUseErpEnhancement>
+    <leftoverMaxErpLevel>6</leftoverMaxErpLevel>
+    <leftoverErpCostScale>0.5</leftoverErpCostScale>
+    <leftoverIsekaiEliteCostFactor>1.0</leftoverIsekaiEliteCostFactor>
+    <leftoverMaxSpendPerPawnFactor>6.0</leftoverMaxSpendPerPawnFactor>
+    <!-- BOSS 剩余份额预算：守卫占比 0.7 之外的余下 0.3（= 1 - dungeonGuardFraction）作为整层守层 BOSS 预算（不除战斗房数，固定 1 只）。
+         B_boss = BaseThreatPoints × 人数占比 × siteFactor × (1-dungeonGuardFraction) × LayerFactor(N)，下限 bossBudgetMinPoints。
+         选种类时本体预算上限 bossKindMaxBudget（0=不限）防止高层买穿 Boss 池；生成失败自动回退纯原 mod SpawnBoss 原生生成逻辑。
+         Boss 没花完/超出的剩余预算走 bossLeftover* 压缩精英转化（优先 ERP 精英强化，其次额外词缀、装备补掷、Isekai 小升阶）。 -->
+    <bossBudgetEnabled>true</bossBudgetEnabled>
+    <bossBudgetMinPoints>120</bossBudgetMinPoints>
+    <bossKindMaxBudget>600</bossKindMaxBudget>
+    <bossLeftoverUpgradeEnabled>true</bossLeftoverUpgradeEnabled>
+    <bossLeftoverMaxExtraAffixes>2</bossLeftoverMaxExtraAffixes>
+    <bossLeftoverEquipRolls>3</bossLeftoverEquipRolls>
+    <bossLeftoverUseErp>true</bossLeftoverUseErp>
+    <bossLeftoverMaxErpLevel>7</bossLeftoverMaxErpLevel>
+    <bossLeftoverRankHeadroom>1</bossLeftoverRankHeadroom>
+    <bossLeftoverRankUpCostFactor>1.5</bossLeftoverRankUpCostFactor>
+    <mixStartTier>B</mixStartTier>
+    <icSpawnShareFromMixTier>0.5</icSpawnShareFromMixTier>
+    <applyMmtBossRankToOtherBosses>true</applyMmtBossRankToOtherBosses>
+    <poolKindBlacklist>
+      <li>Nociosphere</li>
+      <li>FleshmassNucleus</li>
+      <li>Revenant</li>
+      <li>Metalhorror</li>
+    </poolKindBlacklist>
     <clearXpBase>200</clearXpBase>
     <xpFactorOverride>0</xpFactorOverride>
     <rewardTierFloor>3</rewardTierFloor>
     <rewardTierStepLayers>20</rewardTierStepLayers>
-  </MMT_MazeTierDef>
+  </MyModeTest.MMT_MazeTierDef>
 
   <!-- 迷宫多层下行计划（IsekaiDungeons.MultiFloorDungeonDef）：
        floorCount 写官方上限 1023 以保证启动 ConfigErrors 无报错（selectionWeight 0 不进公会调查池）；
@@ -101,7 +148,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_MazePortal</defName>
     <label>迷宫传送门</label>
-    <description>锚定无限层地下迷宫坐标的折跃门。选中殖民者后启动即可直接进入当前层的封闭地下迷宫：清层解开深层阶梯封印可深入下一层，入口处的返回阶梯直接回到基地。层数越高威胁越大；每 10 层为 BOSS 巢穴层掉落 MMT 巢穴战利品，其它层只奖励历练经验。进度全殖民地共享，可随时重置回第 1 层。</description>
+    <description>锚定无限层地下迷宫坐标的折跃门。点击「进入迷宫」勾选殖民者（或选中小人后右键传送门）即可折跃进入当前层的封闭地下迷宫；「追加投放」可向当前层级直接追送增援人员或基地物资（物品支持名称筛选）。清层解开深层阶梯封印可深入下一层，入口处的返回阶梯直接回到基地。层数越高威胁越大；每 10 层为 BOSS 巢穴层掉落 MMT 巢穴战利品，其它层只奖励历练经验。进度全殖民地共享，可随时重置回第 1 层。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Misc/MMT_MazePortal</texPath>

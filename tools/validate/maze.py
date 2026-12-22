@@ -25,6 +25,11 @@ PROGRESS_CS = "Source/MyModeTest/Quests/Maze/MazeProgress.cs"
 PORTAL_CS = "Source/MyModeTest/Quests/Maze/CompMazePortal.cs"
 SPINE_CS = "Source/MyModeTest/Quests/Maze/MMTMazeSpineWorker.cs"
 BRIDGE_CS = "Source/MyModeTest/Quests/Maze/MazeBridgePatches.cs"
+POOL_CS = "Source/MyModeTest/Quests/Maze/MazeSpawnPool.cs"
+LEFTOVER_CS = "Source/MyModeTest/Quests/Maze/MazeLeftoverUpgrade.cs"
+BOSS_BUDGET_CS = "Source/MyModeTest/Quests/Maze/MazeBossBudget.cs"
+MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
+HUD_CS = "Source/MyModeTest/Quests/BossHud.cs"
 XP_CS = "Source/MyModeTest/Progression/PawnProgress.cs"
 TALENT_XP_CS = "Source/MyModeTest/Progression/TalentXPPatches.cs"
 LOOTROLL_CS = "Source/MyModeTest/Rpg/LootRoll.cs"
@@ -78,6 +83,8 @@ def validate_maze() -> None:
                   "IsekaiDungeons_BreakDungeon"):
         if token not in xml:
             fail(f"MMT_MazeDungeon.xml 缺少 {token}")
+    if "<MyModeTest.MMT_MazeTierDef>" not in xml or "</MyModeTest.MMT_MazeTierDef>" not in xml:
+        fail("自定义 Def 根标签必须写完整命名空间 <MyModeTest.MMT_MazeTierDef>")
     for removed_def in ("MMT_MazePortalDown", "MMT_MazePortalReturn", "MMT_MazeSite"):
         if removed_def in xml:
             fail(f"XML 不应再包含旧自研 Def: {removed_def}")
@@ -154,6 +161,60 @@ def validate_maze() -> None:
         fail("TalentXPPatches.cs 天赋击杀加成未乘迷宫层级经验倍率")
     if "<clearXpBase>" not in xml:
         fail("MMT_MazeDungeon.xml 缺少 clearXpBase")
+
+    # ---- 全 mod 混编：B 段起 IC 50% / 其它（含原版机械、异形与 MMT）50% ----
+    require_files([POOL_CS, MOD_CS, HUD_CS])
+    if "<budgetUseDungeonThreatPoints>true</budgetUseDungeonThreatPoints>" not in xml or "TargetRoomBudgetForMap" not in tier:
+        fail("迷宫预算应默认走副本袭击点口径 budgetUseDungeonThreatPoints=true 并由 TargetRoomBudgetForMap 提供")
+    if "<budgetScaleByEnteringRatio>true</budgetScaleByEnteringRatio>" not in xml or "EnteringRatioForMap" not in tier or "TotalColonistCount" not in tier:
+        fail("副本袭击点预算默认应乘人数占比（budgetScaleByEnteringRatio=true + EnteringRatioForMap/TotalColonistCount）")
+    for token in ("GeneratingEnterCount", "Patch_Maze_OpenEnterCount"):
+        if token not in bridge:
+            fail(f"进入人数占比缺少开层人数记录接缝 {token}")
+    for token in ("dungeonSiteThreatFactor", "dungeonGuardFraction", "budgetSpreadAcrossCombatRooms", "BaseThreatPoints"):
+        if token not in xml and token not in tier:
+            fail(f"副本袭击点预算口径缺少 {token}")
+    if _num(xml, "icSpawnShareFromMixTier") != 0.5:
+        fail("icSpawnShareFromMixTier 默认应为 0.5（混编层 IC 50% / 其它 50%）")
+    if "<mixStartTier>B</mixStartTier>" not in xml:
+        fail("MMT_MazeDungeon.xml 缺少 <mixStartTier>B</mixStartTier>")
+    for token in ("applyMmtBossRankToOtherBosses", "poolKindBlacklist"):
+        if token not in xml:
+            fail(f"MMT_MazeDungeon.xml 缺少 {token}")
+    pool = _text(POOL_CS)
+    for token in ("SpawnProvider_IsekaiCreatures", "TryPickMixedCreature", "PickMixedBoss",
+                  "BossPool.AutoScan", "DungeonHostility", "FactionFor", "DefModExtension_MMTMonsterFaction",
+                  "DungeonDwellerRegistry", "ApplyBossRank", "IsInAwakeMazeRoom",
+                  "MazeCreatureModCompat", "TryEnterManhunter", "OnValkyrieKilled", "Notify_Killed",
+                  "DropAffixLoot", "Patch_Maze_MixedTryPickCreature", "Patch_Maze_MixedPickBoss",
+                  "Patch_Maze_SpawnFallbackIC", "SpawnCreatureInRoom", "TryPickIcFallback"):
+        if token not in pool:
+            fail(f"MazeSpawnPool.cs 缺少混编/兼容接缝 {token}")
+    if "MazeCreatureModCompat.TryPatch(harmony)" not in _text(MOD_CS):
+        fail("MyModeTestMod.cs 未调用 MazeCreatureModCompat.TryPatch(harmony)")
+    # 剩余预算转化为怪物装备补掷/词缀/ERP 压缩精英/Isekai 精英化
+    if "<spendLeftoverBudgetOnUpgrades>true</spendLeftoverBudgetOnUpgrades>" not in xml:
+        fail("MMT_MazeDungeon.xml 应默认开启剩余预算转化 spendLeftoverBudgetOnUpgrades=true")
+    require_files([LEFTOVER_CS])
+    leftover = _text(LEFTOVER_CS)
+    for token in ("PopulateCombatRoom", "SpendForRoom", "LootRoll.RollForTier", "RollAffixes",
+                  "EliteRaidPlus.EliteEnhancementService", "SetEliteOverride(true)", "SpendForBoss"):
+        if token not in leftover:
+            fail(f"MazeLeftoverUpgrade.cs 缺少剩余预算强化接缝 {token}")
+    # BOSS 剩余份额（1-dungeonGuardFraction）预算 + 生成失败回退原 mod SpawnBoss + 剩余预算压缩精英
+    if "<bossBudgetEnabled>true</bossBudgetEnabled>" not in xml:
+        fail("MMT_MazeDungeon.xml 应默认开启 BOSS 剩余份额预算 bossBudgetEnabled=true")
+    require_files([BOSS_BUDGET_CS])
+    bossb = _text(BOSS_BUDGET_CS)
+    for token in ("ComputeBossBudget", "bossBudgetMinPoints", "RunVanillaFallback", "vanillaFallbackFlag",
+                  "Patch_Maze_BossBudgetSpawn", '"SpawnBoss"', "SpendForBoss"):
+        if token not in bossb:
+            fail(f"MazeBossBudget.cs 缺少 BOSS 预算/回退接缝 {token}")
+    # 防回归：bool 返回的 TryPickCreature Prefix 跳过原方法时必须写 __result=true，否则原代码收到 false 直接空房退出
+    m_mix = re.search(r"class Patch_Maze_MixedTryPickCreature.*?Prefix\(([^)]*)\)\s*\{(.*?)\n        \}",
+                      pool, re.S)
+    if not m_mix or "ref bool __result" not in m_mix.group(1) or "__result = true;" not in m_mix.group(2):
+        fail("Patch_Maze_MixedTryPickCreature Prefix 必须声明 ref bool __result 并在混编命中时赋值 true（否则房间留空）")
 
 
 SUITES = {"maze": validate_maze}

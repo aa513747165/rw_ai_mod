@@ -58,6 +58,10 @@ namespace MyModeTest
         public float guildQuestIntervalDays = 1f;
         /// <summary>世界委托直建新副本概率（0-1；无既有据点可挂载时按此概率生成扫描仪同池据点）。</summary>
         public float guildQuestDungeonChance = 0.35f;
+        /// <summary>向 GUILD FACTION ADD-ON 公会委托板注入 MMT 委托条目（软依赖，未装该扩展无效果）。</summary>
+        public bool guildBoardIntegrationEnabled = true;
+        /// <summary>每次公会委托板每日刷新注入的 MMT 委托条数（1-5，默认 3）。</summary>
+        public int guildBoardMmtCount = 3;
         /// <summary>统一委托池中 Isekai 狩猎/悬赏委托的抽取权重占比（0-0.8）。</summary>
         public float unifiedIsekaiHuntShare = 0.30f;
         /// <summary>统一委托池中 Isekai 裂隙契约/深层地下城问卷的抽取占比（0-0.6）。</summary>
@@ -400,6 +404,16 @@ namespace MyModeTest
             get { return Instance != null ? Mathf.Clamp01(Instance.guildQuestDungeonChance) : 0.35f; }
         }
 
+        public static bool GuildBoardIntegrationEnabled
+        {
+            get { return Instance == null || Instance.guildBoardIntegrationEnabled; }
+        }
+
+        public static int GuildBoardMmtCount
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.guildBoardMmtCount, 1, 5) : 3; }
+        }
+
         public static float UnifiedIsekaiHuntShare
         {
             get { return Instance != null ? Mathf.Clamp(Instance.unifiedIsekaiHuntShare, 0f, 0.8f) : 0.30f; }
@@ -621,6 +635,8 @@ namespace MyModeTest
             talentQuestsEnabled = true;
             guildQuestIntervalDays = 1f;
             guildQuestDungeonChance = 0.35f;
+            guildBoardIntegrationEnabled = true;
+            guildBoardMmtCount = 3;
             unifiedIsekaiHuntShare = 0.30f;
             unifiedDungeonQuestShare = 0.20f;
             nativeDungeonClearXpFactor = 0.5f;
@@ -696,6 +712,8 @@ namespace MyModeTest
             Scribe_Values.Look(ref talentQuestsEnabled, "talentQuestsEnabled", true);
             Scribe_Values.Look(ref guildQuestIntervalDays, "guildQuestIntervalDays", 1f);
             Scribe_Values.Look(ref guildQuestDungeonChance, "guildQuestDungeonChance", 0.35f);
+            Scribe_Values.Look(ref guildBoardIntegrationEnabled, "guildBoardIntegrationEnabled", true);
+            Scribe_Values.Look(ref guildBoardMmtCount, "guildBoardMmtCount", 3);
             Scribe_Values.Look(ref unifiedIsekaiHuntShare, "unifiedIsekaiHuntShare", 0.30f);
             Scribe_Values.Look(ref unifiedDungeonQuestShare, "unifiedDungeonQuestShare", 0.20f);
             Scribe_Values.Look(ref nativeDungeonClearXpFactor, "nativeDungeonClearXpFactor", 0.5f);

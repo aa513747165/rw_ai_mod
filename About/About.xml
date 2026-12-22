@@ -70,6 +70,8 @@
     <li>hito.isekaioverkill</li>
     <li>JellyCreative.IsekaiLeveling</li>
     <li>Poupun.IsekaiDungeonsAddon</li>
+    <!-- GUILD FACTION ADD-ON（公会委托板）为可选软依赖，仅排序提示保证其程序集先于 MMT 加载 -->
+    <li>Poupun.GuildFactionAddon</li>
     <!-- GCF 为可选软依赖（GCFBoss 条件挂载），仅排序提示 -->
     <li>sanguo.giantcreatureframework</li>
   </loadAfter>

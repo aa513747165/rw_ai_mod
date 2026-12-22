@@ -51,6 +51,31 @@ namespace MyModeTest
             return true;
         }
 
+        /// <summary>武术学派槽调谐可用条件：IOK 可用 + 玩家殖民者 + 已武术觉醒 + 武术独立额外槽未达上限（与 MO 调谐互不影响）。</summary>
+        private bool CanMartialTune(Pawn selPawn, out string reason)
+        {
+            reason = null;
+            if (!MartialBridge.Available)
+            {
+                return false;
+            }
+            if (selPawn?.Faction == null || !selPawn.Faction.IsPlayer || !selPawn.RaceProps.Humanlike)
+            {
+                return false;
+            }
+            if (!MartialBridge.HasMartialAwakening(selPawn))
+            {
+                reason = "需要已觉醒武术";
+                return false;
+            }
+            if (MartialBridge.MartialExtraSlots(selPawn) >= Props.maxExtraSlots)
+            {
+                reason = "武术学派槽调谐已达上限（+" + Props.maxExtraSlots + "）";
+                return false;
+            }
+            return true;
+        }
+
         /// <summary>消耗 selPawn 背包中的本类凭证 ×1（先计数后消耗，失败不扣）。</summary>
         private bool ConsumeToken(Pawn selPawn)
         {
@@ -85,24 +110,67 @@ namespace MyModeTest
             ConsumeToken(selPawn);
         }
 
+        /// <summary>武术学派槽调谐结算（法阵仪式结束调用）：只加武术专属 martialExtraSlots，不动 MO extraSlots。</summary>
+        internal void DoMartialTune(Pawn selPawn)
+        {
+            if (selPawn?.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+            {
+                Messages.Message("需要随身携带 " + parent.Label, selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            if (!CanMartialTune(selPawn, out string reason))
+            {
+                Messages.Message("武术槽调谐失败：" + (reason ?? "条件不满足"), selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            int before = MartialBridge.SchoolSlots(selPawn);
+            if (!MartialBridge.TryAddSchoolSlot(selPawn, out string fail))
+            {
+                Messages.Message("武术槽调谐失败：" + fail, selPawn, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            ConsumeToken(selPawn);
+            Messages.Message(selPawn.LabelShortCap + " 武术学派槽调谐完成（武术槽上限 " + before + "→" + MartialBridge.SchoolSlots(selPawn)
+                + "，与 MO 亲和槽分别计数）", selPawn, MessageTypeDefOf.PositiveEvent);
+        }
+
         /// <summary>右键 FloatMenu：凭证在地上时选中殖民者右键（背包物品不走这里，由下方 Pawn gizmo 补丁覆盖）。</summary>
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
         {
-            if (!CanTune(selPawn, out string reason))
+            if (CanTune(selPawn, out string reason))
             {
-                if (reason != null)
+                if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
                 {
-                    yield return new FloatMenuOption("调谐亲和槽（" + reason + "）", null);
+                    yield return new FloatMenuOption("调谐亲和槽（需要随身携带 " + parent.Label + "）", null);
                 }
-                yield break;
+                else
+                {
+                    yield return new FloatMenuOption("调谐亲和槽（MO 亲和槽 +1，前往魔法阵举行仪式，消耗 " + parent.Label + "×1）",
+                        delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Tune); });
+                }
             }
-            if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+            else if (reason != null)
             {
-                yield return new FloatMenuOption("调谐亲和槽（需要随身携带 " + parent.Label + "）", null);
-                yield break;
+                yield return new FloatMenuOption("调谐亲和槽（" + reason + "）", null);
             }
-            yield return new FloatMenuOption("调谐亲和槽（前往魔法阵举行仪式，消耗 " + parent.Label + "×1，亲和槽 +1）",
-                delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.Tune); });
+            if (CanMartialTune(selPawn, out string mReason))
+            {
+                if (selPawn.inventory == null || !selPawn.inventory.innerContainer.Contains(parent.def))
+                {
+                    yield return new FloatMenuOption("调谐武术槽（需要随身携带 " + parent.Label + "）", null);
+                }
+                else
+                {
+                    yield return new FloatMenuOption("调谐武术槽（武术学派槽 +1，前往魔法阵举行仪式，消耗 " + parent.Label + "×1）",
+                        delegate { ManaRitualCircleUtil.TryStartRitual(selPawn, ManaRitualKind.MartialTune); });
+                }
+            }
+            else if (mReason != null && MartialBridge.Available
+                && selPawn?.Faction != null && selPawn.Faction.IsPlayer
+                && MartialBridge.HasMartialAwakening(selPawn))
+            {
+                yield return new FloatMenuOption("调谐武术槽（" + mReason + "）", null);
+            }
         }
     }
 
@@ -145,8 +213,8 @@ namespace MyModeTest
             Command_Action cmd = new Command_Action
             {
                 defaultLabel = "调谐亲和槽",
-                defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + token.Label + "×1，调和一格额外的魔法亲和槽（当前额外槽位 "
-                    + extra + "/" + comp.Props.maxExtraSlots + "）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
+                defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + token.Label + "×1，MO 亲和槽 +1（MO 默认 0 亲和槽，全靠调谐开槽，只加 MO 槽；当前 MO 额外槽位 "
+                    + extra + "/" + comp.Props.maxExtraSlots + "，与武术学派槽分别计数）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
                 icon = tokenDef.uiIcon,
                 action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Tune); },
             };
@@ -159,6 +227,33 @@ namespace MyModeTest
                 cmd.Disable(circleReason);
             }
             yield return cmd;
+
+            // —— 调谐武术槽：独立加 IOK 学派槽（CompPawnProgress.martialExtraSlots），与 MO 亲和槽互不占用 ——
+            if (MartialBridge.Available)
+            {
+                int mExtra = MartialBridge.MartialExtraSlots(__instance);
+                Command_Action mCmd = new Command_Action
+                {
+                    defaultLabel = "调谐武术槽",
+                    defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + token.Label + "×1，武术学派额外槽 +1（只加武术学派槽，与 MO 亲和槽分别计数；当前武术额外槽 "
+                        + mExtra + "/" + comp.Props.maxExtraSlots + "，需已觉醒武术）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
+                    icon = tokenDef.uiIcon,
+                    action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.MartialTune); },
+                };
+                if (!MartialBridge.HasMartialAwakening(__instance))
+                {
+                    mCmd.Disable("需要先觉醒武术");
+                }
+                else if (mExtra >= comp.Props.maxExtraSlots)
+                {
+                    mCmd.Disable("武术学派槽调谐已达上限（+" + comp.Props.maxExtraSlots + "）");
+                }
+                else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.MartialTune, out string mCircleReason))
+                {
+                    mCmd.Disable(mCircleReason);
+                }
+                yield return mCmd;
+            }
         }
     }
 }

@@ -28,7 +28,12 @@ namespace MyModeTest
         Breakthrough = 0,
         /// <summary>亲和槽调谐（+1 槽）。</summary>
         Tune = 1,
+        /// <summary>体术突破（炼体淬体上限 +1，与魔核突破同走法阵仪式/构件/凭证）。</summary>
+        MartialBreakthrough = 2,
+        /// <summary>武术学派槽调谐（武术专属额外槽 +1，与 MO 亲和槽调谐分别计数）。</summary>
+        MartialTune = 3,
     }
+
 
     /// <summary>法阵固定槽位构件组：某种构件、解锁阶位、相对阵心的固定偏移槽位列表。</summary>
     public class RitualSocketGroup
@@ -444,6 +449,19 @@ namespace MyModeTest
             }
         }
 
+
+        /// <summary>仪式中文短名（弹消息与 UI 共用）。</summary>
+        public static string RitualKindLabel(ManaRitualKind kind)
+        {
+            switch (kind)
+            {
+                case ManaRitualKind.Breakthrough: return "魔核突破";
+                case ManaRitualKind.MartialBreakthrough: return "体术突破";
+                case ManaRitualKind.MartialTune: return "武术槽调谐";
+                default: return "亲和槽调谐";
+            }
+        }
+
         /// <summary>pawn 当前能否开始一场仪式（gizmo Disable 判定用，无副作用）。</summary>
         public static bool CanStartRitual(Pawn pawn, ManaRitualKind kind, out string reason)
         {
@@ -477,7 +495,9 @@ namespace MyModeTest
                 return null;
             }
             // 突破按目标阶（当前阶+1）校验，调谐按当前阶
-            int targetStage = ManaOdysseyBridge.Stage(pawn) + (kind == ManaRitualKind.Breakthrough ? 1 : 0);
+            int targetStage = kind == ManaRitualKind.MartialBreakthrough
+                ? MartialBridge.MartialStageCap(pawn) + 1
+                : ManaOdysseyBridge.Stage(pawn) + (kind == ManaRitualKind.Breakthrough ? 1 : 0);
             Building best = null;
             float bestDist = float.MaxValue;
             string firstReason = null;
@@ -539,8 +559,7 @@ namespace MyModeTest
             Job job = JobMaker.MakeJob(ritualJobDef, circle);
             job.count = (int)kind;
             pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-            Messages.Message(pawn.LabelShort + " 前往魔法阵举行"
-                + (kind == ManaRitualKind.Breakthrough ? "魔核突破" : "亲和调谐") + "仪式",
+            Messages.Message(pawn.LabelShort + " 前往魔法阵举行" + RitualKindLabel(kind) + "仪式",
                 new LookTargets(circle), MessageTypeDefOf.NeutralEvent, false);
             return true;
         }
@@ -633,7 +652,7 @@ namespace MyModeTest
             yield return atCenter;
 
             CompManaRitualCircle comp = Comp;
-            int duration = Kind == ManaRitualKind.Tune
+            int duration = (Kind == ManaRitualKind.Tune || Kind == ManaRitualKind.MartialTune)
                 ? (comp != null ? comp.Props.tuneTicks : 240)
                 : (comp != null ? comp.Props.breakthroughTicks : 360);
             int startTick = Find.TickManager.TicksGame;
@@ -763,6 +782,14 @@ namespace MyModeTest
             if (kind == ManaRitualKind.Breakthrough)
             {
                 (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>()?.DoBreakthrough(pawn);
+            }
+            else if (kind == ManaRitualKind.MartialBreakthrough)
+            {
+                (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>()?.DoMartialBreakthrough(pawn);
+            }
+            else if (kind == ManaRitualKind.MartialTune)
+            {
+                (token as ThingWithComps)?.TryGetComp<CompManaSlotTune>()?.DoMartialTune(pawn);
             }
             else
             {

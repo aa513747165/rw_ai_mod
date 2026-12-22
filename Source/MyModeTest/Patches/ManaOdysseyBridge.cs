@@ -327,6 +327,15 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>MO 可用亲和槽（玩家殖民者口径）：默认 0 槽（觉醒法师也不送基础槽），只算「调谐亲和槽」凭证累计的 extraSlots
+        /// （上限 MaxExtraSlots=3），与武术学派槽的觉醒默认 1 槽 + martialExtraSlots 完全分开。非玩家返回 -1 由调用方放行原生。</summary>
+        public static int MoSlots(Pawn pawn)
+        {
+            if (pawn?.Faction == null || !pawn.Faction.IsPlayer)
+                return -1;
+            return Mathf.Clamp(ExtraSlots(pawn), 0, MaxExtraSlots);
+        }
+
         public static int Stage(Pawn pawn)
         {
             return TryGetCore(pawn, out object core) ? Get(core, stageGetter, 0) : 0;
@@ -527,7 +536,7 @@ namespace MyModeTest
                 }
                 if (AttunedCount(pawn) >= AffinitySlots(pawn))
                 {
-                    failReason = "亲和槽已满（" + AttunedCount(pawn) + "/" + AffinitySlots(pawn) + "），可用职业凭证调谐扩槽";
+                    failReason = "亲和槽已满（" + AttunedCount(pawn) + "/" + AffinitySlots(pawn) + "），需先用凭证举行「调谐亲和槽」仪式开槽";
                     return false;
                 }
                 if (!(canAttuneMethod.Invoke(core, new object[] { picked }) is bool can && can)
@@ -543,6 +552,9 @@ namespace MyModeTest
                     failReason = "MO 拒绝了调和（" + picked + "）";
                     return false;
                 }
+                // 钉回 Single(1)：防 SyncTraits/Attune 之后底层 attuneKind 留成 Dual(2) 被内联公式读成 2 槽
+                if (attuneKindField != null)
+                    attuneKindField.SetValue(core, 1);
                 // 命中分歧变异时消息点明所属本体
                 Messages.Message(picked == affinityKey
                         ? pawn.LabelShort + " 亲和觉醒：「" + LabelOf(picked) + "」"

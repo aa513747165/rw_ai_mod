@@ -30,6 +30,8 @@ namespace MyModeTest
         private static FieldInfo practiceField;
         private static FieldInfo schoolsField;
         private static MethodInfo respecSchoolMethod;
+        private static FieldInfo slotsField;
+        private static FieldInfo slotTimeField;
 
         /// <summary>桥探测成功才挂补丁；任何失败只记日志。</summary>
         public static void TryPatch(Harmony harmony)
@@ -42,19 +44,40 @@ namespace MyModeTest
             {
                 practiceField = AccessTools.Field(BodyType, "Practice");
                 MethodInfo temper = AccessTools.Method(BodyType, "Temper");
-                if (practiceField == null || temper == null)
+                MethodInfo earn = AccessTools.Method(BodyType, "Earn");
+                MethodInfo getGizmos = AccessTools.Method(BodyType, "CompGetGizmosExtra");
+                MethodInfo postSpawn = AccessTools.Method(BodyType, "PostSpawnSetup");
+                Type martialAutoType = BodyType.Assembly.GetType("IsekaiOverkill.Arts.MartialAuto");
+                MethodInfo martialThink = martialAutoType == null ? null : AccessTools.Method(martialAutoType, "Think");
+                Type reactionType = BodyType.Assembly.GetType("IsekaiOverkill.Arts.ReactionCombat");
+                MethodInfo tryReact = reactionType == null ? null : AccessTools.Method(reactionType, "TryReact");
+                MethodInfo reactAttempt = reactionType == null ? null : AccessTools.Method(reactionType, "Attempt");
+                MethodInfo slotsGetter = AccessTools.PropertyGetter(BodyType, "Slots");
+                MethodInfo slotLengthGetter = AccessTools.PropertyGetter(BodyType, "SlotLength");
+                MethodInfo slotHintGetter = AccessTools.PropertyGetter(BodyType, "SlotHint");
+                slotsField = AccessTools.Field(BodyType, "slots");
+                slotTimeField = AccessTools.Field(BodyType, "slotTime");
+                if (practiceField == null || temper == null || earn == null || getGizmos == null || postSpawn == null
+                    || martialThink == null || tryReact == null || reactAttempt == null
+                    || slotsGetter == null || slotLengthGetter == null || slotHintGetter == null || slotsField == null)
                 {
-                    Log.Warning("[myModeTest] IOK 桥：Body.Practice/Temper 缺失（IOK 版本变动？），武术整合停用。");
+                    Log.Warning("[myModeTest] IOK 桥：Body/MartialAuto/ReactionCombat 核心成员（Practice/Temper/CompGetGizmosExtra/PostSpawnSetup/Think/TryReact/Attempt/Slots）缺失（IOK 版本变动？），武术整合停用。");
                     return;
                 }
-                awakeningHediff = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_Talent_G_Martial");
-                if (awakeningHediff == null)
-                {
-                    Log.Warning("[myModeTest] IOK 桥：MMT_Talent_G_Martial 缺失（MMT_Hediffs_Talents.xml 未加载？），页签放行暂不可用（觉醒时会重试查找）。");
-                }
+                // 注意：此处处于 Mod 构造函数阶段，XML Def 尚未加载，不能在这里查 HediffDef；
+                // awakeningHediff 统一在 HasMartialAwakening/RevokeMartialAwakening 中惰性查找。
                 harmony.Patch(temper, postfix: new HarmonyMethod(typeof(MartialBridge), nameof(TemperXpPostfix)));
+                harmony.Patch(earn, postfix: new HarmonyMethod(typeof(MartialBridge), nameof(EarnSlotResetPostfix)));
+                harmony.Patch(getGizmos, postfix: new HarmonyMethod(typeof(MartialBridge), nameof(CompGetGizmosExtraPostfix)));
+                harmony.Patch(postSpawn, prefix: new HarmonyMethod(typeof(MartialBridge), nameof(PostSpawnSetupPrefix)));
+                harmony.Patch(martialThink, prefix: new HarmonyMethod(typeof(MartialBridge), nameof(MartialAutoThinkPrefix)));
+                harmony.Patch(tryReact, prefix: new HarmonyMethod(typeof(MartialBridge), nameof(ReactionTryReactPrefix)));
+                harmony.Patch(reactAttempt, prefix: new HarmonyMethod(typeof(MartialBridge), nameof(ReactionAttemptPrefix)));
+                harmony.Patch(slotsGetter, postfix: new HarmonyMethod(typeof(MartialBridge), nameof(BodySlotsPostfix)));
+                harmony.Patch(slotLengthGetter, prefix: new HarmonyMethod(typeof(MartialBridge), nameof(BodySlotLengthPrefix)));
+                harmony.Patch(slotHintGetter, postfix: new HarmonyMethod(typeof(MartialBridge), nameof(BodySlotHintPostfix)));
                 patched = true;
-                Log.Message("[myModeTest] IOK 武术桥已应用（练武历练 XP 钩子）。");
+                Log.Message("[myModeTest] IOK 武术桥已应用（练武历练 XP 钩子 + 武术觉醒前无默认技能门禁 + 学派槽统一凭证门禁）。");
             }
             catch (Exception e)
             {
@@ -88,7 +111,7 @@ namespace MyModeTest
             return pawn?.Faction != null && pawn.Faction.IsPlayer;
         }
 
-        /// <summary>武术觉醒：Isekai 星座树内 MMT「武术觉醒」节点（G_Martial，挂决斗家星座）解锁后挂上的 hediff。</summary>
+        /// <summary>武术觉醒：解锁星座树任一 MO 亲和觉醒节点时同步挂上的 hediff（独立武术节点已移除）。</summary>
         public static bool HasMartialAwakening(Pawn pawn)
         {
             if (awakeningHediff == null)
@@ -150,7 +173,7 @@ namespace MyModeTest
             }
             if (!HasMartialAwakening(pawn))
             {
-                failReason = "尚未觉醒武术（需点亮星座树武术觉醒节点）";
+                failReason = "尚未觉醒武术（需先点亮星座树任意 MO 亲和觉醒节点）";
                 return false;
             }
             CompPawnProgress comp = CompPawnProgress.Get(pawn);
@@ -220,6 +243,239 @@ namespace MyModeTest
             {
                 Log.Warning("[myModeTest] IOK 武术洗点回退学派失败：" + e);
                 return 0;
+            }
+        }
+
+        /// <summary>武术觉醒门禁（未解锁武术就不该有默认技能）：IOK 对玩家殖民者的 CompGetGizmosExtra
+        /// 只会吐 StaminaGizmo 体力条 + MartialCommands 招式/训练按钮，未觉醒时整组清空返回空列表；
+        /// NPC 与非玩家派系原样放行。</summary>
+        private static IEnumerable<Gizmo> CompGetGizmosExtraPostfix(IEnumerable<Gizmo> __result, ThingComp __instance)
+        {
+            if (__result == null)
+            {
+                return null;
+            }
+            try
+            {
+                Pawn pawn = __instance?.parent as Pawn;
+                if (!IsColonist(pawn))
+                {
+                    return __result;
+                }
+                // get_Slots 仅 7 字节会被 JIT 内联成直接读 slots 字段，必须让底层 slots 字段本身保持正确值
+                SyncSchoolSlots(pawn);
+                if (HasMartialAwakening(pawn))
+                {
+                    return __result;
+                }
+                return new List<Gizmo>();
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] IOK 武术 gizmo 觉醒门禁异常（本次放行原列表）：" + e.Message);
+                return __result;
+            }
+        }
+
+        /// <summary>出生随机播种门禁：IOK PostSpawnSetup 会给约两成玩家殖民者白送随机学派页、招式与初始 Practice
+        /// （经 OpenPage 绕过 SchoolBlock 直接进 schools）。未走 MMT 觉醒的玩家派系跳过整段随机播种；NPC 原生不变。</summary>
+        private static bool PostSpawnSetupPrefix(ThingComp __instance)
+        {
+            try
+            {
+                if (IsColonist(__instance?.parent as Pawn))
+                    return false;
+            }
+            catch (Exception)
+            {
+                // 异常时放行原生
+            }
+            return true;
+        }
+
+        /// <summary>自动出招门禁：未觉醒的玩家殖民者即使旧档/招募时自带已学招式，也不在战斗里自动释放。</summary>
+        private static bool MartialAutoThinkPrefix(IsekaiOverkill.Arts.Body b, ref bool __result)
+        {
+            try
+            {
+                if (b != null && IsColonist(b.parent as Pawn) && !HasMartialAwakening(b.parent as Pawn))
+                {
+                    __result = false;
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+                // 异常时放行原生
+            }
+            return true;
+        }
+
+        /// <summary>反击门禁：未觉醒的玩家殖民者不触发 IOK 武术反击（TryReact 返回 bool?，null 表示不反应）。</summary>
+        private static bool ReactionTryReactPrefix(IsekaiOverkill.Arts.Body body, ref bool? __result)
+        {
+            try
+            {
+                if (body != null && IsColonist(body.parent as Pawn) && !HasMartialAwakening(body.parent as Pawn))
+                {
+                    __result = null;
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+                // 异常时放行原生
+            }
+            return true;
+        }
+
+        /// <summary>反击执行门禁：同 ReactionTryReactPrefix，兜住直接走 Attempt 的调用。</summary>
+        private static bool ReactionAttemptPrefix(IsekaiOverkill.Arts.Body body, ref bool? __result)
+        {
+            try
+            {
+                if (body != null && IsColonist(body.parent as Pawn) && !HasMartialAwakening(body.parent as Pawn))
+                {
+                    __result = null;
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+                // 异常时放行原生
+            }
+            return true;
+        }
+
+        /// <summary>玩家殖民者 IOK 学派槽位数（与 MO 亲和槽分别计数）：武术觉醒默认 1 槽 + 武术专属凭证调谐额外槽
+        /// martialExtraSlots（上限 +3，总上限 4，不吃 MO 的 extraSlots）；未觉醒 0 基础槽。非玩家返回 -1 由调用方放行原生。</summary>
+        public static int SchoolSlots(Pawn pawn)
+        {
+            if (!IsColonist(pawn))
+                return -1;
+            int extra = Math.Max(0, Math.Min(ManaOdysseyBridge.MaxExtraSlots, MartialExtraSlots(pawn)));
+            return Math.Min(1 + ManaOdysseyBridge.MaxExtraSlots, (HasMartialAwakening(pawn) ? 1 : 0) + extra);
+        }
+
+        /// <summary>武术学派专属额外槽（存于 CompPawnProgress.martialExtraSlots，随档序列化，与 MO extraSlots 独立）。</summary>
+        public static int MartialExtraSlots(Pawn pawn)
+        {
+            CompPawnProgress progress = CompPawnProgress.Get(pawn);
+            return progress != null ? progress.martialExtraSlots : 0;
+        }
+
+        /// <summary>凭证调谐武术学派额外槽 +1 并立即同步 IOK slots 字段（只校验条件与改值，扣凭证由调用方 DoMartialTune 负责）。</summary>
+        public static bool TryAddSchoolSlot(Pawn pawn, out string failReason)
+        {
+            failReason = null;
+            if (!IsColonist(pawn) || !HasMartialAwakening(pawn))
+            {
+                failReason = "需要已觉醒武术";
+                return false;
+            }
+            CompPawnProgress progress = CompPawnProgress.Get(pawn);
+            if (progress == null)
+            {
+                failReason = "历练组件缺失";
+                return false;
+            }
+            int maxExtra = ManaOdysseyBridge.MaxExtraSlots;
+            if (progress.martialExtraSlots >= maxExtra)
+            {
+                failReason = "武术学派槽调谐已达上限（+" + maxExtra + "）";
+                return false;
+            }
+            progress.martialExtraSlots++;
+            SyncSchoolSlots(pawn);
+            return true;
+        }
+
+        /// <summary>把计算出的学派槽位数写回 IOK 底层 slots 字段并清空累计 slotTime，
+        /// 防止原生 RestoreLessons/OpenPage/Earn 或直接读字段的代码把首次默认 1 槽冲掉。</summary>
+        public static void SyncSchoolSlots(Pawn pawn)
+        {
+            try
+            {
+                int target = SchoolSlots(pawn);
+                ThingComp body = BodyOf(pawn);
+                if (target < 0 || body == null)
+                    return;
+                slotsField?.SetValue(body, target);
+                if (slotTimeField != null)
+                    slotTimeField.SetValue(body, 0);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("[myModeTest] 同步 IOK 学派槽字段失败：" + e.Message);
+            }
+        }
+
+        /// <summary>IOK 学派槽统一：玩家殖民者 Slots 直接返回 SchoolSlots（首次觉醒默认 1 槽 + 凭证扩槽），
+        /// 并同步底层 slots 字段；非玩家派系原样。</summary>
+        private static void BodySlotsPostfix(object __instance, ref int __result)
+        {
+            try
+            {
+                Pawn pawn = (__instance as ThingComp)?.parent as Pawn;
+                int target = SchoolSlots(pawn);
+                if (target >= 0)
+                {
+                    __result = target;
+                    slotsField?.SetValue(__instance, target);
+                }
+            }
+            catch (Exception)
+            {
+                // 异常时保持原返回值
+            }
+        }
+
+        /// <summary>掐断 IOK 训练自动攒槽（Earn 里 SlotLength==0 会直接跳过 slotTime 累加与 slots 自增，
+        /// 也不会再弹「gained a school slot」白送提示）；武术扩槽只走「调谐武术槽」凭证仪式。</summary>
+        private static bool BodySlotLengthPrefix(object __instance, ref int __result)
+        {
+            Pawn pawn = (__instance as ThingComp)?.parent as Pawn;
+            if (!IsColonist(pawn))
+                return true;
+            __result = 0;
+            return false;
+        }
+
+        /// <summary>学派槽满时的提示对齐凭证口径（替代 IOK 原生「Extra slots are disabled」英文提示）。</summary>
+        private static void BodySlotHintPostfix(object __instance, ref string __result)
+        {
+            try
+            {
+                Pawn pawn = (__instance as ThingComp)?.parent as Pawn;
+                if (!IsColonist(pawn))
+                    return;
+                int unified = SchoolSlots(pawn);
+                if (unified < 0)
+                    return;
+                __result = unified >= 1 + ManaOdysseyBridge.MaxExtraSlots
+                    ? "武术学派槽已全部开启（上限 4 槽，与 MO 亲和槽分别计数）"
+                    : "使用「亲和调谐凭证」下令「调谐武术槽」前往魔法阵仪式可扩武术学派槽（与 MO 亲和槽分别计数）";
+            }
+            catch (Exception)
+            {
+                // 保持原提示
+            }
+        }
+
+        /// <summary>掐断 IOK 训练自动攒槽（双保险）：Earn 内部对 get_SlotLength 是非虚 call 可能被 JIT 内联跳过 prefix，
+        /// 这里在每次 Earn 后把 slotTime 清零、slots 字段写回 SchoolSlots——slotTime 每次从 0 起算，单次 Earn 的小时增量
+        /// 永远跨不过攒槽阈值，原生加 slots 和「gained a school slot」弹窗自然都不会触发。</summary>
+        private static void EarnSlotResetPostfix(ThingComp __instance)
+        {
+            try
+            {
+                Pawn pawn = __instance?.parent as Pawn;
+                if (IsColonist(pawn))
+                    SyncSchoolSlots(pawn);
+            }
+            catch (Exception)
+            {
+                // 异常时保持原状态
             }
         }
 

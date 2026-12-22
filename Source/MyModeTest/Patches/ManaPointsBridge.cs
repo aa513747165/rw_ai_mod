@@ -208,6 +208,8 @@ namespace MyModeTest
                 int left = ReadPoints(__instance);
                 comp.talentPoints = left > 0 ? left : 0;
                 WritePoints(__instance, 0);
+                // 扣除物化写回同步历练点基线（正常为扣点负增量，不发属性点）
+                IsekaiStatPointBridge.SyncFromTalentPool(comp.Pawn);
             }
             finally
             {
@@ -217,7 +219,8 @@ namespace MyModeTest
 
         /// <summary>自定义法术删除返还（2026-12-02 需求）：MO 原生 ForgetForged 把返还点加进 spellPoints 字段
         /// （其体内 Begin 已被 sweep 清零，字段里只剩本次返还）。殖民者在此并入历练池并清零字段——
-        /// 不拦的话返还点留在字段里：显示走历练池永远看不见，下次 Learn 物化直接覆盖、Begin sweep 清零，白删。</summary>
+        /// 不拦的话返还点留在字段里：显示走历练池永远看不见，下次 Learn 物化直接覆盖、Begin sweep 清零，白删。
+        /// 2026-12-22 属性点绑定口径：该退款属于洗点返还，在抑制期内并入并推进基线，不重复发 Isekai 属性点。</summary>
         private static void RefundPostfix(object __instance)
         {
             CompPawnProgress comp = ColonistComp(__instance);
@@ -230,8 +233,17 @@ namespace MyModeTest
             {
                 return;
             }
-            comp.talentPoints += refund;
-            WritePoints(__instance, 0);
+            IsekaiStatPointBridge.PushSuppress();
+            try
+            {
+                comp.talentPoints += refund;
+                WritePoints(__instance, 0);
+                IsekaiStatPointBridge.SyncFromTalentPool(comp.Pawn);
+            }
+            finally
+            {
+                IsekaiStatPointBridge.PopSuppress();
+            }
         }
     }
 }

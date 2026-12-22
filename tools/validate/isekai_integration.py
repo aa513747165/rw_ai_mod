@@ -17,17 +17,18 @@ def validate_isekai_integration() -> None:
     const_patch = "1.7/Patches/MMT_Patch_IsekaiConstellation.xml"
     quest = "Source/MyModeTest/Quests/UnifiedQuestBridge.cs"
     progress = "Source/MyModeTest/Progression/PawnProgress.cs"
+    stat_bridge = "Source/MyModeTest/Progression/IsekaiStatPointBridge.cs"
     guild = "Source/MyModeTest/Quests/GuildQuest.cs"
     maze = "Source/MyModeTest/Quests/Maze/MazeBridgePatches.cs"
     explorer = "Source/MyModeTest/Quests/Exploration.cs"
     patch_xml = "1.7/Patches/MMT_Patch_PawnProgress.xml"
     explorer_xml = "1.7/Defs/ThingDefs_Buildings/MMT_Buildings_Exploration.xml"
 
-    require_files([bridge, const_bridge, const_patch, quest, progress, guild, maze, explorer, patch_xml, explorer_xml])
+    require_files([bridge, const_bridge, const_patch, quest, progress, stat_bridge, guild, maze, explorer, patch_xml, explorer_xml])
 
     b = _read(bridge)
     for token in ("int.MaxValue",
-                  "DevAddLevel", "ResetToNewborn", "PawnStatGenerator",
+                  "DevAddLevel", "ResetToNewborn", "PawnStatGenerator", "savedAvailStatPoints",
                   "WorldBossReward", "dungeon clear", "dungeon boss slain",
                   "Patch_Unified_BlockIsekaiNativeLevelUp", '"LevelUp"',
                   "Patch_Unified_IsekaiHuntAwardXp", "AwardXP", "PayIsekaiHuntMmtXp",
@@ -38,7 +39,8 @@ def validate_isekai_integration() -> None:
     cb = _read(const_bridge)
     for token in ("Window_SkillTree", "PassiveTreeTracker", "SpecialNodes",
                   "talentPoints", "availablePoints", "TryUnlockChain", "constellationUnlocks",
-                  "ReconcileRemovedSpecials", "RevokeMartialAwakening", "RevokeNodeAffinity"):
+                  "ReconcileRemovedSpecials", "RevokeMartialAwakening", "RevokeNodeAffinity",
+                  "IsekaiStatPointBridge", "PushSuppress"):
         if token not in cb:
             fail(f"IsekaiConstellationBridge.cs 缺少: {token}")
 
@@ -52,7 +54,8 @@ def validate_isekai_integration() -> None:
 
     p = _read(progress)
     for token in ("public const int MaxLevel = int.MaxValue;", "level % 2 == 0 ? 2 : 1",
-                  "IsekaiLevelBridge.SyncLevelToIsekai", "new IsekaiLeveling.UI.Window_SkillTree(pawn)"):
+                  "IsekaiLevelBridge.SyncLevelToIsekai", "new IsekaiLeveling.UI.Window_SkillTree(pawn)",
+                  "statBoundTalentBaseline", "IsekaiStatPointBridge.SyncFromTalentPool"):
         if token not in p:
             fail(f"PawnProgress.cs 缺少: {token}")
 
@@ -88,6 +91,21 @@ def validate_isekai_integration() -> None:
     px = _read(patch_xml)
     if "CompProperties_PawnProgress" not in px or "ITab_Pawn_Progress" in px:
         fail("MMT_Patch_PawnProgress.xml 应挂历练 comp 且不再挂旧独立 ITab")
+
+    sb = _read(stat_bridge)
+    for token in ("SyncFromTalentPool", "statBoundTalentBaseline", "PushSuppress", "PopSuppress",
+                  "Patch_StatBind_BlockNativeDevLevelStats", "DevAddLevel",
+                  "Patch_StatBind_RespecOrbConvert", "CompUseEffect_Respec"):
+        if token not in sb:
+            fail(f"IsekaiStatPointBridge.cs 缺少属性点绑定要素: {token}")
+
+    mpb = _read("Source/MyModeTest/Patches/ManaPointsBridge.cs")
+    mab = _read("Source/MyModeTest/Patches/MartialPointsBridge.cs")
+    if "IsekaiStatPointBridge" not in mpb or "IsekaiStatPointBridge" not in mab:
+        fail("MO/IOK 历练池边界未接入 IsekaiStatPointBridge")
+    for token in ("RespecSuppressPrefix", "RespecSuppressPostfix", "PushSuppress"):
+        if token not in mab:
+            fail(f"MartialPointsBridge.cs 缺少 IOK Respec 退款防重发: {token}")
 
     print("isekai_integration: OK")
 

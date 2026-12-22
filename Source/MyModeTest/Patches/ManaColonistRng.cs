@@ -46,8 +46,12 @@ namespace MyModeTest
                 rolledField = AccessTools.Field(coreType, "rolled");
                 attuneKindField = AccessTools.Field(coreType, "attuneKind");
                 MethodInfo kindGetter = AccessTools.PropertyGetter(coreType, "Kind");
+                MethodInfo affinitySlotsGetter = AccessTools.PropertyGetter(coreType, "AffinitySlots");
+                MethodInfo syncTraits = AccessTools.Method(coreType, "SyncTraits");
+                MethodInfo postExpose = AccessTools.Method(coreType, "PostExposeData");
                 if (roll == null || attuneRandom == null || gainSlot == null || mageField == null || affinityField == null
-                    || refinedField == null || rolledField == null || attuneKindField == null || kindGetter == null)
+                    || refinedField == null || rolledField == null || attuneKindField == null || kindGetter == null
+                    || syncTraits == null || postExpose == null)
                 {
                     Log.Warning("[myModeTest] 殖民者 RNG 屏蔽：MO 成员缺失（版本变动？），跳过。");
                     return;
@@ -57,6 +61,12 @@ namespace MyModeTest
                     postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(RollPostfix)));
                 harmony.Patch(attuneRandom, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(AttuneRandomPrefix)));
                 harmony.Patch(kindGetter, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(KindPrefix)));
+                harmony.Patch(syncTraits, postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(SyncTraitsKindPostfix)));
+                harmony.Patch(postExpose, postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(SyncTraitsKindPostfix)));
+                if (affinitySlotsGetter != null)
+                    harmony.Patch(affinitySlotsGetter, postfix: new HarmonyMethod(typeof(ManaColonistRng), nameof(AffinitySlotsPostfix)));
+                else
+                    Log.Warning("[myModeTest] MO 槽位门禁：AffinitySlots getter 未找到，特质可能多送亲和槽。");
                 harmony.Patch(gainSlot, prefix: new HarmonyMethod(typeof(ManaColonistRng), nameof(GainSlotPrefix)));
 
                 Type itab = GenTypes.GetTypeInAnyAssembly("ManaOdyssey.Hud.ITab_ManaCore");
@@ -165,7 +175,52 @@ namespace MyModeTest
         /// （统一走 MMT 历练天赋 gizmo）；已解锁亲和（AttunedCount&gt;0）的觉醒者放行——
         /// 2026-12-02 起历练页签不再隐藏，两页签并存。
         /// 2026-12-22 IOK 兼容：IOK 的武术学校/身体页签挂在 Mana 页签内，武术觉醒者
-        /// （G_Martial 节点 hediff）同样放行，否则非法师武者永远打不开武术 UI。</summary>
+        /// （MMT_Talent_G_Martial，随 MO 亲和节点解锁发放）同样放行，否则非法师武者永远打不开武术 UI。</summary>
+        /// <summary>AffinitySlots postfix：玩家殖民者 MO 槽位默认 0，只走「调谐亲和槽」凭证的 extraSlots（与武术学派槽分开），
+        /// 防止 MO SyncTraitSet 按特质 SlotOf 把 Kind 写成 Dual/Tri 白送槽位（曾致天赋觉醒 1 亲和却显示 1/2）。</summary>
+        /// <summary>钉死玩家殖民者 attuneKind 底层字段为 mage?1:0——get_Kind/get_AffinitySlots 都很小会被 JIT 内联，
+        /// 只改 __result 的 postfix 会被跳过；字段本身改成 mage?1:0 后，原生内联公式
+        /// (Unattuned?0:Max(1,attuneKind))+extraSlots 自然算出「未觉醒 0+extra / 觉醒 1+extra」，不会再出 1/2。</summary>
+        private static void SyncTraitsKindPostfix(object __instance)
+        {
+            try
+            {
+                PinAttuneKindField(__instance);
+            }
+            catch (Exception)
+            {
+                // 读写字段失败不阻断原逻辑
+            }
+        }
+
+        private static void PinAttuneKindField(object __instance)
+        {
+            if (!IsColonist(__instance))
+                return;
+            bool mage = mageField.GetValue(__instance) is true;
+            int target = mage ? 1 : 0;
+            if (attuneKindField.GetValue(__instance) is int cur && cur != target)
+                attuneKindField.SetValue(__instance, target);
+        }
+
+        private static void AffinitySlotsPostfix(object __instance, ref int __result)
+        {
+            try
+            {
+                if (!IsColonist(__instance))
+                    return;
+                PinAttuneKindField(__instance);
+                Pawn pawn = (__instance as ThingComp)?.parent as Pawn;
+                int moSlots = ManaOdysseyBridge.MoSlots(pawn);
+                if (moSlots >= 0)
+                    __result = moSlots;
+            }
+            catch (Exception)
+            {
+                // 异常时保持原返回值
+            }
+        }
+
         private static void ItabVisiblePostfix(object __instance, ref bool __result)
         {
             if (!__result)

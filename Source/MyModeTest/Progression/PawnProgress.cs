@@ -50,15 +50,22 @@ namespace MyModeTest
         public List<HediffDef> perks = new List<HediffDef>();
         /// <summary>天赋点（历练池：与 MO 法术点、IOK 洞察、Isekai 星座节点解锁共用的唯一货币）。</summary>
         public int talentPoints;
+        /// <summary>历练点→属性点绑定结算基线（IsekaiStatPointBridge）：已结算过的历练池余额；
+        /// 洗点退款在抑制期内推进基线不重复发属性点；-1 表示未初始化，首次同步以当前池为基线。</summary>
+        public int statBoundTalentBaseline = -1;
         /// <summary>IOK 体术阶段上限（mmt-martial-compat-design.md §2.2：替代 IOK 原生全局威胁封顶，
         /// 0 阶起步，每次「体术突破」凭证 +1，满 17 阶）。</summary>
         public int martialStageCap;
+        /// <summary>武术学派独立额外槽（凭证「调谐武术槽」仪式 +1，上限 +3，与 MO extraSlots 分别计数、互不影响）。</summary>
+        public int martialExtraSlots;
         /// <summary>旧通用历练树已解锁节点键（仅存档兼容保留，新逻辑不再写入；迁移后清空）。</summary>
         public List<string> unlockedTalents = new List<string>();
         /// <summary>已解锁的 Isekai 星座 MMT 特殊节点 nodeId 账本（洗点时据此定位需回退 MO/IOK 的节点）。</summary>
         public List<string> constellationUnlocks = new List<string>();
         /// <summary>当前法师身份是否由 MMT 亲和觉醒节点首次授予（用于洗点回退时只在节点授予的法师身份且无剩余亲和才降级）。</summary>
         public bool mmtGrantedMage;
+        /// <summary>当前武术觉醒标记 hediff 是否由本桥在解锁 MO 亲和节点时附带授予（洗光 MO 特殊节点时才随之一并回退，不碰旧档既有武术）。</summary>
+        public bool mmtGrantedMartial;
         /// <summary>旧通用树迁移到 Isekai 星座节点完成标记。</summary>
         public bool isekaiConstellationMigrated;
         /// <summary>旧档迁移完成标记。</summary>
@@ -150,6 +157,8 @@ namespace MyModeTest
                 safetyLoops++;
             }
             talentPoints += gainedPoints;
+            // 历练点每 +1 同步 +1 Isekai 属性点（基线推进在 AddXp 内立即完成）
+            IsekaiStatPointBridge.SyncFromTalentPool(pawn);
             if (level > startLevel)
             {
                 // 每级被动：刷新 MMT_PawnProgress Hediff 的 stage（severity=等级，20 档封顶，20 级后成长走天赋树与 Isekai 六维）
@@ -271,7 +280,7 @@ namespace MyModeTest
             yield return new Command_Action
             {
                 defaultLabel = talentPoints > 0 ? "历练天赋（可用 " + talentPoints + " 点）" : "历练天赋",
-                defaultDesc = "打开 Isekai 星座树：在各职业星座分支末端解锁「亲和觉醒」与「武术觉醒」节点。点数与 MO 法术点、IOK 洞察共用历练池；进入非主职星座需先吸收星碎片解锁起点。洗点会退还节点点数并同步回退对应的 MO 亲和与 IOK 武术觉醒/所学学派。",
+                defaultDesc = "打开 Isekai 星座树：在各职业星座分支末端解锁「亲和觉醒」节点（解锁亲和同时觉醒武术，开启武术界面与体力条，无需额外凭证）。点数与 MO 法术点、IOK 洞察共用历练池；进入非主职星座需先吸收星碎片解锁起点。洗点会退还节点点数并同步回退对应的 MO 亲和与本桥赠送的武术觉醒/所学学派。属性点与历练点绑定：历练池每净增 1 点同步 +1 Isekai 属性点（原生升级属性点已关闭），洗点退款不重复发属性点、不扣已有属性；重生宝珠洗六维退出的属性点转入历练池。",
                 icon = TexCommand.GatherSpotActive,
                 action = delegate { OpenMagicPanel(pawn); },
             };
@@ -295,6 +304,7 @@ namespace MyModeTest
                 IsekaiConstellationBridge.MigrateLegacyTalentTree(this);
             }
             IsekaiLevelBridge.SyncLevelToIsekai(Pawn, this);
+            IsekaiStatPointBridge.SyncFromTalentPool(Pawn);
         }
 
         /// <summary>冥想经验（五源制之一，8 XP/次、同 pawn 2500 tick 冷却，与 Patch_TalentMeditationXp 同频）：
@@ -326,10 +336,13 @@ namespace MyModeTest
             Scribe_Values.Look(ref perkPoints, "perkPoints");
             Scribe_Collections.Look(ref perks, "perks", LookMode.Def);
             Scribe_Values.Look(ref talentPoints, "talentPoints");
+            Scribe_Values.Look(ref statBoundTalentBaseline, "statBoundTalentBaseline", -1);
             Scribe_Values.Look(ref martialStageCap, "martialStageCap");
+            Scribe_Values.Look(ref martialExtraSlots, "martialExtraSlots");
             Scribe_Collections.Look(ref unlockedTalents, "unlockedTalents", LookMode.Value);
             Scribe_Collections.Look(ref constellationUnlocks, "constellationUnlocks", LookMode.Value);
             Scribe_Values.Look(ref mmtGrantedMage, "mmtGrantedMage");
+            Scribe_Values.Look(ref mmtGrantedMartial, "mmtGrantedMartial");
             Scribe_Values.Look(ref isekaiConstellationMigrated, "isekaiConstellationMigrated");
             Scribe_Values.Look(ref perkMigrated, "perkMigrated");
             if (perks == null)
@@ -348,6 +361,7 @@ namespace MyModeTest
             {
                 IsekaiConstellationBridge.MigrateLegacyTalentTree(this);
                 IsekaiConstellationBridge.SyncPoolForPawn(Pawn);
+                IsekaiStatPointBridge.SyncFromTalentPool(Pawn);
                 if (level < 1)
                     level = 1;
             }
@@ -381,6 +395,7 @@ namespace MyModeTest
             if (comp != null)
             {
                 comp.talentPoints += 10;
+                IsekaiStatPointBridge.SyncFromTalentPool(pawn);
                 IsekaiConstellationBridge.SyncPoolForPawn(pawn);
             }
         }

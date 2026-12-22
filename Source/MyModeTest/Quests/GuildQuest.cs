@@ -12,7 +12,8 @@ namespace MyModeTest
 {
     // 支柱二·统一公会委托池（mmt-class-design.md v2 + Isekai 委托合并）：
     // GameComponent_GuildQuests 为唯一公会定时调度器，混合产出 MMT 狩猎委托与 Isekai 狩猎/悬赏/裂隙契约/深层问卷；
-    // MMT 自有的狩猎委托不走 QuestScriptDef 节点脚本，Quest.MakeRaw 手工拼；
+    // MMT 自有的狩猎委托不走 QuestScriptDef 节点脚本，Quest.MakeRaw 手工拼
+    // （须补挂空壳 root：MMT_GuildHuntRawScript，否则 Quest.End 访问 quest.root 必抛 NRE）；
     // F-D 级本地图边缘刷怪狩猎，B-A 级世界站点群猎（3-8 只），S-SSS 级站点单 Boss；
     // 据点联动：世界委托优先挂载扫描仪已发现未清剿的据点（清剿即完成，战利品+报酬双份收益）；
     // 无既有据点时按 guildQuestDungeonChance 概率直建新副本（DungeonSiteGen.GenerateRandomSite，与扫描仪同池同公式，段位映射档位），否则回退自建狩猎场；
@@ -307,6 +308,10 @@ namespace MyModeTest
         public bool sawHostiles;
         /// <summary>本地任务的目标（世界任务目标在站点记录里）。</summary>
         public List<Pawn> localTargets = new List<Pawn>();
+        /// <summary>公会委托板注入条目预掷的目标怪：非空时按该怪生成（板上展示与实际目标一致）。</summary>
+        public string presetKindDefName;
+        /// <summary>来自公会委托板接取（完成时额外结算公会好感）。</summary>
+        public bool fromGuildBoard;
 
         private string TimeoutSignal
         {
@@ -397,9 +402,22 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>委托目标清单：S 级以上走 Boss 池，其余走段位生物池。</summary>
+        /// <summary>委托目标清单：S 级以上走 Boss 池，其余走段位生物池；指定预掷目标时按预掷清单生成。</summary>
         private List<PawnKindDef> PickTargets()
         {
+            PawnKindDef preset = string.IsNullOrEmpty(presetKindDefName)
+                ? null
+                : DefDatabase<PawnKindDef>.GetNamedSilentFail(presetKindDefName);
+            if (preset != null)
+            {
+                List<PawnKindDef> presetKinds = new List<PawnKindDef>();
+                int n = GuildQuestRank.IsBossHunt(rank) ? 1 : GuildQuestRank.TargetCount(rank);
+                for (int i = 0; i < n; i++)
+                {
+                    presetKinds.Add(preset);
+                }
+                return presetKinds;
+            }
             if (GuildQuestRank.IsBossHunt(rank))
             {
                 return GuildQuestUtil.PickBossHuntTargets(rank);
@@ -640,6 +658,16 @@ namespace MyModeTest
                 return;
             }
             done = true;
+            if (quest == null || quest.Historical)
+            {
+                return;
+            }
+            GameComponent_GuildQuests.EnsureQuestRoot(quest);
+            if (result == QuestEndOutcome.Success && fromGuildBoard)
+            {
+                // 公会委托板接取的 MMT 委托完成时同步涨公会好感（融入扩展公会循环）
+                GuildBoardQuestBridge.GrantBoardGoodwill(rank);
+            }
             Find.LetterStack.ReceiveLetter("公会狩猎委托", letterText,
                 result == QuestEndOutcome.Success ? LetterDefOf.PositiveEvent : LetterDefOf.NegativeEvent);
             quest.End(result, false);
@@ -662,6 +690,8 @@ namespace MyModeTest
             Scribe_Values.Look(ref generatedDungeon, "generatedDungeon");
             Scribe_Values.Look(ref sawHostiles, "sawHostiles");
             Scribe_Collections.Look(ref localTargets, "localTargets", LookMode.Reference);
+            Scribe_Values.Look(ref presetKindDefName, "presetKindDefName");
+            Scribe_Values.Look(ref fromGuildBoard, "fromGuildBoard", false);
             if (localTargets == null)
             {
                 localTargets = new List<Pawn>();
@@ -681,9 +711,22 @@ namespace MyModeTest
         /// <summary>已发晋升委托的最高段位（§3.3；-1 = 未初始化，首次 tick 静默记录当前段位避免读档误发）。</summary>
         private int promotionTier = -1;
         private List<GuildHuntSiteRecord> sites = new List<GuildHuntSiteRecord>();
+        /// <summary>公会委托板（GUILD FACTION ADD-ON）注入的 MMT 行扩展参数，深序列化随档保存。</summary>
+        public List<MmtGuildBoardRecord> boardRecords = new List<MmtGuildBoardRecord>();
 
         public GameComponent_GuildQuests(Game game)
         {
+        }
+
+        /// <summary>Quest.MakeRaw 不赋 root，而原版 Quest.End → CleanupQuestParts 与 IdeoUtility.Notify_QuestCleanedUp
+        /// 会无条件读 quest.root（successHistoryEvent/failedOrExpiredHistoryEvent/hideOnCleanup），为 null 必 NRE。
+        /// 统一补挂空壳脚本 Def；同时对旧档里已生成的无 root 委托一并修复。</summary>
+        public static void EnsureQuestRoot(Quest quest)
+        {
+            if (quest != null && quest.root == null)
+            {
+                quest.root = DefDatabase<QuestScriptDef>.GetNamedSilentFail("MMT_GuildHuntRawScript");
+            }
         }
 
         public void RegisterSite(Site site, List<PawnKindDef> kinds, int rank = 0)
@@ -719,29 +762,34 @@ namespace MyModeTest
         public override void GameComponentTick()
         {
             base.GameComponentTick();
-            if (Find.TickManager.TicksGame % 250 != 0 || !MMTSettings.TalentQuestsEnabled)
+            if (Find.TickManager.TicksGame % 250 != 0)
             {
                 return;
             }
             int now = Find.TickManager.TicksGame;
-            int interval = Mathf.RoundToInt(MMTSettings.GuildQuestIntervalDays * 60000f);
-            if (lastQuestTick < 0)
-            {
-                // 读档/新局：半个间隔后出第一张委托
-                lastQuestTick = now - interval / 2;
-            }
             // 清理已销毁站点记录
             sites.RemoveAll(r => r.site == null || r.site.Destroyed);
-            // 驱动进行中的委托做完成检测（QuestPart 无 tick 虚方法）
+            // 驱动进行中的委托做完成检测（QuestPart 无 tick 虚方法）：不受总开关关闭影响，保证已接委托正常结算
             foreach (Quest quest in Find.QuestManager.QuestsListForReading)
             {
                 foreach (QuestPart qp in quest.PartsListForReading)
                 {
                     if (qp is QuestPart_MMTHunt hunt)
                     {
+                        EnsureQuestRoot(quest);
                         hunt.CheckCompletion();
                     }
                 }
+            }
+            if (!MMTSettings.TalentQuestsEnabled)
+            {
+                return;
+            }
+            int interval = Mathf.RoundToInt(MMTSettings.GuildQuestIntervalDays * 60000f);
+            if (lastQuestTick < 0)
+            {
+                // 读档/新局：半个间隔后出第一张委托
+                lastQuestTick = now - interval / 2;
             }
             // 晋升委托（§3.3）：EDL 首跨新段位时刷出一次，未通过不卡进度（常规委托照刷）
             Map homeMap = Find.AnyPlayerHomeMap;
@@ -758,7 +806,12 @@ namespace MyModeTest
                     promotionTier = colonyTier;
                 }
             }
-            if (now - lastQuestTick >= interval)
+            if (GuildBoardQuestBridge.PauseAutoOffer)
+            {
+                // 公会委托板联动开启：MMT 委托改由委托板接取产出，独立计时器不自动发新单（也不囤积期数）
+                lastQuestTick = now;
+            }
+            else if (now - lastQuestTick >= interval)
             {
                 TryOfferQuest();
             }
@@ -797,65 +850,90 @@ namespace MyModeTest
         /// <summary>原 MMT 狩猎委托生成（含 SSS 世界 Boss 池、据点联动与直建新副本）。</summary>
         private void TryOfferMmtHunt(Map home)
         {
-            int rank = GuildQuestRank.ForColony(home);
-            // SSS 段位：世界 Boss 事件进入委托池（低权重，§5.3）；触发成功则占用本期委托位
-            if (rank >= 8 && Rand.Chance(0.15f)
-                && GameComponent_WorldBoss.Current != null
-                && GameComponent_WorldBoss.Current.TryTriggerEvent())
+            CreateMmtHunt(home, null, null, fromBoard: false);
+        }
+
+        /// <summary>生成并立即开始一份 MMT 狩猎/远征委托（定时池与公会委托板接取共用入口）。
+        /// forcedRank 非空时按指定段位发放；presetKindName 非空时预掷目标怪固定为该种；
+        /// fromBoard=true（公会委托板接取）时跳过 SSS 世界 Boss 随机顶替、不做定时池权重分支，
+        /// 保留世界委托的既有据点联动/概率直建新副本/回退自建狩猎场，标记公会好感结算。</summary>
+        public bool CreateMmtHunt(Map home, int? forcedRank = null, string presetKindName = null, bool fromBoard = false)
+        {
+            if (home == null)
             {
-                return;
+                return false;
             }
-            bool isWorld = GuildQuestRank.IsWorld(rank);
-            // 委托×据点联动：世界委托优先挂到扫描仪已发现未清剿的据点上，清剿即双份收益
-            Site linked = isWorld ? GuildQuestUtil.TryFindLinkedSite(home) : null;
-            bool generatedDungeon = false;
-            if (isWorld && linked == null && Rand.Chance(MMTSettings.GuildQuestDungeonChance))
+            try
             {
-                // 无既有据点可挂时按概率直建新副本（与深空扫描同池同公式，段位映射档位 B→I/A→II/S→III/SS→IV/SSS→V）
-                Site dungeon = DungeonSiteGen.GenerateRandomSite(home, Mathf.Clamp(rank - 3, 1, 5));
-                if (dungeon != null && GuildQuestUtil.HasHostileGuards(dungeon))
+                int rank = Mathf.Clamp(forcedRank ?? GuildQuestRank.ForColony(home), 0, GuildQuestRank.Count - 1);
+                // SSS 段位：世界 Boss 事件进入委托池（低权重，§5.3）；触发成功则占用本期委托位（定时池专属）
+                if (!fromBoard && rank >= 8 && Rand.Chance(0.15f)
+                    && GameComponent_WorldBoss.Current != null
+                    && GameComponent_WorldBoss.Current.TryTriggerEvent())
                 {
-                    linked = dungeon;
-                    generatedDungeon = true;
+                    return true;
                 }
-                else if (dungeon != null)
+                bool isWorld = GuildQuestRank.IsWorld(rank);
+                // 委托×据点联动：世界委托优先挂到扫描仪已发现未清剿的据点上，清剿即双份收益
+                Site linked = isWorld ? GuildQuestUtil.TryFindLinkedSite(home) : null;
+                bool generatedDungeon = false;
+                if (isWorld && linked == null && Rand.Chance(MMTSettings.GuildQuestDungeonChance))
                 {
-                    // 极端情况（无 Royalty 且派系枚举为空）出了无守卫据点：无法判定清剿，销毁回退自建狩猎场
-                    dungeon.Destroy();
+                    // 无既有据点可挂时按概率直建新副本（与深空扫描同池同公式，段位映射档位 B→I/A→II/S→III/SS→IV/SSS→V）
+                    Site dungeon = DungeonSiteGen.GenerateRandomSite(home, Mathf.Clamp(rank - 3, 1, 5));
+                    if (dungeon != null && GuildQuestUtil.HasHostileGuards(dungeon))
+                    {
+                        linked = dungeon;
+                        generatedDungeon = true;
+                    }
+                    else if (dungeon != null)
+                    {
+                        // 极端情况（无 Royalty 且派系枚举为空）出了无守卫据点：无法判定清剿，销毁回退自建狩猎场
+                        dungeon.Destroy();
+                    }
                 }
+                Quest quest = Quest.MakeRaw();
+                EnsureQuestRoot(quest);
+                string rankName = GuildQuestRank.Names[rank];
+                quest.name = "公会狩猎委托（" + rankName + " 级）";
+                QuestPart_MMTHunt part = new QuestPart_MMTHunt
+                {
+                    rank = rank,
+                    isWorld = isWorld,
+                    linkedSite = linked != null,
+                    generatedDungeon = generatedDungeon,
+                    site = linked,
+                    homeMap = home,
+                    xpReward = GuildQuestRank.XpReward(rank),
+                    silverReward = GuildQuestRank.SilverReward(rank),
+                    crystalCount = GuildQuestRank.CrystalCount(rank),
+                    tokenCount = GuildQuestRank.TokenCount(rank),
+                    presetKindDefName = presetKindName,
+                    fromGuildBoard = fromBoard,
+                };
+                quest.description = "冒险者公会的" + rankName + " 级狩猎委托："
+                    + (!isWorld ? "猎杀出现在殖民地附近的目标生物。"
+                        : linked == null ? "前往世界地图的狩猎场讨伐目标。"
+                        : generatedDungeon ? "清剿公会新侦测到的据点「" + linked.Label + "」。"
+                        : "清剿已发现的据点「" + linked.Label + "」。");
+                quest.AddPart(part);
+                Find.QuestManager.Add(quest);
+                // 完成期限（本地 7 天 / 世界 14 天）：inSignalEnable 接启动信号，Accept 后 Initiate 发出即开始计时
+                QuestPart_Delay delay = new QuestPart_Delay();
+                delay.delayTicks = (isWorld ? 14 : 7) * 60000;
+                delay.inSignalEnable = quest.InitiateSignal;
+                delay.outSignalsCompleted.Add(quest.InitiateSignal + ".Timeout");
+                quest.AddPart(delay);
+                // 手工拼的 Raw 任务默认 NotYetAccepted：必须接受才会 Initiate，否则 delay 永不计时、任务永远停在"可用"页签
+                quest.Accept(null);
+                part.BeginHunt();
+                return true;
             }
-            Quest quest = Quest.MakeRaw();
-            string rankName = GuildQuestRank.Names[rank];
-            quest.name = "公会狩猎委托（" + rankName + " 级）";
-            QuestPart_MMTHunt part = new QuestPart_MMTHunt
+            catch (Exception ex)
             {
-                rank = rank,
-                isWorld = isWorld,
-                linkedSite = linked != null,
-                generatedDungeon = generatedDungeon,
-                site = linked,
-                homeMap = home,
-                xpReward = GuildQuestRank.XpReward(rank),
-                silverReward = GuildQuestRank.SilverReward(rank),
-                crystalCount = GuildQuestRank.CrystalCount(rank),
-                tokenCount = GuildQuestRank.TokenCount(rank),
-            };
-            quest.description = "冒险者公会的" + rankName + " 级狩猎委托："
-                + (!isWorld ? "猎杀出现在殖民地附近的目标生物。"
-                    : linked == null ? "前往世界地图的狩猎场讨伐目标。"
-                    : generatedDungeon ? "清剿公会新侦测到的据点「" + linked.Label + "」。"
-                    : "清剿已发现的据点「" + linked.Label + "」。");
-            quest.AddPart(part);
-            Find.QuestManager.Add(quest);
-            // 完成期限（本地 7 天 / 世界 14 天）：inSignalEnable 接启动信号，Accept 后 Initiate 发出即开始计时
-            QuestPart_Delay delay = new QuestPart_Delay();
-            delay.delayTicks = (isWorld ? 14 : 7) * 60000;
-            delay.inSignalEnable = quest.InitiateSignal;
-            delay.outSignalsCompleted.Add(quest.InitiateSignal + ".Timeout");
-            quest.AddPart(delay);
-            // 手工拼的 Raw 任务默认 NotYetAccepted：必须接受才会 Initiate，否则 delay 永不计时、任务永远停在"可用"页签
-            quest.Accept(null);
-            part.BeginHunt();
+                Log.Warning("[myModeTest] 生成 MMT 狩猎委托失败：" + ex.Message);
+                return false;
+            }
         }
 
         /// <summary>晋升委托（§3.3）：难度 = 新段位上限，奖励翻倍 + 纪念物品，不打断常规委托节奏。</summary>
@@ -864,6 +942,7 @@ namespace MyModeTest
             int rank = Mathf.Clamp(tier, 0, GuildQuestRank.Count - 1);
             bool isWorld = GuildQuestRank.IsWorld(rank);
             Quest quest = Quest.MakeRaw();
+            EnsureQuestRoot(quest);
             string rankName = GuildQuestRank.Names[rank];
             quest.name = "公会晋升委托（" + rankName + " 级）";
             QuestPart_MMTHunt part = new QuestPart_MMTHunt
@@ -896,6 +975,11 @@ namespace MyModeTest
             Scribe_Values.Look(ref lastQuestTick, "lastQuestTick", -1);
             Scribe_Values.Look(ref promotionTier, "promotionTier", -1);
             Scribe_Collections.Look(ref sites, "guildHuntSites", LookMode.Deep);
+            Scribe_Collections.Look(ref boardRecords, "guildBoardMmtRecords", LookMode.Deep);
+            if (boardRecords == null)
+            {
+                boardRecords = new List<MmtGuildBoardRecord>();
+            }
             if (sites == null)
             {
                 sites = new List<GuildHuntSiteRecord>();

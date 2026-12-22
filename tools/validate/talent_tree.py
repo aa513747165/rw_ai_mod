@@ -6,7 +6,7 @@
 - 旧 MMT 通用历练树产物/面板/内嵌页文件已删除，C# 源码无 TalentTreeUtil / TalentTreePanel /
   MMT_TalentTreeDef / IsekaiTalentTreeEmbed / Window_MagicPanel 残留引用；
 - 生成器 build_mmt_talent_trees.py --check 幂等；
-- 注入补丁 1.7/Patches/MMT_Patch_IsekaiConstellation.xml：18 个特殊节点（17 MO 亲和 + G_Martial），
+- 注入补丁 1.7/Patches/MMT_Patch_IsekaiConstellation.xml：17 个特殊节点（17 MO 亲和，武术随 MO 亲和同步解锁），
   挂在原生对应树度=1 的非 Start 末端锚点外侧、自身为叶子（度=1），坐标不压原生节点、图标存在；
 - C# IsekaiConstellationBridge.cs 门禁/效果/统一历练池物化写回/洗点联动回退 MO 与 IOK/旧档迁移接线齐全；
 - PawnProgress.cs 点池字段、奇偶点数、旧档迁移、gizmo 直达原生星座窗口；
@@ -107,8 +107,8 @@ def validate_talent_tree():
     mapping = json.load(open(MAPPING_JSON, encoding="utf-8"))
     spec = mapping.get("constellation") or {}
     map_nodes = {n["nodeId"]: n for n in spec.get("nodes", [])}
-    if len(map_nodes) != 18 or len(spec.get("nodes", [])) != 18:
-        fail(f"mapping constellation.nodes 应为 18 个不重复节点，实际 {len(spec.get('nodes', []))}")
+    if len(map_nodes) != 17 or len(spec.get("nodes", [])) != 17:
+        fail(f"mapping constellation.nodes 应为 17 个不重复 MO 亲和节点，实际 {len(spec.get('nodes', []))}")
 
     # 解析补丁 XML（按 Operation 的 xpath 归属目标树）
     patch_root = ET.parse(PATCH_XML).getroot()
