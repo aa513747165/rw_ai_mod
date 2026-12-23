@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Isekai 位阶特质身价因子压平（配合 MMT 接管玩家 EDL 位阶特质与 IsekaiStatCapBridge 的人物 MarketValue 硬顶）：
+    原 mod 的 SSS 特质自带 MarketValue ×100、Nation ×250，叠加六维与等级身价乘算会让角色身价膨胀到数亿，
+    拉高殖民地财富统计/交易/身价浮点误差。这里统一把 10 档特质 MarketValue 因子压回 1.0（不影响特质其它属性偏移）。
+  -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_F"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_E"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_D"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_C"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_B"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_A"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_S"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_SS"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_SSS"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/TraitDef[defName="Isekai_Rank_Nation"]/degreeDatas/li/statFactors/MarketValue</xpath>
+    <value><MarketValue>1.0</MarketValue></value>
+  </Operation>
+</Patch>

@@ -28,13 +28,15 @@ def validate_isekai_integration() -> None:
 
     b = _read(bridge)
     for token in ("int.MaxValue",
-                  "DevAddLevel", "ResetToNewborn", "PawnStatGenerator", "savedAvailStatPoints",
+                  "ic.currentLevel = Mathf.Max(1, mmt.level)", "IsekaiStatCapBridge.ClampSixStats", "PawnStatGenerator",
                   "WorldBossReward", "dungeon clear", "dungeon boss slain",
                   "Patch_Unified_BlockIsekaiNativeLevelUp", '"LevelUp"',
                   "Patch_Unified_IsekaiHuntAwardXp", "AwardXP", "PayIsekaiHuntMmtXp",
                   "EdlTierIndexFor", "SyncEdlRankToIsekai", "GetRankString", "AssignRankTrait"):
         if token not in b:
             fail(f"IsekaiLevelBridge.cs 缺少: {token}")
+    if "ResetToNewborn(" in b or "ic.DevAddLevel(" in b:
+        fail("IsekaiLevelBridge.cs 镜像同步须为 O(1) 直写，不得调用 ResetToNewborn/DevAddLevel 避免洗六维星座或循环开销")
 
     cb = _read(const_bridge)
     for token in ("Window_SkillTree", "PassiveTreeTracker", "SpecialNodes",
@@ -94,7 +96,7 @@ def validate_isekai_integration() -> None:
 
     sb = _read(stat_bridge)
     for token in ("SyncFromTalentPool", "statBoundTalentBaseline", "PushSuppress", "PopSuppress",
-                  "Patch_StatBind_BlockNativeDevLevelStats", "DevAddLevel",
+                  "Patch_StatBind_BlockNativeDevLevelStats", "DevAddLevel", "autoDistributeStats = false",
                   "Patch_StatBind_RespecOrbConvert", "CompUseEffect_Respec"):
         if token not in sb:
             fail(f"IsekaiStatPointBridge.cs 缺少属性点绑定要素: {token}")

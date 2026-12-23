@@ -13,9 +13,11 @@ namespace MyModeTest
 {
     /// <summary>
     /// Isekai 等级/经验/位阶与 MMT 历练统一桥（MMT EDL 为主、等级无上限、经验五源制）：
-    /// 1. MMT CompPawnProgress 是历练等级/经验唯一权威，IsekaiComponent 等级经 DevAddLevel 无上限同步跟随
-    ///    （玩家殖民者原生六维属性点与特性额外属性点已在 IsekaiStatPointBridge 关闭，属性点改由历练点净增 1:1 绑定发放；
-    ///    原生星点由 IsekaiConstellationBridge 拦截，星座节点直接花统一历练池），并把 Isekai 界面经验条镜像为 MMT 当前级进度；
+    /// 1. MMT CompPawnProgress 是历练等级/经验唯一权威，IsekaiComponent.currentLevel 以 O(1) 直写无上限同步跟随
+    ///    （不走 ResetToNewborn/DevAddLevel：避免降级/镜像回退时清空六维、未分配点与星座节点，也避免大跳级按级循环开销；
+    ///    玩家殖民者原生六维属性点与特性额外属性点已在 IsekaiStatPointBridge 关闭，属性点改由历练点净增 1:1 绑定发放，
+    ///    原生星点由 IsekaiConstellationBridge 拦截，星座节点直接花统一历练池，位阶特质由 SyncEdlRankToIsekai 同步），
+    ///    并把 Isekai 界面经验条镜像为 MMT 当前级进度；
     /// 1b. 玩家小人的 Isekai 位阶（GetRank/GetRankString/位阶特质/Status 位阶文字）全部由 MMT EDL 位阶替换
     ///     （F~SSS 九档一一对应原 mod F~SSS 枚举与 Isekai_Rank_* 特质，不产出 Nation 位阶）；
     /// 2. IsekaiComponent.GainXP 在玩家派系下只放行任务类结算的转换，其余原 mod 工作/普攻/采矿/社交/品质/施法等散项经验
@@ -37,39 +39,19 @@ namespace MyModeTest
             if (ic == null)
                 return;
 
-            int savedMaxLevel = IsekaiMod.Settings != null ? IsekaiMod.Settings.MaxLevel : 1600;
-            // 等级同步（含可能的 ResetToNewborn / DevAddLevel）不清空已有未分配属性点
-            int savedAvailStatPoints = ic.stats?.availableStatPoints ?? 0;
             try
             {
-                // 临时放开原 mod MaxLevel 上限供 DevAddLevel 同步任意等级；finally 恢复原设置值，避免写回用户配置文件
-                if (IsekaiMod.Settings != null)
-                    IsekaiMod.Settings.MaxLevel = int.MaxValue;
-
-                int target = Mathf.Max(1, mmt.level);
-                if (ic.currentLevel > target)
-                {
-                    PawnStatGenerator.ResetToNewborn(pawn, ic);
-                }
-                if (ic.currentLevel < target)
-                {
-                    ic.DevAddLevel(target - ic.currentLevel);
-                }
+                // O(1) 直写镜像等级：原生升级发点（六维/特性额外点/星点）均已被 MMT 关闭，等级与 MMT 历练等级始终一致（方案 B 不封顶镜像等级）
+                ic.currentLevel = Mathf.Max(1, mmt.level);
                 ic.currentXP = (int)Mathf.Clamp(mmt.xp, 0f, int.MaxValue);
                 ic.statsInitialized = true;
-                if (ic.stats != null)
-                    ic.stats.availableStatPoints = savedAvailStatPoints;
+                IsekaiStatCapBridge.ClampSixStats(ic.stats);
                 ic.InvalidateStatCache();
             }
             catch (System.Exception ex)
             {
                 Log.WarningOnce("[myModeTest] Isekai 等级同步失败（" + pawn.LabelShort + "）：" + ex.Message,
                     pawn.thingIDNumber ^ 0x4D4D5458);
-            }
-            finally
-            {
-                if (IsekaiMod.Settings != null)
-                    IsekaiMod.Settings.MaxLevel = savedMaxLevel;
             }
             SyncEdlRankToIsekai(pawn);
         }

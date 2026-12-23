@@ -53,6 +53,8 @@ namespace MyModeTest
             GuildBoardQuestBridge.TryPatch(harmony);
             // Magic Storage 工作台管道直连软兼容（未安装时静默跳过）：工作台作为网络节点直接从所连仓储取料并回收产物
             MagicStorageWorkbenchBridge.TryPatch(harmony);
+            // Isekai 属性安全上限（六维 MaxStatCap 下发与开局钳制）
+            IsekaiStatCapBridge.ApplySettings();
         }
 
         public override string SettingsCategory()
@@ -65,8 +67,8 @@ namespace MyModeTest
             MMTSettings s = Settings;
             if (s == null) return;
 
-            // 单页滚动：内容高度按行数估算（附魔特效分组后约 45 行 × 34 + 分组间距）
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 3000f);
+            // 单页滚动：内容高度按行数估算（含 Isekai 属性上限等分组余量）
+            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 3400f);
             Widgets.BeginScrollView(inRect, ref settingsScrollPos, viewRect);
             Listing_Standard list = new Listing_Standard();
             list.maxOneColumn = true;
@@ -157,6 +159,46 @@ namespace MyModeTest
             s.difficultyFactor = list.SliderLabeled(
                 "难度系数 ×" + s.difficultyFactor.ToString("F2"),
                 s.difficultyFactor, 0.5f, 2f, 0.6f, "整体缩放 EDL（有效难度等级）：委托段位、副本威胁、Boss 预算全部随动（0.5-2）。");
+            list.Gap();
+
+            // —— Isekai 属性上限（防卡顿，敌我 NPC 同规） ——
+            list.Label("【Isekai 属性上限（防卡顿，敌我 NPC 同规；MMT 历练等级仍无上限）】");
+            bool prevStatCap = s.isekaiStatCapEnabled;
+            int prevMaxStat = s.isekaiMaxStat;
+            list.CheckboxLabeled("启用 Isekai 属性安全上限（推荐开启）", ref s.isekaiStatCapEnabled,
+                "总开关。限制 Isekai 六维与派生属性顶值（玩家与敌对/中立 NPC 同规），防止后期高属性引发寻路跨格、工作 1 tick 重扫与生命/身价膨胀卡顿。关闭后立即恢复 Isekai 原 MaxStatCap 并放开全部上限。带迷宫压缩的怪之压缩生命/压缩近战倍率不受本组限制。");
+            if (s.isekaiStatCapEnabled)
+            {
+                s.isekaiMaxStat = (int)list.SliderLabeled(
+                    "六维单项上限 " + s.isekaiMaxStat,
+                    s.isekaiMaxStat, 50f, 2000f, 1f, "同步写入 Isekai MaxStatCap（敌我生成/加点同用），并周期向下钳制所有已生成小人与生物六维（默认 500）。已攒的未分配属性点不没收，可继续投未满项。");
+                s.isekaiMaxMoveSpeed = list.SliderLabeled(
+                    "移速上限 " + s.isekaiMaxMoveSpeed.ToString("F1") + " 格/秒",
+                    s.isekaiMaxMoveSpeed, 6f, 40f, 0.5f, "所有小人（含敌方人形怪/动物/机械体）最终移速硬顶（默认 15 ≈ 原版 3 倍，约 0.25 格/tick，避免一秒跨多格寻路抖动；0 移速控制效果不受影响）。");
+                s.isekaiMaxWorkSpeedGlobal = list.SliderLabeled(
+                    "全局工作速度上限 ×" + s.isekaiMaxWorkSpeedGlobal.ToString("F2"),
+                    s.isekaiMaxWorkSpeedGlobal, 1f, 10f, 0.1f, "所有小人最终全局工作速度硬顶（默认 4 倍；截断 Isekai 软帽后仍线性累加的 +0.01×等级 项，避免 1 tick 完成工作后每 tick 重扫岗位）。");
+                s.isekaiMaxMiningSpeed = list.SliderLabeled(
+                    "挖矿速度上限 " + s.isekaiMaxMiningSpeed.ToString("F1"),
+                    s.isekaiMaxMiningSpeed, 5f, 40f, 0.5f, "所有小人最终挖矿速度硬顶（默认 15，对应约 7 tick 一镐；避免每秒碎矿触发矿脉 BFS 与采矿超出伤害结算刷屏）。");
+                s.isekaiMaxMeleeDamageFactor = list.SliderLabeled(
+                    "近战伤害倍率（MeleeDamageFactor）上限 ×" + s.isekaiMaxMeleeDamageFactor.ToString("F1"),
+                    s.isekaiMaxMeleeDamageFactor, 2f, 30f, 0.5f, "非迷宫压缩人物（含敌方人形 NPC 的 Isekai STR 软帽后值×被动倍率）上限（默认 10）。不影响 MMT 武器强化（走 Tool 伤害）与迷宫压缩怪伤害。");
+                s.isekaiMaxHealthScale = list.SliderLabeled(
+                    "人形生命缩放（HealthScale）上限 ×" + s.isekaiMaxHealthScale.ToString("F1"),
+                    s.isekaiMaxHealthScale, 3f, 50f, 0.5f, "所有小人形角色（含敌对 NPC）HealthScale 上限（默认 25；VIT 500 基础约 20.8 倍，给星座生命加成留少量余量）。");
+                s.isekaiMaxBodyPartHealth = list.SliderLabeled(
+                    "人形单部位生命上限 " + s.isekaiMaxBodyPartHealth.ToString("F0"),
+                    s.isekaiMaxBodyPartHealth, 1000f, 20000f, 100f, "非迷宫压缩的人形角色单部位最大生命上限（默认 5000；保护 Isekai 部位生命取整不溢出 int）。非人形 Boss 与迷宫压缩怪不受此帽限制。");
+                s.isekaiMaxPawnMarketValue = list.SliderLabeled(
+                    "人物身价（MarketValue）上限 " + s.isekaiMaxPawnMarketValue.ToString("F0") + " 银",
+                    s.isekaiMaxPawnMarketValue, 10000f, 200000f, 1000f, "人物本体市场价值上限（默认 50,000 银，防位阶特质与六维总点乘算造成身价上亿拉高财富统计/交易浮点抖动；不影响装备自身价值）。");
+                s.isekaiMaxRangedRange = list.SliderLabeled(
+                    "远程武器射程上限 " + s.isekaiMaxRangedRange.ToString("F0") + " 格",
+                    s.isekaiMaxRangedRange, 30f, 100f, 1f, "所有装备远程武器最终射程上限（默认 60 格，敌我同规；防止高 DEX 射程数倍放大导致全图索敌视线检查卡顿；近战/技能/天生武器不限）。");
+            }
+            if (prevStatCap != s.isekaiStatCapEnabled || prevMaxStat != s.isekaiMaxStat)
+                IsekaiStatCapBridge.ApplySettings();
             list.Gap();
 
             // —— 副本/据点（mmt-dungeon-design.md §5.1） ——
@@ -313,10 +355,19 @@ namespace MyModeTest
             list.Gap();
 
             if (list.ButtonText("恢复默认设置"))
+            {
                 s.ResetToDefaults();
+                IsekaiStatCapBridge.ApplySettings();
+            }
 
             list.End();
             Widgets.EndScrollView();
+        }
+
+        public override void WriteSettings()
+        {
+            base.WriteSettings();
+            IsekaiStatCapBridge.ApplySettings();
         }
 
         /// <summary>防御位模式行：左侧说明 + 右侧循环切换按钮。</summary>

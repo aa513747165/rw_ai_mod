@@ -69,6 +69,28 @@ namespace MyModeTest
         /// <summary>非 MMT 迷宫的原 mod 地下城清层/破袭 Boss 经验折算为 MMT 位阶表 xpReward 的倍率。</summary>
         public float nativeDungeonClearXpFactor = 0.5f;
 
+        // —— Isekai 属性上限（防卡顿，敌我同规） ——
+        /// <summary>Isekai 属性安全上限总开关（默认开；关闭恢复 Isekai MaxStatCap 并短路全部上限补丁）。</summary>
+        public bool isekaiStatCapEnabled = true;
+        /// <summary>Isekai 六维单项上限（同步写入 Isekai MaxStatCap，50-2000，默认 500）。</summary>
+        public int isekaiMaxStat = 500;
+        /// <summary>小人移动速度上限（格/秒，6-40，默认 15）。</summary>
+        public float isekaiMaxMoveSpeed = 15f;
+        /// <summary>小人全局工作速度上限（倍率，1-10，默认 4）。</summary>
+        public float isekaiMaxWorkSpeedGlobal = 4f;
+        /// <summary>小人挖矿速度上限（5-40，默认 15）。</summary>
+        public float isekaiMaxMiningSpeed = 15f;
+        /// <summary>人形 HealthScale 上限（3-50，默认 25）。</summary>
+        public float isekaiMaxHealthScale = 25f;
+        /// <summary>非迷宫压缩人形单部位最大生命上限（1000-20000，默认 5000）。</summary>
+        public float isekaiMaxBodyPartHealth = 5000f;
+        /// <summary>人物 MarketValue 上限（10000-200000，默认 50000）。</summary>
+        public float isekaiMaxPawnMarketValue = 50000f;
+        /// <summary>装备远程武器射程上限（格，30-100，默认 60）。</summary>
+        public float isekaiMaxRangedRange = 60f;
+        /// <summary>非迷宫压缩人物近战伤害倍率（MeleeDamageFactor）上限（2-30，默认 10）。</summary>
+        public float isekaiMaxMeleeDamageFactor = 10f;
+
         // —— 武器附魔特效（附魔2 借鉴词条；危险类另有单件武器 gizmo 开关） ——
         /// <summary>危险命中特效总开关（爆炸/引雷/毒气/燃烧；与武器 gizmo 两层门控）。</summary>
         public bool weaponHazardEffects = true;
@@ -429,6 +451,56 @@ namespace MyModeTest
             get { return Instance != null ? Mathf.Clamp(Instance.nativeDungeonClearXpFactor, 0f, 3f) : 0.5f; }
         }
 
+        public static bool IsekaiStatCapEnabled
+        {
+            get { return Instance == null || Instance.isekaiStatCapEnabled; }
+        }
+
+        public static int IsekaiMaxStat
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxStat, 50, 2000) : 500; }
+        }
+
+        public static float IsekaiMaxMoveSpeed
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxMoveSpeed, 6f, 40f) : 15f; }
+        }
+
+        public static float IsekaiMaxWorkSpeedGlobal
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxWorkSpeedGlobal, 1f, 10f) : 4f; }
+        }
+
+        public static float IsekaiMaxMiningSpeed
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxMiningSpeed, 5f, 40f) : 15f; }
+        }
+
+        public static float IsekaiMaxHealthScale
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxHealthScale, 3f, 50f) : 25f; }
+        }
+
+        public static float IsekaiMaxBodyPartHealth
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxBodyPartHealth, 1000f, 20000f) : 5000f; }
+        }
+
+        public static float IsekaiMaxPawnMarketValue
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxPawnMarketValue, 10000f, 200000f) : 50000f; }
+        }
+
+        public static float IsekaiMaxRangedRange
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxRangedRange, 30f, 100f) : 60f; }
+        }
+
+        public static float IsekaiMaxMeleeDamageFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxMeleeDamageFactor, 2f, 30f) : 10f; }
+        }
+
         public static bool ApparelHazardEffects
         {
             get { return Instance == null || Instance.apparelHazardEffects; }
@@ -640,6 +712,16 @@ namespace MyModeTest
             unifiedIsekaiHuntShare = 0.30f;
             unifiedDungeonQuestShare = 0.20f;
             nativeDungeonClearXpFactor = 0.5f;
+            isekaiStatCapEnabled = true;
+            isekaiMaxStat = 500;
+            isekaiMaxMoveSpeed = 15f;
+            isekaiMaxWorkSpeedGlobal = 4f;
+            isekaiMaxMiningSpeed = 15f;
+            isekaiMaxHealthScale = 25f;
+            isekaiMaxBodyPartHealth = 5000f;
+            isekaiMaxPawnMarketValue = 50000f;
+            isekaiMaxRangedRange = 60f;
+            isekaiMaxMeleeDamageFactor = 10f;
             apparelHazardEffects = true;
             enableApparelThorns = true;
             enableApparelDischarge = true;
@@ -717,6 +799,16 @@ namespace MyModeTest
             Scribe_Values.Look(ref unifiedIsekaiHuntShare, "unifiedIsekaiHuntShare", 0.30f);
             Scribe_Values.Look(ref unifiedDungeonQuestShare, "unifiedDungeonQuestShare", 0.20f);
             Scribe_Values.Look(ref nativeDungeonClearXpFactor, "nativeDungeonClearXpFactor", 0.5f);
+            Scribe_Values.Look(ref isekaiStatCapEnabled, "isekaiStatCapEnabled", true);
+            Scribe_Values.Look(ref isekaiMaxStat, "isekaiMaxStat", 500);
+            Scribe_Values.Look(ref isekaiMaxMoveSpeed, "isekaiMaxMoveSpeed", 15f);
+            Scribe_Values.Look(ref isekaiMaxWorkSpeedGlobal, "isekaiMaxWorkSpeedGlobal", 4f);
+            Scribe_Values.Look(ref isekaiMaxMiningSpeed, "isekaiMaxMiningSpeed", 15f);
+            Scribe_Values.Look(ref isekaiMaxHealthScale, "isekaiMaxHealthScale", 25f);
+            Scribe_Values.Look(ref isekaiMaxBodyPartHealth, "isekaiMaxBodyPartHealth", 5000f);
+            Scribe_Values.Look(ref isekaiMaxPawnMarketValue, "isekaiMaxPawnMarketValue", 50000f);
+            Scribe_Values.Look(ref isekaiMaxRangedRange, "isekaiMaxRangedRange", 60f);
+            Scribe_Values.Look(ref isekaiMaxMeleeDamageFactor, "isekaiMaxMeleeDamageFactor", 10f);
             Scribe_Values.Look(ref apparelHazardEffects, "apparelHazardEffects", true);
             Scribe_Values.Look(ref enableApparelThorns, "enableApparelThorns", true);
             Scribe_Values.Look(ref enableApparelDischarge, "enableApparelDischarge", true);

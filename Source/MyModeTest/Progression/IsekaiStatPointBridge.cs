@@ -72,10 +72,11 @@ namespace MyModeTest
             ic.InvalidateStatCache();
         }
 
-        /// <summary>DevAddLevel 前保存六维与未分配属性点快照，用于屏蔽原生升级属性点与自动分配副作用。</summary>
+        /// <summary>DevAddLevel 前保存六维、未分配属性点与自动分配开关快照，用于屏蔽原生升级属性点与自动分配副作用。</summary>
         public sealed class NativeStatSnapshot
         {
             public int str, dex, vit, intel, wis, cha, available;
+            public bool autoDistributeStats;
 
             public static NativeStatSnapshot Capture(IsekaiStatAllocation stats)
             {
@@ -104,22 +105,29 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>玩家殖民者走 DevAddLevel 同步历练等级时，屏蔽原生 skillPointsPerLevel、特性属性点与自动分配扣点。</summary>
+    /// <summary>玩家殖民者调用 DevAddLevel（Dev 按钮/外部 mod）时，屏蔽原生 skillPointsPerLevel、特性属性点与自动分配扣点/空转。</summary>
     [HarmonyPatch(typeof(IsekaiComponent), nameof(IsekaiComponent.DevAddLevel))]
     public static class Patch_StatBind_BlockNativeDevLevelStats
     {
         public static void Prefix(IsekaiComponent __instance, out IsekaiStatPointBridge.NativeStatSnapshot __state)
         {
             __state = null;
-            if (__instance != null && IsekaiConstellationBridge.IsPlayerPoolPawn(__instance.Pawn, out _))
+            if (__instance?.stats != null && IsekaiConstellationBridge.IsPlayerPoolPawn(__instance.Pawn, out _))
+            {
                 __state = IsekaiStatPointBridge.NativeStatSnapshot.Capture(__instance.stats);
+                __state.autoDistributeStats = __instance.autoDistributeStats;
+                // 防止 DevAddLevel 内部在快照还原前先跑 AutoDistributeByClass（满 cap 时按 availableStatPoints*6 空跑循环）
+                __instance.autoDistributeStats = false;
+            }
         }
 
         public static void Postfix(IsekaiComponent __instance, IsekaiStatPointBridge.NativeStatSnapshot __state)
         {
-            if (__state != null && __instance?.stats != null)
+            if (__state != null && __instance != null)
             {
-                __state.Restore(__instance.stats);
+                if (__instance.stats != null)
+                    __state.Restore(__instance.stats);
+                __instance.autoDistributeStats = __state.autoDistributeStats;
                 __instance.InvalidateStatCache();
             }
         }
