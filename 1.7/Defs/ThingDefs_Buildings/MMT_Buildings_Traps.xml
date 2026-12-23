@@ -2,7 +2,92 @@
 <Defs>
   <!-- 本文件由 tools/build_mmt_traps.py 生成，请勿手改（要改就改脚本重跑）。
        12 种功能陷阱 × 4 科技阶（TA 机关 / TB 工业 / TC 太空 / TD 自动化）。
-       TA~TC 触发即毁；TD 通电自动重装填（再武装倒计时，断电暂停）。 -->
+       TA~TC 触发即毁；TD 通电自动重装填（再武装倒计时，断电暂停）。
+       建筑菜单按 12 种陷阱各合并为一个原版下拉组，点开选择 TA~TD 科技阶。 -->
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupFreeze</defName>
+    <label>冰冻陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupSlow</defName>
+    <label>减速陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupEMP</defName>
+    <label>EMP 陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupSmoke</defName>
+    <label>迷烟陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupSpike</defName>
+    <label>地刺陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupBomb</defName>
+    <label>爆炸陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupFlame</defName>
+    <label>燃烧陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupToxic</defName>
+    <label>毒镖陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupAcid</defName>
+    <label>酸蚀陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupSaw</defName>
+    <label>锯刃陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupChain</defName>
+    <label>雷链陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
+
+  <DesignatorDropdownGroupDef>
+    <defName>MMT_TrapGroupPsychic</defName>
+    <label>灵能震荡陷阱</label>
+    <iconSource>Placed</iconSource>
+    <useGridMenu>false</useGridMenu>
+  </DesignatorDropdownGroupDef>
 
   <ThingDef Name="MMT_TrapBase" ParentName="BuildingBase" Abstract="True">
     <thingClass>MyModeTest.Building_MMTTrapEffect</thingClass>
@@ -41,6 +126,8 @@
     <defName>MMT_TrapFreezeTA</defName>
     <label>冰冻陷阱·机关型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
+    <uiOrder>30</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFreeze</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTA</texPath>
     </graphicData>
@@ -76,6 +163,8 @@
     <defName>MMT_TrapFreezeTB</defName>
     <label>冰冻陷阱·工业型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
+    <uiOrder>30</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFreeze</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTB</texPath>
     </graphicData>
@@ -112,6 +201,8 @@
     <defName>MMT_TrapFreezeTC</defName>
     <label>冰冻陷阱·太空型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n触发即毁。</description>
+    <uiOrder>30</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFreeze</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTC</texPath>
     </graphicData>
@@ -148,6 +239,8 @@
     <defName>MMT_TrapFreezeTD</defName>
     <label>冰冻陷阱·自动型</label>
     <description>触发后喷出急冻寒气，将敌人当场冻结（眩晕定身），解冻后仍四肢僵冷。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFreeze</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFreezeTD</texPath>
     </graphicData>
@@ -197,6 +290,8 @@
     <defName>MMT_TrapSlowTA</defName>
     <label>减速陷阱·机关型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n触发即毁。</description>
+    <uiOrder>30.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSlow</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSlowTA</texPath>
     </graphicData>
@@ -232,6 +327,8 @@
     <defName>MMT_TrapSlowTB</defName>
     <label>减速陷阱·工业型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n触发即毁。</description>
+    <uiOrder>30.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSlow</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSlowTB</texPath>
     </graphicData>
@@ -267,6 +364,8 @@
     <defName>MMT_TrapSlowTC</defName>
     <label>减速陷阱·太空型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n触发即毁。</description>
+    <uiOrder>30.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSlow</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSlowTC</texPath>
     </graphicData>
@@ -302,6 +401,8 @@
     <defName>MMT_TrapSlowTD</defName>
     <label>减速陷阱·自动型</label>
     <description>触发后喷出强力粘液，缠住敌人的双腿，大幅降低移动速度。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSlow</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSlowTD</texPath>
     </graphicData>
@@ -350,6 +451,8 @@
     <defName>MMT_TrapEMPTA</defName>
     <label>EMP 陷阱·机关型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n触发即毁。</description>
+    <uiOrder>30.2</uiOrder>
+    <designatorDropdown>MMT_TrapGroupEMP</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapEMPTA</texPath>
     </graphicData>
@@ -384,6 +487,8 @@
     <defName>MMT_TrapEMPTB</defName>
     <label>EMP 陷阱·工业型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n触发即毁。</description>
+    <uiOrder>30.2</uiOrder>
+    <designatorDropdown>MMT_TrapGroupEMP</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapEMPTB</texPath>
     </graphicData>
@@ -420,6 +525,8 @@
     <defName>MMT_TrapEMPTC</defName>
     <label>EMP 陷阱·太空型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n触发即毁。</description>
+    <uiOrder>30.2</uiOrder>
+    <designatorDropdown>MMT_TrapGroupEMP</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapEMPTC</texPath>
     </graphicData>
@@ -456,6 +563,8 @@
     <defName>MMT_TrapEMPTD</defName>
     <label>EMP 陷阱·自动型</label>
     <description>触发后释放电磁脉冲，瘫痪范围内的机械体、炮塔与护盾。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.2</uiOrder>
+    <designatorDropdown>MMT_TrapGroupEMP</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapEMPTD</texPath>
     </graphicData>
@@ -505,6 +614,8 @@
     <defName>MMT_TrapSmokeTA</defName>
     <label>迷烟陷阱·机关型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n触发即毁。</description>
+    <uiOrder>30.3</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSmoke</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSmokeTA</texPath>
     </graphicData>
@@ -540,6 +651,8 @@
     <defName>MMT_TrapSmokeTB</defName>
     <label>迷烟陷阱·工业型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n触发即毁。</description>
+    <uiOrder>30.3</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSmoke</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSmokeTB</texPath>
     </graphicData>
@@ -575,6 +688,8 @@
     <defName>MMT_TrapSmokeTC</defName>
     <label>迷烟陷阱·太空型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n触发即毁。</description>
+    <uiOrder>30.3</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSmoke</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSmokeTC</texPath>
     </graphicData>
@@ -610,6 +725,8 @@
     <defName>MMT_TrapSmokeTD</defName>
     <label>迷烟陷阱·自动型</label>
     <description>触发后炸开刺激性烟雾，呛入双眼的敌人难以瞄准。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.3</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSmoke</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSmokeTD</texPath>
     </graphicData>
@@ -658,6 +775,8 @@
     <defName>MMT_TrapSpikeTA</defName>
     <label>地刺陷阱·机关型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n触发即毁。</description>
+    <uiOrder>30.4</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSpike</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSpikeTA</texPath>
     </graphicData>
@@ -698,6 +817,8 @@
     <defName>MMT_TrapSpikeTB</defName>
     <label>地刺陷阱·工业型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n触发即毁。</description>
+    <uiOrder>30.4</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSpike</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSpikeTB</texPath>
     </graphicData>
@@ -738,6 +859,8 @@
     <defName>MMT_TrapSpikeTC</defName>
     <label>地刺陷阱·太空型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n触发即毁。</description>
+    <uiOrder>30.4</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSpike</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSpikeTC</texPath>
     </graphicData>
@@ -778,6 +901,8 @@
     <defName>MMT_TrapSpikeTD</defName>
     <label>地刺陷阱·自动型</label>
     <description>触发后弹出高硬度地刺，贯穿踩上者的躯体并造成撕裂伤。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.4</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSpike</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSpikeTD</texPath>
     </graphicData>
@@ -831,6 +956,8 @@
     <defName>MMT_TrapBombTA</defName>
     <label>爆炸陷阱·机关型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n触发即毁。</description>
+    <uiOrder>30.5</uiOrder>
+    <designatorDropdown>MMT_TrapGroupBomb</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapBombTA</texPath>
     </graphicData>
@@ -865,6 +992,8 @@
     <defName>MMT_TrapBombTB</defName>
     <label>爆炸陷阱·工业型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n触发即毁。</description>
+    <uiOrder>30.5</uiOrder>
+    <designatorDropdown>MMT_TrapGroupBomb</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapBombTB</texPath>
     </graphicData>
@@ -901,6 +1030,8 @@
     <defName>MMT_TrapBombTC</defName>
     <label>爆炸陷阱·太空型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n触发即毁。</description>
+    <uiOrder>30.5</uiOrder>
+    <designatorDropdown>MMT_TrapGroupBomb</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapBombTC</texPath>
     </graphicData>
@@ -937,6 +1068,8 @@
     <defName>MMT_TrapBombTD</defName>
     <label>爆炸陷阱·自动型</label>
     <description>触发后引爆高爆炸药，对范围内敌人造成爆炸伤害。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.5</uiOrder>
+    <designatorDropdown>MMT_TrapGroupBomb</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapBombTD</texPath>
     </graphicData>
@@ -986,6 +1119,8 @@
     <defName>MMT_TrapFlameTA</defName>
     <label>燃烧陷阱·机关型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n触发即毁。</description>
+    <uiOrder>30.6</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFlame</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFlameTA</texPath>
     </graphicData>
@@ -1020,6 +1155,8 @@
     <defName>MMT_TrapFlameTB</defName>
     <label>燃烧陷阱·工业型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n触发即毁。</description>
+    <uiOrder>30.6</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFlame</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFlameTB</texPath>
     </graphicData>
@@ -1056,6 +1193,8 @@
     <defName>MMT_TrapFlameTC</defName>
     <label>燃烧陷阱·太空型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n触发即毁。</description>
+    <uiOrder>30.6</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFlame</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFlameTC</texPath>
     </graphicData>
@@ -1092,6 +1231,8 @@
     <defName>MMT_TrapFlameTD</defName>
     <label>燃烧陷阱·自动型</label>
     <description>触发后引爆燃烧装药，爆炸气浪席卷四周并引燃可燃物。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.6</uiOrder>
+    <designatorDropdown>MMT_TrapGroupFlame</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapFlameTD</texPath>
     </graphicData>
@@ -1141,6 +1282,8 @@
     <defName>MMT_TrapToxicTA</defName>
     <label>毒镖陷阱·机关型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n触发即毁。</description>
+    <uiOrder>30.7</uiOrder>
+    <designatorDropdown>MMT_TrapGroupToxic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapToxicTA</texPath>
     </graphicData>
@@ -1176,6 +1319,8 @@
     <defName>MMT_TrapToxicTB</defName>
     <label>毒镖陷阱·工业型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n触发即毁。</description>
+    <uiOrder>30.7</uiOrder>
+    <designatorDropdown>MMT_TrapGroupToxic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapToxicTB</texPath>
     </graphicData>
@@ -1212,6 +1357,8 @@
     <defName>MMT_TrapToxicTC</defName>
     <label>毒镖陷阱·太空型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n触发即毁。</description>
+    <uiOrder>30.7</uiOrder>
+    <designatorDropdown>MMT_TrapGroupToxic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapToxicTC</texPath>
     </graphicData>
@@ -1248,6 +1395,8 @@
     <defName>MMT_TrapToxicTD</defName>
     <label>毒镖陷阱·自动型</label>
     <description>触发后射出淬毒毒镖并炸开毒雾，敌人体内毒素持续累积。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.7</uiOrder>
+    <designatorDropdown>MMT_TrapGroupToxic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapToxicTD</texPath>
     </graphicData>
@@ -1297,6 +1446,8 @@
     <defName>MMT_TrapAcidTA</defName>
     <label>酸蚀陷阱·机关型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n触发即毁。</description>
+    <uiOrder>30.8</uiOrder>
+    <designatorDropdown>MMT_TrapGroupAcid</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapAcidTA</texPath>
     </graphicData>
@@ -1337,6 +1488,8 @@
     <defName>MMT_TrapAcidTB</defName>
     <label>酸蚀陷阱·工业型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n触发即毁。</description>
+    <uiOrder>30.8</uiOrder>
+    <designatorDropdown>MMT_TrapGroupAcid</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapAcidTB</texPath>
     </graphicData>
@@ -1378,6 +1531,8 @@
     <defName>MMT_TrapAcidTC</defName>
     <label>酸蚀陷阱·太空型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n触发即毁。</description>
+    <uiOrder>30.8</uiOrder>
+    <designatorDropdown>MMT_TrapGroupAcid</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapAcidTC</texPath>
     </graphicData>
@@ -1419,6 +1574,8 @@
     <defName>MMT_TrapAcidTD</defName>
     <label>酸蚀陷阱·自动型</label>
     <description>触发后泼溅强酸，灼伤敌人的同时腐蚀其护甲防护层。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.8</uiOrder>
+    <designatorDropdown>MMT_TrapGroupAcid</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapAcidTD</texPath>
     </graphicData>
@@ -1473,6 +1630,8 @@
     <defName>MMT_TrapSawTA</defName>
     <label>锯刃陷阱·机关型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n触发即毁。</description>
+    <uiOrder>30.9</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSaw</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSawTA</texPath>
     </graphicData>
@@ -1513,6 +1672,8 @@
     <defName>MMT_TrapSawTB</defName>
     <label>锯刃陷阱·工业型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n触发即毁。</description>
+    <uiOrder>30.9</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSaw</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSawTB</texPath>
     </graphicData>
@@ -1553,6 +1714,8 @@
     <defName>MMT_TrapSawTC</defName>
     <label>锯刃陷阱·太空型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n触发即毁。</description>
+    <uiOrder>30.9</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSaw</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSawTC</texPath>
     </graphicData>
@@ -1593,6 +1756,8 @@
     <defName>MMT_TrapSawTD</defName>
     <label>锯刃陷阱·自动型</label>
     <description>触发后弹出高速旋转的锯刃，切割踩上者并造成严重撕裂出血。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>30.9</uiOrder>
+    <designatorDropdown>MMT_TrapGroupSaw</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapSawTD</texPath>
     </graphicData>
@@ -1646,6 +1811,8 @@
     <defName>MMT_TrapChainTA</defName>
     <label>雷链陷阱·机关型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n触发即毁。</description>
+    <uiOrder>31</uiOrder>
+    <designatorDropdown>MMT_TrapGroupChain</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapChainTA</texPath>
     </graphicData>
@@ -1682,6 +1849,8 @@
     <defName>MMT_TrapChainTB</defName>
     <label>雷链陷阱·工业型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n触发即毁。</description>
+    <uiOrder>31</uiOrder>
+    <designatorDropdown>MMT_TrapGroupChain</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapChainTB</texPath>
     </graphicData>
@@ -1718,6 +1887,8 @@
     <defName>MMT_TrapChainTC</defName>
     <label>雷链陷阱·太空型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n触发即毁。</description>
+    <uiOrder>31</uiOrder>
+    <designatorDropdown>MMT_TrapGroupChain</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapChainTC</texPath>
     </graphicData>
@@ -1755,6 +1926,8 @@
     <defName>MMT_TrapChainTD</defName>
     <label>雷链陷阱·自动型</label>
     <description>触发后释放灌注的雷电，在敌群之间跳跃连锁电击。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>31</uiOrder>
+    <designatorDropdown>MMT_TrapGroupChain</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapChainTD</texPath>
     </graphicData>
@@ -1805,6 +1978,8 @@
     <defName>MMT_TrapPsychicTA</defName>
     <label>灵能震荡陷阱·机关型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n触发即毁。</description>
+    <uiOrder>31.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupPsychic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapPsychicTA</texPath>
     </graphicData>
@@ -1841,6 +2016,8 @@
     <defName>MMT_TrapPsychicTB</defName>
     <label>灵能震荡陷阱·工业型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n触发即毁。</description>
+    <uiOrder>31.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupPsychic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapPsychicTB</texPath>
     </graphicData>
@@ -1877,6 +2054,8 @@
     <defName>MMT_TrapPsychicTC</defName>
     <label>灵能震荡陷阱·太空型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n触发即毁。</description>
+    <uiOrder>31.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupPsychic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapPsychicTC</texPath>
     </graphicData>
@@ -1914,6 +2093,8 @@
     <defName>MMT_TrapPsychicTD</defName>
     <label>灵能震荡陷阱·自动型</label>
     <description>触发后释放灵能冲击，震荡范围内敌人的大脑，使其眩晕恍惚。\n\n通电自动重装填，触发后进入再武装倒计时。</description>
+    <uiOrder>31.1</uiOrder>
+    <designatorDropdown>MMT_TrapGroupPsychic</designatorDropdown>
     <graphicData>
       <texPath>Things/Building/Security/MMT_TrapPsychicTD</texPath>
     </graphicData>

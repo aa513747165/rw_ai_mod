@@ -415,7 +415,8 @@ namespace MyModeTest
         /// 模块档位池随扫描档位上移（LootRoll.RollModuleDrop）。
         /// </summary>
         public static void SpawnTiered(Map map, StockpileRewardExtension ext, int tier,
-            System.Func<IntVec3, IntVec3> cellPicker, IntVec3 fallbackCenter, int snapshotTier = -1)
+            System.Func<IntVec3, IntVec3> cellPicker, IntVec3 fallbackCenter, int snapshotTier = -1,
+            System.Func<ThingDef, bool> itemFilter = null, System.Action<float> onFilteredValue = null)
         {
             if (ext == null)
                 return;
@@ -429,6 +430,11 @@ namespace MyModeTest
                     int count = entry.countRange.RandomInRange;
                     if (count <= 0)
                         continue;
+                    if (itemFilter != null && !itemFilter(entry.ThingDef))
+                    {
+                        onFilteredValue?.Invoke(entry.ThingDef.BaseMarketValue * count);
+                        continue;
+                    }
                     Thing stack = ThingMaker.MakeThing(entry.ThingDef);
                     stack.stackCount = count;
                     IntVec3 cell = cellPicker != null ? cellPicker(fallbackCenter) : fallbackCenter;
@@ -448,6 +454,11 @@ namespace MyModeTest
                             tierCfg.gearQualityMin, tierCfg.gearQualityMax);
                         if (piece == null)
                             continue;
+                        if (itemFilter != null && !itemFilter(piece.def))
+                        {
+                            onFilteredValue?.Invoke(piece.MarketValue);
+                            continue;
+                        }
                         IntVec3 cell = cellPicker != null ? cellPicker(fallbackCenter) : fallbackCenter;
                         GenSpawn.Spawn(piece, cell.IsValid ? cell : fallbackCenter, map);
                     }

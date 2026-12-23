@@ -24,6 +24,10 @@
     <growthPerLayer>0.1</growthPerLayer>
     <stepFactor>1.5</stepFactor>
     <bossLayerInterval>10</bossLayerInterval>
+    <!-- BOSS 房目标边长：默认 12（12×12，原 mod 与普通房共用随机 8~12；12 格在薄岩顶支撑范围内无需额外柱子）。
+         每层守层 BOSS 房与每 10 层领主巢穴房都生效；仅向原 BOSS 房周边空闲岩体外扩，受其它房间岩壁间距与地图边缘留白约束
+         （拥挤时自动退最大可放尺寸，不压其它房间）。若手动调大到 >12 格，房内会自动放天然岩石柱支撑岩顶；设为 8 或更小恢复随机原尺寸。 -->
+    <bossRoomSize>12</bossRoomSize>
     <bossKindDefName>MMT_IsekaiMaze_BossLayer</bossKindDefName>
     <fallbackKindDefName>IsekaiDungeons_BreakDungeon</fallbackKindDefName>
     <mazePlanDefName>MMT_IsekaiMazePlan</mazePlanDefName>
@@ -39,6 +43,24 @@
     <dungeonSiteThreatFactor>1.0</dungeonSiteThreatFactor>
     <dungeonGuardFraction>0.7</dungeonGuardFraction>
     <budgetSpreadAcrossCombatRooms>true</budgetSpreadAcrossCombatRooms>
+    <!-- 普通战斗房本体按原版刷、只压缩溢出预算（详见 docs/mmt-maze-design.md §2.4）：
+         roomCreatureCap 默认 0 = 不覆盖，沿用原 mod maxCreaturesPerRoom（默认 30 只）；设 >0 才在迷宫内自定义只数上限。
+         普通房按原循环刷满原版只数上限或买不起下一只后，溢出剩余预算先买少量装备/词缀/精英化添头，
+         再按强度增量求解器给已生成怪分配 ERP L1~L6 压缩精英等级（装不上 ERP 自动转 MMT 压缩 hediff），
+         超出等级上限或舍入残差全部压进无上限 MMT_MazeCompression hediff，溢出预算 100% 落地零丢弃。 -->
+    <roomCreatureCap>0</roomCreatureCap>
+    <!-- 压缩 hediff（maxSeverity=1e30 + C# ULP 步进保护）：生命走 BodyPartDef.GetMaxHealth 真实部位生命上限放大（不再用 IncomingDamageFactor 夹 0.01 封顶 100 倍）；
+         远程单发伤害走 Projectile.DamageAmount × (1 + L × compressionRangedDamagePerLevel)，与近战伤害同斜率；
+         冷却夹软底 compressionCooldownFloor（默认 0.05 = 20 倍攻速），护甲上限 compressionMaxArmor（默认 0.95）均 XML 可调。 -->
+    <levelBaseCp>150</levelBaseCp>
+    <compressionPointsPerUnit>150</compressionPointsPerUnit>
+    <compressionHpPerLevel>1.0</compressionHpPerLevel>
+    <compressionDamagePerLevel>0.12</compressionDamagePerLevel>
+    <compressionRangedDamagePerLevel>0.12</compressionRangedDamagePerLevel>
+    <compressionCooldownPerLevel>0.04</compressionCooldownPerLevel>
+    <compressionCooldownFloor>0.05</compressionCooldownFloor>
+    <compressionArmorPerLevel>0.015</compressionArmorPerLevel>
+    <compressionMaxArmor>0.95</compressionMaxArmor>
     <!-- 剩余预算转化：普通房刷完预算后有剩余（满30只上限或余额买不起下一只）时，转为本房已生成怪的强化，默认全开。
          顺序轮流分配：装备 LootRoll 强化/附魔补掷(只升不降) → MMT 精英词缀 → ERP 压缩精英强化(装了 Elite Raid Plus 才启用) → Isekai 精英化。 -->
     <spendLeftoverBudgetOnUpgrades>true</spendLeftoverBudgetOnUpgrades>
@@ -52,14 +74,21 @@
     <leftoverMaxErpLevel>6</leftoverMaxErpLevel>
     <leftoverErpCostScale>0.5</leftoverErpCostScale>
     <leftoverIsekaiEliteCostFactor>1.0</leftoverIsekaiEliteCostFactor>
-    <leftoverMaxSpendPerPawnFactor>6.0</leftoverMaxSpendPerPawnFactor>
+    <!-- 单只剩余预算转化上限：默认 0 = 不限 CP 倍数额度（各项强化自身的次数/条数上限仍在，买满即停不空转） -->
+    <leftoverMaxSpendPerPawnFactor>0</leftoverMaxSpendPerPawnFactor>
     <!-- BOSS 剩余份额预算：守卫占比 0.7 之外的余下 0.3（= 1 - dungeonGuardFraction）作为整层守层 BOSS 预算（不除战斗房数，固定 1 只）。
          B_boss = BaseThreatPoints × 人数占比 × siteFactor × (1-dungeonGuardFraction) × LayerFactor(N)，下限 bossBudgetMinPoints。
-         选种类时本体预算上限 bossKindMaxBudget（0=不限）防止高层买穿 Boss 池；生成失败自动回退纯原 mod SpawnBoss 原生生成逻辑。
-         Boss 没花完/超出的剩余预算走 bossLeftover* 压缩精英转化（优先 ERP 精英强化，其次额外词缀、装备补掷、Isekai 小升阶）。 -->
+         bossKindMaxBudget 默认 0 = 本体选种类不按 CP 封顶，完全按 B_boss 袭击点预算贴合选 Boss（Boss 本体 CP 随袭击点与层数上升）；
+         生成失败自动回退纯原 mod SpawnBoss 原生生成逻辑。Boss 没花完/超出的剩余预算走 bossLeftover* 压缩精英转化。 -->
     <bossBudgetEnabled>true</bossBudgetEnabled>
     <bossBudgetMinPoints>120</bossBudgetMinPoints>
-    <bossKindMaxBudget>600</bossKindMaxBudget>
+    <bossKindMaxBudget>0</bossKindMaxBudget>
+    <!-- Boss 随从单只选怪预算 = B_boss × 本比例（默认 0.25，替代原 mod 的 float.MaxValue 无限预算）；设 ≤0 恢复原版不限预算随从。 -->
+    <bossMinionBudgetShare>0.25</bossMinionBudgetShare>
+    <!-- Boss 随从未花选怪配额压缩（默认开）：保持原版随从只数，把每只随从未花完的选怪预算配额均摊压进随从 MMT_MazeCompression hediff，
+         随 B_boss 与 LayerFactor(N) 无限增长；仅作用于预算 BOSS 正常生成（原 mod 回退生成保持纯原生）。 -->
+    <bossMinionCompressionEnabled>true</bossMinionCompressionEnabled>
+    <bossMinionCompressionBudgetFactor>1.0</bossMinionCompressionBudgetFactor>
     <bossLeftoverUpgradeEnabled>true</bossLeftoverUpgradeEnabled>
     <bossLeftoverMaxExtraAffixes>2</bossLeftoverMaxExtraAffixes>
     <bossLeftoverEquipRolls>3</bossLeftoverEquipRolls>
@@ -76,10 +105,78 @@
       <li>Revenant</li>
       <li>Metalhorror</li>
     </poolKindBlacklist>
+    <!-- 历练经验改为 EDL 基础经验线性增长：清层每人 = EDL基础经验 × (1 + N × xpGrowthPerLayer)。
+         EDL基础经验取快照 EDL 位阶在 MMT_ProgressionTiers.xml 的 xpReward（F 200 / E 800 / D 1800 / C 3200 / B 5000 / A 7200 / S 9800 / SS 12800 / SSS 16200）；
+         clearXpBase 仅作查不到档位时的回退。倍率默认 1 + 0.1×N（第1层1.1、第10层2.0、第100层11.0，纯线性无复利无上限）；
+         击杀历练经验（基础击杀 + 天赋击杀加成）同样乘此 XpFactor 倍率，迷宫内 Isekai 经验继续全拦。xpFactorOverride>0 时强制覆盖倍率。 -->
     <clearXpBase>200</clearXpBase>
+    <xpGrowthPerLayer>0.1</xpGrowthPerLayer>
     <xpFactorOverride>0</xpFactorOverride>
     <rewardTierFloor>3</rewardTierFloor>
     <rewardTierStepLayers>20</rewardTierStepLayers>
+
+    <!-- 掉落预算与渠道开关（完整设计与原版数值对照见 docs/mmt-maze-loot-design.md）：
+         清层总预算 V(N) = C(edl快照位阶) × raidScale × Lval(N) × 层型系数，无上限且足额落地；
+         原 mod 默认清层堆/默认箱由 spine WithholdsFloorLoot 扣掉，改由 spine 发预算版原版散装堆+原版转盘宝箱；
+         BOSS 层（每 10 层）额外叠加 MMT_SitePart_BossLair 巢穴包。 -->
+    <lootScopeMode>AllFloors</lootScopeMode>
+    <normalFloorLootFactor>0.6</normalFloorLootFactor>
+    <lootBossLayerFactor>1.0</lootBossLayerFactor>
+    <!-- 支线与击杀渠道独立开关：藏宝房开后走同一预算公式（× TreasureLootFraction），击杀魔核/兽栏/词缀掉落开后走原 mod 逻辑 -->
+    <allowTreasureRoomLoot>false</allowTreasureRoomLoot>
+    <allowBeastVault>false</allowBeastVault>
+    <allowKillManaCoreDrops>false</allowKillManaCoreDrops>
+    <allowAffixLoot>false</allowAffixLoot>
+    <!-- EDL 基数：VanillaCurve = kind.lootValueByRank 在快照位阶的值（第 1 层基准袭击点下与原版 1:1）；
+         PerRaidPoint = lootRefRaidPoints × lootValuePerRaidPoint × (1 + lootEdlBonusPerTier × 快照EDL位阶)。 -->
+    <lootBaseMode>VanillaCurve</lootBaseMode>
+    <lootValuePerRaidPoint>0.108</lootValuePerRaidPoint>
+    <lootEdlBonusPerTier>0.35</lootEdlBonusPerTier>
+    <!-- 袭击点倍率：raidScale = (BaseThreatPoints(已含实时EDL系数) × 人数占比 / lootRefRaidPoints)^lootRaidScalePower，不封上限 -->
+    <lootRefRaidPoints>2500</lootRefRaidPoints>
+    <lootRaidScalePower>1.0</lootRaidScalePower>
+    <lootScaleByEnteringRatio>true</lootScaleByEnteringRatio>
+    <!-- 层数价值曲线（无上限）：默认 SameAsThreat 与怪物 LayerFactor(N) 完全同曲线（含每 10 层 ×1.5 阶跃）；
+         也可改 Independent=(lootBaseFactor+lootGrowthPerLayer×(N-1))×lootStepFactor^floor((N-1)/10) 或 PowerOfThreat（LayerFactor^lootLayerExponent） -->
+    <lootLayerCurveMode>SameAsThreat</lootLayerCurveMode>
+    <lootLayerExponent>0.5</lootLayerExponent>
+    <lootBaseFactor>1.0</lootBaseFactor>
+    <lootGrowthPerLayer>0.1</lootGrowthPerLayer>
+    <lootStepFactor>1.15</lootStepFactor>
+    <lootMinValue>100</lootMinValue>
+    <lootRespectOriginalLootMultiplier>false</lootRespectOriginalLootMultiplier>
+    <!-- 科技水平门禁与跨 Mod/MMT 池（docs/mmt-maze-loot-design.md §4.0）：
+         科技上限自动取 max(玩家派系基础科技[Undefined/Animal 按 Industrial], 已完成普通非异常研究的最高 techLevel)；物品要求 techLevel ≤ 上限（Undefined 视为基础）、
+         直接 researchPrerequisites 完成、且若存在产出配方则至少一条配方的 researchPrerequisites 完成。
+         基础包被滤价值回补剩余预算；迷宫转盘宝箱中奖项（strip[42]）与 BOSS 巢穴包同样过门禁（被滤价值回补为等价合规实物）。
+         跨 Mod/MMT 池不受原 Mod lootFromOtherMods 限制。 -->
+    <lootRespectTechLevel>true</lootRespectTechLevel>
+    <lootTechCapOverride></lootTechCapOverride>
+    <lootAllowCrossModItems>true</lootAllowCrossModItems>
+    <!-- 配货软阀与浓度压缩：基础包单次锁 lootSingleRollTarget；装备按参考单件预算定期望件数，优先把预算压进单件品质/强化等级(不超全局 Props.maxLevel)/附魔而非多买垃圾；
+         装备买不完的自动流入材料与兜底，价值绝不丢失。 -->
+    <lootSingleRollTarget>40000</lootSingleRollTarget>
+    <lootMaxExtraGearPieces>60</lootMaxExtraGearPieces>
+    <lootRefGearUnitBudget>50000</lootRefGearUnitBudget>
+    <lootMaxExtraRelicDraws>24</lootMaxExtraRelicDraws>
+    <lootBonusRunePerExtraValue>50000</lootBonusRunePerExtraValue>
+    <lootMaxRunesPerClear>24</lootMaxRunesPerClear>
+    <lootMaterialBudgetShare>1.0</lootMaterialBudgetShare>
+    <lootMaxExtraMaterialStacks>120</lootMaxExtraMaterialStacks>
+    <lootRefMaterialStackValue>50000</lootRefMaterialStackValue>
+    <!-- 最终兜底（去上千堆白银与海量魔核）：魔核份额默认 0.15 且最多 40 堆（控 Isekai 魔核经验通胀）→ 高值材料（市价前 64 名）整堆主吸收（软目标 150 堆、硬保护 400 堆）
+         → 黄金白银共享 lootMaxLooseStackValue（默认 2 万银，只做零头）→ 极端剩余弹性浓缩装备收尾。 -->
+    <lootFillerCoreFraction>0.15</lootFillerCoreFraction>
+    <lootMaxCoreStacks>40</lootMaxCoreStacks>
+    <lootHighValueMaterialTopN>64</lootHighValueMaterialTopN>
+    <lootMaxFillerMaterialStacks>150</lootMaxFillerMaterialStacks>
+    <lootFillerHardMaxStacks>400</lootFillerHardMaxStacks>
+    <lootMaxLooseStackValue>20000</lootMaxLooseStackValue>
+    <lootExtraChestRollsPerValue>0</lootExtraChestRollsPerValue>
+    <!-- BOSS 层 MMT 巢穴包：档位 III→IV→V（50 层封顶 V）；总份数 = 1 + min(maxExtra, floor(N/25))（默认第 10 层 1 份、30 层 2 份、50 层 3 份、100 层 5 份、250 层起 11 份封顶）；
+         设 bossLairExtraCopyStepLayers=0 恢复每 BOSS 层严格 1 份。 -->
+    <bossLairExtraCopyStepLayers>25</bossLairExtraCopyStepLayers>
+    <bossLairMaxExtraCopies>10</bossLairMaxExtraCopies>
   </MyModeTest.MMT_MazeTierDef>
 
   <!-- 迷宫多层下行计划（IsekaiDungeons.MultiFloorDungeonDef）：
@@ -90,7 +187,7 @@
   <IsekaiDungeons.MultiFloorDungeonDef>
     <defName>MMT_IsekaiMazePlan</defName>
     <label>地下迷宫</label>
-    <description>折跃门锚定的无限层地下迷宫。每层都是挖岩而成的封闭迷宫空间，越往下威胁越大；每 10 层有一座领主巢穴，击败后掉落巢穴战利品，其余层只收获历练经验。</description>
+    <description>折跃门锚定的无限层地下迷宫。每层都是挖岩而成的封闭迷宫空间，越往下威胁越大；清层掉落原版式战利品堆与转盘宝箱（预算随袭击点、EDL 位阶与层数无上限增长），每 10 层领主巢穴额外叠加 MMT 巢穴战利品。</description>
     <floorCount>1023</floorCount>
     <kindDef>IsekaiDungeons_BreakDungeon</kindDef>
     <floorKinds>
@@ -133,7 +230,7 @@
   <ResearchProjectDef>
     <defName>MMT_Research_MazePortal</defName>
     <label>迷宫传送门</label>
-    <description>把折跃传送技术锚定在地下迷宫空间上，解锁迷宫传送门：建造后可选中殖民者直接折跃进入无限层地下迷宫。层数越高威胁越大，历练经验也越丰厚；每 10 层为一处领主巢穴，击败后掉落 MMT 巢穴战利品，其余层只奖励历练经验。迷宫进度全殖民地共享，可随时重置回第 1 层。</description>
+    <description>把折跃传送技术锚定在地下迷宫空间上，解锁迷宫传送门：建造后可选中殖民者直接折跃进入无限层地下迷宫。层数越高威胁越大，历练经验与清层战利品也越丰厚；每层清层发放原版式战利品与宝箱，每 10 层领主巢穴额外叠加 MMT 巢穴战利品。迷宫进度全殖民地共享，可随时重置回第 1 层。</description>
     <baseCost>4000</baseCost>
     <techLevel>Ultra</techLevel>
     <tab>MMT_ResearchTab</tab>
@@ -148,7 +245,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_MazePortal</defName>
     <label>迷宫传送门</label>
-    <description>锚定无限层地下迷宫坐标的折跃门。点击「进入迷宫」勾选殖民者（或选中小人后右键传送门）即可折跃进入当前层的封闭地下迷宫；「追加投放」可向当前层级直接追送增援人员或基地物资（物品支持名称筛选）。清层解开深层阶梯封印可深入下一层，入口处的返回阶梯直接回到基地。层数越高威胁越大；每 10 层为 BOSS 巢穴层掉落 MMT 巢穴战利品，其它层只奖励历练经验。进度全殖民地共享，可随时重置回第 1 层。</description>
+    <description>锚定无限层地下迷宫坐标的折跃门。点击「进入迷宫」勾选殖民者（或选中小人后右键传送门）即可折跃进入当前层的封闭地下迷宫；「追加投放」可向当前层级直接追送增援人员或基地物资（物品支持名称筛选）。清层解开深层阶梯封印可深入下一层，入口处的返回阶梯直接回到基地。层数越高威胁越大；每层清层掉落原版式战利品堆与宝箱（预算无上限），每 10 层 BOSS 层额外叠加 MMT 巢穴战利品。进度全殖民地共享，可随时重置回第 1 层。</description>
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Misc/MMT_MazePortal</texPath>

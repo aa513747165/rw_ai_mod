@@ -8,6 +8,10 @@ MyModeTest.Building_MMTTrapEffect（Source/MyModeTest/Defense/MMTTraps.cs），
 效果参数走 DefModExtension_MMTTrapEffect XML。原版触发机制（基类每 tick 扫描
 本格新进 pawn，武装待命零开销）；TA~TC 触发即毁，TD 通电自动重装填（再武装倒计时）。
 
+建筑菜单用原版 DesignatorDropdownGroupDef + designatorDropdown 合并：每种陷阱的
+TA~TD 四阶归入同一下拉组（Security 页从 48 个按钮收敛为 12 个），保留全部 48 个
+ThingDef 本体，不影响已建实例、蓝图与存档。
+
 1.7 效果语义要点：
 - 冰冻真定身用 stunTicks（StunFor 硬控）；stagger 已弱化为爬行减速，只给灵能；
 - EMP 必须 damage>0（0 伤害爆炸不触发眩晕，原版 defaultDamage=50）；
@@ -179,12 +183,17 @@ def _entry_xml(e: dict, tier: dict) -> list[str]:
     return lines
 
 
-def _trap_xml(kind: dict, ti: int) -> list[str]:
+def _group_name(kind: dict) -> str:
+    return f"MMT_TrapGroup{kind['key']}"
+
+
+def _trap_xml(kind: dict, ti: int, kind_index: int) -> list[str]:
     tier = TIERS[ti]
     tn = tier["n"]
     def_name = f"MMT_Trap{kind['key']}{tier['suffix']}"
     tex = f"{TEX_DIR}/{def_name}"
     auto = tn == 4
+    ui_order = round(30.0 + kind_index * 0.1, 1)
     cost = list(tier["cost"])
     if kind["extra"] == "explosive":
         cost += EXPLOSIVE_EXTRA.get(tn, [])
@@ -196,6 +205,8 @@ def _trap_xml(kind: dict, ti: int) -> list[str]:
         f"    <defName>{def_name}</defName>",
         f"    <label>{kind['name']}·{tier['label']}</label>",
         f"    <description>{kind['desc']}\\n\\n{auto_note}</description>",
+        f"    <uiOrder>{_fmt(ui_order)}</uiOrder>",
+        f"    <designatorDropdown>{_group_name(kind)}</designatorDropdown>",
         "    <graphicData>",
         f"      <texPath>{tex}</texPath>",
         "    </graphicData>",
@@ -256,7 +267,19 @@ def build_xml() -> str:
     out.write("<Defs>\n")
     out.write("  <!-- 本文件由 tools/build_mmt_traps.py 生成，请勿手改（要改就改脚本重跑）。\n")
     out.write("       12 种功能陷阱 × 4 科技阶（TA 机关 / TB 工业 / TC 太空 / TD 自动化）。\n")
-    out.write("       TA~TC 触发即毁；TD 通电自动重装填（再武装倒计时，断电暂停）。 -->\n\n")
+    out.write("       TA~TC 触发即毁；TD 通电自动重装填（再武装倒计时，断电暂停）。\n")
+    out.write("       建筑菜单按 12 种陷阱各合并为一个原版下拉组，点开选择 TA~TD 科技阶。 -->\n\n")
+    for kind in KINDS:
+        for line in (
+            "  <DesignatorDropdownGroupDef>",
+            f"    <defName>{_group_name(kind)}</defName>",
+            f"    <label>{kind['name']}</label>",
+            "    <iconSource>Placed</iconSource>",
+            "    <useGridMenu>false</useGridMenu>",
+            "  </DesignatorDropdownGroupDef>",
+        ):
+            out.write(line + "\n")
+        out.write("\n")
     # 抽象基类：共享原版陷阱机制（进格触发、隐蔽、不可相邻、友军免疫）
     out.write('  <ThingDef Name="MMT_TrapBase" ParentName="BuildingBase" Abstract="True">\n')
     out.write("    <thingClass>MyModeTest.Building_MMTTrapEffect</thingClass>\n")
@@ -290,10 +313,10 @@ def build_xml() -> str:
     out.write("    </building>\n")
     out.write("    <placeWorkers><li>PlaceWorker_NeverAdjacentTrap</li></placeWorkers>\n")
     out.write("  </ThingDef>\n")
-    for kind in KINDS:
+    for kind_index, kind in enumerate(KINDS):
         out.write("\n")
         for ti in range(4):
-            for line in _trap_xml(kind, ti):
+            for line in _trap_xml(kind, ti, kind_index):
                 out.write(line + "\n")
             out.write("\n")
     out.write("</Defs>\n")

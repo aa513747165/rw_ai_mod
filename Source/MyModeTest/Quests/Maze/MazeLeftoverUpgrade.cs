@@ -12,14 +12,14 @@ using Verse;
 namespace MyModeTest
 {
     /// <summary>
-    /// 迷宫普通战斗房「剩余预算转化」：PopulateCombatRoom 因 30 只上限或余额买不起下一只而提前退出时，
-    /// 把没用完的 budgetLeft 按预算价格转为本房已生成怪物的强化，不再整笔丢弃：
-    /// 1. 副本同款装备强化/附魔补掷（MMT LootRoll.RollForTier 只升不降模式）；
-    /// 2. 副本 Boss 同款 MMT 精英词缀（EliteAffixUtil.RollAffixes，非人形也可挂，迷宫图已屏蔽词缀掉落）；
-    /// 3. 装了 Elite Raid Plus（3598139446）时走其压缩精英强化入口 EliteEnhancementService.Apply
-    ///    （自带等级特化 hediff + 装备精炼/体型/再生等强化，且内部会按 ERP 用户种族/派系黑白名单自检）；
-    /// 4. Isekai 怪物精英化（MobRankComponent.SetEliteOverride(true)，附精英命名与精英属性倍率）。
-    /// 全部软反射调用 ERP，未安装 ERP 时自动跳过该项。
+    /// 迷宫普通战斗房「剩余预算转化与压缩」：普通房按原版只数上限（默认 30）刷怪，因满上限或余额买不起下一只提前退出时，
+    /// 把没用完的溢出预算压进已生成怪的个体强度而非整笔丢弃（参考 ERP 压缩模型，详见 docs/mmt-maze-design.md §2.4）：
+    /// 1. 小额添头循环：装备强化/附魔补掷（LootRoll.RollForTier 只升不降）→ MMT 精英词缀（EliteAffixUtil.RollAffixes）→
+    ///    Isekai 怪物精英化（MobRankComponent.SetEliteOverride(true)），各项均有次数上限；
+    /// 2. 等级压缩分配：剩余点数经 MazeCompression.SolveLevels（复刻 ERP LevelBudgetSolver 增量分布算法）分配 L0~Lmax 等级，
+    ///    装了 Elite Raid Plus（3598139446）时优先用 EliteEnhancementService.Apply 挂官方等级压缩精英 hediff；
+    /// 3. MMT 无上限压缩兜底：ERP 未装/被拒/超出小怪档位上限与舍入残差，全部按同额点数投入 MMT_MazeCompression hediff；
+    /// BOSS 本体 SpendForBoss 剩余预算同样全额压进 MMT_MazeCompression，预算 100% 落地。
     /// </summary>
     public static class MazeLeftoverUpgrade
     {
@@ -36,6 +36,9 @@ namespace MyModeTest
         public static int AffixesAdded;
         public static int ErpEnhanced;
         public static int IsekaiElitified;
+        public static int MmtCompressed;
+        public static float MmtCompressionPoints;
+        public static readonly int[] ErpLevelHits = new int[11];
 
         public static void ResetFloorStats()
         {
@@ -45,14 +48,32 @@ namespace MyModeTest
             AffixesAdded = 0;
             ErpEnhanced = 0;
             IsekaiElitified = 0;
+            MmtCompressed = 0;
+            MmtCompressionPoints = 0f;
+            for (int i = 0; i < ErpLevelHits.Length; i++) ErpLevelHits[i] = 0;
         }
 
         public static string DescribeFloorStats()
         {
             if (RoomsTouched == 0)
                 return null;
+            string erpPart = ErpEnhanced > 0
+                ? $"ERP压缩精英 {ErpEnhanced} 只（{BuildErpLevelDistText()}）"
+                : "ERP压缩精英 0 只";
+            string mmtPart = MmtCompressed > 0 || MmtCompressionPoints > 0.5f
+                ? $"MMT压缩hediff {MmtCompressionPoints:F0} 点"
+                : "MMT压缩hediff 0 点";
             return $"剩余预算转化：{RoomsTouched} 个房间投入 {TotalSpent:F0} 点 → 装备补掷 {GearRolls} 次、MMT词缀 {AffixesAdded} 条、"
-                + $"ERP精英强化 {ErpEnhanced} 只、Isekai精英化 {IsekaiElitified} 只";
+                + $"{erpPart}、Isekai精英化 {IsekaiElitified} 只、{mmtPart}";
+        }
+
+        private static string BuildErpLevelDistText()
+        {
+            var parts = new List<string>();
+            for (int lv = 1; lv < ErpLevelHits.Length; lv++)
+                if (ErpLevelHits[lv] > 0)
+                    parts.Add($"L{lv}×{ErpLevelHits[lv]}");
+            return parts.Count > 0 ? string.Join("、", parts) : "无";
         }
 
         public static void SpendForRoom(Map map, DungeonRoom room, MobRankTier tier, float budget, int creaturesBefore)
@@ -131,30 +152,8 @@ namespace MyModeTest
                         continue;
                     }
 
-                    // 3) ERP 精英压缩强化（从能买得起的最高等级往下试；ERP 内部自检黑白名单/重复挂）
-                    bool erpDone = false;
-                    if (erpApplyMethod != null && cfg.leftoverUseErpEnhancement && !HasErpPowerup(p))
-                    {
-                        int maxL = Mathf.Clamp(cfg.leftoverMaxErpLevel, 1, 10);
-                        for (int L = maxL; L >= 1; L--)
-                        {
-                            float price = ErpLevelCost(L, cp, cfg);
-                            if (price > budgetLeft || price > myAllow)
-                                continue;
-                            if (TryApplyErp(p, L))
-                            {
-                                budgetLeft -= price;
-                                invested[p] = mySpent + price;
-                                ErpEnhanced++;
-                                erpDone = true;
-                            }
-                            break; // 失败说明该个体被 ERP 自身规则拒绝，换其它强化手段
-                        }
-                    }
-                    if (erpDone)
-                        continue;
-
-                    // 4) Isekai 怪物精英化（普通怪转精英；已是精英不重复收）
+                    // 3) Isekai 怪物精英化（普通怪转精英；已是精英不重复收）
+                    // ERP 压缩精英不再在添头循环随机挂等级，改由循环后 SolveLevels 按强度增量统一分配档位
                     float eliteCost = Mathf.Max(40f, cp * Mathf.Max(0.01f, cfg.leftoverIsekaiEliteCostFactor));
                     if (budgetLeft >= eliteCost && myAllow >= eliteCost)
                     {
@@ -175,6 +174,51 @@ namespace MyModeTest
 
                 if (budgetLeft >= roundStart - 0.01f)
                     break;
+            }
+
+            // 压缩主步骤：剩余预算全走「强度增量等级求解 → ERP 官方等级压缩 / MMT 无上限压缩 hediff → 残差均摊兜底」
+            if (spawned.Count > 0 && budgetLeft > 1f)
+            {
+                int count = spawned.Count;
+                var levels = MazeCompression.SolveLevels(count, budgetLeft, erpRatios,
+                    Mathf.Clamp(cfg.leftoverMaxErpLevel, 0, 10), cfg.levelBaseCp, out List<float> costs);
+                float spentOnLevels = 0f;
+                for (int i = 0; i < count; i++)
+                {
+                    Pawn p = spawned[i];
+                    if (p == null || p.Dead)
+                        continue;
+                    int lv = levels[i];
+                    float cost = costs[i];
+                    bool erpOk = lv >= 1 && cfg.leftoverUseErpEnhancement && !HasErpPowerup(p) && TryApplyErp(p, lv);
+                    if (erpOk)
+                    {
+                        spentOnLevels += cost;
+                        ErpEnhanced++;
+                        if (lv >= 0 && lv < ErpLevelHits.Length) ErpLevelHits[lv]++;
+                    }
+                    else if (cost > 0f && MazeCompression.AddBudgetPoints(p, cost))
+                    {
+                        spentOnLevels += cost;
+                        MmtCompressionPoints += cost;
+                        MmtCompressed++;
+                    }
+                }
+                budgetLeft = Mathf.Max(0f, budgetLeft - spentOnLevels);
+
+                // 求解舍入残差 / 超小怪等级上限的溢出预算：按人头均摊压进 MMT 压缩 hediff，足额花光
+                if (budgetLeft > 0.01f)
+                {
+                    float share = budgetLeft / count;
+                    float distributed = 0f;
+                    foreach (Pawn p in spawned)
+                    {
+                        if (MazeCompression.AddBudgetPoints(p, share))
+                            distributed += share;
+                    }
+                    MmtCompressionPoints += distributed;
+                    budgetLeft = Mathf.Max(0f, budgetLeft - distributed);
+                }
             }
 
             float totalUsed = leftover - budgetLeft;
@@ -274,13 +318,74 @@ namespace MyModeTest
                 break; // 本轮四项都买不起或已达上限，退出
             }
 
+            float bossMmtPoints = 0f;
+            if (left > 1f && MazeCompression.AddBudgetPoints(boss, left))
+            {
+                bossMmtPoints = left;
+                left = 0f;
+            }
+
             List<string> parts = new List<string>();
             if (erpLevel > 0) parts.Add($"ERP压缩精英 L{erpLevel}");
             if (affixes > 0) parts.Add($"额外词缀 {affixes} 条");
             if (gearRounds > 0) parts.Add($"装备补掷 {gearRounds} 轮");
             if (rankUps > 0) parts.Add($"位阶提升 {rankUps} 段");
+            if (bossMmtPoints > 0f) parts.Add($"MMT压缩等级 +{MazeCompression.ToLevel(bossMmtPoints):F1}（{bossMmtPoints:F0} 点）");
             string body = parts.Count > 0 ? string.Join("、", parts) : "无可买项";
             return $"消耗 {budgetLeft - left:F0} 点（{body}），余 {left:F0} 点未用";
+        }
+
+        /// <summary>Boss 房随从未花选怪配额压缩（design §2.3）：随从未花选怪配额 Σ max(0, minionCap − 本体CP) 按人头均摊压进随从 MMT 压缩 hediff，
+        /// 使随从个体强度随 B_boss 与 LayerFactor(N) 同步无限增长而不改变原版随从只数。</summary>
+        public static string SpendForBossMinions(DungeonRoom bossRoom, Pawn boss, float bossBudget)
+        {
+            MMT_MazeTierDef cfg = MazeTier.Cfg;
+            if (bossRoom?.creatures == null)
+                return "Boss 房无随从列表";
+
+            List<Pawn> minions = new List<Pawn>();
+            for (int i = 0; i < bossRoom.creatures.Count; i++)
+            {
+                Pawn p = bossRoom.creatures[i];
+                if (p == null || p.Dead || p == boss || p.kindDef == null)
+                    continue;
+                if (p.Faction != null && p.Faction.IsPlayer)
+                    continue;
+                minions.Add(p);
+            }
+            if (minions.Count == 0)
+                return "无存活随从可压缩";
+
+            float share = cfg.bossMinionBudgetShare > 0f ? cfg.bossMinionBudgetShare : 0.25f;
+            float minionCap = Mathf.Max(20f, bossBudget * share);
+            float unspentSum = 0f;
+            for (int i = 0; i < minions.Count; i++)
+                unspentSum += Mathf.Max(0f, minionCap - DungeonSpawnResolver.CombatPowerOf(minions[i].kindDef));
+
+            float pool = unspentSum * Mathf.Max(0f, cfg.bossMinionCompressionBudgetFactor);
+            if (pool <= 0.01f)
+                return $"随从选怪配额（每只上限 {minionCap:F0} 点）已占满，无溢出配额可压缩";
+
+            float remainingPool = pool;
+            for (int pass = 0; pass < 4 && remainingPool > 0.01f; pass++)
+            {
+                float per = remainingPool / minions.Count;
+                if (per <= 0.001f)
+                    break;
+                float addedSum = 0f;
+                for (int i = 0; i < minions.Count; i++)
+                {
+                    if (MazeCompression.AddBudgetPoints(minions[i], per))
+                        addedSum += per;
+                }
+                if (addedSum <= 0.01f)
+                    break;
+                remainingPool = Mathf.Max(0f, remainingPool - addedSum);
+            }
+
+            float applied = pool - remainingPool;
+            float avgLevel = MazeCompression.ToLevel(applied / minions.Count);
+            return $"随从压缩 {minions.Count} 只投入 {applied:F0} 点（人均压缩 L+{avgLevel:F1}，残余 {remainingPool:F0} 点）";
         }
 
         private static void Shuffle(List<Pawn> list)

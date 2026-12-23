@@ -80,7 +80,8 @@ namespace MyModeTest
             int layer = gc?.currentLayer ?? 1;
             enter.defaultLabel = "进入迷宫（第 " + layer + " 层"
                 + (MazeTier.IsBossLayer(layer) ? "·BOSS" : "") + "）";
-            enter.defaultDesc = "打开派队窗口勾选要派遣的存活殖民者（预勾选当前已选中的殖民者），直接送进地下迷宫当前层。也可先选中小人右键本传送门进入。迷宫内清层解开守层阶梯深入下一层，入口返回阶梯直接回基地。每 10 层为 BOSS 层掉落 MMT 巢穴战利品，普通层只奖励历练经验。";
+            enter.defaultDesc = "打开派队窗口勾选要派遣的存活殖民者（预勾选当前已选中的殖民者），直接送进地下迷宫当前层。也可先选中小人右键本传送门进入。迷宫内清层解开守层阶梯深入下一层，入口返回阶梯直接回基地。"
+                + MazeTier.DescribeLootRule(layer);
             enter.icon = parent.def.uiIcon;
             if (gc == null || MazeTier.PlanDef == null)
                 enter.Disable("迷宫依赖的 Isekai Dungeons 内容未就绪");
@@ -390,8 +391,8 @@ namespace MyModeTest
                 : "进入时取样";
             return "迷宫层数：" + gc.currentLayer
                 + (MazeTier.IsBossLayer(gc.currentLayer) ? "（BOSS 层）" : "（普通层）")
-                + "\n层级难度系数 ×" + MazeTier.LayerFactor(gc.currentLayer).ToString("F2")
-                + "　历练经验倍率 ×" + MazeTier.XpFactor(gc.currentLayer).ToString("F2")
+                + "\n层级怪物预算系数 ×" + MazeTier.LayerFactor(gc.currentLayer).ToString("F2")
+                + "\n历练经验：" + MazeTier.DescribeXpRule(gc.currentLayer) + "（击杀经验同倍率）"
                 + "\nEDL 位阶快照：" + tierLabel
                 + "\n用法：点「进入迷宫」勾选队员，或选中小人右键传送门；「追加投放」向当前层送增援与物资。";
         }

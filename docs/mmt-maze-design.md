@@ -24,8 +24,8 @@
 | 我方建造迷宫入口 | 公会问卷在世界地图生成调查地下城、商队前往 | 自建可建建筑 `MMT_MazePortal`（研究 `MMT_Research_MazePortal`）。gizmo「进入迷宫」手动创建 `WorldObject_MultiFloorDungeon`（`planDef = MMT_IsekaiMazePlan`，`quest = null`），调原 mod `MultiFloorFloors.Open(dungeon, 当前层)` 开图，用传送台光柱工具把选中的存活己方殖民者放到原 mod 落点 `TowerFloors.ArrivalCell(map)`，再调 `NotifyFloorEntered` 触发原 mod 钩子 |
 | 难度系数基于 MMT（MMT 预算/位阶完全主导，Isekai 只做属性倍率换算） | `MultiFloorDungeonDef.RankIndexForFloor` 按 `minRank~maxRank` 在固定 `floorCount` 内插值；`BudgetFor` = kind 曲线 × 深度爬坡 f × `EncounterMultiplierFor`；`ThreatParity` 在无 Creatures 时二次放大预算并免费升位阶；`NormalizeRank` 只升不降且保留 authored rank | ①`RankIndexForFloor` postfix 返回 `rankIndex = clamp(EDL位阶快照 + (N-1)/rankLayersPerTier, 0, maxRankIndex)`（`RankForFloor` 内部调它，决定层 `rank` 与选怪段位）；②刷怪 GenStep 作用域内把私有静态 `GenStep_DungeonPopulation.BudgetFor` 返回值直接改写为精确 `TargetRoomBudget(N)`，不叠 kind 曲线、深度爬坡 f、支线系数或全局设置倍率；③作用域内 `ThreatParity.AppliesTo` 返回 false（关闭 BudgetFactor、软上限升级、LiftBoss 差异），`AssignEvents`/`PopulateRoomEvent` 关闭（杜绝绕预算额外拉怪）；④迷宫内 `NormalizeRank` 对非人形怪精确 `SetRankOverride(tier)` + `SetEliteOverride(elite)`，人形怪沿用原 mod 双向等级区间收束；⑤迷宫内屏蔽 MMT LootRoll 武器/防具掷点与爆墙炸弹携带。详见 §2.1 |
 | 每 10 层 BOSS | 多层计划 `KindForFloor` 用 `floorKinds` 列表钳制索引，仅最后一层出 `finalBoss` | ①`KindForFloor` postfix：`IsBossLayer(N)`（`N % bossLayerInterval == 0`，默认间隔 10）返回 BOSS 层 `DungeonKindDef` `MMT_IsekaiMaze_BossLayer`（领主巢穴，精英 Boss，走原 mod Boss+随从生成），普通层返回 `normalKindNames` 候选中 `Available` 的主题轮换，默认列表空 → 返回 `IsekaiDungeons_BreakDungeon`（原 mod 按 rank 抽怪壳，普通怪/BOSS 种类由 §2.2 混编池接管，重访同层 kind 确定性不漂移）；②`IsLastFloor` 恒返回 `false`（永不封顶，不下发底层特殊收尾）；③`MultiFloorFloors.Open` 前缀在 `floor > plan.floorCount` 时临时放宽字段上限（Postfix 恢复），支持超过 XML 1023 上限的真正无限层 |
-| 经验奖励为历练经验（方案 A：纯 MMT 口径，不带 Isekai 公式） | 击杀给 Isekai 经验（`MobRankRewards`/`XPPatches` 多路钩子 → `IsekaiComponent.GainXP`，基数含角色 Isekai 位阶差修正），清层给在场殖民者发 Isekai XP | ①Harmony prefix `IsekaiComponent.GainXP`（`Patch_Maze_BlockIsekaiGainXp`）：在 MMT 迷宫图上**一律 `return false` 直接拦截**（不发 Isekai 经验、也不换算其金额，彻底不受 Isekai 位阶差/多钩子重复结算影响，角色不在迷宫内双轨升 Isekai 级）；②击杀历练走 MMT 自身两个击杀钩子：`Patch_ProgressKillXp`（基础击杀 XP × 词缀倍率）与 `Patch_TalentKillBonusXp`（天赋击杀加成按怪 `combatPower` 分档），两者在迷宫图上各乘 `MazeXpFactor(map)`（= `MazeTier.XpFactor(当前层)`，非迷宫图倍率恒为 1 不改原行为）；③清层经验：由 `MMTMazeSpineWorker.OnFloorCleared` 在普通层与 BOSS 层统一给图内每名 `FreeColonistsSpawned` **全额**发 `clearXpBase × XpFactor(层)`（默认基础 200，不除人数，支持奶妈/后排同样拿经验） |
-| BOSS 掉落基于 MMT；普通层只奖励经验 | 原 mod 每层清层发战利品堆 + 清层宝箱，地图生成放支线宝箱房/兽栏，Isekai 击杀掉魔核 | ①自定义 `MMTMazeSpineWorker`（挂在 `MMT_IsekaiMazePlan.spineWorkerClass`）：`WithholdsFloorLoot` 在迷宫计划恒返回 `true`（原 mod 原生支持扣下清层战利品堆与 `SpawnTreasureChest` 清层宝箱）；②Harmony 拦截 `PlaceTreasure`、`TryPlaceBeastVault` 在迷宫图不生成支线宝箱/兽栏物资，拦截 `MobRankRewards.SpawnManaCoreDrops` 在迷宫图不掉魔核；③`MMTMazeSpineWorker.OnFloorCleared` 仅在 `IsBossLayer(N)` 时调用 `DungeonRewardGen.SpawnTiered` 用 MMT `MMT_SitePart_BossLair` 同款 `StockpileRewardExtension` 掉落（档位 `clamp(3 + (N-10)/20, 3, 5)`，即 III→IV→V，附魔模块吃快照段位加成），落点在 Boss 尸体/巢位附近 |
+| 经验奖励为历练经验（方案 A：纯 MMT 口径，不带 Isekai 公式） | 击杀给 Isekai 经验（`MobRankRewards`/`XPPatches` 多路钩子 → `IsekaiComponent.GainXP`，基数含角色 Isekai 位阶差修正），清层给在场殖民者发 Isekai XP | ①Harmony prefix `IsekaiComponent.GainXP`（`Patch_Maze_BlockIsekaiGainXp`）：在 MMT 迷宫图上**一律 `return false` 直接拦截**（不发 Isekai 经验、也不换算其金额，彻底不受 Isekai 位阶差/多钩子重复结算影响，角色不在迷宫内双轨升 Isekai 级）；②击杀历练走 MMT 自身两个击杀钩子：`Patch_ProgressKillXp`（基础击杀 XP × 词缀倍率）与 `Patch_TalentKillBonusXp`（天赋击杀加成按怪 `combatPower` 分档），两者在迷宫图上各乘 `MazeXpFactor(map)`（= `MazeTier.XpFactor(当前层)`，非迷宫图倍率恒为 1 不改原行为）；③清层经验：由 `MMTMazeSpineWorker.OnFloorCleared` 在普通层与 BOSS 层统一给图内每名 `FreeColonistsSpawned` **全额**发 `EDL基础经验 × (1 + N×0.1)`（EDL 基础经验取快照位阶 `MMT_ProgressionTierDef.xpReward`，`xpGrowthPerLayer` 默认 0.1 纯线性无上限，不除人数，支持奶妈/后排同样拿经验） |
+| 掉落兼容原 Mod 方式 + BOSS 保留 MMT 掉落，预算无上限 | 原 mod 每层清层发战利品堆 + 清层宝箱，地图生成放支线宝箱房/兽栏，Isekai 击杀掉魔核 | ①自定义 `MMTMazeSpineWorker`：`WithholdsFloorLoot` 恒 true 扣掉原 mod 默认堆/箱，`OnFloorCleared` 统一发**预算版原版散装堆 + 原版转盘宝箱**（`MazeBudgetLootGen`，预算 `V = C(edlTier) × raidScale × Lval(N) × floorFactor` 基于袭击点+EDL快照位阶+层数曲线，**无上限且足额落地**）；②BOSS 层（每 10 层）在上述之外**叠加** `DungeonRewardGen.SpawnTiered` 投 MMT `MMT_SitePart_BossLair` 巢穴包（档位 III→IV→V，落点 Boss 尸体附近）；③藏宝房/兽栏/击杀魔核/词缀掉落默认关但各有独立 XML 开关（`allowTreasureRoomLoot` 开后也走预算公式）。完整数值对照与参数表见 **`docs/mmt-maze-loot-design.md`** |
 
 ## 2. 难度参数公式（XML：`MMT_MazeTier_Default`）
 
@@ -51,14 +51,15 @@
   【切回旧公式：budgetUseDungeonThreatPoints=false】
   targetRoomBudget(N) = roomBaseBudget × layerFactor(N) × EDL位阶threatFactor(快照)
   ```
-- 剩余预算转化（`MazeLeftoverUpgrade`，`spendLeftoverBudgetOnUpgrades=true` 默认开）：
-  `PopulateCombatRoom` Postfix 统计本房新生成怪物的 `CombatPowerOf` 总和，`剩余 = budget - 已花`。
-  有剩余（满 30 只上限或余额买不起下一只）时按比例 `leftoverUpgradeBudgetFraction` 投入房内已生成怪物的强化，
-  每只怪每轮随机顺序最多升一项并循环至预算花完或买不动（单怪投入上限 `max(100, CP × leftoverMaxSpendPerPawnFactor)`）：
+- 普通房只数沿用原版上限（默认 30）：`roomCreatureCap` 默认 **0**（不覆盖原 mod `maxCreaturesPerRoom`；设 >0 才在迷宫刷怪作用域内自定义覆盖 `MaxCreaturesPerRoom`）。普通房本体生成完全走原 `PopulateCombatRoom` 循环（按原预算逐只扣 CP 抽怪，刷满原 30 只上限或买不起下一只自然停止）。
+- 溢出部分压缩（`MazeLeftoverUpgrade`，`spendLeftoverBudgetOnUpgrades=true` 默认开，参考 ERP 压缩思路，详见 §2.4）：
+  `PopulateCombatRoom` Postfix 统计本房新生成怪物的 `CombatPowerOf` 总和，`剩余 = budget - 已花`（即 30 只上限/买不起下一只导致的溢出预算）。
+  有剩余时按比例 `leftoverUpgradeBudgetFraction` 投入：先买少量装备/词缀/精英化添头（次数上限见下），随后把**全部剩余溢出点数**交给 §2.4 的「等级压缩分配 + MMT 无上限压缩 hediff 兜底」，最终预算 `budgetLeft` 归零不丢弃。
+  小额添头循环中每只怪每轮最多升一项（单怪投入上限 `leftoverMaxSpendPerPawnFactor` 默认 `0` = 不限 CP 倍数额度）：
   1. 装备强化/附魔补掷：`LootRoll.RollForTier(gear, tierIndex, upgradeOnly: true)`（武器+防具，单怪限 `leftoverEquipRollsPerPawn` 轮，价 `leftoverEquipRollCost`）；
   2. MMT 精英词缀：`EliteAffixUtil.RollAffixes`（不限人形，位阶下限 `leftoverMinAffixTierIndex=2` 保底词缀池，单怪限条数，价 `leftoverAffixCost`；词缀装备掉落已被迷宫补丁屏蔽）；
-  3. ERP 压缩精英强化（软依赖反射 `EliteRaidPlus.EliteEnhancementService.Apply(pawn, level)`）：装了 Elite Raid Plus（3598139446）且开启 `leftoverUseErpEnhancement` 时，在 `1..leftoverMaxErpLevel`（默认 6 非 Boss 级）内买当前预算能负担的最高等级；价格 `max(40, CP × (strengthValue-1) × leftoverErpCostScale)`，`strengthValue` 从 ERP `EliteLevelDef` 反射读取（默认表 2/3/4/5/6/8…）。ERP `Apply` 内部自带重复检查与种族/派系/单位黑白名单，返回 `Applied` 才扣点，失败自动落下一项；单怪只挂一次 ERP hediff。
-  4. Isekai 精英化：`MobRankComponent.SetEliteOverride(true)`（`Patch_Maze_ExactMobRank` 只钩 `NormalizeRank`，生成后直接调不会被还原），价 `max(40, CP × leftoverIsekaiEliteCostFactor)`。
+  3. Isekai 精英化：`MobRankComponent.SetEliteOverride(true)`（`Patch_Maze_ExactMobRank` 只钩 `NormalizeRank`，生成后直接调不会被还原），价 `max(40, CP × leftoverIsekaiEliteCostFactor)`。
+  （小额循环结束后剩余的 `budgetLeft` 全部进入下方 §2.4 的「等级压缩分配 + MMT 无上限压缩兜底」；ERP 强化改由等级求解器按档位统一施加，不再在添头循环里随机挂等级。）
   BOSS 本体不吃普通战斗房的守卫预算（守卫占比 0.7 之外的余下份额由 `MazeBossBudget` 单独结算，见 2.1），Boss 房随从也不参与本普通房转化。每层生成后打一行 `剩余预算转化` 汇总日志。
 - 个体/选怪 rankIndex（连续值）：
   ```
@@ -66,8 +67,9 @@
   初值：rankLayersPerTier=25，maxRankIndex=9（9 = Nation；EDL 位阶 0=F … 8=SSS）
   进入当次迷宫首次取样 `ProgressionProfile.TierOf(homeMap).tierIndex`（EDL 历经位阶，含财富/等级混合），重置迷宫时清空重取。
   ```
-- 经验倍率：`XpFactor(N) = xpFactorOverride > 0 ? xpFactorOverride : LayerFactor(N)`。
-- 清层全员经验：`clearXpBase × XpFactor(N)`（`clearXpBase` 默认 200，XML 可调）；击杀经验 = MMT 基础击杀 XP（`Patch_ProgressKillXp`）+ 天赋击杀加成（`Patch_TalentKillBonusXp`），各自乘 `XpFactor(N)` 后走 `AddXp`（内部正常吃 `MMTSettings.XpMultiplier`）。Isekai 经验在迷宫图 100% 拦截，不参与换算。
+- 经验倍率：`XpFactor(N) = xpFactorOverride > 0 ? xpFactorOverride : (1 + N × xpGrowthPerLayer)`（`xpGrowthPerLayer` 默认 **0.1**，即 `1 + 0.1N`，纯线性无上限，不再用 `LayerFactor` 的 1.5 复利）。
+- EDL 基础经验：`EdlBaseXp = MMT_ProgressionTierDef(快照EDL位阶).xpReward`（F 200 / E 800 / D 1800 / C 3200 / B 5000 / A 7200 / S 9800 / SS 12800 / SSS 16200；找不到档位时回退 `clearXpBase`=200）。
+- 清层全员经验：`EdlBaseXp × XpFactor(N)`（每名在场殖民者全额拿，不除人数）；击杀经验 = MMT 基础击杀 XP（`Patch_ProgressKillXp`）+ 天赋击杀加成（`Patch_TalentKillBonusXp`），各自乘同一 `XpFactor(N)` 后走 `AddXp`（内部正常吃 `MMTSettings.XpMultiplier`）。Isekai 经验在迷宫图 100% 拦截，不参与换算。
 - BOSS 层奖励档位：`clamp(rewardTierFloor + max(0, N-bossLayerInterval)/rewardTierStepLayers, rewardTierFloor, 5)`（III 档起步，30 层 IV，50 层起 V）。
 
 ### 2.1 迷宫怪物增益统一口径（MMT 预算/位阶完全主导，Isekai 只做属性倍率换算）
@@ -85,7 +87,7 @@
   - `ThreatParity.AppliesTo` 恒 false：不再乘 `BudgetFactor`（1.2~2.75）、不做 6 只软上限后的免费精英/超位阶升级、不用 `TryPickStrong`/`PickStrongBoss` 偏好、不挂 `GateSovereign`（同时消除了普通层与 BOSS 层因 kind 包名不同导致的 `ThreatParity` 不对称）。
   - `AssignEvents` / `PopulateRoomEvent` 跳过：不分配也不执行房间事件，杜绝事件刷怪绕开 MMT 预算。
   - MMT 自身敌怪额外增益：迷宫内（含 `GeneratePawn` 生成期 `pawn.Map` 尚未挂上时，经 `MMTMazeBridge.SuppressEnemyBuffs` 判定）跳过 `LootRoll.TryRaiderTier` 武器/防具强化附魔掷点与 `Patch_BreachChargeCarry` 爆墙炸弹配发。
-  - 袭击威胁缩放口径说明：生成小怪时不再把 `DefaultThreatPointsNow` 逐次喂给原 mod `BudgetFor` 曲线，而是由 MMT 直接结算 `BaseThreatPoints`（其内部就是 `DefaultThreatPointsNow`，含 `Patch_RaidThreatScaling` 乘的实时 EDL 系数）作为预算基底（见 §2 / §2.3）。BOSS 的额外机制按 §2.2 区分：IC 半边 BOSS 保持 IC 原生特性 + 迷宫位阶/精英缩放；其它半边 BOSS 追加副本同款 `ApplyBossRank`（霸主威压/词缀/技能池/阶段），但不给 MMT 护盾，`MobRankRewards` 魔核与词缀装备掉落均拦截（普通层只发经验、BOSS 层只发巢穴战利品）。
+  - 袭击威胁缩放口径说明：生成小怪时不再把 `DefaultThreatPointsNow` 逐次喂给原 mod `BudgetFor` 曲线，而是由 MMT 直接结算 `BaseThreatPoints`（其内部就是 `DefaultThreatPointsNow`，含 `Patch_RaidThreatScaling` 乘的实时 EDL 系数）作为预算基底（见 §2 / §2.3）。BOSS 的额外机制按 §2.2 区分：IC 半边 BOSS 保持 IC 原生特性 + 迷宫位阶/精英缩放；其它半边 BOSS 追加副本同款 `ApplyBossRank`（霸主威压/词缀/技能池/阶段），但不给 MMT 护盾，`MobRankRewards` 魔核与词缀装备掉落默认拦截（对应 `allowKillManaCoreDrops`/`allowAffixLoot` 开关，默认 false；清层奖励统一由预算版掉落发放）。
 
 ### 2.2 全 mod 怪物与 BOSS 混编（`MazeSpawnPool`，B 段起 50/50）
 
@@ -152,7 +154,7 @@ BaseThreat = DungeonSiteGen.BaseThreatPoints(homeMap)
 - 单只扣点成本（按 PawnKindDef 基础战斗力，不随位阶属性倍率加价）：
   `Cost(k) = max(20, k.combatPower × DangerFactor(k))`。
   `DangerFactor` 仅对部分异形加价（吞噬兽/掠视者 2.0、奇美拉 1.5、巨尸/灯妖等 1.25），其余种类为 1.0。
-- 循环生成条件：`已生成数 < MaxCreaturesPerRoom`（原 mod 默认 **30**）；**第 1 只保底必出**（超预算也出）；第 2 只起 `Cost(k) > budgetLeft` 即停；每出 1 只 `budgetLeft −= Cost(k)`，`budgetLeft ≤ 0` 停。迷宫内 `ThreatParity=false`（无 `BudgetFactor 1.2~2.75` 加成、无 6 只软上限免费精英/升阶、无房间事件额外拉怪）。
+- 循环生成条件：`已生成数 < MaxCreaturesPerRoom`；`roomCreatureCap=0` 默认不覆盖 `MaxCreaturesPerRoom`，直接沿用原 mod 默认 **30**（及用户在原 mod 设置里的预设值）。`roomCreatureCap > 0` 时才由 `Patch_Maze_RoomCreatureCap` 在迷宫刷怪作用域内改写成自定义只数。**第 1 只保底必出**；第 2 只起 `Cost(k) > budgetLeft` 即停（未花预算自动流入溢出压缩）；每出 1 只 `budgetLeft −= Cost(k)`，`budgetLeft ≤ 0` 停。迷宫内 `ThreatParity=false`。本体抽怪走原混编 `Patch_Maze_MixedTryPickCreature` / 原 mod 链，不做额外配额改写。
 - 抽池（`Patch_Maze_MixedTryPickCreature`）：`floorRank < B` 走原 mod 抽怪链（装 IC 时 IC 池优先）；`floorRank ≥ B` 每次先以 **50% IC 池 / 50% 其它全 mod 池** 抽，一侧失败换另一侧。其它池按房间 `tier` 的自然位阶窗口 `[tier−1, tier+1]`（空则 `[tier−3, tier+2]`，再空全池）筛并跳过 `FailedSpawnKinds`。
 - 生成级兜底：抽到的其它怪在 `SpawnCreatureInRoom` 失败时记入会话黑名单并补刷同房间 `tier` 的 IC 怪（最多 6 次，最后 Thrumbo 兜底），不空房。
 
@@ -199,11 +201,12 @@ B_left 按随机顺序给本房已生成怪轮流升级（每只每轮最多买�
   B_boss(N)     = max(bossBudgetMinPoints(120),
                       BaseThreatPoints(homeMap) × 人数占比 r × dungeonSiteThreatFactor(1.0)
                       × share × LayerFactor(N))          （整层归 Boss，E = BaseThreat×r×siteFactor 时 B_boss = E×share×LayerFactor）
-  本体预算上限 kindBudget = min(B_boss, bossKindMaxBudget(600))（bossKindMaxBudget ≤ 0 时不封顶）
+  本体预算上限 kindBudget = bossKindMaxBudget > 0 ? min(B_boss, bossKindMaxBudget) : B_boss
+                            （默认 bossKindMaxBudget=0 不封顶，本体完全按袭击点预算选种类）
   ```
   - **选种类（`MazeSpawnPool.PickBossByBudget`，通过 `PickBoss` Prefix 接入原 `SpawnBoss` 流程）**：仍按 `icSpawnShareFromMixTier(0.5)` 概率先选 IC 或其它侧，任一侧失败换另一侧：
-    - 其它池：`CombatPowerOf(k) ≤ max(20, kindBudget×1.2)` 的未失败 Boss 中，按权重 `w = (humanlike ? 0.5 : 1) × 1/(1 + |Cost(k)−kindBudget|/max(kindBudget,100))` 抽 1 只；若全池都在窗口外则挑未失败的最便宜种类保底。
-    - IC 侧：用原 `icProvider.PickBoss(rank)` 抽最多 6 次，优先取 `Cost ≤ kindBudget×1.25` 的候选；6 次都超预算时回退其它预算池，其它池也空时接受超支最少的一次 IC 候选（超支只减少后续剩余预算强化，不多扣负点）。
+    - 其它池：`CombatPowerOf(k) ≤ max(20, kindBudget×1.2)` 的未失败 Boss 中，按权重 `w = (humanlike ? 0.5 : 1) × 1/(1 + |Cost(k)−kindBudget|/max(kindBudget,100))` 抽 1 只；若全池都在窗口外则挑未失败的最便宜种类保底。取消 600 软顶后，袭击点预算越高可选中的 Boss 本体 CP 上限越高。
+    - IC 侧：用原 `icProvider.PickBoss(rank)` 最多抽样 24 次，在 `Cost ≤ kindBudget×1.25` 的未失败候选中取 `|Cost − kindBudget|` 最小（最贴合预算）的一只，避免预算放大后只随机抽到同段位低 CP Boss；24 次都超预算时回退其它预算池，其它池也空时接受超支最少的一次 IC 候选（超支只减少后续剩余预算强化，不多扣负点）。
   - **生成与登记完全交给原 mod `SpawnBoss`**：拿到选中的 Boss kind 后由原 `SpawnBoss` 负责落图、`RegisterBoss`/`RegisterCreature`、层位阶 `NormalizeRank`、2~4 只随从（随从仍走原 50:50 混编与 IC 兜底）。在预算 BOSS 作用域内，守层 BOSS **本体**落图失败时，`Patch_Maze_SpawnFallbackIC` 不再拿 IC 普通怪顶替 Boss 位，而是记入失败名单后留 null，交给重试或 Postfix 回退。
   - **失败回退原 mod 生成逻辑（`RunVanillaFallback`）**：若 `SpawnBoss` 跑完 `comp.boss` 仍为空/死亡（预算选不出或所有候选生成失败），Postfix 打开 `vanillaFallback` 标志并重新反射调用原 `GenStep_DungeonPopulation.SpawnBoss`。此标志使 `Patch_Maze_MixedPickBoss`、预算 `PickBoss` 分支、`Patch_Maze_SpawnFallbackIC` 全部放行 → **100% 跑原 mod 原生 Boss 抽取/重试/`NextBossKind`/Thrumbo 保底链**，日志打印回退结果；回退生成的 Boss 不再叠加预算剩余转化。
   - 设 `bossBudgetEnabled=false` 则完全切回旧口径：Boss 不吃预算，层段位 <B 走原链、≥B 走 50:50 混编，也不做 Boss 剩余转化。
@@ -242,11 +245,12 @@ B_left 按随机顺序给本房已生成怪轮流升级（每只每轮最多买�
 ```
 随从数量 = Rand.RangeInclusive(bossMinionsMin=2, bossMinionsMax=4)
 选怪位阶 = floorRank(N)                （层段位，不降 2 段）
-选怪预算上限 = ∞（float.MaxValue）      （不吃普通房预算、不按 CP 扣点）
+选怪预算上限 = max(20, B_boss × bossMinionBudgetShare(默认0.25))（原 mod 传 float.MaxValue，
+              由 Patch_Maze_MinionRaidBudget 在迷宫 Boss 预算作用域内改写；设 ≤0 恢复不限预算）
 精英标记 = false                       （NormalizeRank(minion, floorRank)，非精英）
 ```
-- `floorRank ≥ B` 时随从同样 50% IC / 50% 其它池混编（其它池按 `floorRank` 自然位阶窗口抽，因预算 `MaxValue` 不受价格限制）。
-- 非精英 → 用非精英倍率表；不挂 `MMT_BossRank`（代码仅 `dc.boss == pawn` 调 `ApplyOtherBossScalingIfNeeded`），不参与剩余预算转化。
+- `floorRank ≥ B` 时随从同样 50% IC / 50% 其它池混编（其它池按 `floorRank` 自然位阶窗口 + 随从预算抽，不再出现零预算约束的小弟比 Boss 还贵的情况）。
+- 非精英 → 用非精英倍率表；不挂 `MMT_BossRank`（代码仅 `dc.boss == pawn` 调 `ApplyOtherBossScalingIfNeeded`）。**随从随层压缩（`bossMinionCompressionEnabled=true` 默认开，`MazeLeftoverUpgrade.SpendForBossMinions`）**：原 Mod 固定 2~4 只随从数量不变，但单只选怪上限 `minionCap = max(20, B_boss × bossMinionBudgetShare(0.25))` 随 `B_boss` 与 `LayerFactor(N)` 无限增长；预算 BOSS 正常生成（非 `RunVanillaFallback` 回退）时，汇总 Boss 房所有存活随从的未花选怪配额 `Σ max(0, minionCap − CombatPowerOf(m.kindDef))`，乘 `bossMinionCompressionBudgetFactor`（默认 1.0）按随从人头均摊压进各随从的 `MMT_MazeCompression` hediff（个别随从加满残差二次均摊，2~3 轮收尾），日志并入 Boss 预算结算行。随从强度因此随层持续成长，不再沦为炮灰。
 
 **2.3 BOSS 剩余/超出预算压缩精英转化（`bossLeftoverUpgradeEnabled=true` 默认开，`MazeLeftoverUpgrade.SpendForBoss`）**
 
@@ -259,15 +263,58 @@ BOSS 经预算模式成功生成且非回退 Boss 时，把没花完的预算转
 2. **额外 MMT 精英词缀**：在 Boss `ApplyBossRank` 自带词缀数之外最多再叠 `bossLeftoverMaxExtraAffixes(2)` 条，`RollAffixes` 自动避开同互斥组，词缀位阶 `clamp(max(2, floorRank索引),0,8)`，价 `leftoverAffixCost(60)`。
 3. **装备强化/附魔补掷**：有可强化武器/防具时做 `LootRoll` 只升不降补掷，最多 `bossLeftoverEquipRolls(3)` 轮，价 `leftoverEquipRollCost(35)`。
 4. **Isekai 位阶小升阶（Boss 已是精英，用升阶替代普通怪的 SetEliteOverride）**：`SetRankOverride(Rank+1)`，允许最高升到 `min(层段位 + bossLeftoverRankHeadroom(1), maxRankIndex)`（headroom=0 关闭），每次价 `max(60, 基础CP × bossLeftoverRankUpCostFactor(1.5))`。
+5. **MMT 无上限压缩兜底**：上述小额项买完后剩下的所有 `left`（不再出现「余 XX 万点未用」丢弃预算），全部投入 Boss 的 `MMT_MazeCompression` hediff（按 `levelBaseCp` 折算 `L` 等级累加），继续放大生命/伤害/攻速/护甲。
 日志每层输出一行 `BOSS 预算 X，抽中 种类（本体计 Y），剩余 Z → 各强化明细与结余`。
+
+**2.4 普通房与 Boss 的「预算压缩」模型（参考 Elite Raid Plus，少而精不堆数量）**
+
+对照 ERP（只读参考 `3598139446`）的三件套：`PawnGroupPointsCompressionPatch`（先按压缩率缩人数）→ `LevelBudgetSolver`（按 `strengthValue` 解出高低搭配的等级组合，总强度逼近目标预算）→ `EliteEnhancementService.Apply` / `Hediff_ElitePowerup`（单只怪挂对应等级压缩精英：部位生命倍率 `EliteRaidPlus_BodyPartMaxHealthFactor`、承伤、攻速、护甲、体型及护盾/再生/随机技能/装备精炼等）。MMT 迷宫按同一思想落地，且对**无上限无限层**和**未装 ERP / ERP 拒收怪**做了闭环：
+
+1. **本体按原版刷、只压溢出部分**：普通房只数沿用原 `MaxCreaturesPerRoom`（默认 **30**），本体按原循环与剩余预算逐只扣 CP 刷出（30 只封顶或预算买不起下一只即停）。进入 `MazeLeftoverUpgrade.SpendForRoom` 的溢出剩余预算 `rem = (B_room − Σ本体CP) × leftoverUpgradeBudgetFraction` 全部用于压缩到这批已生成怪身上，不再额外加怪。
+2. **小额特色添头（从 `rem` 中实扣）**：保留装备补掷（≤2 轮）、MMT 词缀（≤2 条）、Isekai 精英化（1 次）小额循环（不再在这里随机挂 ERP 等级，ERP 等级改由下一步精确求解）。循环后剩余预算记为 `levelPool`。
+3. **强度增量求解器分配等级（`MazeCompression.SolveLevels`，复刻 ERP `LevelBudgetSolver` 两两随机微调算法）**：
+   - 强度档表：`level=0`（普通非压缩怪，增量 `inc = 0`）与 `level=1..maxLevel`（`maxLevel = leftoverMaxErpLevel` 默认 **6**，避开 L7+ 的拒死类特性；各档 `inc = strengthValue(level) − 1`：L1=1、L2=2、L3=3、L4=4、L5=5、L6=7；`strengthValue` 优先读 ERP `EliteLevelDef`，未装 ERP 用内置默认表 2/3/4/5/6/8）。
+   - 目标平均增量 `targetAvgInc = levelPool / (count × levelBaseCp)`（`levelBaseCp` 默认 `150` 点预算 = 1 个强度单位增量），夹到 `[0, 最大档 inc]`；先按相邻档比例铺满 `count` 个位置，再随机两两配对微调（最多 `min(count×4, 2048)` 轮）使总增量 `Σ inc_i × levelBaseCp` 逼近 `levelPool`，最后打乱顺序分配给房内 `count` 只新怪。求解出的每怪「等级预算成本」`cost_i = inc_i × levelBaseCp`（L0 成本 0）。
+4. **逐怪施加压缩（同额成本、不重复计费）**：
+   - `level_i ≥ 1` 且 `leftoverUseErpEnhancement`：调 ERP `EliteEnhancementService.Apply(p, level_i)`（复用 ERP 官方随机该档特化 hediff 与 `EnhancementManager`）。返回 `Applied` 即视为消耗 `cost_i` 预算。
+   - 若 ERP 未安装、`Apply` 返回非 `Applied`（含 ERP `TargetEligibility` 派系/种族门禁拒绝），**不丢失预算**：把同一笔 `cost_i` 点数全额投入该怪的 `MMT_MazeCompression` hediff（默认 `compressionPointsPerUnit = levelBaseCp = 150`，所以 `L = cost_i / 150 = inc_i`，由 StatPart 给出 `1 + L = 1 + inc_i = strengthValue` 的等效生命倍率，强度与 ERP 档位严格对齐）。
+5. **残差与封顶溢出全部落地（无上限）**：求解器四舍五入残差、以及平均目标倍率超过小怪等级上限 L6 后多出来的所有点数 `remLeft = levelPool − Σcost_i`，按人头均摊全部加进房内每只新怪的 `MMT_MazeCompression` hediff。最终 `leftover` 预算 **100% 转化为怪物强度，零丢弃**。
+
+**MMT 无上限压缩载体（`MMT_MazeCompression` hediff + `StatPart_MMTMazeCompression` + 生命/远程补丁）**
+
+- HediffDef `MMT_MazeCompression`（`1.7/Defs/HediffDefs/MMT_Hediffs_MazeCompression.xml`，class `Hediff_MMTMazeCompression`），**`maxSeverity = 1e30`**（替代旧 1e12 硬顶，1e30 远低于 float 上限），`severity` 直接存累计压缩等级 `L`（`AddBudgetPoints(p, pts)` 累加 `pts / compressionPointsPerUnit`）。`AddBudgetPoints` 带 **float ULP 步进保护**（当 `old + deltaLevel` 因精度舍入不增时按 float 位级 +1 ULP），保证任何正投入都涨等级、只有到 1e30 天文顶才停止。
+- **有效生命改为真实部位生命上限（修复旧版 100 倍假无限 bug）**：旧实现用 `IncomingDamageFactor` 夹最小 0.01 模拟生命，导致 L>99 后有效生命永远停在 100 倍、近战伤害却继续涨。现移除 `IncomingDamageFactor` StatPart 分支与 XML 注入，改由 `[HarmonyPatch(typeof(BodyPartDef), "GetMaxHealth")]` Postfix `Patch_MazeCompression_BodyPartMaxHealth` 直接执行 `__result *= (1 + L × compressionHpPerLevel)`（`pawn` 为该怪才生效；与 Isekai 位阶生命 Postfix 同为乘法、顺序无关；无承伤夹底，生命面板可见真实部位 HP）。
+- **远程单发伤害补齐（消除远程沙包/近战倒挂）**：新增 `[HarmonyPatch(typeof(Projectile), "get_DamageAmount")]` Postfix `Patch_MazeCompression_ProjectileDamage`，按 `__instance.Launcher as Pawn` 的压缩 L 计算 `rangedDmgMult = 1 + L × compressionRangedDamagePerLevel`（`compressionRangedDamagePerLevel` 默认 **0.12**，与近战同斜率），`__result = max(1, RoundToInt(__result × rangedDmgMult))`（覆盖所有弹道武器远程单发伤害；与 MMT 武器强化 `DamageFactor` Postfix 乘算叠加）。纯法术/非弹道直接伤害不走弹道 getter，仍受 Isekai 位阶与词缀加成。
+- StatPart 经 `1.7/Patches/MMT_Patch_MazeCompressionStats.xml` 注入其余 **5 个**人物 StatDef（严格区分目标 StatDef 原本有无 `<parts>` 节点写 XPath）：
+
+| 目标 | 公式（L = hediff severity） | 说明 |
+|---|---|---|
+| `BodyPartDef.GetMaxHealth`（Harmony Postfix） | `val ×= (1 + L × compressionHpPerLevel)` | 部位最大生命，`compressionHpPerLevel` 默认 1.0（L 级 → `1+L` 倍生命） |
+| `Projectile.get_DamageAmount`（Harmony Postfix，弹道发射者为带压缩 hediff 的怪） | `val ×= (1 + L × compressionRangedDamagePerLevel)` | 远程单发伤害，默认 `compressionRangedDamagePerLevel = 0.12` 与近战同斜率 |
+| `MeleeDamageFactor`（StatPart） | `val ×= (1 + L × compressionDamagePerLevel)` | 近战伤害，默认每级 +12% |
+| `RangedCooldownFactor`（StatPart） | `val ×= max(compressionCooldownFloor, 1 / (1 + L × compressionCooldownPerLevel))` | 远程冷却，`compressionCooldownFloor` 默认 **0.05**（旧 0.2 硬编码改为 XML 参数并放宽至 20 倍攻速，L=475 才达软底） |
+| `MeleeCooldownFactor`（StatPart） | 同 `RangedCooldownFactor` | 近战冷却同口径 |
+| `ArmorRating_Sharp`（StatPart） | `val += min(compressionMaxArmor, L × compressionArmorPerLevel)` | 利护甲偏移，`compressionMaxArmor` 默认 **0.95**（旧硬编码 0.85 改为 XML 参数） |
+| `ArmorRating_Blunt`（StatPart） | 同 `ArmorRating_Sharp` | 钝护甲偏移同口径 |
+
+- 参数全部在 `MMT_MazeTier_Default` XML：`roomCreatureCap(0=原版 30 上限)`、`levelBaseCp(150)`、`compressionPointsPerUnit(150)`、`compressionHpPerLevel(1.0)`、`compressionDamagePerLevel(0.12)`、`compressionRangedDamagePerLevel(0.12)`、`compressionCooldownPerLevel(0.04)`、`compressionCooldownFloor(0.05)`、`compressionArmorPerLevel(0.015)`、`compressionMaxArmor(0.95)`；`leftoverMaxErpLevel(6)` 兼作普通房求解器最高分配档。物理边界提示：float 的 `LayerFactor` 自身在 N≈2061 溢出 Infinity（单房预算 N≈1911 溢出），属游戏数值类型极限而非人为层数上限。
+- 数值演算示例：某房 `B=30,000`、原循环刷满 30 只本体花掉 `4,500` → 溢出剩余 25,500 扣完小额添头后约 `levelPool = 20,000` → 30 只平均每怪增量 `20000/(30×150) ≈ 4.44`（在 L4 增量 4 与 L5 增量 5 之间混合分配，基本全员分到 L4~L5 正版 ERP 压缩精英）；若溢出 `levelPool` 高达 100,000 → 平均每怪目标增量 22.2 超 L6 上限 7 → 30 只先全员分到 L6（各耗 `7×150=1050` 点，共耗 31,500），剩余约 68,500 点按人头均摊进 MMT hediff（每只再 +约 15.2 级 `L`）→ 每只 L6 精英再叠约 16 倍有效生命与伤害加成。层数无限，预算无限，溢出强度无限跟涨，人数始终不超原版上限。
 
 #### 3. 经验与 BOSS 层奖励公式
 
-- 历练经验倍率：`XpFactor(N) = xpFactorOverride > 0 ? xpFactorOverride : LayerFactor(N)`（默认 `xpFactorOverride=0`）。
+- 历练经验倍率：`XpFactor(N) = xpFactorOverride > 0 ? xpFactorOverride : (1 + N × xpGrowthPerLayer)`（默认 `xpFactorOverride=0`、`xpGrowthPerLayer=0.1` → `1 + 0.1N`：N=1 为 1.1、N=10 为 2.0、N=50 为 6.0、N=100 为 11.0、N=200 为 21.0，线性无上限）。
+- EDL 基础经验 `EdlBaseXp`：快照 EDL 位阶对应 `MMT_ProgressionTiers.xml` 的 `xpReward`（F 200、E 800、D 1800、C 3200、B 5000、A 7200、S 9800、SS 12800、SSS 16200）；`ProgressionProfile.TierByIndex` 查不到时回退 `clearXpBase(200)`。
 - 击杀历练经验：`MMT 基础击杀经验 × MazeXpFactor(N)`（天赋击杀加成同乘；迷宫内 Isekai `GainXP` 100% 拦截）。若受害者带 MMT 词缀，MMT 击杀基础经验再乘词缀 `rewardFactor` 乘积；最终走 `AddXp` 正常乘 `MMTSettings.XpMultiplier`。
-- 清层历练经验：每名在场己方殖民者各得 `clearXpBase(200) × XpFactor(N)`（不除人数）。
-- BOSS 层 MMT 巢穴奖励档位（仅每 10 层 BOSS 层发，普通层只给经验、无宝箱/魔核掉落）：
+- 清层历练经验：每名在场己方殖民者各得 `EdlBaseXp × XpFactor(N)`（不除人数）。演算：F 快照第 1/10/50/100/200 层分别约 **220 / 400 / 1200 / 2200 / 4200** 点每人；S 快照（基数 9800）分别为 **10,780 / 19,600 / 58,800 / 107,800 / 205,800** 点每人。对比旧公式 `200 × LayerFactor` 在 100 层发 8.38 万、200 层发 926 万的复利膨胀已消除。
+- BOSS 层 MMT 巢穴奖励档位（每 10 层 BOSS 层在预算版原版清层奖励与宝箱之外额外叠加；普通层默认也发 ×0.6 预算版原版奖励，可用 `lootScopeMode`/`normalFloorLootFactor` 调整，详见 `docs/mmt-maze-loot-design.md`）：
   `RewardTier(N) = clamp(rewardTierFloor(3) + max(0, N − bossLayerInterval) / rewardTierStepLayers(20), 3, 5)`（整除）——即 10、20 层 III 档，30、40 层 IV 档，50 层起封顶 V 档。
+
+### 2.4 BOSS 房尺寸（`bossRoomSize` 默认 12）
+
+- 原 mod 的 Boss 角色房与入口/普通战斗房共用 `def.roomSizeRange`（默认随机 8~12），且 ConfigErrors 限制有顶挖岩房 `roomSizeRange.max <= 12`（薄岩顶支撑半径 6.9 格）。
+- MMT 不改 kind 的 `roomSizeRange`，而是在 `DungeonLayoutPlan.Generate` 出图后、挖岩与放门前扩大 Boss 角色房 `rect`（`MazeBossRoomSize.cs`）：对每层守层 BOSS 房与每 10 层领主巢穴房都生效，默认目标 **12×12**。
+- 外扩只向原 BOSS 房周边空闲岩体扩展：新矩形完全包含原矩形（原有走廊口全部保留），保持地图边缘 4 格留白、与其它房间 ≥3 格岩壁间距（拥挤兜底 2 格，与原生一致）、不贴非通往 BOSS 房的走廊；空间不足时自动退能放下的最大矩形，绝不压其它房间。原 mod 后续挖岩、`PlaceDoors` 门与黑雾密封全部直接基于新 `rect` 运行。
+- 12×12 在原生薄岩顶支撑范围内无需额外柱子；若 XML 手动调大到 `bossRoomSize > 12`，`GenStep_DungeonLayout.Generate` Postfix 会在房内按最大间距 9 格网格放置对称天然岩石柱（1×1，`holdsRoof`）防塌顶，早于装饰(425)与刷怪(430)，两者自动避开柱格。`bossRoomSize <= 8` 关闭放大恢复原随机尺寸。补丁经 `GenStep_DungeonLayout` 作用域与 `IsMazeMap` 双重判定，只影响 MMT 迷宫，原 mod 其它地下城不受影响。
 
 ## 3. 进度、返回与重置
 
@@ -301,11 +348,15 @@ BOSS 经预算模式成功生成且非回退 Boss 时，把没花完的预算转
   - `MazeTierDef.cs` — `MMT_MazeTierDef` + `MazeTier`（曲线/预算 `TargetRoomBudgetForMap`/剩余转化参数/经验/档位/kind 确定性映射）。
   - `MazeProgress.cs` — `GameComponent_MazeProgress`（层数/快照/实例创建/重置）。
   - `CompMazePortal.cs` — `MMT_MazeDefOf` + `CompMazePortal`（进入/追加投放/重置/Dev 跳层，开层前 `PushExplicitEnterCount` 传派队人数）。
-  - `MMTMazeSpineWorker.cs` — 拦截原清层战利品与宝箱、BOSS 层发 MMT 巢穴奖励。
+  - `MMTMazeSpineWorker.cs` — 拦截原默认清层战利品与宝箱，统一发预算版原版清层奖励与 BOSS 层叠加的 MMT 巢穴奖励。
+  - `MazeLootBudget.cs` — 预算版原版散装战利品配货（基础包 1 次原版生成器过科技门禁回补 + 跨 Mod/MMT 装备强化浓度压缩 + 材料配货 + 高值材料/魔核配额/零头金银兜底）、原版宝箱发放与藏宝房预算小堆（详见 `docs/mmt-maze-loot-design.md`）。
+  - `MazeLootTechGate.cs` — 掉落科技水平门禁 `MazeLootTechGate`（`techLevel ≤ 当前科技上限` + 物品/配方研究前置完成 + 黑名单 + `TechContext` 快照）与跨 Mod/MMT 装备/材料候选池 `MazeLootItemPool`、迷宫宝箱转盘 `Window_TreasureReel` 中奖项科技门禁补丁。
+  - `MazeCompression.cs` — 压缩 hediff 与 `StatPart_MMTMazeCompression`（近战/冷却/护甲）+ 部位最大生命 `BodyPartDef.GetMaxHealth` Postfix + 弹道远程单发伤害 `Projectile.DamageAmount` Postfix。
   - `MazeBridgePatches.cs` — `MMTMazeBridge` 识别 + 开层进入人数记录（`Patch_Maze_OpenEnterCount`）+ 难度/位阶/掉落/经验/出口等 Harmony 补丁类。
   - `MazeSpawnPool.cs` — 全 mod 混编池（普通怪/Boss 双池、50/50 混编补丁、MMT 派系路由、住民互殴保护、生成级 IC 兜底、词缀掉落拦截）+ `MazeCreatureModCompat`（IC 软补丁挂载）。
   - `MazeLeftoverUpgrade.cs` — 普通战斗房剩余预算转化 + Boss 剩余预算压缩精英转化 `SpendForBoss`。
   - `MazeBossBudget.cs` — 守层 BOSS 剩余份额（1−guardFraction）预算计算、预算作用域包装 `SpawnBoss`、生成失败回退纯原 mod `SpawnBoss` 原生逻辑。
+  - `MazeBossRoomSize.cs` — BOSS 房目标边长放大（默认 12×12）与 >12 格超大房岩顶支撑柱放置。
   - `Dialog_MazePartySelect.cs` / `Dialog_MazeSupplySend.cs` — 进迷宫派队勾选窗 / 追加投放人员与物资窗。
 - 触点改动：`Progression/PawnProgress.cs`、`Progression/TalentXPPatches.cs`（迷宫击杀历练经验乘 `MazeXpFactor`）、`Rpg/LootRoll.cs`（`TryRaiderTier` 迷宫内跳过装备掷点）、`Raid/BreachCharge.cs`（`Patch_BreachChargeCarry` 迷宫内跳过炸弹配发）。
 - 依赖声明：`About/About.xml`、`Source/MyModeTest/MyModeTest.csproj`。
@@ -316,9 +367,9 @@ BOSS 经预算模式成功生成且非回退 Boss 时，把没花完的预算转
 1. 确认 mod 列表按序加载 Isekai RPG Leveling → Isekai Dungeons Add-on → MMT（或各自 loadAfter），启动无 XML 红字（重点看 `MMT_IsekaiMazePlan` ConfigErrors 通过、`KindForFloor` 补丁生效）。
 2. 研究并建造 `MMT_MazePortal`（研究未完成也可 Dev 解锁建造）。
 3. 传送门 gizmo「进入迷宫」弹出派队窗口勾选队员（或选中小人右键传送门）→ 落在 Carve 挖岩迷宫入口，返回阶梯在门口；未开房间黑雾、门口有门。
-4. 杀怪 → 小人头顶出历练经验（MMT `PawnProgress`），Isekai 等级不增长；不掉魔核。
-5. 击杀本层守层领主/Boss → 收到中文「迷宫第 1 层已清理」信件（无战利品箱/战利品堆）→ 深层阶梯解封。
-6. 右键深层阶梯 → 小人走过去 → 全队（含遗体）到第 2 层；Dev 跳层直接跳第 10 层（或连下 10 层）→ 出精英领主 → 击杀后投放 MMT BossLair 巢穴掉落（III 档）+ 中文信件。
+4. 杀怪 → 小人头顶出历练经验（MMT `PawnProgress`），Isekai 等级不增长；默认不掉魔核（可由 `allowKillManaCoreDrops` 开启）。
+5. 击杀本层守层领主/Boss → 收到中文「迷宫第 1 层已清理」信件（附本层预算说明），Boss 房中心落预算版原版散装堆与转盘宝箱 → 深层阶梯解封。
+6. 右键深层阶梯 → 小人走过去 → 全队（含遗体）到第 2 层；Dev 跳层直接跳第 10 层（或连下 10 层）→ 出精英领主 → 击杀后除预算版原版奖励与宝箱外，额外投放 MMT BossLair 巢穴掉落（III 档）+ 中文信件。
 7. 在迷宫图点返回阶梯（gizmo 或右键）→ 全员与遗体直接回到基地传送门旁（不弹商队窗）。
 8. 存档读档：层数进度、EDL 快照、迷宫实例记录完整恢复。点传送门「重置迷宫」→ 层数归 1、下次进入为全新第 1 层。
 9. 怪物增益口径抽查（可分别在装/不装 Isekai Creatures 下对比）：普通层非人形怪非精英且 `MobRankComponent.Rank` 等于所在房间 `tier`，Boss 为精英；人形敌怪武器/防具无 MMT 强化附魔词条、不携带爆墙炸弹；装/不装 Creatures 时同一层房间怪物数量级与层 `rank` 一致（无 `ThreatParity` 二次放大）。

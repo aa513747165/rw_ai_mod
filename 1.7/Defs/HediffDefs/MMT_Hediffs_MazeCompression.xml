@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 迷宫预算压缩强化 hediff（设计 docs/mmt-maze-design.md §2.4）：
+       承接普通房、Boss 本体与 Boss 随从未花完的压缩预算，severity = 累计压缩等级 L（点数 ÷ compressionPointsPerUnit），
+       maxSeverity 放大至 1e30（替代旧 1e12 硬顶，仍远低于 float 溢出上限）；C# 侧带 ULP 步进保护防高精度下浮点舍入停滞。
+       部位最大生命与弹道远程单发伤害由 Harmony Postfix 放大，近战/冷却/护甲由 StatPart_MMTMazeCompression 计算。 -->
+  <HediffDef>
+    <defName>MMT_MazeCompression</defName>
+    <label>迷宫压缩强化</label>
+    <description>迷宫将未花完的怪物预算压缩进该单位体内：投入压缩点数越多，生命上限、近战与远程伤害、攻击速度与护甲越高。</description>
+    <hediffClass>MyModeTest.Hediff_MMTMazeCompression</hediffClass>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <minSeverity>0</minSeverity>
+    <maxSeverity>1e30</maxSeverity>
+    <initialSeverity>0</initialSeverity>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <becomeVisible>true</becomeVisible>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

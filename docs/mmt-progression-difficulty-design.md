@@ -354,6 +354,18 @@ bossRenderScale 四字段）与 30 技能池详见 `mmt-boss-tier-design.md` §4
 | 任务 | 公会委托 200×(rank+1)² 总量均分（F=200 … SSS=16200，已替换 60×2^rank）；后续任务链结算走同一通道 | 每期 1 单 | `GuildQuest.cs` |
 | 施法 | 灵能：基础 5 + 熵耗，钳 3~50（同 pawn 2500 tick 冷却）；MO 法术：15+10×tier（按次无冷却） | — | `Patch_TalentAbilityXp` / `ManaPointsBridge` |
 | 历练书 | **800 XP/本**（原 500） | 副本产出：**I 1~2 / II 2~3 / III 3~4 本**（原 I×1 / II 1~2 / III×2；远古守卫巢穴 3~4 本），难度越高数量越多 | `IngestionOutcomeDoer_GiveProgressXp` |
+| 魔力核心（魔核）吸收 | 小 **200** / 中 **600** / 大 **1800** / 巨 **5400** XP/颗（原 Isekai XP 700/2100/7000/21000 不再发放） | 无冷却；右键「吸收魔力核心」单颗或「全部吸收」，按颗计；正常吃 `MMTSettings.XpMultiplier`、升级产历练点并 1:1 同步 Isekai 属性点 | `ManaCoreAbsorbPatch`（`CompUseEffect_ManaCore.DoEffect` Transpiler）+ `MMT_Patch_ManaCoreXp.xml` |
+
+**魔核改发 MMT 历练经验（2026-12-23 需求）**：原 Mod 四档魔核（`Isekai_SmallManaCore` / `Isekai_ManaCore` / `Isekai_BigManaCore` / `Isekai_HugeManaCore`）右键吸收走 `IsekaiComponent.GainXP`，而统一成长桥 `Patch_Unified_IsekaiGainXp` 对所有玩家派系 `GainXP` 一律拦截（`return false`），导致此前吃魔核只扣物品不给任何经验。现通过：
+1. XML Patch `1.7/Patches/MMT_Patch_ManaCoreXp.xml` 把四档 `CompProperties_UseEffectManaCore.xpAmount` 改为 **200 / 600 / 1800 / 5400**——原 Mod 的「全部吸收 (总经验)」浮动菜单标签与批量吸收提示直接读 `Props.xpAmount * count`，改后界面数字自动正确。
+2. **转换配方同步守恒（防无限刷经验）**：经验取 200 的 3 倍等比（1:3:9:27），但原 Mod 小↔大、小↔巨配方按旧比例写的是 **10 颗**、**30 颗**小魔核——若只改经验不改数量，「1 大拆 10 小（2000 XP）→ 合回 1 大」每轮净赚 200 XP（巨魔核同理每轮净赚 600 XP），构成零材料无限经验循环。因此同一 XML Patch 把 4 条配方的小魔核数量改为严格等价数：
+   - `Isekai_FuseBigManaCore`（10 小 → 1 大）改 **9 小**入料（`ingredients` count 9）；
+   - `Isekai_SplitBigManaCore`（1 大 → 10 小）改产 **9 小**（`products` 9）；
+   - `Isekai_FuseHugeManaCore`（30 小 → 1 巨）改 **27 小**入料；
+   - `Isekai_SplitHugeManaCore`（1 巨 → 30 小）改产 **27 小**。
+   其余 4 条配方（3 小↔1 中、3 大↔1 巨）原比例即精确守恒不动。最终全部 8 条配方满足经验严格守恒（200/600/1800/5400 = 200×3ⁿ）；跨小核链融合时市价略降（9 小=450 银 vs 1 大=500 银），不存在白银或经验方向的套利。配方均不设 `workSkill` 的原设定保持不变。
+3. `ManaCoreAbsorbPatch` 对 `CompUseEffect_ManaCore.DoEffect` 打 **Transpiler**：仅把其中唯一一处 `IsekaiComponent.GainXP(int, string)` 调用替换为 `ManaCoreAbsorbPatch.GrantAbsorbXp`——玩家派系且带 `CompPawnProgress` 时改调 `mmt.AddXp(xp, showMote: true)`（飘字「+X 历练」），其余情况（非玩家/宠物扩展路径）回落原 `ic.GainXP(xp, source)`。消耗颗数、`pendingBulkAbsorb` 批量结算、蓝色法术特效、浮动菜单与外部 Mod postfix 全部沿用原方法不改动。
+4. 物品与配方描述同步：`[StaticConstructorOnStartup]` 在语言包 DefInjected 注入之后，把四档魔核中英文描述末尾的「Absorbing this core grants … XP.」/「吸收此核心可获得…经验。」替换为新历练经验数值，并把上述 4 条转换配方中英文描述里的 `10`/`30` 颗小魔核改为 `9`/`27`（避免中文翻译包旧描述覆盖 XML Patch）。
 
 **移除来源清单（实现时删除对应 Harmony 补丁类，补丁越少越稳）**：伤害 XP（`Patch_ProgressDamageXp`，0.1/点）、技能学习 ×0.2（`Patch_ProgressSkillXp`）、工作完成表（`Patch_TalentJobXp`，手术 25 / DoBill·研究 8 / 采矿 6 / 搬运 2 / 清扫 1 等）、品质产出 2~75（`Patch_TalentQualityXp`）、社交 2（`Patch_TalentSocialXp`）、贸易 15（`Patch_TalentTradeXp`）、招募 38（`Patch_TalentRecruitXp`）、捕获 6（`Patch_TalentCaptureXp`）、熵累积（`Patch_TalentEntropyXp`）、集中消耗（`Patch_TalentPsyfocusSpendXp`）。`TalentXpUtil` 冷却工具与击杀加成表保留复用。
 

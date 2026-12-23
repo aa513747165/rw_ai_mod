@@ -28,6 +28,8 @@ BRIDGE_CS = "Source/MyModeTest/Quests/Maze/MazeBridgePatches.cs"
 POOL_CS = "Source/MyModeTest/Quests/Maze/MazeSpawnPool.cs"
 LEFTOVER_CS = "Source/MyModeTest/Quests/Maze/MazeLeftoverUpgrade.cs"
 BOSS_BUDGET_CS = "Source/MyModeTest/Quests/Maze/MazeBossBudget.cs"
+BOSS_ROOM_CS = "Source/MyModeTest/Quests/Maze/MazeBossRoomSize.cs"
+LOOT_BUDGET_CS = "Source/MyModeTest/Quests/Maze/MazeLootBudget.cs"
 MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
 HUD_CS = "Source/MyModeTest/Quests/BossHud.cs"
 XP_CS = "Source/MyModeTest/Progression/PawnProgress.cs"
@@ -47,13 +49,13 @@ def _text(path: str) -> str:
 
 
 def _num(xml_text: str, tag: str, default: float = -1.0) -> float:
-    m = re.search(r"<%s>([-\d.]+)</%s>" % (tag, tag), xml_text)
+    m = re.search(r"<%s>([-\d.eE+]+)</%s>" % (tag, tag), xml_text)
     return float(m.group(1)) if m else default
 
 
 def validate_maze() -> None:
     require_files([ABOUT_XML, CSPROJ, MAZE_XML, TIER_CS, PROGRESS_CS,
-                   PORTAL_CS, SPINE_CS, BRIDGE_CS, XP_CS, TALENT_XP_CS, TEX])
+                   PORTAL_CS, SPINE_CS, BRIDGE_CS, XP_CS, TALENT_XP_CS, TEX, BOSS_ROOM_CS])
     import os
     for old in REMOVED_CS:
         if os.path.exists(old):
@@ -94,6 +96,13 @@ def validate_maze() -> None:
         fail("growthPerLayer 必须 > 0")
     if int(_num(xml, "bossLayerInterval")) != 10:
         fail("bossLayerInterval 默认应为 10（每 10 层 BOSS 层）")
+    if _num(xml, "bossRoomSize") != 12:
+        fail("bossRoomSize 默认应为 12（BOSS 房目标 12×12）")
+    boss_room = _text(BOSS_ROOM_CS)
+    for token in ("ComputeExpandedBossRect", "DungeonLayoutPlan", "GenStep_DungeonLayout",
+                  "PlaceBossRoomRoofPillars", "IsMazeMap", "bossRoomSize"):
+        if token not in boss_room:
+            fail(f"MazeBossRoomSize.cs 缺少 BOSS 房放大接缝 {token}")
     if int(_num(xml, "rewardTierFloor")) != 3:
         fail("rewardTierFloor 必须为 3（沿用巢穴 III 档地板）")
     if _num(xml, "selectionWeight") > 0:
@@ -123,13 +132,76 @@ def validate_maze() -> None:
         if token not in portal:
             fail(f"CompMazePortal.cs 缺少 {token}")
 
-    # ---- C#：spine（普通层扣原掉落、BOSS 层发 MMT 巢穴奖励） ----
+    # ---- C#：spine（扣原默认掉落、统一发预算版原版奖励，BOSS 层叠加 MMT 巢穴奖励） ----
     spine = _text(SPINE_CS)
     for token in ("MultiFloorSpineWorker", "WithholdsFloorLoot", "OnFloorCleared",
                   "MazeTier.IsBossLayer", "DungeonRewardGen.SpawnTiered",
-                  "BossLairPartDefName"):
+                  "BossLairPartDefName", "MazeBudgetLootGen.SpawnClearLootAndChests"):
         if token not in spine:
             fail(f"MMTMazeSpineWorker.cs 缺少 {token}")
+
+    # ---- 掉落预算公式与配货生成器（docs/mmt-maze-loot-design.md） ----
+    require_files([LOOT_BUDGET_CS])
+    loot_budget = _text(LOOT_BUDGET_CS)
+    for token in ("WithValueScale", "DungeonLootGenerator.GenerateClearLoot", "PlaceBonusChest",
+                  "TreasurePool", "DungeonRelicTables", "extraChestChancesBronze", "extraChestChancesJade",
+                  "ChestTierFor", "AddFillerValue"):
+        if token not in loot_budget:
+            fail(f"MazeLootBudget.cs 缺少预算配货/宝箱接缝 {token}")
+    calls = re.findall(r"DungeonLootGenerator\.GenerateClearLoot\s*\(", loot_budget)
+    if len(calls) != 1:
+        fail(f"清层基础包必须只调用 1 次 DungeonLootGenerator.GenerateClearLoot（防星碎片/卷轴批发），实得 {len(calls)} 处")
+    for token in ("ClearLootBudget", "LayerValueFactor", "DescribeLootRule", "allowTreasureRoomLoot"):
+        if token not in tier:
+            fail(f"MazeTierDef.cs 缺少掉落预算接缝 {token}")
+    for tag in ("lootScopeMode", "normalFloorLootFactor", "lootBossLayerFactor", "allowTreasureRoomLoot",
+                "allowKillManaCoreDrops", "lootBaseMode", "lootRefRaidPoints", "lootRaidScalePower",
+                "lootLayerCurveMode", "lootSingleRollTarget", "lootMaxExtraGearPieces",
+                "lootRespectTechLevel", "lootTechCapOverride", "lootAllowCrossModItems",
+                "lootRefGearUnitBudget", "lootMaterialBudgetShare", "lootMaxExtraMaterialStacks",
+                "lootRefMaterialStackValue", "lootMaxCoreStacks", "lootHighValueMaterialTopN",
+                "lootMaxFillerMaterialStacks", "lootFillerHardMaxStacks", "bossLairMaxExtraCopies"):
+        if f"<{tag}>" not in xml:
+            fail(f"MMT_MazeDungeon.xml 缺少掉落参数 <{tag}>")
+    if _num(xml, "lootRefRaidPoints") <= 0 or _num(xml, "lootRaidScalePower") <= 0:
+        fail("lootRefRaidPoints 与 lootRaidScalePower 必须 > 0")
+    if _num(xml, "lootStepFactor") < 1.0 or _num(xml, "lootGrowthPerLayer") < 0:
+        fail("掉落层价值曲线 lootStepFactor 需 >=1 且 lootGrowthPerLayer >=0（保证层数增长无上限）")
+    if "<lootLayerCurveMode>SameAsThreat</lootLayerCurveMode>" not in xml:
+        fail("默认掉落层价值曲线应与怪物同曲线 lootLayerCurveMode=SameAsThreat")
+    if "<lootRespectTechLevel>true</lootRespectTechLevel>" not in xml:
+        fail("迷宫掉落科技水平门禁默认应开启 lootRespectTechLevel=true")
+    if "<lootAllowCrossModItems>true</lootAllowCrossModItems>" not in xml:
+        fail("迷宫跨 Mod/MMT 装备材料池默认应开启 lootAllowCrossModItems=true")
+    if not (0 <= _num(xml, "lootFillerCoreFraction") <= 0.3) or _num(xml, "lootMaxCoreStacks") <= 0:
+        fail("魔核兜底默认份额应 ≤0.3 且魔核堆数软上限 >0（防魔核经验与堆数膨胀）")
+    if not (0 < _num(xml, "lootMaxLooseStackValue") <= 50000):
+        fail("散置金银默认共享上限应在 (0, 50000] 内，只做零头找零")
+    if _num(xml, "lootMaxExtraGearPieces") != 60 or _num(xml, "lootMaxExtraRelicDraws") != 24:
+        fail("装备件数/圣物抽取默认软阀应为 60 / 24")
+
+    # ---- 科技门禁与跨 Mod 掉落池（docs/mmt-maze-loot-design.md §4.0） ----
+    TECH_GATE_CS = "Source/MyModeTest/Quests/Maze/MazeLootTechGate.cs"
+    DUNGEON_CS = "Source/MyModeTest/Quests/Dungeon.cs"
+    require_files([TECH_GATE_CS])
+    gate_cs = _text(TECH_GATE_CS)
+    for token in ("MazeLootTechGate", "MazeLootTechContext", "CurrentTechCap", "BeginContext",
+                  "researchPrerequisites", "RecipeDef", "lootItemBlacklist", "MazeLootItemPool",
+                  "ResourcesRaw", "Manufactured", "Window_TreasureReel", "TreasurePool.RollEntry",
+                  "ConsumeMazeChestId"):
+        if token not in gate_cs:
+            fail(f"MazeLootTechGate.cs 缺少科技门禁/跨 Mod 池接缝 {token}")
+    if "SpawnFilteredCompensation" not in loot_budget or "SpawnFilteredCompensation" not in spine:
+        fail("BOSS 巢穴包被科技门禁滤掉的价值未回补（SpawnFilteredCompensation）")
+    dungeon_cs = _text(DUNGEON_CS)
+    for token in ("itemFilter", "onFilteredValue"):
+        if token not in dungeon_cs:
+            fail(f"DungeonRewardGen.SpawnTiered 缺少可选过滤参数 {token}")
+    if "bossLairMaxExtraCopies" not in spine or "bossLairExtraCopyStepLayers" not in spine:
+        fail("MMTMazeSpineWorker.cs 缺少 BOSS 巢穴包随层加投逻辑")
+    progress_cs = _text(PROGRESS_CS)
+    if "mazeChestIds" not in progress_cs or "ConsumeMazeChestId" not in progress_cs:
+        fail("GameComponent_MazeProgress 缺少迷宫宝箱 id 持久化（跨基地开箱科技门禁）")
 
     # ---- C#：补丁桥（5 处修改 + 防干扰保护 + MMT 预算/位阶主导） ----
     bridge = _text(BRIDGE_CS)
@@ -159,8 +231,20 @@ def validate_maze() -> None:
     txp = _text(TALENT_XP_CS)
     if "MMTMazeBridge.MazeXpFactor" not in txp:
         fail("TalentXPPatches.cs 天赋击杀加成未乘迷宫层级经验倍率")
-    if "<clearXpBase>" not in xml:
-        fail("MMT_MazeDungeon.xml 缺少 clearXpBase")
+    if "<clearXpBase>" not in xml or "<xpGrowthPerLayer>" not in xml:
+        fail("MMT_MazeDungeon.xml 缺少 clearXpBase / xpGrowthPerLayer")
+    if _num(xml, "xpGrowthPerLayer") < 0 or _num(xml, "xpFactorOverride") != 0:
+        fail("迷宫经验默认应为线性 xpGrowthPerLayer（1+N×0.1）且 xpFactorOverride=0")
+    for token in ("EdlBaseXp", "xpReward", "xpGrowthPerLayer", "DescribeXpRule"):
+        if token not in tier:
+            fail(f"MazeTierDef.cs 缺少线性经验接缝 {token}")
+    if "<bossKindMaxBudget>0</bossKindMaxBudget>" not in xml:
+        fail("BOSS 本体选种类默认不应按 CP 封顶（bossKindMaxBudget=0）")
+    if "<roomCreatureCap>" not in xml or "<bossMinionBudgetShare>" not in xml:
+        fail("MMT_MazeDungeon.xml 缺少 roomCreatureCap / bossMinionBudgetShare")
+    for token in ("Patch_Maze_RoomCreatureCap", "MaxCreaturesPerRoom"):
+        if token not in bridge:
+            fail(f"迷宫普通房只数放开缺少接缝 {token}")
 
     # ---- 全 mod 混编：B 段起 IC 50% / 其它（含原版机械、异形与 MMT）50% ----
     require_files([POOL_CS, MOD_CS, HUD_CS])
@@ -207,9 +291,51 @@ def validate_maze() -> None:
     require_files([BOSS_BUDGET_CS])
     bossb = _text(BOSS_BUDGET_CS)
     for token in ("ComputeBossBudget", "bossBudgetMinPoints", "RunVanillaFallback", "vanillaFallbackFlag",
-                  "Patch_Maze_BossBudgetSpawn", '"SpawnBoss"', "SpendForBoss"):
+                  "Patch_Maze_BossBudgetSpawn", '"SpawnBoss"', "SpendForBoss", "CurrentBudget"):
         if token not in bossb:
             fail(f"MazeBossBudget.cs 缺少 BOSS 预算/回退接缝 {token}")
+    if "Patch_Maze_MinionRaidBudget" not in pool:
+        fail("MazeSpawnPool.cs 缺少 Boss 随从按袭击点份额预算接缝 Patch_Maze_MinionRaidBudget")
+    if _num(xml, "bossMinionBudgetShare") <= 0:
+        fail("bossMinionBudgetShare 默认应 > 0（随从按 Boss 袭击点预算份额选怪）")
+
+    # ---- 预算压缩模式（参考 ERP：压人数 + 等级增量求解 + 无上限 MMT 压缩兜底，详见 mmt-maze-design.md §2.4） ----
+    COMP_CS = "Source/MyModeTest/Quests/Maze/MazeCompression.cs"
+    COMP_HEDIFF_XML = "1.7/Defs/HediffDefs/MMT_Hediffs_MazeCompression.xml"
+    COMP_PATCH_XML = "1.7/Patches/MMT_Patch_MazeCompressionStats.xml"
+    require_files([COMP_CS, COMP_HEDIFF_XML, COMP_PATCH_XML])
+    comp_cs = _text(COMP_CS)
+    for token in ("SolveLevels", "AddBudgetPoints", "StatPart_MMTMazeCompression", "MMT_MazeCompression",
+                  "Patch_MazeCompression_BodyPartMaxHealth", "GetMaxHealth",
+                  "Patch_MazeCompression_ProjectileDamage", "DamageAmount"):
+        if token not in comp_cs:
+            fail(f"MazeCompression.cs 缺少压缩接缝 {token}")
+    for token in ("MazeCompression.SolveLevels", "MazeCompression.AddBudgetPoints", "MazeCompression.ToLevel"):
+        if token not in leftover:
+            fail(f"MazeLeftoverUpgrade.cs 未接入压缩结算 {token}")
+    if "SpendForBossMinions" not in leftover or "SpendForBossMinions" not in bossb:
+        fail("Boss 随从未花选怪配额压缩 SpendForBossMinions 未实现或未接入 Boss 预算结算")
+    if "<bossMinionCompressionEnabled>true</bossMinionCompressionEnabled>" not in xml:
+        fail("Boss 随从压缩默认应开启 bossMinionCompressionEnabled=true")
+    if "<roomCreatureCap>0</roomCreatureCap>" not in xml:
+        fail("普通房怪物只数默认应沿用原版（roomCreatureCap=0，只压缩溢出预算）")
+    for tag in ("levelBaseCp", "compressionPointsPerUnit", "compressionHpPerLevel", "compressionDamagePerLevel",
+                "compressionRangedDamagePerLevel", "compressionCooldownPerLevel", "compressionArmorPerLevel"):
+        if f"<{tag}>" not in xml or _num(xml, tag) <= 0:
+            fail(f"MMT_MazeDungeon.xml 压缩参数 <{tag}> 缺失或非正数")
+    if not (0 < _num(xml, "compressionCooldownFloor") < 1) or not (0 < _num(xml, "compressionMaxArmor") <= 1):
+        fail("compressionCooldownFloor 应在 (0,1) 且 compressionMaxArmor 应在 (0,1]")
+    comp_h = _text(COMP_HEDIFF_XML)
+    if "MMT_MazeCompression" not in comp_h or "Hediff_MMTMazeCompression" not in comp_h or "<maxSeverity>" not in comp_h:
+        fail("MMT_Hediffs_MazeCompression.xml 缺少 defName/hediffClass/maxSeverity")
+    if _num(comp_h, "maxSeverity") < 1e20:
+        fail("MMT_MazeCompression maxSeverity 应 >=1e20（替代旧 1e12 早封顶硬顶）")
+    for stat_name in ("MeleeDamageFactor", "ArmorRating_Sharp", "ArmorRating_Blunt",
+                      "RangedCooldownFactor", "MeleeCooldownFactor"):
+        if f'defName="{stat_name}"' not in _text(COMP_PATCH_XML):
+            fail(f"压缩 StatPart 补丁未注入 {stat_name}")
+    if 'defName="IncomingDamageFactor"' in _text(COMP_PATCH_XML):
+        fail("压缩生命不应再走 IncomingDamageFactor（夹 0.01 会把有效生命封顶在 100 倍），应走 BodyPartDef.GetMaxHealth")
     # 防回归：bool 返回的 TryPickCreature Prefix 跳过原方法时必须写 __result=true，否则原代码收到 false 直接空房退出
     m_mix = re.search(r"class Patch_Maze_MixedTryPickCreature.*?Prefix\(([^)]*)\)\s*\{(.*?)\n        \}",
                       pool, re.S)

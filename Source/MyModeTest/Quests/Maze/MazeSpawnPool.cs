@@ -487,9 +487,12 @@ namespace MyModeTest
         private static PawnKindDef PickIcBossFitBudget(MobRankTier rank, float kindBudget,
             HashSet<PawnKindDef> exclude, bool allowOvershootFallback = false)
         {
-            PawnKindDef best = null;
-            float bestScore = float.MaxValue;
-            for (int i = 0; i < 6; i++)
+            PawnKindDef bestFit = null;
+            float bestFitDiff = float.MaxValue;
+            PawnKindDef bestOvershoot = null;
+            float bestOvershootVal = float.MaxValue;
+            const int samples = 24;
+            for (int i = 0; i < samples; i++)
             {
                 PawnKindDef k = icProvider.PickBoss(rank);
                 if (k == null || FailedSpawnKinds.Contains(k) || (exclude != null && exclude.Contains(k)))
@@ -497,22 +500,32 @@ namespace MyModeTest
                 float cost = DungeonSpawnResolver.CombatPowerOf(k);
                 if (cost <= kindBudget * 1.25f)
                 {
-                    GenIcBoss++;
-                    GenMixedActive = true;
-                    return k;
+                    float diff = Mathf.Abs(cost - kindBudget);
+                    if (diff < bestFitDiff - 0.01f || (Mathf.Abs(diff - bestFitDiff) <= 0.01f && (bestFit == null || cost > DungeonSpawnResolver.CombatPowerOf(bestFit))))
+                    {
+                        bestFitDiff = diff;
+                        bestFit = k;
+                    }
+                    continue;
                 }
                 float overshoot = cost - kindBudget;
-                if (overshoot < bestScore)
+                if (overshoot < bestOvershootVal)
                 {
-                    bestScore = overshoot;
-                    best = k;
+                    bestOvershootVal = overshoot;
+                    bestOvershoot = k;
                 }
             }
-            if (best != null && allowOvershootFallback)
+            if (bestFit != null)
             {
                 GenIcBoss++;
                 GenMixedActive = true;
-                return best;
+                return bestFit;
+            }
+            if (bestOvershoot != null && allowOvershootFallback)
+            {
+                GenIcBoss++;
+                GenMixedActive = true;
+                return bestOvershoot;
             }
             return null;
         }
@@ -729,6 +742,25 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>Boss 房随从按袭击点份额选怪：原 mod SpawnBoss 抽随从时传 float.MaxValue 预算（完全不看袭击点），
+    /// 这里在迷宫生成 + Boss 预算作用域内优先把 budgetLeft 改写为 max(20, B_boss × bossMinionBudgetShare)，
+    /// 再放行给后续混编 Prefix / 原方法；设 bossMinionBudgetShare≤0 恢复原版不限预算。Priority.First 保证先于混编 Prefix 改参。</summary>
+    [HarmonyPatch(typeof(DungeonSpawnResolver), nameof(DungeonSpawnResolver.TryPickCreature))]
+    public static class Patch_Maze_MinionRaidBudget
+    {
+        [HarmonyPriority(Priority.First)]
+        public static bool Prefix(ref float budgetLeft)
+        {
+            if (!MMTMazeBridge.InMazeGeneration || !MazeBossBudget.BossScopeActive)
+                return true;
+            float share = MazeTier.Cfg.bossMinionBudgetShare;
+            if (share <= 0f || budgetLeft < float.MaxValue * 0.5f)
+                return true;
+            budgetLeft = Mathf.Max(20f, MazeBossBudget.CurrentBudget * share);
+            return true;
+        }
+    }
+
     /// <summary>BOSS 混编：层段位达到 mixStartTier 后接管 PickBoss（普通层守层领主与每10层领主巢穴都走这里）。</summary>
     [HarmonyPatch(typeof(DungeonSpawnResolver), nameof(DungeonSpawnResolver.PickBoss))]
     public static class Patch_Maze_MixedPickBoss
@@ -792,14 +824,14 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>迷宫内屏蔽词缀额外装备掉落（普通层只给历练经验、BOSS 层走 MMT 巢穴奖励池的口径不被词缀掉落穿透）。</summary>
+    /// <summary>迷宫内词缀额外装备掉落开关（默认关，防穿透预算版清层奖励；XML allowAffixLoot=true 可放行）。</summary>
     [HarmonyPatch(typeof(EliteAffixUtil), nameof(EliteAffixUtil.DropAffixLoot))]
     public static class Patch_Maze_NoAffixLoot
     {
         public static bool Prefix(Pawn victim)
         {
             Map map = victim?.MapHeld ?? victim?.Map;
-            return map == null || !MMTMazeBridge.IsMazeMap(map);
+            return map == null || !MMTMazeBridge.IsMazeMap(map) || MazeTier.Cfg.allowAffixLoot;
         }
     }
 

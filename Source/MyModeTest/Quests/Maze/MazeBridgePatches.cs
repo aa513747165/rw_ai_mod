@@ -280,6 +280,21 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>普通战斗房只数上限默认沿用原版：roomCreatureCap 默认 0 = 不覆盖，直接用原 mod MaxCreaturesPerRoom
+    /// （默认 30 或用户设置值），溢出预算交给压缩结算；仅当 XML 设 >0 时才在迷宫刷怪作用域内自定义覆盖。</summary>
+    [HarmonyPatch(typeof(DungeonTunables), nameof(DungeonTunables.MaxCreaturesPerRoom), MethodType.Getter)]
+    public static class Patch_Maze_RoomCreatureCap
+    {
+        public static void Postfix(ref int __result)
+        {
+            if (!MMTMazeBridge.InMazeGeneration)
+                return;
+            int cap = MazeTier.Cfg.roomCreatureCap;
+            if (cap > 0)
+                __result = cap;
+        }
+    }
+
     /// <summary>迷宫生成作用域内关闭 ThreatParity（原 mod 无 Isekai Creatures 时的保底补偿）：
     /// 否则普通层 kind（BreakDungeon 属原 mod 包）会在 MMT 预算上再乘 BudgetFactor 1.2~2.75、
     /// 触发 6 只软上限后的免费精英/超位阶升级，而 BOSS 层 kind（MMT 包名）又不触发，造成两套难度。</summary>
@@ -358,7 +373,7 @@ namespace MyModeTest
 
     /// <summary>IsekaiComponent.GainXP：迷宫图内直接拦截所有 Isekai 角色经验（击杀与清层都不发、不转换），
     /// 避免带入 Isekai 位阶差修正或多路重复结算；迷宫历练经验全部由 MMT 自身公式发放
-    /// （击杀走 MMT 击杀钩子 × 层级倍率；清层由 spine 按 baseClearXp × 倍率发给每名在场殖民者）。
+    /// （击杀走 MMT 击杀钩子 × 线性倍率；清层由 spine 按 EDL 基础经验 × (1 + N×0.1) 发给每名在场殖民者）。
     /// 非迷宫图完全不动（原 mod 角色升级照常）。</summary>
     [HarmonyPatch(typeof(IsekaiComponent), nameof(IsekaiComponent.GainXP))]
     public static class Patch_Maze_BlockIsekaiGainXp
@@ -371,16 +386,21 @@ namespace MyModeTest
         }
     }
 
-    // ==================== 4. BOSS 掉落基于 MMT / 普通层只发经验（拦截原 mod 物品奖励） ====================
+    // ==================== 4. 掉落渠道开关（主清层奖励由 MMTMazeSpineWorker 发预算版，这里管支线/击杀渠道） ====================
 
-    /// <summary>原 mod 多层 spine 的 WithholdsFloorLoot 已拦截清层战利品堆与清层宝箱；
-    /// 这里再拦：地图生成期支线宝箱房战利品/兽栏堆、Isekai 击杀魔核掉落，保证非 Boss 层只有经验。</summary>
+    /// <summary>原 mod 多层 spine 的 WithholdsFloorLoot 已拦截默认清层战利品堆与默认清层宝箱；
+    /// 支线藏宝房（PlaceTreasure）、兽栏堆、Isekai 击杀魔核掉落按 MMT_MazeTierDef 独立开关放行，
+    /// 其中藏宝房开启时也走 MMT 无上限预算公式而非原版封顶曲线。非 MMT 迷宫图一律放行原逻辑。</summary>
     [HarmonyPatch(typeof(GenStep_DungeonPopulation), "PlaceTreasure")]
     public static class Patch_Maze_NoTreasureRoomLoot
     {
-        public static bool Prefix(Map map)
+        public static bool Prefix(Map map, DungeonRoom room, MobRankTier rank, DungeonKindDef def)
         {
-            return !MMTMazeBridge.IsMazeMap(map);
+            if (!MMTMazeBridge.IsMazeMap(map))
+                return true;
+            if (MazeTier.Cfg.allowTreasureRoomLoot)
+                MazeBudgetLootGen.SpawnTreasureRoomLoot(map, room, rank, def);
+            return false;
         }
     }
 
@@ -389,7 +409,7 @@ namespace MyModeTest
     {
         public static bool Prefix(Map map)
         {
-            return !MMTMazeBridge.IsMazeMap(map);
+            return !MMTMazeBridge.IsMazeMap(map) || MazeTier.Cfg.allowBeastVault;
         }
     }
 
@@ -398,7 +418,7 @@ namespace MyModeTest
     {
         public static bool Prefix(Map map)
         {
-            return !MMTMazeBridge.IsMazeMap(map);
+            return !MMTMazeBridge.IsMazeMap(map) || MazeTier.Cfg.allowKillManaCoreDrops;
         }
     }
 
@@ -506,7 +526,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>中文清层信：替换原 mod 带 /1023 总数且英文键名的楼层信；说明普通层只有经验、BOSS 层发 MMT 掉落。</summary>
+    /// <summary>中文清层信：替换原 mod 带 /1023 总数且英文键名的楼层信；奖励说明由 MazeTier.DescribeLootRule 动态生成。</summary>
     [HarmonyPatch(typeof(MultiFloorRun), "Announce")]
     public static class Patch_Maze_ClearLetterChinese
     {
@@ -526,18 +546,23 @@ namespace MyModeTest
             int layer = c.floor;
             int clearXp = Mathf.Max(0, Mathf.RoundToInt(MazeTier.ClearXp(layer)));
             bool bossLayer = MazeTier.IsBossLayer(layer);
+            string lootInfo = MazeTier.DescribeLootRule(layer);
+            if (MazeTier.GrantsClearLoot(layer))
+            {
+                DungeonMapComponent comp = map?.GetComponent<DungeonMapComponent>();
+                DungeonKindDef kind = comp?.Kind ?? MazeTier.ResolveKindForFloor(layer);
+                int budget = Mathf.Max(0, Mathf.RoundToInt(MazeTier.ClearLootBudget(map, layer, kind)));
+                lootInfo += "\n本层清层物品预算约 " + budget + " 银，战利品堆与宝箱已放在 Boss 房中心（宝箱带回基地右键开启）。"
+                    + "\n预算明细：" + MazeTier.DescribeClearLootBudget(map, layer, kind);
+            }
             string text = "迷宫第 " + layer + " 层已清理。\n每名在场殖民者获得清层历练经验 "
-                + clearXp + " 点（击杀历练经验另计）。\n"
-                + (bossLayer
-                    ? "BOSS 层战利品已投放：MMT 副本 Boss 巢穴同款奖励（当前档位 "
-                      + new[] { "I", "II", "III", "IV", "V" }[Mathf.Clamp(MazeTier.RewardTier(layer), 1, 5) - 1] + "）。"
-                    : "普通层只奖励历练经验，无额外战利品箱。")
+                + clearXp + " 点（击杀历练经验另计，同乘线性倍率）。\n" + MazeTier.DescribeXpRule(layer) + "\n" + lootInfo
                 + "\n\n深层阶梯已解封（选中人员右键阶梯或点阶梯按钮深入下一层）。";
             TargetInfo look = map != null
                 ? new TargetInfo(TowerFloors.ArrivalCell(map), map)
                 : new TargetInfo();
             Find.LetterStack.ReceiveLetter("迷宫第 " + layer + " 层已清理", text,
-                bossLayer ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent, look);
+                bossLayer || MazeTier.GrantsClearLoot(layer) ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent, look);
             return false;
         }
     }

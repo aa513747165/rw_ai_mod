@@ -29,6 +29,9 @@ namespace MyModeTest
         /// <summary>迷宫实例世界对象 ID（-1 = 尚未创建）。</summary>
         public int mazeDungeonId = -1;
 
+        /// <summary>MMT 迷宫掉落的转盘宝箱 thingIDNumber 列表（跨存档持久化；用于带回基地开箱时也套科技门禁）。</summary>
+        public List<int> mazeChestIds = new List<int>();
+
         public GameComponent_MazeProgress(Game game)
         {
         }
@@ -39,8 +42,28 @@ namespace MyModeTest
             Scribe_Values.Look(ref currentLayer, "currentLayer", 1);
             Scribe_Values.Look(ref snapshotEdlTier, "snapshotEdlTier", -1);
             Scribe_Values.Look(ref mazeDungeonId, "mazeDungeonId", -1);
+            Scribe_Collections.Look(ref mazeChestIds, "mazeChestIds", LookMode.Value);
+            if (mazeChestIds == null)
+                mazeChestIds = new List<int>();
             if (currentLayer < 1)
                 currentLayer = 1;
+        }
+
+        public void RegisterMazeChestId(int thingId)
+        {
+            if (mazeChestIds == null)
+                mazeChestIds = new List<int>();
+            if (mazeChestIds.Contains(thingId))
+                return;
+            if (mazeChestIds.Count >= 2000)
+                mazeChestIds.RemoveAt(0);
+            mazeChestIds.Add(thingId);
+        }
+
+        /// <summary>若该箱子是迷宫掉落箱则消费其标记并返回 true（一只箱只对应一次转盘奖励）。</summary>
+        public bool ConsumeMazeChestId(int thingId)
+        {
+            return mazeChestIds != null && mazeChestIds.Remove(thingId);
         }
 
         /// <summary>迷宫所属的原 mod 多层地下城世界对象（不在世界中/非 MMT 计划返回 null）。</summary>

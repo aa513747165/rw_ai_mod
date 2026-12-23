@@ -107,6 +107,41 @@ def validate_isekai_integration() -> None:
         if token not in mab:
             fail(f"MartialPointsBridge.cs 缺少 IOK Respec 退款防重发: {token}")
 
+    core_cs = "Source/MyModeTest/Progression/ManaCoreAbsorbPatch.cs"
+    core_xml = "1.7/Patches/MMT_Patch_ManaCoreXp.xml"
+    require_files([core_cs, core_xml])
+    ccs = _read(core_cs)
+    for token in ("CompUseEffect_ManaCore", "Transpiler", "GrantAbsorbXp",
+                  "mmt.AddXp(xp, showMote: true)", "StaticConstructorOnStartup",
+                  "Isekai_SmallManaCore", "Isekai_ManaCore", "Isekai_BigManaCore", "Isekai_HugeManaCore"):
+        if token not in ccs:
+            fail(f"ManaCoreAbsorbPatch.cs 缺少: {token}")
+
+    root = parse_xml(core_xml)
+    values = {}
+    recipe_counts = {}
+    for op in root.findall("Operation"):
+        xpath = op.findtext("xpath") or ""
+        if 'defName="' not in xpath:
+            continue
+        name = xpath.split('defName="', 1)[1].split('"', 1)[0]
+        xp = op.find("value/xpAmount")
+        if xp is not None:
+            values[name] = int(xp.text)
+        cnt = op.find("value/count")
+        if cnt is None:
+            cnt = op.find("value/Isekai_SmallManaCore")
+        if cnt is not None:
+            recipe_counts[name] = int(cnt.text)
+    expected = {"Isekai_SmallManaCore": 200, "Isekai_ManaCore": 600,
+                "Isekai_BigManaCore": 1800, "Isekai_HugeManaCore": 5400}
+    if values != expected:
+        fail(f"MMT_Patch_ManaCoreXp.xml xpAmount 不符合预期 {expected}，实际 {values}")
+    expected_recipes = {"Isekai_FuseBigManaCore": 9, "Isekai_SplitBigManaCore": 9,
+                        "Isekai_FuseHugeManaCore": 27, "Isekai_SplitHugeManaCore": 27}
+    if recipe_counts != expected_recipes:
+        fail(f"MMT_Patch_ManaCoreXp.xml 转换配方小魔核数量不符合预期 {expected_recipes}，实际 {recipe_counts}")
+
     print("isekai_integration: OK")
 
 

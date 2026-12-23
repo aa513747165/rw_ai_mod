@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Isekai 魔力核心（魔核）吸收改为提供 MMT 历练经验：小 200 / 中 600 / 大 1800 / 巨 5400（200×3ⁿ）。
+       xpAmount 同时驱动原 Mod「全部吸收 (X)」菜单标签与批量吸收提示；实际发放由 ManaCoreAbsorbPatch 重定向到 PawnProgress.AddXp。 -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Isekai_SmallManaCore"]/comps/li[@Class="IsekaiLeveling.CompProperties_UseEffectManaCore"]/xpAmount</xpath>
+    <value><xpAmount>200</xpAmount></value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Isekai_ManaCore"]/comps/li[@Class="IsekaiLeveling.CompProperties_UseEffectManaCore"]/xpAmount</xpath>
+    <value><xpAmount>600</xpAmount></value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Isekai_BigManaCore"]/comps/li[@Class="IsekaiLeveling.CompProperties_UseEffectManaCore"]/xpAmount</xpath>
+    <value><xpAmount>1800</xpAmount></value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Isekai_HugeManaCore"]/comps/li[@Class="IsekaiLeveling.CompProperties_UseEffectManaCore"]/xpAmount</xpath>
+    <value><xpAmount>5400</xpAmount></value>
+  </Operation>
+
+  <!-- 转换配方守恒同步：1 大 = 9 小（1800 XP）、1 巨 = 27 小 = 3 大（5400 XP），防止「拆小再融合」零成本刷历练经验。
+       3 小↔1 中、3 大↔1 巨原配方数量不变；配方描述由 ManaCoreAbsorbPatch.DescriptionSync 在语言注入后同步。 -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/RecipeDef[defName="Isekai_FuseBigManaCore"]/ingredients/li/count</xpath>
+    <value><count>9</count></value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/RecipeDef[defName="Isekai_SplitBigManaCore"]/products/Isekai_SmallManaCore</xpath>
+    <value><Isekai_SmallManaCore>9</Isekai_SmallManaCore></value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/RecipeDef[defName="Isekai_FuseHugeManaCore"]/ingredients/li/count</xpath>
+    <value><count>27</count></value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/RecipeDef[defName="Isekai_SplitHugeManaCore"]/products/Isekai_SmallManaCore</xpath>
+    <value><Isekai_SmallManaCore>27</Isekai_SmallManaCore></value>
+  </Operation>
+
+</Patch>

@@ -51,6 +51,8 @@ namespace MyModeTest
             EliteRaidPlusCompat.TryPatch(harmony);
             // GUILD FACTION ADD-ON 公会委托板软兼容（未安装时静默跳过）：每日刷新注入 MMT 委托条目供玩家接取
             GuildBoardQuestBridge.TryPatch(harmony);
+            // Magic Storage 工作台管道直连软兼容（未安装时静默跳过）：工作台作为网络节点直接从所连仓储取料并回收产物
+            MagicStorageWorkbenchBridge.TryPatch(harmony);
         }
 
         public override string SettingsCategory()

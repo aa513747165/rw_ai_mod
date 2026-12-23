@@ -26,6 +26,12 @@ namespace MyModeTest
         /// <summary>BOSS 层间隔（每 interval 层一个 BOSS 层，第 10/20/30… 层）。</summary>
         public int bossLayerInterval = 10;
 
+        /// <summary>迷宫 BOSS 房目标边长（正方形边格数，默认 12 即 12×12；原 mod 与普通房同为随机 8~12）。
+        /// 对每层 Boss 角色房（普通层守层领主房与每 10 层领主巢穴房）生效；&lt;=8 表示不额外放大（恢复原随机尺寸）。
+        /// 放大仅在原 BOSS 房周边空闲岩体内外扩（保留与其它房间的岩壁间距、地图边缘留白与走廊衔接）；
+        /// 12 格在原生薄岩顶支撑范围内无需柱子，若手动调大到 &gt;12 格会自动在房内放置天然岩石柱防塌顶。</summary>
+        public int bossRoomSize = 12;
+
         /// <summary>普通层候选主题 DungeonKindDef defName 列表（字符串惰性解析，可用性不满足自动跳过；
         /// 空或全部不可用 = 走 fallbackKindDefName 的原 mod 通用按 rank 抽怪池）。</summary>
         public List<string> normalKindNames = new List<string>();
@@ -50,10 +56,13 @@ namespace MyModeTest
         /// 不叠原 mod 深度爬坡/支线系数/kind 曲线/全局设置倍率/ThreatParity。每房预算 = roomBaseBudget × LayerFactor(N) × EDL位阶threatFactor。</summary>
         public float roomBaseBudget = 150f;
 
-        /// <summary>清层全员基础历练经验（每名在场己方殖民者全额获得，不除人数；实际 = clearXpBase × xpFactor）。</summary>
+        /// <summary>清层基础历练经验回退值（仅当快照 EDL 位阶在 MMT_ProgressionTiers 查不到 xpReward 时使用；正常取 EDL 段位 xpReward）。</summary>
         public float clearXpBase = 200f;
 
-        /// <summary>经验倍率覆盖（>0 时 xpFactor 用本值替代 layerFactor；默认 0 = 与威胁曲线同源）。</summary>
+        /// <summary>每层线性经验增量（默认 0.1 → XpFactor = 1 + N×0.1，纯线性无上限，不与 LayerFactor 复利）。</summary>
+        public float xpGrowthPerLayer = 0.1f;
+
+        /// <summary>经验倍率覆盖（>0 时 xpFactor 强制用本值，忽略 1 + N×xpGrowthPerLayer；默认 0 = 按线性公式）。</summary>
         public float xpFactorOverride;
 
         /// <summary>BOSS 层 MMT 巢穴奖励档位地板（沿用 MMT BossLair III 档地板）。</summary>
@@ -143,8 +152,8 @@ namespace MyModeTest
         /// <summary>Isekai 怪物 SetEliteOverride(true) 精英化价格 = max(40, 基础CP × 本系数)。</summary>
         public float leftoverIsekaiEliteCostFactor = 1f;
 
-        /// <summary>单只怪在剩余预算转化中最多吃掉的点数 = max(100, 基础CP × 本倍数)，防单怪吞掉整房预算；≤0 不限。</summary>
-        public float leftoverMaxSpendPerPawnFactor = 6f;
+        /// <summary>单只怪在剩余预算转化中最多吃掉的点数 = max(100, 基础CP × 本倍数)，防单怪吞掉整房预算；≤0 不限（默认 0）。</summary>
+        public float leftoverMaxSpendPerPawnFactor;
 
         /// <summary>守层 BOSS 是否改用「守卫占比之外的剩余份额」预算计算（份额 = 1 − dungeonGuardFraction，默认 1−0.7=0.3）。
         /// 固定只出 1 只守层 BOSS；预算选种类或生成失败时回退原 mod 原生 SpawnBoss 逻辑。</summary>
@@ -153,9 +162,50 @@ namespace MyModeTest
         /// <summary>BOSS 预算下限（点数）：低人数占比/低基地威胁时兜底，防预算为 0 买不起任何 Boss。</summary>
         public float bossBudgetMinPoints = 120f;
 
-        /// <summary>Boss 本体选种类最多动用的预算/CP 贴合上限（默认 600）：B_boss 中超出本上限的部分以及没花完的部分，
-        /// 全部转为该 Boss 的剩余预算压缩精英强化，防止高层预算买穿 Boss 池顶。设 ≤0 表示不封顶本体预算。</summary>
-        public float bossKindMaxBudget = 600f;
+        /// <summary>Boss 本体选种类最多动用的预算/CP 贴合上限（默认 0 = 不封顶，完全按 B_boss 袭击点预算选种类）：
+        /// &gt;0 时 B_boss 超出本上限的部分以及没花完的部分转为该 Boss 的剩余预算压缩精英强化。</summary>
+        public float bossKindMaxBudget;
+
+        /// <summary>普通战斗房只数自定义上限（默认 0 = 不覆盖，沿用原 mod maxCreaturesPerRoom 默认 30 只，溢出预算走压缩；
+        /// 设 &gt;0 时才在迷宫刷怪作用域内覆盖 MaxCreaturesPerRoom）。</summary>
+        public int roomCreatureCap;
+
+        /// <summary>每多少预算点 = 1 个强度增量单位（用于普通房压缩等级成本 cost=(strengthValue−1)×levelBaseCp 与 Boss 折算基准，默认 150）。</summary>
+        public float levelBaseCp = 150f;
+
+        /// <summary>MMT 自有压缩 hediff 每多少预算点数折 1 级压缩等级 L（默认 150，与 levelBaseCp 相等时 L=强度增量）。</summary>
+        public float compressionPointsPerUnit = 150f;
+
+        /// <summary>压缩 hediff 每级 L 有效生命加成（默认 1.0 → 有效生命 = 1+L 倍，通过承伤倒数实现）。</summary>
+        public float compressionHpPerLevel = 1f;
+
+        /// <summary>压缩 hediff 每级 L 近战伤害加成（默认 0.12 → 近战伤害 ×(1+0.12L)）。</summary>
+        public float compressionDamagePerLevel = 0.12f;
+
+        /// <summary>压缩 hediff 每级 L 远程单发伤害加成（默认 0.12，与近战同斜率 → Projectile.DamageAmount ×(1+0.12L)）。</summary>
+        public float compressionRangedDamagePerLevel = 0.12f;
+
+        /// <summary>压缩 hediff 每级 L 冷却缩短基数（默认 0.04 → 冷却 ×1/(1+0.04L)）。</summary>
+        public float compressionCooldownPerLevel = 0.04f;
+
+        /// <summary>压缩冷却倍率软底（默认 0.05 = 最高 20 倍攻速，XML 可调；替代旧硬编码 0.2）。</summary>
+        public float compressionCooldownFloor = 0.05f;
+
+        /// <summary>压缩 hediff 每级 L 利/钝护甲加值（默认 0.015）。</summary>
+        public float compressionArmorPerLevel = 0.015f;
+
+        /// <summary>压缩护甲加值上限（默认 0.95，XML 可调；替代旧硬编码 0.85）。</summary>
+        public float compressionMaxArmor = 0.95f;
+
+        /// <summary>Boss 房随从单只选怪预算占本层 Boss 预算 B_boss 的比例（默认 0.25，替代原 mod 的 float.MaxValue 无限预算；
+        /// 设 ≤0 恢复原版不限预算随从）。</summary>
+        public float bossMinionBudgetShare = 0.25f;
+
+        /// <summary>Boss 随从未花选怪配额是否压入随从 MMT 压缩 hediff（默认 true，随从强度随 B_boss 与 LayerFactor 持续增长）。</summary>
+        public bool bossMinionCompressionEnabled = true;
+
+        /// <summary>Boss 随从未花选怪配额投入压缩的比例（默认 1.0 = 全部投入）。</summary>
+        public float bossMinionCompressionBudgetFactor = 1f;
 
         /// <summary>Boss 剩余/超出预算压缩精英转化总开关。</summary>
         public bool bossLeftoverUpgradeEnabled = true;
@@ -177,6 +227,139 @@ namespace MyModeTest
 
         /// <summary>Boss 每次 Isekai 升 1 阶的剩余预算价格 = max(60, 基础CP × 本系数)。</summary>
         public float bossLeftoverRankUpCostFactor = 1.5f;
+
+        // ==================== 掉落预算与渠道开关（详见 docs/mmt-maze-loot-design.md） ====================
+
+        /// <summary>清层原版式奖励发放范围：AllFloors = 普通层与 BOSS 层都发（普通层乘 normalFloorLootFactor）；
+        /// BossFloorsOnly = 仅 BOSS 层发，普通层只给历练经验。</summary>
+        public string lootScopeMode = "AllFloors";
+
+        /// <summary>普通层清层原版式预算系数（乘在层预算上，默认 0.6）。</summary>
+        public float normalFloorLootFactor = 0.6f;
+
+        /// <summary>BOSS 层清层原版式预算系数（MMT 巢穴包另算叠加，默认 1.0）。</summary>
+        public float lootBossLayerFactor = 1f;
+
+        /// <summary>true = 迷宫藏宝房生成地面小堆（走预算公式 × TreasureLootFraction）；false = 藏宝房不生成物资。</summary>
+        public bool allowTreasureRoomLoot = false;
+
+        /// <summary>true = 放行原 mod 兽栏物资（默认 false）。</summary>
+        public bool allowBeastVault = false;
+
+        /// <summary>true = 放行原 mod 击杀魔核掉落 SpawnManaCoreDrops（按怪位阶概率，默认 false）。</summary>
+        public bool allowKillManaCoreDrops = false;
+
+        /// <summary>true = 放行精英词缀额外装备掉落 DropAffixLoot（默认 false）。</summary>
+        public bool allowAffixLoot = false;
+
+        /// <summary>EDL 预算基数模式：VanillaCurve = 按进本快照 EDL 位阶取本 kind 原版 lootValueByRank 曲线值锚定（第 1 层基准袭击点下 1:1）；
+        /// PerRaidPoint = 纯袭击点单价折算 lootRefRaidPoints × lootValuePerRaidPoint × (1 + lootEdlBonusPerTier × 快照EDL位阶)。</summary>
+        public string lootBaseMode = "VanillaCurve";
+
+        /// <summary>PerRaidPoint 模式下每点参考有效袭击点折算的银币预算（默认 0.108，2500 × 0.108 = 270 银对齐原版 F 预算）。</summary>
+        public float lootValuePerRaidPoint = 0.108f;
+
+        /// <summary>PerRaidPoint 模式下快照 EDL 每高 1 位阶基数的加成比例（默认 0.35，仅 PerRaidPoint 模式生效）。</summary>
+        public float lootEdlBonusPerTier = 0.35f;
+
+        /// <summary>参考有效袭击点（BaseThreatPoints × 人数占比），此处袭击点相对倍率 raidScale = 1（默认 2500）。</summary>
+        public float lootRefRaidPoints = 2500f;
+
+        /// <summary>袭击点相对倍率幂次：raidScale = (有效袭击点 / lootRefRaidPoints)^lootRaidScalePower。
+        /// 默认 1.0 = 与怪物预算一样线性正比袭击点；0.5 = 平方根阻尼。不封上限。</summary>
+        public float lootRaidScalePower = 1f;
+
+        /// <summary>掉落有效袭击点是否乘「进入人数 ÷ 殖民总人数」比例（默认 true，独立于怪物 budgetScaleByEnteringRatio）。</summary>
+        public bool lootScaleByEnteringRatio = true;
+
+        /// <summary>层数价值曲线模式（均无层数上限）：SameAsThreat（默认）= 与怪物 LayerFactor(N) 完全相同（含 ×1.5 阶跃）；
+        /// Independent = (lootBaseFactor + lootGrowthPerLayer×(N-1)) × lootStepFactor^floor((N-1)/BOSS间隔)；PowerOfThreat = LayerFactor(N)^lootLayerExponent。</summary>
+        public string lootLayerCurveMode = "SameAsThreat";
+
+        /// <summary>lootLayerCurveMode = PowerOfThreat 时使用的指数（默认 0.5）。</summary>
+        public float lootLayerExponent = 0.5f;
+
+        /// <summary>Independent 层价值曲线线性基底（默认 1.0）。</summary>
+        public float lootBaseFactor = 1f;
+
+        /// <summary>Independent 层价值曲线每层线性增量（默认 0.1）。</summary>
+        public float lootGrowthPerLayer = 0.1f;
+
+        /// <summary>Independent 层价值曲线每跨一个 BOSS 间隔的阶跃乘数（默认 1.15，与怪物 1.5 区分开避免后期失控）。</summary>
+        public float lootStepFactor = 1.15f;
+
+        /// <summary>单次清层发放预算下限（银币，仅防 0 不封顶，默认 100）。</summary>
+        public float lootMinValue = 100f;
+
+        /// <summary>true 时原版基础包额外乘原 mod 设置的全局/深度战利品倍率 DungeonTunables.LootMultiplierFor(map)（默认 false，预算已由本公式独立决定）。</summary>
+        public bool lootRespectOriginalLootMultiplier = false;
+
+        /// <summary>单次调用原版 GenerateClearLoot 的基础包预算上限（默认 40000）。超过此额度的预算改用公开 API 配货补足，
+        /// 避免循环调原版生成器导致保底魔核包/星碎片/裂隙卷轴翻倍。</summary>
+        public float lootSingleRollTarget = 40000f;
+
+        /// <summary>装备份额期望件数上限软阀（默认 60；设 0 = 放宽到 500 保护件数）。买不完的装备预算自动流入材料/高值材料兜底，价值不丢。</summary>
+        public int lootMaxExtraGearPieces = 60;
+
+        /// <summary>装备份额计算期望件数的参考单件预算（默认 50000 银/件；期望件数 = clamp(ceil(gearBudget/本值), 2, lootMaxExtraGearPieces)）。</summary>
+        public float lootRefGearUnitBudget = 50000f;
+
+        /// <summary>超额预算圣物抽取次数软阀（默认 24；设 0 = 上限 512 次保护，抽干池或预算花完自停；未花完预算流入装备/材料/兜底）。</summary>
+        public int lootMaxExtraRelicDraws = 24;
+
+        /// <summary>超额预算每满多少银币补抽 1 颗 Isekai 符文（默认 50000，按市价从预算扣减；设 0 = 不补）。</summary>
+        public float lootBonusRunePerExtraValue = 50000f;
+
+        /// <summary>补抽符文总颗数软阀（默认 24；设 0 = 不限颗数但受安全迭代夹取；只抽科技合规符文）。</summary>
+        public int lootMaxRunesPerClear = 24;
+
+        /// <summary>最终兜底预算中分给魔核的份额比例（默认 0.15，控制魔核附带的 MMT 历练经验通胀；未用完份额并入高值材料）。</summary>
+        public float lootFillerCoreFraction = 0.15f;
+
+        /// <summary>兜底魔核地面堆数软上限（默认 40 堆；0 = 不限堆数仅受份额预算约束）。</summary>
+        public int lootMaxCoreStacks = 40;
+
+        /// <summary>兜底高值材料子池规模：从当前科技合规材料按市价降序取前 N 名（默认 64）。</summary>
+        public int lootHighValueMaterialTopN = 64;
+
+        /// <summary>兜底高值材料软目标堆数（默认 150；预算仍多时在硬上限内继续用高值材料吸收）。</summary>
+        public int lootMaxFillerMaterialStacks = 150;
+
+        /// <summary>兜底高值材料硬堆数保护上限（默认 400；设 0 放宽为 2000 保护上限；超出后余量转弹性强化装备收尾）。</summary>
+        public int lootFillerHardMaxStacks = 400;
+
+        /// <summary>兜底黄金+白银共享的最大价值额度（银币，默认 20000，金银只做零头找零；设 0 = 不限金银额度）。</summary>
+        public float lootMaxLooseStackValue = 20000f;
+
+        /// <summary>装备配货后剩余预算中用于材料配货的比例（默认 1.0）。</summary>
+        public float lootMaterialBudgetShare = 1f;
+
+        /// <summary>材料配货阶段地面材料堆数软阀（默认 120 堆，触顶后余量自动流入高值材料兜底；设 0 = 不设本软阀）。</summary>
+        public int lootMaxExtraMaterialStacks = 120;
+
+        /// <summary>材料配货参考每堆价值（默认 50000 银；目标堆数 = clamp(ceil(matBudget/本值), min(8,软阀), 软阀)）。</summary>
+        public float lootRefMaterialStackValue = 50000f;
+
+        /// <summary>科技水平门禁开关（默认 true）：物品 techLevel ≤ 当前科技上限且直接研究前置与可用配方研究已完成。</summary>
+        public bool lootRespectTechLevel = true;
+
+        /// <summary>科技上限手动覆盖（TechLevel 名称如 Industrial/Spacer/Ultra；空或 Undefined = 自动取派系基础科技与已完成普通研究最高 techLevel 的最大值）。</summary>
+        public string lootTechCapOverride = "";
+
+        /// <summary>迷宫掉落额外物品黑名单（ThingDef defName 列表，即便科技合规也不掉）。</summary>
+        public List<string> lootItemBlacklist = new List<string>();
+
+        /// <summary>跨 Mod/MMT 装备与材料池开关（默认 true）：掉落配货池包含其它已装 Mod 与 MMT 自有的合规装备和资源，不受原 Mod lootFromOtherMods 限制。</summary>
+        public bool lootAllowCrossModItems = true;
+
+        /// <summary>每多少清层预算额外多跑一轮原版额外宝箱概率表（默认 0 = 严格保持原版保底箱+额外箱期望个数）。</summary>
+        public float lootExtraChestRollsPerValue = 0f;
+
+        /// <summary>BOSS 层 MMT 巢穴包额外加投层数步长（默认 25：每满 K 层额外加投 floor(N/K) 份；设 0 = 严格只投 1 份）。</summary>
+        public int bossLairExtraCopyStepLayers = 25;
+
+        /// <summary>BOSS 层 MMT 巢穴包额外加投份数上限（默认 10，即最多合计 11 份；设 ≤0 时按 20 保护上限）。</summary>
+        public int bossLairMaxExtraCopies = 10;
     }
 
     /// <summary>迷宫难度查表与 MMT 曲线映射入口：XML 优先、内置默认兜底。</summary>
@@ -200,6 +383,8 @@ namespace MyModeTest
             }
         }
 
+        private static readonly string[] RomanTiers = { "I", "II", "III", "IV", "V" };
+
         /// <summary>迷宫对应的 MultiFloorDungeonDef（来自原 mod 程序集 Def 类型，MMT 的 Def 实例）。</summary>
         public static MultiFloorDungeonDef PlanDef =>
             DefDatabase<MultiFloorDungeonDef>.GetNamedSilentFail(Cfg.mazePlanDefName ?? "MMT_IsekaiMazePlan");
@@ -221,16 +406,44 @@ namespace MyModeTest
             return linear * Mathf.Pow(cfg.stepFactor, steps);
         }
 
-        /// <summary>历练经验倍率（默认与层级系数同源，XML 可覆盖）。</summary>
+        /// <summary>历练经验倍率（默认线性 1 + N×xpGrowthPerLayer = 1 + 0.1N，无复利无上限；xpFactorOverride>0 时覆盖）。</summary>
         public static float XpFactor(int layer)
         {
-            return Cfg.xpFactorOverride > 0f ? Cfg.xpFactorOverride : LayerFactor(layer);
+            MMT_MazeTierDef cfg = Cfg;
+            if (cfg.xpFactorOverride > 0f)
+                return cfg.xpFactorOverride;
+            int n = Mathf.Max(1, layer);
+            return Mathf.Max(0f, 1f + n * Mathf.Max(0f, cfg.xpGrowthPerLayer));
         }
 
-        /// <summary>清层时发给每名在场己方殖民者的历练经验（MMT 公式：clearXpBase × 倍率）。</summary>
+        /// <summary>EDL 基础经验：快照 EDL 位阶对应 MMT_ProgressionTierDef.xpReward（F 200 … SSS 16200），查不到回退 clearXpBase。</summary>
+        public static float EdlBaseXp()
+        {
+            try
+            {
+                MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(SnapshotEdlTierForLoot());
+                if (tier != null && tier.xpReward > 0f)
+                    return tier.xpReward;
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[MMT] 读取迷宫 EDL 基础经验 xpReward 异常，回退 clearXpBase：" + ex.Message, 0x4D58_0001);
+            }
+            return Mathf.Max(1f, Cfg.clearXpBase);
+        }
+
+        /// <summary>清层时发给每名在场己方殖民者的历练经验：EDL 基础经验 × (1 + N×0.1)（不除人数）。</summary>
         public static float ClearXp(int layer)
         {
-            return Mathf.Max(0f, Cfg.clearXpBase) * XpFactor(layer);
+            return EdlBaseXp() * XpFactor(layer);
+        }
+
+        /// <summary>经验公式中文说明（传送门 gizmo 与清层信件共用，便于实机核对）。</summary>
+        public static string DescribeXpRule(int layer)
+        {
+            float baseXp = EdlBaseXp();
+            float factor = XpFactor(layer);
+            return $"EDL基础经验 {baseXp:F0}（快照位阶）× 线性倍率 {factor:F2} = {ClearXp(layer):F0} 历练/人";
         }
 
         /// <summary>第 N 层目标单房间怪物预算：基础 × 层级系数 × EDL 历经位阶威胁系数。</summary>
@@ -393,6 +606,157 @@ namespace MyModeTest
             if (name.NullOrEmpty())
                 return null;
             return DefDatabase<DungeonKindDef>.GetNamedSilentFail(name);
+        }
+
+        // ==================== 掉落预算公式（无层数上限） ====================
+
+        /// <summary>层数价值曲线 Lval(N)：无任何封顶 clamp，随层数单调增长。</summary>
+        public static float LayerValueFactor(int layer)
+        {
+            MMT_MazeTierDef cfg = Cfg;
+            int n = Mathf.Max(1, layer);
+            string mode = cfg.lootLayerCurveMode ?? "SameAsThreat";
+            if (mode == "SameAsThreat")
+                return Mathf.Max(0.01f, LayerFactor(n));
+            if (mode == "PowerOfThreat")
+                return Mathf.Pow(Mathf.Max(0.01f, LayerFactor(n)), Mathf.Max(0.01f, cfg.lootLayerExponent));
+
+            int interval = Mathf.Max(1, cfg.bossLayerInterval);
+            int steps = (n - 1) / interval;
+            float linear = Mathf.Max(0.01f, cfg.lootBaseFactor + cfg.lootGrowthPerLayer * (n - 1));
+            return linear * Mathf.Pow(Mathf.Max(0.01f, cfg.lootStepFactor), steps);
+        }
+
+        /// <summary>掉落锚定用的快照 EDL 位阶（0~8；未取样时回退当前殖民地段位）。</summary>
+        public static int SnapshotEdlTierForLoot()
+        {
+            GameComponent_MazeProgress gc = GameComponent_MazeProgress.Current;
+            if (gc != null && gc.snapshotEdlTier >= 0)
+                return Mathf.Clamp(gc.snapshotEdlTier, 0, 8);
+            return Mathf.Clamp(MMTMazeBridge.SnapshotEdlTier(), 0, 8);
+        }
+
+        /// <summary>掉落口径的进入人数占比（独立开关 lootScaleByEnteringRatio，生成期优先取 GeneratingEnterCount）。</summary>
+        public static float LootEnterRatio(Map mazeMap, out int enterCount, out int totalColonists)
+        {
+            totalColonists = TotalColonistCount();
+            if (!Cfg.lootScaleByEnteringRatio)
+            {
+                enterCount = totalColonists;
+                return 1f;
+            }
+            enterCount = MMTMazeBridge.GeneratingEnterCount;
+            if (enterCount <= 0 && mazeMap != null && mazeMap.mapPawns != null)
+                enterCount = mazeMap.mapPawns.FreeColonists.Count;
+            if (enterCount <= 0)
+            {
+                enterCount = totalColonists;
+                return 1f;
+            }
+            return Mathf.Clamp01((float)enterCount / totalColonists);
+        }
+
+        /// <summary>本层是否发放预算版原版清层奖励。</summary>
+        public static bool GrantsClearLoot(int layer)
+        {
+            MMT_MazeTierDef cfg = Cfg;
+            if (IsBossLayer(layer))
+                return cfg.lootBossLayerFactor > 0f;
+            if ((cfg.lootScopeMode ?? "AllFloors") == "BossFloorsOnly")
+                return false;
+            return cfg.normalFloorLootFactor > 0f;
+        }
+
+        /// <summary>EDL 预算基数 C(edlTier)：VanillaCurve 读 kind 原版曲线在快照位阶的值；PerRaidPoint 用袭击点单价基数。</summary>
+        public static float ClearLootBaseRef(DungeonKindDef kind)
+        {
+            MMT_MazeTierDef cfg = Cfg;
+            int edlTier = SnapshotEdlTierForLoot();
+            if ((cfg.lootBaseMode ?? "VanillaCurve") == "PerRaidPoint")
+            {
+                return Mathf.Max(1f, cfg.lootRefRaidPoints) * Mathf.Max(0f, cfg.lootValuePerRaidPoint)
+                    * Mathf.Max(0f, 1f + cfg.lootEdlBonusPerTier * edlTier);
+            }
+            if (kind?.lootValueByRank != null)
+                return Mathf.Max(1f, kind.lootValueByRank.Evaluate(edlTier));
+            return 270f * Mathf.Pow(2f, edlTier);
+        }
+
+        /// <summary>不含层类型系数的裸层预算 V_base(N) = C(edlTier) × raidScale × Lval(N)（藏宝房小堆也以此为基数）。</summary>
+        public static float ClearLootBaseValue(Map mazeMap, int layer, DungeonKindDef kind)
+        {
+            MMT_MazeTierDef cfg = Cfg;
+            float baseRef = ClearLootBaseRef(kind);
+            Map home = Find.AnyPlayerHomeMap ?? mazeMap;
+            float baseThreat = home != null ? Mathf.Max(0f, DungeonSiteGen.BaseThreatPoints(home)) : Mathf.Max(1f, cfg.lootRefRaidPoints);
+            float enterRatio = LootEnterRatio(mazeMap, out _, out _);
+            float effectivePts = baseThreat * enterRatio;
+            float raidScale = cfg.lootRaidScalePower <= 0f
+                ? 1f
+                : (float)System.Math.Pow(effectivePts / Mathf.Max(1f, cfg.lootRefRaidPoints), cfg.lootRaidScalePower);
+            return baseRef * raidScale * LayerValueFactor(layer);
+        }
+
+        /// <summary>清层总预算 V(N)（含普通层/BOSS 层系数，无上限；不发放时返回 0）。</summary>
+        public static float ClearLootBudget(Map mazeMap, int layer, DungeonKindDef kind)
+        {
+            if (!GrantsClearLoot(layer))
+                return 0f;
+            MMT_MazeTierDef cfg = Cfg;
+            float floorFactor = IsBossLayer(layer) ? cfg.lootBossLayerFactor : cfg.normalFloorLootFactor;
+            float v = ClearLootBaseValue(mazeMap, layer, kind) * floorFactor;
+            return Mathf.Max(Mathf.Max(0f, cfg.lootMinValue), v);
+        }
+
+        /// <summary>预算分解中文说明（清层日志与清层信件共用，保证实机可核对每个乘数）。</summary>
+        public static string DescribeClearLootBudget(Map mazeMap, int layer, DungeonKindDef kind)
+        {
+            MMT_MazeTierDef cfg = Cfg;
+            int edlTier = SnapshotEdlTierForLoot();
+            float baseRef = ClearLootBaseRef(kind);
+            Map home = Find.AnyPlayerHomeMap ?? mazeMap;
+            float baseThreat = home != null ? Mathf.Max(0f, DungeonSiteGen.BaseThreatPoints(home)) : 0f;
+            float enterRatio = LootEnterRatio(mazeMap, out int enterCount, out int totalColonists);
+            float effectivePts = baseThreat * enterRatio;
+            float raidScale = cfg.lootRaidScalePower <= 0f
+                ? 1f
+                : (float)System.Math.Pow(effectivePts / Mathf.Max(1f, cfg.lootRefRaidPoints), cfg.lootRaidScalePower);
+            float lval = LayerValueFactor(layer);
+            float floorFactor = IsBossLayer(layer) ? cfg.lootBossLayerFactor
+                : ((cfg.lootScopeMode ?? "AllFloors") == "BossFloorsOnly" ? 0f : cfg.normalFloorLootFactor);
+            float budget = ClearLootBudget(mazeMap, layer, kind);
+            string scopeNote = floorFactor <= 0f ? "（本层按配置不发物品）" : "";
+            return $"清层预算 {budget:F0} 银 = 基数 {baseRef:F0}（快照EDL位阶 {edlTier}）× 袭击倍率 {raidScale:F2}"
+                + $"（有效袭击点 {effectivePts:F0} = BaseThreat {baseThreat:F0} × 人数 {enterCount}/{totalColonists}={enterRatio:F2}，参考点 {cfg.lootRefRaidPoints:F0}）"
+                + $" × 层曲线 {lval:F2} × 层型系数 {floorFactor:F2}{scopeNote}";
+        }
+
+        /// <summary>奖励规则动态短句（传送门 gizmo 与清层信件共用，避免硬编码过时文案）。</summary>
+        public static string DescribeLootRule(int layer)
+        {
+            MMT_MazeTierDef cfg = Cfg;
+            bool boss = IsBossLayer(layer);
+            string roman = RomanTiers[Mathf.Clamp(RewardTier(layer), 1, 5) - 1];
+            string clearPart = GrantsClearLoot(layer)
+                ? (boss
+                    ? $"原版式战利品堆与宝箱（预算系数 {cfg.lootBossLayerFactor:F2}）"
+                    : $"原版式战利品堆与宝箱（预算系数 {cfg.normalFloorLootFactor:F2}）")
+                : "纯历练经验（无清层物品）";
+            string extra = "";
+            if (cfg.allowTreasureRoomLoot)
+                extra += "藏宝房有战利品小堆；";
+            if (cfg.allowKillManaCoreDrops)
+                extra += "击杀怪物概率掉落魔核；";
+            string techNote = cfg.lootRespectTechLevel ? "（战利品科技水平不超当前科技，含跨 Mod/MMT 装备与材料）" : "";
+            if (boss)
+            {
+                int maxExtra = cfg.bossLairMaxExtraCopies > 0 ? cfg.bossLairMaxExtraCopies : 20;
+                int extraCopies = cfg.bossLairExtraCopyStepLayers > 0
+                    ? Mathf.Clamp(layer / cfg.bossLairExtraCopyStepLayers, 0, maxExtra) : 0;
+                string lairPart = extraCopies > 0 ? $"MMT 巢穴战利品（{roman} 档，共 {1 + extraCopies} 份）" : $"MMT 巢穴战利品（{roman} 档）";
+                return $"本层为 BOSS 层：掉落{clearPart}，并额外叠加{lairPart}{techNote}。{extra}清层预算与怪物同曲线随层数无上限增长。";
+            }
+            return $"本层为普通层：{clearPart}{techNote}。{extra}清层预算与怪物同曲线随层数无上限增长。";
         }
     }
 }

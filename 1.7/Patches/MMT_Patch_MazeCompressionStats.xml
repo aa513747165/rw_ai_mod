@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 迷宫压缩强化 StatPart 注入（严格区分原版目标 StatDef 是否已含 <parts> 节点，避免重复 parts 节点导致解析失败）：
+       已有 parts 的（MeleeDamageFactor / ArmorRating_Sharp / ArmorRating_Blunt）往 /parts 内追加 li；
+       没有 parts 的（RangedCooldownFactor / MeleeCooldownFactor）在 StatDef 下新建 parts。
+       生命上限改由 Patch_MazeCompression_BodyPartMaxHealth（BodyPartDef.GetMaxHealth）放大，不再用 IncomingDamageFactor（避免 0.01 下限把生命封顶在 100 倍）；
+       远程单发伤害由 Patch_MazeCompression_ProjectileDamage（Projectile.DamageAmount）放大。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="MeleeDamageFactor"]/parts</xpath>
+    <value>
+      <li Class="MyModeTest.StatPart_MMTMazeCompression" />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="ArmorRating_Sharp"]/parts</xpath>
+    <value>
+      <li Class="MyModeTest.StatPart_MMTMazeCompression" />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="ArmorRating_Blunt"]/parts</xpath>
+    <value>
+      <li Class="MyModeTest.StatPart_MMTMazeCompression" />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="RangedCooldownFactor"]</xpath>
+    <value>
+      <parts>
+        <li Class="MyModeTest.StatPart_MMTMazeCompression" />
+      </parts>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="MeleeCooldownFactor"]</xpath>
+    <value>
+      <parts>
+        <li Class="MyModeTest.StatPart_MMTMazeCompression" />
+      </parts>
+    </value>
+  </Operation>
+</Patch>

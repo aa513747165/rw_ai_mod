@@ -28,6 +28,9 @@ namespace MyModeTest
         [ThreadStatic] private static bool vanillaFallbackFlag;
 
         public static bool VanillaFallback => vanillaFallbackFlag;
+
+        /// <summary>当前 Boss 预算作用域内的 B_boss（随从按份额换算预算用；作用域外为 0）。</summary>
+        public static float CurrentBudget => currentBudget;
         public static bool BossScopeActive
         {
             get
@@ -171,6 +174,12 @@ namespace MyModeTest
                     string kindLabel = fallbackBoss?.kindDef?.defName ?? "仍未生成（交原 mod Bossless 规则）";
                     Log.Message($"[MMT] 迷宫第 {__state.layer} 层预算 BOSS 生成失败，已回退原 mod 原生 BOSS 生成逻辑，结果：{kindLabel}。");
                     return;
+                }
+
+                if (MazeTier.Cfg.bossMinionCompressionEnabled)
+                {
+                    string minionDetail = MazeLeftoverUpgrade.SpendForBossMinions(bossRoom, boss, __state.budget);
+                    Log.Message($"[MMT] 迷宫第 {__state.layer} 层 Boss 随从预算压缩：{minionDetail}。");
                 }
 
                 if (MazeTier.Cfg.bossLeftoverUpgradeEnabled)
