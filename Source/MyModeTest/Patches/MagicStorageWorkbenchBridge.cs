@@ -23,8 +23,10 @@ namespace MyModeTest
     /// - 每 60 tick 把交互格周边属于本机可能产物的落地堆叠经 StorageReception.Transfer 回收入网，
     ///   仓满或过滤拒绝则留在地面；货架/料口/存储格上的物品不回收，防吸回造成往返循环。
     /// 非 MMT 工作台自动兼容（与 MMT 直连共用总开关 magicStorageBridgeEnabled，默认开）：
-    /// - PlayDataLoader.LoadAllPlayData Postfix 给其它 MOD / 原版的 Building_WorkTable（实现 IBillGiver，
-    ///   排除自治台、床、机械培育舱与 MagicStorage 自身建筑）往 def.comps 注入 CompStorageNode；
+    /// - [StaticConstructorOnStartup]（MagicStorageExternalBenchNodeInjector）给其它 MOD / 原版的 Building_WorkTable
+    ///   （实现 IBillGiver，排除自治台、床、机械培育舱与 MagicStorage 自身建筑）往 def.comps 注入 CompStorageNode；
+    ///   注意不能挂 PlayDataLoader.LoadAllPlayData 的 Postfix：Mod 构造函数在 LoadAllPlayData 内部执行，
+    ///   对已进入执行中的方法挂 Postfix 首次启动不会触发。[StaticConstructorOnStartup] 由引擎在所有 Def 解析后统一调用。
     ///   1.7 读档 LoadingVars 会按 def.comps 重新 InitializeComps，故旧档已建建筑也自动获得节点。
     /// - 接管子且本网络可用时：只从本网络 Building_StorageUnit 选料供料，并自动回收 BillStack 产物入本网络；
     /// - 未接管子（Network == null）时回退原生 VanillaBillStorage 生产输出端口供料；
@@ -95,11 +97,6 @@ namespace MyModeTest
                     harmony.Patch(setFactionMethod, null,
                         new HarmonyMethod(typeof(MagicStorageWorkbenchBridge), nameof(SetFactionPostfix)), null, null);
                 }
-                MethodInfo loadAllPlayDataMethod = AccessTools.Method(typeof(PlayDataLoader), "LoadAllPlayData");
-                if (loadAllPlayDataMethod == null)
-                    throw new InvalidOperationException("PlayDataLoader.LoadAllPlayData not found");
-                harmony.Patch(loadAllPlayDataMethod, null,
-                    new HarmonyMethod(typeof(MagicStorageWorkbenchBridge), nameof(LoadAllPlayDataPostfix)), null, null);
                 active = true;
                 Log.Message("[myModeTest] Magic Storage 工作台管道直连兼容已启用。");
             }
@@ -227,8 +224,10 @@ namespace MyModeTest
             return true;
         }
 
-        private static void LoadAllPlayDataPostfix()
+        internal static void RunExternalBenchNodeInjection()
         {
+            if (!active)
+                return;
             try
             {
                 InjectExternalBenchNodes();
@@ -698,6 +697,16 @@ namespace MyModeTest
             {
                 Log.ErrorOnce("[myModeTest] Magic Storage 工作台派系变更同步异常: " + ex, 77120105);
             }
+        }
+    }
+
+    /// <summary>在所有 Def 加载与交叉引用解析完成后、地图生成/读档前注入非 MMT 工作台存储节点。</summary>
+    [StaticConstructorOnStartup]
+    public static class MagicStorageExternalBenchNodeInjector
+    {
+        static MagicStorageExternalBenchNodeInjector()
+        {
+            MagicStorageWorkbenchBridge.RunExternalBenchNodeInjection();
         }
     }
 }
