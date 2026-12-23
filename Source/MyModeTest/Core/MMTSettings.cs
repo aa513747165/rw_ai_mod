@@ -143,6 +143,10 @@ namespace MyModeTest
         /// <summary>传送台次数上限加成（0-9）。</summary>
         public int teleportBonusCharges = 0;
 
+        // —— 外部兼容 ——
+        /// <summary>魔法存储兼容桥总开关（MMT 工作台/自动化设备直连供料回收 + 非 MMT 工作台自动注入节点与直连）。</summary>
+        public bool magicStorageBridgeEnabled = true;
+
         // —— 爆墙炸弹 ——
         /// <summary>爆墙炸弹总开关（关闭=完全不配发不使用）。</summary>
         public bool breachChargeEnabled = true;
@@ -229,6 +233,11 @@ namespace MyModeTest
         public static int TeleportBonusCharges
         {
             get { return Instance != null ? Instance.teleportBonusCharges : 0; }
+        }
+
+        public static bool MagicStorageBridgeEnabled
+        {
+            get { return Instance == null || Instance.magicStorageBridgeEnabled; }
         }
 
         public static bool BreachChargeEnabled
@@ -660,6 +669,7 @@ namespace MyModeTest
             enhanceSuccessFactor = 1f;
             weaponEnhanceVanillaOnly = false;
             teleportBonusCharges = 0;
+            magicStorageBridgeEnabled = true;
             breachChargeEnabled = true;
             breachWealthThreshold = 100000f;
             breachChanceFactor = 1f;
@@ -747,6 +757,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref enhanceSuccessFactor, "enhanceSuccessFactor", 1f);
             Scribe_Values.Look(ref weaponEnhanceVanillaOnly, "weaponEnhanceVanillaOnly", false);
             Scribe_Values.Look(ref teleportBonusCharges, "teleportBonusCharges", 0);
+            Scribe_Values.Look(ref magicStorageBridgeEnabled, "magicStorageBridgeEnabled", true);
             Scribe_Values.Look(ref breachChargeEnabled, "breachChargeEnabled", true);
             Scribe_Values.Look(ref breachWealthThreshold, "breachWealthThreshold", 100000f);
             Scribe_Values.Look(ref breachChanceFactor, "breachChanceFactor", 1f);

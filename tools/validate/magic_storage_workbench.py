@@ -15,6 +15,7 @@ from pathlib import Path
 from validate_mod import ROOT, fail, require_files
 
 BRIDGE_CS = "Source/MyModeTest/Patches/MagicStorageWorkbenchBridge.cs"
+SETTINGS_CS = "Source/MyModeTest/Core/MMTSettings.cs"
 MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
 CSPROJ = "Source/MyModeTest/MyModeTest.csproj"
 ABOUT_XML = "About/About.xml"
@@ -76,7 +77,7 @@ def _simulate_patch(root: ET.Element) -> None:
 
 
 def validate_magic_storage_workbench() -> None:
-    require_files([BRIDGE_CS, MOD_CS, CSPROJ, ABOUT_XML, PATCH_XML])
+    require_files([BRIDGE_CS, SETTINGS_CS, MOD_CS, CSPROJ, ABOUT_XML, PATCH_XML])
 
     about = ET.fromstring((ROOT / ABOUT_XML).read_text(encoding="utf-8"))
     deps = [li.findtext("packageId") for li in about.findall("./modDependencies/li")]
@@ -113,6 +114,10 @@ def validate_magic_storage_workbench() -> None:
         "IsMmtAutoMachine",
         "SupplyAutoMachineFuel",
         "CollectOutputsForAutoMachine",
+        "IsExternalBridgeBench",
+        "InjectExternalBenchNodes",
+        "LoadAllPlayDataPostfix",
+        "CompProperties_StorageNode",
         "IsReservedByAnyoneOf",
         "ForbidUtility.IsForbidden",
         "ReferenceEquals",
@@ -124,6 +129,12 @@ def validate_magic_storage_workbench() -> None:
     mod_cs = (ROOT / MOD_CS).read_text(encoding="utf-8")
     if "MagicStorageWorkbenchBridge.TryPatch(harmony);" not in mod_cs:
         fail("MyModeTestMod.cs 构造函数未调用 MagicStorageWorkbenchBridge.TryPatch(harmony)")
+
+    settings_cs = (ROOT / SETTINGS_CS).read_text(encoding="utf-8")
+    if "magicStorageBridgeEnabled" not in settings_cs:
+        fail("MMTSettings.cs 缺少 magicStorageBridgeEnabled 总开关字段")
+    if bridge.count("MMTSettings.MagicStorageBridgeEnabled") < 4:
+        fail("MagicStorageWorkbenchBridge.cs 未在 MMT 工作台/自动化设备/非 MMT 工作台/节点注入处统一接总开关")
 
     patch = ET.parse(ROOT / PATCH_XML).getroot()
     ops = patch.findall("Operation")

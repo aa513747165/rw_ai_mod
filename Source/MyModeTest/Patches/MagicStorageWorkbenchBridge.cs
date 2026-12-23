@@ -22,6 +22,16 @@ namespace MyModeTest
     ///   从本网络补入 fuelFilter 允许的燃料（遵循设备"允许自动补充"开关与 autoRefuelPercent 阈值）；
     /// - 每 60 tick 把交互格周边属于本机可能产物的落地堆叠经 StorageReception.Transfer 回收入网，
     ///   仓满或过滤拒绝则留在地面；货架/料口/存储格上的物品不回收，防吸回造成往返循环。
+    /// 非 MMT 工作台自动兼容（与 MMT 直连共用总开关 magicStorageBridgeEnabled，默认开）：
+    /// - PlayDataLoader.LoadAllPlayData Postfix 给其它 MOD / 原版的 Building_WorkTable（实现 IBillGiver，
+    ///   排除自治台、床、机械培育舱与 MagicStorage 自身建筑）往 def.comps 注入 CompStorageNode；
+    ///   1.7 读档 LoadingVars 会按 def.comps 重新 InitializeComps，故旧档已建建筑也自动获得节点。
+    /// - 接管子且本网络可用时：只从本网络 Building_StorageUnit 选料供料，并自动回收 BillStack 产物入本网络；
+    /// - 未接管子（Network == null）时回退原生 VanillaBillStorage 生产输出端口供料；
+    /// - 自定义 JobDriver / 非 Bill_Production 的工作台不满足 VanillaBillStorage.Supports，不会进入原生供料链，
+    ///   但仍可作为节点入网并享受产物自动回收。
+    /// 总开关关闭时：IsMmtWorkbench / IsMmtAutoMachine / IsExternalBridgeBench 全部返回 false，
+    /// 桥的选料、HasOutputOn、产物回收、自动补燃料与派系同步立即停用，回退 Magic Storage 原生行为。
     /// </summary>
     public static class MagicStorageWorkbenchBridge
     {
@@ -29,6 +39,8 @@ namespace MyModeTest
         private static bool active;
 
         private static Type nodeCompType;
+        private static Type nodePropsType;
+        private static Type storageUnitType;
         private static Type mapCompType;
         private static Type networkType;
         private static Type receptionType;
@@ -54,6 +66,7 @@ namespace MyModeTest
         private static MethodInfo deliverFuelMethod;
 
         private static HashSet<ThingDef> autoMachineDefs;
+        private static HashSet<ThingDef> externalBenchDefs;
 
         public static bool IsActive => active;
 
@@ -82,6 +95,11 @@ namespace MyModeTest
                     harmony.Patch(setFactionMethod, null,
                         new HarmonyMethod(typeof(MagicStorageWorkbenchBridge), nameof(SetFactionPostfix)), null, null);
                 }
+                MethodInfo loadAllPlayDataMethod = AccessTools.Method(typeof(PlayDataLoader), "LoadAllPlayData");
+                if (loadAllPlayDataMethod == null)
+                    throw new InvalidOperationException("PlayDataLoader.LoadAllPlayData not found");
+                harmony.Patch(loadAllPlayDataMethod, null,
+                    new HarmonyMethod(typeof(MagicStorageWorkbenchBridge), nameof(LoadAllPlayDataPostfix)), null, null);
                 active = true;
                 Log.Message("[myModeTest] Magic Storage 工作台管道直连兼容已启用。");
             }
@@ -95,12 +113,14 @@ namespace MyModeTest
         private static bool TryResolve()
         {
             nodeCompType = AccessTools.TypeByName("MagicStorage.CompStorageNode");
+            nodePropsType = AccessTools.TypeByName("MagicStorage.CompProperties_StorageNode");
+            storageUnitType = AccessTools.TypeByName("MagicStorage.Building_StorageUnit");
             mapCompType = AccessTools.TypeByName("MagicStorage.MapComponent_StorageNetworks");
             networkType = AccessTools.TypeByName("MagicStorage.StorageNetwork");
             receptionType = AccessTools.TypeByName("MagicStorage.StorageReception");
             vanillaBillStorageType = AccessTools.TypeByName("MagicStorage.VanillaBillStorage");
             fuelSupplyType = AccessTools.TypeByName("MagicStorage.StorageFuelSupply");
-            if (nodeCompType == null || mapCompType == null || networkType == null
+            if (nodeCompType == null || nodePropsType == null || mapCompType == null || networkType == null
                 || receptionType == null || vanillaBillStorageType == null || fuelSupplyType == null)
                 return false;
 
@@ -133,7 +153,8 @@ namespace MyModeTest
 
         private static bool IsMmtWorkbench(Thing thing)
         {
-            return thing is Building_WorkTable && thing.def != null && thing.def.defName != null
+            return MMTSettings.MagicStorageBridgeEnabled
+                && thing is Building_WorkTable && thing.def != null && thing.def.defName != null
                 && thing.def.defName.StartsWith("MMT_", StringComparison.Ordinal);
         }
 
@@ -165,7 +186,7 @@ namespace MyModeTest
         private static bool IsMmtAutoMachine(Thing thing)
         {
             Building b = thing as Building;
-            if (b == null || b.def == null)
+            if (b == null || b.def == null || !MMTSettings.MagicStorageBridgeEnabled)
                 return false;
             if (autoMachineDefs == null)
             {
@@ -179,7 +200,94 @@ namespace MyModeTest
 
         private static bool IsMmtBridgeTarget(Thing thing)
         {
-            return IsMmtWorkbench(thing) || IsMmtAutoMachine(thing);
+            return IsMmtWorkbench(thing) || IsMmtAutoMachine(thing) || IsExternalBridgeBench(thing);
+        }
+
+        /// <summary>非 MMT 配方工作台候选判定：Building_WorkTable + IBillGiver，排除自治台/床/培育舱与 MS 自身建筑。</summary>
+        private static bool IsExternalCandidateDef(ThingDef def)
+        {
+            if (def == null || def.defName == null || def.thingClass == null)
+                return false;
+            if (def.defName.StartsWith("MMT_", StringComparison.Ordinal)
+                || def.defName.StartsWith("MS_", StringComparison.Ordinal))
+                return false;
+            if (def.modContentPack != null && string.Equals(def.modContentPack.PackageId,
+                "mjcg.magicstorage", StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (def.thingClass.FullName != null
+                && def.thingClass.FullName.StartsWith("MagicStorage.", StringComparison.Ordinal))
+                return false;
+            if (!typeof(Building_WorkTable).IsAssignableFrom(def.thingClass)
+                || !typeof(IBillGiver).IsAssignableFrom(def.thingClass))
+                return false;
+            if (typeof(Building_WorkTableAutonomous).IsAssignableFrom(def.thingClass)
+                || typeof(Building_Bed).IsAssignableFrom(def.thingClass)
+                || def.IsMechGestator)
+                return false;
+            return true;
+        }
+
+        private static void LoadAllPlayDataPostfix()
+        {
+            try
+            {
+                InjectExternalBenchNodes();
+            }
+            catch (Exception ex)
+            {
+                externalBenchDefs = null;
+                Log.ErrorOnce("[myModeTest] 非 MMT 工作台 CompStorageNode 注入异常: " + ex, 77120107);
+            }
+        }
+
+        private static void InjectExternalBenchNodes()
+        {
+            externalBenchDefs = new HashSet<ThingDef>();
+            if (nodePropsType == null || !MMTSettings.MagicStorageBridgeEnabled)
+                return;
+            List<ThingDef> defs = DefDatabase<ThingDef>.AllDefsListForReading;
+            for (int i = 0; i < defs.Count; i++)
+            {
+                ThingDef def = defs[i];
+                if (!IsExternalCandidateDef(def))
+                    continue;
+                bool hasNode = false;
+                if (def.comps != null)
+                {
+                    for (int c = 0; c < def.comps.Count; c++)
+                    {
+                        if (def.comps[c] != null && nodePropsType.IsInstanceOfType(def.comps[c]))
+                        {
+                            hasNode = true;
+                            break;
+                        }
+                    }
+                }
+                if (!hasNode)
+                {
+                    if (def.comps == null)
+                        def.comps = new List<CompProperties>();
+                    CompProperties nodeProps = Activator.CreateInstance(nodePropsType) as CompProperties;
+                    if (nodeProps == null)
+                        continue;
+                    def.comps.Add(nodeProps);
+                }
+                externalBenchDefs.Add(def);
+            }
+            Log.Message("[myModeTest] Magic Storage 已注入 " + externalBenchDefs.Count + " 个非 MMT 工作台的存储节点。");
+        }
+
+        private static bool IsExternalBridgeBench(Thing thing)
+        {
+            Building_WorkTable bench = thing as Building_WorkTable;
+            if (bench == null || bench.def == null || !MMTSettings.MagicStorageBridgeEnabled || externalBenchDefs == null)
+                return false;
+            return externalBenchDefs.Contains(bench.def);
+        }
+
+        private static bool IsBridgeWorkbench(Thing thing)
+        {
+            return IsMmtWorkbench(thing) || IsExternalBridgeBench(thing);
         }
 
         private static ThingComp FindNodeComp(Thing thing)
@@ -232,7 +340,7 @@ namespace MyModeTest
                 {
                     ThingComp nodeComp = nodeObj as ThingComp;
                     Building_WorkTable bench = nodeComp != null ? nodeComp.parent as Building_WorkTable : null;
-                    if (bench == null || !IsMmtWorkbench(bench) || !bench.Spawned || bench.Destroyed
+                    if (bench == null || !IsBridgeWorkbench(bench) || !bench.Spawned || bench.Destroyed
                         || bench.Faction != Faction.OfPlayer)
                         continue;
                     if (ReferenceEquals(nodeNetworkProp.GetValue(nodeComp), __instance))
@@ -250,7 +358,9 @@ namespace MyModeTest
 
         private static bool CollectIngredientsPrefix(Bill bill, Pawn pawn, Thing giver, ref List<Thing> __result)
         {
-            if (!IsMmtWorkbench(giver))
+            bool isMmt = IsMmtWorkbench(giver);
+            bool isExternal = !isMmt && IsExternalBridgeBench(giver);
+            if (!isMmt && !isExternal)
                 return true;
             List<Thing> result = new List<Thing>();
             __result = result;
@@ -261,13 +371,17 @@ namespace MyModeTest
                     return false;
                 ThingComp nodeComp = FindNodeComp(giver);
                 if (nodeComp == null)
-                    return false;
+                    return !isExternal;
+                object nodeNetwork = nodeNetworkProp.GetValue(nodeComp);
+                // 非 MMT 工作台未接管子时回退原生生产输出端口供料；接管子但网络不可用时不回退串网
+                if (nodeNetwork == null && isExternal)
+                    return true;
                 Map map = giver.Map;
                 MapComponent mapComp = map.GetComponent(mapCompType);
                 if (mapComp == null)
                     return false;
                 mapEnsureCurrentMethod.Invoke(mapComp, null);
-                object network = nodeNetworkProp.GetValue(nodeComp);
+                object network = nodeNetwork;
                 if (!IsNetworkReadyFor(network, map, giver.Faction))
                     return false;
 
@@ -283,6 +397,9 @@ namespace MyModeTest
                         continue;
                     Thing unitThing = item.holdingOwner != null ? item.holdingOwner.Owner as Thing : null;
                     if (unitThing == null || !unitThing.Spawned || unitThing.Map != map || unitThing.Faction != pawn.Faction)
+                        continue;
+                    // BillStorageSupplyPlan.Capture 只支持从 Building_StorageUnit 出货
+                    if (isExternal && (storageUnitType == null || !storageUnitType.IsInstanceOfType(unitThing)))
                         continue;
                     ThingComp unitNode = FindNodeComp(unitThing);
                     if (unitNode == null || !ReferenceEquals(nodeNetworkProp.GetValue(unitNode), network))
@@ -339,7 +456,7 @@ namespace MyModeTest
             {
                 ThingComp nodeComp = nodeObj as ThingComp;
                 Building_WorkTable bench = nodeComp != null ? nodeComp.parent as Building_WorkTable : null;
-                if (bench == null || !IsMmtWorkbench(bench) || !bench.Spawned || bench.Destroyed
+                if (bench == null || !IsBridgeWorkbench(bench) || !bench.Spawned || bench.Destroyed
                     || bench.Faction != Faction.OfPlayer)
                     continue;
                 try
@@ -528,6 +645,17 @@ namespace MyModeTest
                 if (cell.y != bench.Position.y || !GenGrid.InBounds(cell, map))
                     continue;
                 List<Thing> things = cell.GetThingList(map);
+                bool onSlotGroup = false;
+                for (int i = 0; i < things.Count; i++)
+                {
+                    if (things[i] is ISlotGroupParent)
+                    {
+                        onSlotGroup = true;
+                        break;
+                    }
+                }
+                if (onSlotGroup)
+                    continue;
                 for (int i = 0; i < things.Count; i++)
                 {
                     Thing item = things[i];

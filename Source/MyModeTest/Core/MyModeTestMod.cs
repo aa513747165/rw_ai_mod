@@ -68,7 +68,7 @@ namespace MyModeTest
             if (s == null) return;
 
             // 单页滚动：内容高度按行数估算（含 Isekai 属性上限等分组余量）
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 3400f);
+            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 3480f);
             Widgets.BeginScrollView(inRect, ref settingsScrollPos, viewRect);
             Listing_Standard list = new Listing_Standard();
             list.maxOneColumn = true;
@@ -342,6 +342,14 @@ namespace MyModeTest
             list.CheckboxLabeled("奇观超载事故（硬核向，默认关）", ref s.wonderOverloadEnabled,
                 "蓄电超载时小概率爆炸事故。");
             list.CheckboxLabeled("奇观周年庆典（激活纪念日节庆）", ref s.wonderAnniversaryEnabled);
+            list.Gap();
+
+            // —— 外部兼容 ——
+            list.Label("【外部兼容】");
+            list.CheckboxLabeled("魔法存储：兼容桥总开关（MMT 工作台/自动化设备 + 其它 MOD 工作台）", ref s.magicStorageBridgeEnabled,
+                "安装 Magic Storage 时生效（默认开）。开启：MMT 工作台与自动化设备接管子后从所连网络供料/补燃料并回收产物入本网络；"
+                + "同时自动给其它 MOD/原版的配方工作台（Building_WorkTable + IBillGiver，排除自治台/床/培育舱）注入存储节点并直连本网络（未接管子时仍可用原生生产输出端口）。"
+                + "关闭：上述桥接供料、补燃料、产物回收、选料接管与派系同步全部立即停用，回退魔法存储原生行为；已注入非 MMT 工作台的节点组件在重启游戏后移除。");
             list.Gap();
 
             // —— 防御位（Defense/，移植自 Defensive Positions） ——
