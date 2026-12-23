@@ -12,7 +12,7 @@ namespace MyModeTest
 {
     /// <summary>
     /// Isekai 魔力核心（魔核）吸收改发 MMT 历练经验：
-    /// 小 Isekai_SmallManaCore=200、中 Isekai_ManaCore=600、大 Isekai_BigManaCore=1800、巨 Isekai_HugeManaCore=5400（200×3ⁿ，数值由 MMT_Patch_ManaCoreXp.xml 写入 xpAmount）。
+    /// 小 Isekai_SmallManaCore=50、中 Isekai_ManaCore=150、大 Isekai_BigManaCore=450、巨 Isekai_HugeManaCore=1350（50×3ⁿ，数值由 MMT_Patch_ManaCoreXp.xml 写入 xpAmount）。
     /// 原版 DoEffect 只调 IsekaiComponent.GainXP，而统一成长桥 Patch_Unified_IsekaiGainXp 已拦截全部玩家派系 GainXP（旧行为为只扣物品不给经验）。
     /// 此处用 Transpiler 仅替换 DoEffect 内那一处 GainXP 调用，消耗颗数、批量吸收、特效、菜单与外部 Mod postfix 全保留原版流程。
     /// 配套 MMT_Patch_ManaCoreXp.xml 把 10 小↔1 大、30 小↔1 巨配方改为 9 小、27 小，保证拆分/融合经验严格守恒不刷经验。
@@ -39,10 +39,10 @@ namespace MyModeTest
         {
             private static readonly (string defName, int fallbackXp)[] Cores =
             {
-                ("Isekai_SmallManaCore", 200),
-                ("Isekai_ManaCore", 600),
-                ("Isekai_BigManaCore", 1800),
-                ("Isekai_HugeManaCore", 5400),
+                ("Isekai_SmallManaCore", 50),
+                ("Isekai_ManaCore", 150),
+                ("Isekai_BigManaCore", 450),
+                ("Isekai_HugeManaCore", 1350),
             };
 
             private static readonly (string recipeName, string oldCount, string newCount)[] ConvertRecipes =
@@ -63,7 +63,10 @@ namespace MyModeTest
                     int xp = def.comps?.OfType<CompProperties_UseEffectManaCore>().FirstOrDefault()?.xpAmount ?? fallbackXp;
                     string replacement = $"吸收此核心可获得 {xp} 点历练经验。";
                     string updated = Regex.Replace(def.description, @"Absorbing this core grants [0-9,]+ XP\.", replacement);
-                    updated = Regex.Replace(updated, @"吸收此核心可获得\s*[0-9,]+\s*经验。", replacement);
+                    if (Regex.IsMatch(updated, @"吸收此核心可获得[^。\n]*经验。"))
+                        updated = Regex.Replace(updated, @"吸收此核心可获得[^。\n]*经验。", replacement);
+                    else
+                        updated = updated.TrimEnd() + "\n\n" + replacement;
                     if (updated != def.description)
                         def.description = updated;
                 }

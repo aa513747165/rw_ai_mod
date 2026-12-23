@@ -135,8 +135,8 @@ def validate_isekai_integration() -> None:
             cnt = op.find("value/Isekai_SmallManaCore")
         if cnt is not None:
             recipe_counts[name] = int(cnt.text)
-    expected = {"Isekai_SmallManaCore": 200, "Isekai_ManaCore": 600,
-                "Isekai_BigManaCore": 1800, "Isekai_HugeManaCore": 5400}
+    expected = {"Isekai_SmallManaCore": 50, "Isekai_ManaCore": 150,
+                "Isekai_BigManaCore": 450, "Isekai_HugeManaCore": 1350}
     if values != expected:
         fail(f"MMT_Patch_ManaCoreXp.xml xpAmount 不符合预期 {expected}，实际 {values}")
     expected_recipes = {"Isekai_FuseBigManaCore": 9, "Isekai_SplitBigManaCore": 9,
