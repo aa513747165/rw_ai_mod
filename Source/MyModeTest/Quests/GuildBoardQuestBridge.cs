@@ -403,8 +403,9 @@ namespace MyModeTest
                     objective = $"{rankName} 级远征清剿：前往狩猎场或公会已侦测/联动据点清剿敌对目标（优先联动既有据点）。";
                 string reward = $"\n报酬：历练 XP {rec.xpReward:F0}（参与者均分）、白银 {rec.silverReward}"
                     + (rec.crystalCount > 0 ? $"、能量结晶×{rec.crystalCount}" : "")
-                    + (rec.tokenCount > 0 ? $"、职业凭证×{rec.tokenCount}" : "")
-                    + $"，另加公会好感。期限 {(rec.mode == 0 ? 7 : 14)} 天（接取后计时）。";
+                    + $"，另加公会好感。"
+                    + $"\n凭证奖励（独立掷点）：{GuildQuestRank.TokenRewardText(rec.rank)}"
+                    + $"\n期限 {(rec.mode == 0 ? 7 : 14)} 天（接取后计时）。";
                 __result = objective + reward;
             }
             catch (Exception)

@@ -10,7 +10,7 @@ namespace MyModeTest
 {
     /// <summary>
     /// 任务链「远古军械库」（mmt-rpg-design.md §3.3）：
-    /// 第一幕 信号截获（触发即标注一处试炼场）→ 第二幕 试炼收集（职业凭证碎片×3）→
+    /// 第一幕 信号截获（触发即标注一处试炼场）→ 第二幕 试炼收集（初级凭证碎片×3）→
     /// 第三幕 守卫巢穴（生成 Boss 巢穴，清剿完成）→ 空投奖励 + 结局信，进入 30 天冷却可重复。
     /// </summary>
     public static class RpgQuestChainUtil
@@ -27,14 +27,14 @@ namespace MyModeTest
         /// <summary>完成后冷却（30 天）。</summary>
         public const int CooldownTicks = 30 * 60000;
 
-        /// <summary>第二幕所需职业凭证碎片数。</summary>
+        /// <summary>第二幕所需初级凭证碎片数。</summary>
         public const int FragmentNeed = 3;
 
         // 碎片计数缓存（DescriptionPart 在任务页签打开时按帧调用，必须与驱动节奏共用节流）
         private static int cachedFragCount = -1;
         private static int cachedFragTick = -1;
 
-        /// <summary>统计玩家持有的职业凭证碎片（家园地图未禁用堆 + 殖民者背包 + 远行队货物）。250 tick 内复用缓存。</summary>
+        /// <summary>统计玩家持有的初级凭证碎片（家园地图未禁用堆 + 殖民者背包 + 远行队货物）。250 tick 内复用缓存。</summary>
         public static int CountFragments(bool forceRefresh = false)
         {
             int now = Find.TickManager.TicksGame;
@@ -124,7 +124,7 @@ namespace MyModeTest
                 "深空扫描的数据流中隐藏着一段加密信号——一座远古军械库的坐标残片。\n\n"
                 + "信号指向一处试炼场"
                 + (trialSite != null ? "（已标注在世界地图）" : "")
-                + "：清理副本并收集 <color=#ffd75e>职业凭证碎片 ×" + RpgQuestChainUtil.FragmentNeed + "</color>（试炼场/职业圣殿均有产出，可重复刷取），即可拼出军械库——远古守卫巢穴的完整坐标。",
+                + "：清理副本并收集 <color=#ffd75e>初级凭证碎片 ×" + RpgQuestChainUtil.FragmentNeed + "</color>（试炼场/职业圣殿均有产出，可重复刷取），即可拼出军械库——远古守卫巢穴的完整坐标。",
                 LetterDefOf.PositiveEvent,
                 trialSite != null ? new LookTargets(trialSite) : LookTargets.Invalid);
         }
@@ -172,26 +172,27 @@ namespace MyModeTest
                 return;
             }
             Find.LetterStack.ReceiveLetter("远古军械库：坐标拼合完成",
-                "职业凭证碎片拼出了完整的坐标——远古守卫巢穴已标注在世界地图（30 天后信号消失）。\n\n巢穴深处的远古守卫者看守着军械库。清剿巢穴，取回传说装备。",
+                "初级凭证碎片拼出了完整的坐标——远古守卫巢穴已标注在世界地图（30 天后信号消失）。\n\n巢穴深处的远古守卫者看守着军械库。清剿巢穴，取回传说装备。",
                 LetterDefOf.PositiveEvent, new LookTargets(bossSite));
         }
 
-        /// <summary>完成：空投奖励（传说装备×2 + 职业凭证 + 远古数据核心×2）+ 结局信。</summary>
+        /// <summary>完成：随机数量空投奖励（传说装备 1~2 件 + 初级凭证 0~1 张 + 远古数据核心 1~2 个）+ 结局信。</summary>
         private void Complete()
         {
             Map dropMap = homeMap ?? Find.AnyPlayerHomeMap;
             if (dropMap != null)
             {
                 List<Thing> rewards = new List<Thing>();
-                for (int i = 0; i < 2; i++)
+                int gearCount = Rand.Range(1, 3);
+                for (int i = 0; i < gearCount; i++)
                 {
                     ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 3,
                         QualityCategory.Masterwork, QualityCategory.Legendary);
                     if (gear != null)
                         rewards.Add(gear);
                 }
-                AddReward(rewards, MMT_RpgQuestDefOf.MMT_ClassToken, 1);
-                AddReward(rewards, MMT_RpgQuestDefOf.MMT_AncientDatacore, 2);
+                AddReward(rewards, MMT_RpgQuestDefOf.MMT_ClassToken, Rand.Range(0, 2));
+                AddReward(rewards, MMT_RpgQuestDefOf.MMT_AncientDatacore, Rand.Range(1, 3));
                 if (rewards.Count > 0)
                 {
                     IntVec3 spot = DropCellFinder.TradeDropSpot(dropMap);
@@ -199,7 +200,7 @@ namespace MyModeTest
                 }
             }
             Find.LetterStack.ReceiveLetter("远古军械库：军械到手",
-                "巢穴已清剿完毕。军械库的传说装备、职业凭证与远古数据核心已通过空投送达殖民地。\n\n（任务链进入 30 天冷却，之后可再次触发。）",
+                "巢穴已清剿完毕。军械库的传说装备、初级凭证与远古数据核心已按随机数量空投送达殖民地。\n\n（任务链进入 30 天冷却，之后可再次触发。）",
                 LetterDefOf.PositiveEvent,
                 dropMap != null ? new LookTargets(DropCellFinder.TradeDropSpot(dropMap), dropMap) : LookTargets.Invalid);
             EndChain(QuestEndOutcome.Success);
@@ -207,7 +208,7 @@ namespace MyModeTest
 
         private static void AddReward(List<Thing> rewards, ThingDef def, int count)
         {
-            if (def == null)
+            if (def == null || count <= 0)
                 return;
             Thing t = ThingMaker.MakeThing(def);
             t.stackCount = count;
@@ -232,7 +233,7 @@ namespace MyModeTest
             get
             {
                 if (stage == 0)
-                    return "收集职业凭证碎片：" + Mathf.Min(RpgQuestChainUtil.CountFragments(), RpgQuestChainUtil.FragmentNeed)
+                    return "收集初级凭证碎片：" + Mathf.Min(RpgQuestChainUtil.CountFragments(), RpgQuestChainUtil.FragmentNeed)
                         + "/" + RpgQuestChainUtil.FragmentNeed + "（试炼场/职业圣殿产出）";
                 return "清剿远古守卫巢穴" + (bossSite != null && bossSite.Spawned ? "（已在世界地图标注）" : "");
             }
@@ -364,7 +365,7 @@ namespace MyModeTest
     {
         /// <summary>任务链 QuestScriptDef。</summary>
         public static QuestScriptDef MMT_Quest_AncientArmory;
-        /// <summary>职业凭证碎片（第二幕收集物）。</summary>
+        /// <summary>初级凭证碎片（第二幕收集物）。</summary>
         public static ThingDef MMT_ClassTokenFragment;
         /// <summary>职业凭证（奖励）。</summary>
         public static ThingDef MMT_ClassToken;

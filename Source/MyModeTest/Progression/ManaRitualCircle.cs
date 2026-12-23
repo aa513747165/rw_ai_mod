@@ -766,34 +766,52 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>仪式结算：找背包凭证，按用途调原 comp（凭证缺失/条件变化时原逻辑弹消息且不扣凭证）。</summary>
+        /// <summary>仪式结算：按用途与当前阶位/额外槽算出所需凭证档位，找背包对应凭证调 comp（缺失/条件变化弹消息且不扣凭证）。</summary>
         private static void PerformRitual(Pawn pawn, ManaRitualKind kind)
         {
             if (pawn?.inventory == null)
             {
                 return;
             }
-            ThingDef tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
-            if (tokenDef == null)
+            int grade;
+            switch (kind)
             {
+                case ManaRitualKind.Breakthrough:
+                    grade = ManaTokenTiers.BreakthroughGrade(ManaOdysseyBridge.Stage(pawn));
+                    break;
+                case ManaRitualKind.MartialBreakthrough:
+                    grade = ManaTokenTiers.BreakthroughGrade(MartialBridge.MartialStageCap(pawn));
+                    break;
+                case ManaRitualKind.MartialTune:
+                    grade = ManaTokenTiers.TuneGrade(MartialBridge.MartialExtraSlots(pawn));
+                    break;
+                default:
+                    grade = ManaTokenTiers.TuneGrade(ManaOdysseyBridge.ExtraSlots(pawn));
+                    break;
+            }
+            Thing token = ManaTokenTiers.FindTokenInInventory(pawn, grade);
+            if (token == null)
+            {
+                Messages.Message(ManaRitualCircleUtil.RitualKindLabel(kind) + "仪式结束，但背包中缺少 " + ManaTokenTiers.LabelForGrade(grade)
+                    + "，未扣除任何凭证。", pawn, MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            Thing token = pawn.inventory.innerContainer.FirstOrDefault(t => t.def == tokenDef);
+            ThingWithComps twc = token as ThingWithComps;
             if (kind == ManaRitualKind.Breakthrough)
             {
-                (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>()?.DoBreakthrough(pawn);
+                twc?.TryGetComp<CompManaBreakthrough>()?.DoBreakthrough(pawn, token);
             }
             else if (kind == ManaRitualKind.MartialBreakthrough)
             {
-                (token as ThingWithComps)?.TryGetComp<CompManaBreakthrough>()?.DoMartialBreakthrough(pawn);
+                twc?.TryGetComp<CompManaBreakthrough>()?.DoMartialBreakthrough(pawn, token);
             }
             else if (kind == ManaRitualKind.MartialTune)
             {
-                (token as ThingWithComps)?.TryGetComp<CompManaSlotTune>()?.DoMartialTune(pawn);
+                twc?.TryGetComp<CompManaSlotTune>()?.DoMartialTune(pawn, token);
             }
             else
             {
-                (token as ThingWithComps)?.TryGetComp<CompManaSlotTune>()?.DoTune(pawn);
+                twc?.TryGetComp<CompManaSlotTune>()?.DoTune(pawn, token);
             }
         }
     }

@@ -17,7 +17,8 @@ namespace MyModeTest
     // F-D 级本地图边缘刷怪狩猎，B-A 级世界站点群猎（3-8 只），S-SSS 级站点单 Boss；
     // 据点联动：世界委托优先挂载扫描仪已发现未清剿的据点（清剿即完成，战利品+报酬双份收益）；
     // 无既有据点时按 guildQuestDungeonChance 概率直建新副本（DungeonSiteGen.GenerateRandomSite，与扫描仪同池同公式，段位映射档位），否则回退自建狩猎场；
-    // 奖励：参与者均分历练 XP + 白银空投；B 级以上附能量结晶，A 级以上附职业凭证（凭证的正式游戏内来源）；
+    // 奖励：参与者均分历练 XP + 白银空投；B 级以上附能量结晶；凭证概率独立掷点（碎片 50%×1~2 个 / 成品 40%×1 张）：
+    // 初级碎片全阶段、成品 B 起；高级碎片 B 起、成品 S 起；传奇碎片 S 起、成品 SSS 起。F~C 只可能掉初级碎片；
     // 完成检测走 QuestPart 节流 tick + 目标列表，发奖布尔防重复；总开关 MMTSettings.TalentQuestsEnabled。
 
     /// <summary>委托段位（0=F … 8=SSS）与数值表：数值唯一权威为位阶表 MMT_ProgressionTierDef
@@ -86,10 +87,78 @@ namespace MyModeTest
             return ProgressionProfile.TierByIndex(rank).crystalCount;
         }
 
-        /// <summary>A 级以上附职业凭证。</summary>
+        // 委托凭证奖励（2026-12-23 概率化）：碎片与成品独立掷点，不再按 tokenCount 保底。
+        // 碎片：初级全阶段（F 起）、高级 B 起、传奇 S 起，命中给 1~2 个；
+        // 成品：初级 B 起、高级 S 起、传奇 SSS 起，命中给 1 张。初级 F~C 只可能掉碎片。
+        public const float TokenFragmentChance = 0.5f;
+        public const float TokenProductChance = 0.4f;
+        public const int PrimaryFragmentMinRank = 0;   // F（全阶段）
+        public const int PrimaryTokenMinRank = 4;      // B
+        public const int AdvancedFragmentMinRank = 4;  // B
+        public const int AdvancedTokenMinRank = 6;     // S
+        public const int LegendaryFragmentMinRank = 6; // S
+        public const int LegendaryTokenMinRank = 8;    // SSS
+
+        public const string PrimaryFragDefName = "MMT_ClassTokenFragment";
+        public const string AdvancedFragDefName = "MMT_ClassTokenAdvancedFragment";
+        public const string LegendaryFragDefName = "MMT_ClassTokenLegendaryFragment";
+
+        /// <summary>旧保底数量字段兼容保留（恒 0，奖励改走 AddTokenDrops 概率掷点）。</summary>
         public static int TokenCount(int rank)
         {
-            return ProgressionProfile.TierByIndex(rank).tokenCount;
+            return 0;
+        }
+
+        private static void AddStack(List<Thing> drops, string defName, int count)
+        {
+            if (count <= 0)
+                return;
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            if (def == null)
+                return;
+            Thing t = ThingMaker.MakeThing(def);
+            t.stackCount = count;
+            drops.Add(t);
+        }
+
+        private static void RollFrag(List<Thing> drops, string defName, int rank, int minRank)
+        {
+            if (rank >= minRank && Rand.Chance(TokenFragmentChance))
+                AddStack(drops, defName, Rand.Range(1, 3));
+        }
+
+        private static void RollToken(List<Thing> drops, string defName, int rank, int minRank)
+        {
+            if (rank >= minRank && Rand.Chance(TokenProductChance))
+                AddStack(drops, defName, 1);
+        }
+
+        /// <summary>委托凭证掉落掷点：按段位门槛逐项独立判定（碎片命中 1~2 个，成品命中 1 张）。</summary>
+        public static void AddTokenDrops(int rank, List<Thing> drops)
+        {
+            if (drops == null)
+                return;
+            RollFrag(drops, PrimaryFragDefName, rank, PrimaryFragmentMinRank);
+            RollToken(drops, ManaTokenTiers.PrimaryDefName, rank, PrimaryTokenMinRank);
+            RollFrag(drops, AdvancedFragDefName, rank, AdvancedFragmentMinRank);
+            RollToken(drops, ManaTokenTiers.AdvancedDefName, rank, AdvancedTokenMinRank);
+            RollFrag(drops, LegendaryFragDefName, rank, LegendaryFragmentMinRank);
+            RollToken(drops, ManaTokenTiers.LegendaryDefName, rank, LegendaryTokenMinRank);
+        }
+
+        /// <summary>委托凭证概率奖励说明（委托信件与委托板共用）。</summary>
+        public static string TokenRewardText(int rank)
+        {
+            string fragPct = Mathf.RoundToInt(TokenFragmentChance * 100f).ToString();
+            string tokPct = Mathf.RoundToInt(TokenProductChance * 100f).ToString();
+            List<string> parts = new List<string>();
+            if (rank >= PrimaryFragmentMinRank) parts.Add("初级凭证碎片×1~2（" + fragPct + "%）");
+            if (rank >= PrimaryTokenMinRank) parts.Add("初级凭证×1（" + tokPct + "%）");
+            if (rank >= AdvancedFragmentMinRank) parts.Add("高级凭证碎片×1~2（" + fragPct + "%）");
+            if (rank >= AdvancedTokenMinRank) parts.Add("高级凭证×1（" + tokPct + "%）");
+            if (rank >= LegendaryFragmentMinRank) parts.Add("传奇凭证碎片×1~2（" + fragPct + "%）");
+            if (rank >= LegendaryTokenMinRank) parts.Add("传奇凭证×1（" + tokPct + "%）");
+            return string.Join("、", parts);
         }
     }
 
@@ -346,7 +415,7 @@ namespace MyModeTest
             text += objective
                 + "\n\n奖励：历练 XP " + xpReward.ToString("F0") + "（参与者均分）、白银 " + silverReward
                 + (crystalCount > 0 ? "、能量结晶×" + crystalCount : "")
-                + (tokenCount > 0 ? "、职业凭证×" + tokenCount : "")
+                + "\n凭证奖励（独立掷点）：" + GuildQuestRank.TokenRewardText(rank)
                 + "\n期限：" + (isWorld ? 14 : 7) + " 天。"
                 + "\n\n即使未能完成晋升委托，公会的常规委托也不会中断。";
             GlobalTargetInfo letterTarget = isWorld
@@ -615,14 +684,7 @@ namespace MyModeTest
                         drops.Add(crystal);
                     }
                 }
-                ThingDef tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
-                if (tokenDef != null)
-                {
-                    for (int i = 0; i < tokenCount; i++)
-                    {
-                        drops.Add(ThingMaker.MakeThing(tokenDef));
-                    }
-                }
+                GuildQuestRank.AddTokenDrops(rank, drops);
                 // 晋升委托纪念物品（§3.3）：历练书 ×2 + 能量结晶 ×2
                 if (promotion)
                 {

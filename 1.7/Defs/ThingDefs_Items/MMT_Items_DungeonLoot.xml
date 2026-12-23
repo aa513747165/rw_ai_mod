@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- 副本奖励物品（mmt-dungeon-design.md §3.2）：
-       历练书 = 副本消耗品奖励（研读 +800 历练 XP）；职业凭证碎片 = 3 合 1 职业凭证（MMT_CraftClassToken）。 -->
+       历练书 = 副本消耗品奖励（研读 +800 历练 XP）；三档凭证碎片各 3 合 1 对应档位凭证（MMT_CraftClassToken 系列）。 -->
 
   <!-- 历练书：服用式使用品（右键"研读"），+800 历练 XP（IngestionOutcomeDoer_GiveProgressXp） -->
   <ThingDef ParentName="DrugBase">
@@ -41,11 +41,12 @@
     </ingestible>
   </ThingDef>
 
-  <!-- 职业凭证碎片：职业圣殿/Boss 巢穴产出，3 碎片在装备强化台合成 1 张职业凭证 -->
+  <!-- 三档凭证碎片：初级沿用 MMT_ClassTokenFragment（F~SSS 全阶段委托概率产出，职业圣殿/Boss 巢穴亦产出），
+       高级碎片 B 段起委托概率产出，传奇碎片 S 段起委托概率产出；各自 3 碎片在装备强化台合成对应档位成品凭证 ×1 -->
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_ClassTokenFragment</defName>
-    <label>职业凭证碎片</label>
-    <description>职业凭证的残片，边缘的纹章烫印仍隐约可辨。集齐 3 块碎片，可在装备强化台重新装订成一张完整的职业凭证。</description>
+    <label>初级凭证碎片</label>
+    <description>初级凭证的残片，边缘的纹章烫印仍隐约可辨。集齐 3 块碎片，可在装备强化台重新装订成一张完整的初级凭证。</description>
     <graphicData>
       <texPath>Things/Item/MMT/MMT_ClassTokenFragment</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -58,6 +59,52 @@
       <Flammability>1.0</Flammability>
       <Mass>0.2</Mass>
       <Beauty>2</Beauty>
+    </statBases>
+    <stackLimit>25</stackLimit>
+    <thingCategories>
+      <li>MMT_ClassItemsCat</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MMT_ClassTokenAdvancedFragment</defName>
+    <label>高级凭证碎片</label>
+    <description>高级凭证崩解后的残片，断面残留着冰蓝色的进阶回路。集齐 3 块碎片，可在装备强化台装订成一张完整的高级凭证。公会委托 B 级及以上段位概率奖励（S 级以下委托的高级凭证来源）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/MMT_ClassTokenAdvancedFragment</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <tickerType>Rare</tickerType>
+    <techLevel>Spacer</techLevel>
+    <statBases>
+      <MarketValue>1500</MarketValue>
+      <DeteriorationRate>0</DeteriorationRate>
+      <Flammability>1.0</Flammability>
+      <Mass>0.2</Mass>
+      <Beauty>4</Beauty>
+    </statBases>
+    <stackLimit>25</stackLimit>
+    <thingCategories>
+      <li>MMT_ClassItemsCat</li>
+    </thingCategories>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>MMT_ClassTokenLegendaryFragment</defName>
+    <label>传奇凭证碎片</label>
+    <description>传奇凭证崩解后的残片，金红纹路深处仍有星火明灭。集齐 3 块碎片，可在装备强化台装订成一张完整的传奇凭证。公会委托 S 级及以上段位概率奖励（SSS 级以下委托的传奇凭证来源）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/MMT_ClassTokenLegendaryFragment</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <tickerType>Rare</tickerType>
+    <techLevel>Spacer</techLevel>
+    <statBases>
+      <MarketValue>4000</MarketValue>
+      <DeteriorationRate>0</DeteriorationRate>
+      <Flammability>1.0</Flammability>
+      <Mass>0.2</Mass>
+      <Beauty>8</Beauty>
     </statBases>
     <stackLimit>25</stackLimit>
     <thingCategories>

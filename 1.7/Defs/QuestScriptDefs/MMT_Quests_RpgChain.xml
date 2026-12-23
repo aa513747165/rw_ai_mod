@@ -6,7 +6,7 @@
   <QuestScriptDef>
     <defName>MMT_Quest_AncientArmory</defName>
     <label>远古军械库</label>
-    <description>深空扫描截获的加密信号指向一座远古军械库：清理试炼副本收集职业凭证碎片，拼出远古守卫巢穴的坐标，清剿巢穴取回传说装备。</description>
+    <description>深空扫描截获的加密信号指向一座远古军械库：清理试炼副本收集初级凭证碎片，拼出远古守卫巢穴的坐标，清剿巢穴取回传说装备。</description>
     <autoAccept>true</autoAccept>
     <rootSelectionWeight>0</rootSelectionWeight>
     <root Class="MyModeTest.QuestNode_Root_MMTAncientArmory"/>

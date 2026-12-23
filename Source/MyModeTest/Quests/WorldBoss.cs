@@ -507,7 +507,7 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>顶格奖励（§5.3：传奇装备箱 ×2 + 职业凭证 + 能量结晶 ×6，空投到 Boss 阵亡处/殖民地）。</summary>
+        /// <summary>顶格奖励（§5.3 + 2026-12-23 随机化：装备箱 1~2 件 + 三档凭证各 0~1 张 + 能量结晶 1~6 个，空投到 Boss 阵亡处/殖民地）。</summary>
         private void GiveReward()
         {
             rewarded = true;
@@ -518,7 +518,8 @@ namespace MyModeTest
             if (dropMap != null && cell.IsValid)
             {
                 List<Thing> drops = new List<Thing>();
-                for (int i = 0; i < 2; i++)
+                int gearCount = Rand.Range(1, 3);
+                for (int i = 0; i < gearCount; i++)
                 {
                     ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 3,
                         QualityCategory.Masterwork, QualityCategory.Legendary);
@@ -527,16 +528,22 @@ namespace MyModeTest
                         drops.Add(gear);
                     }
                 }
-                ThingDef tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_ClassToken");
-                if (tokenDef != null)
+                foreach (string tokenDefName in new[] { ManaTokenTiers.PrimaryDefName, ManaTokenTiers.AdvancedDefName, ManaTokenTiers.LegendaryDefName })
                 {
-                    drops.Add(ThingMaker.MakeThing(tokenDef));
+                    int tokenCount = Rand.Range(0, 2);
+                    ThingDef tokenDef = DefDatabase<ThingDef>.GetNamedSilentFail(tokenDefName);
+                    if (tokenDef != null && tokenCount > 0)
+                    {
+                        Thing token = ThingMaker.MakeThing(tokenDef);
+                        token.stackCount = tokenCount;
+                        drops.Add(token);
+                    }
                 }
                 ThingDef crystalDef = DefDatabase<ThingDef>.GetNamedSilentFail("MMT_EnergyCrystal");
                 if (crystalDef != null)
                 {
                     Thing crystal = ThingMaker.MakeThing(crystalDef);
-                    crystal.stackCount = 6;
+                    crystal.stackCount = Rand.Range(1, 7);
                     drops.Add(crystal);
                 }
                 if (drops.Count > 0)

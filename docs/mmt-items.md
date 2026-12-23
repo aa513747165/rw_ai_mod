@@ -6,7 +6,7 @@
 
 ## 1. MMT 物品总表
 
-共 394 件（不含抽象基类）。
+共 484 件（不含抽象基类）。
 
 ### 1.1 资源与材料
 
@@ -18,12 +18,12 @@
 | 钴合金（`MMT_Cobalt`） | 10.0 | 150 | — | MMT_ExtractCobalt | 3 |
 | 铬合金（`MMT_Chromium`） | 5.0 | 150 | — | MMT_ExtractChromium | 1 |
 | 钨合金（`MMT_Tungsten`） | 40.0 | 150 | — | MMT_SmeltTungsten | 3 |
-| 钛合金（`MMT_Titanium`） | 45.0 | 75 | 金属 | MMT_SmeltTitanium | 22 |
-| 司太立合金（钨铬钴合金）（`MMT_StelliteAlloy`） | 30.0 | 150 | 金属 | MMT_MakeStellite | 1 |
+| 钛合金（`MMT_Titanium`） | 45.0 | 75 | 金属 | MMT_SmeltTitanium | 28 |
+| 司太立合金（钨铬钴合金）（`MMT_StelliteAlloy`） | 30.0 | 150 | 金属 | MMT_MakeStellite | 13 |
 | 镍钛合金（`MMT_NitinolAlloy`） | 27.0 | 150 | 金属 | MMT_MakeNitinol | 5 |
 | 钨钴合金（`MMT_PobediteAlloy`） | 33.0 | 150 | 金属 | MMT_MakePobedite | 1 |
 | 贫铀合金（`MMT_DepletedUranium`） | 18.0 | 75 | 金属 | MMT_MakeDepletedUranium | 1 |
-| 斯坦合金（`MMT_SteelBar`） | 8.0 | 150 | 金属 | MMT_MakeSteelBar | 7 |
+| 斯坦合金（`MMT_SteelBar`） | 8.0 | 150 | 金属 | MMT_MakeSteelBar | 19 |
 | 梅尔基奥合金（`MMT_CupronickelAlloy`） | 8.0 | 150 | 金属 | MMT_MakeCupronickelAlloy | 0 |
 | 亚力可合金（`MMT_AlnicoAlloy`） | 11.0 | 150 | 金属 | MMT_MakeAlnicoAlloy | 5 |
 
@@ -57,14 +57,14 @@
 | --- | --- | --- | --- | --- | --- |
 | 软粘土（`MMT_SoftClay`） | 1 | 600 | — | — | 2 |
 | 粘土砖（`MMT_ClayBrick`） | 3 | 300 | MMT_Bricks | MMT_MakeClayBricks | 0 |
-| 陶瓷（`MMT_Ceramics`） | 12 | 300 | 石质 | MMT_MakeCeramics | 0 |
+| 陶瓷（`MMT_Ceramics`） | 12 | 300 | 石质 | MMT_MakeCeramics | 12 |
 | 灰烬（`MMT_Ash`） | 0.3 | 600 | — | MMT_BurnThings、MMT_CremateCorpseCampfire | 2 |
 
 #### 煤（Coal）
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
-| 原煤（`MMT_Coal`） | 1 | 600 | — | — | 5 |
+| 原煤（`MMT_Coal`） | 1 | 600 | — | — | 14 |
 
 #### 混凝土（Concrete）
 
@@ -104,16 +104,16 @@
 | --- | --- | --- | --- | --- | --- |
 | 硅（`MMT_Silicon`） | 4.0 | 300 | — | MMT_ExtractSilicon_Electric、MMT_MakeSilicon_Bulk、MMT_ExtractSilicon_Hand | 6 |
 | 电子元件（`MMT_ElectronicParts`） | 25.0 | 75 | — | MMT_AssembleElectronicParts_Electric、MMT_AssembleElectronicParts_Hand | 18 |
-| 集成电路（`MMT_IntegratedCircuit`） | 55.0 | 75 | — | MMT_AssembleIC_Electric、MMT_AssembleIC_Hand、MMT_DeconstructPersonalShield | 15 |
-| 微芯片集成电路（`MMT_Microchip`） | 100.0 | 25 | — | MMT_AssembleMicrochip_Electric、MMT_AssembleMicrochip_Hand | 20 |
+| 集成电路（`MMT_IntegratedCircuit`） | 55.0 | 75 | — | MMT_AssembleIC_Electric、MMT_AssembleIC_Hand、MMT_DeconstructPersonalShield | 27 |
+| 微芯片集成电路（`MMT_Microchip`） | 100.0 | 25 | — | MMT_AssembleMicrochip_Electric、MMT_AssembleMicrochip_Hand | 32 |
 
 #### EnergyCrystal（EnergyCrystal）
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
-| 能量结晶（`MMT_EnergyCrystal`） | 60 | 25 | — | MMT_MakeEnergyCrystal | 9 |
+| 能量结晶（`MMT_EnergyCrystal`） | 60 | 25 | — | MMT_MakeEnergyCrystal | 16 |
 | 辉晶球茎（`MMT_LumenBulb`） | 8 | 75 | — | — | 1 |
-| 晶能精粹（`MMT_CrystalEssence`） | 30 | 75 | — | MMT_RefineCrystalEssence | 0 |
+| 晶能精粹（`MMT_CrystalEssence`） | 30 | 75 | — | MMT_RefineCrystalEssence | 2 |
 
 #### Exploration（Exploration）
 
@@ -173,7 +173,7 @@
 | 锡矿（`MMT_TinOre`） | 1 | 600 | — | MMT_ConvertToTin | 2 |
 | 铜（`MMT_CopperBar`） | 3.0 | 300 | 金属 | MMT_SmeltCopperBar_Electric、MMT_SmeltCopperBar_Hand | 9 |
 | 锡（`MMT_TinBar`） | 3.0 | 300 | 金属 | MMT_SmeltTinBar_Electric、MMT_SmeltTinBar_Hand | 3 |
-| 青铜（`MMT_Bronze`） | 4.0 | 600 | 金属 | MMT_MakeBronze_Electric、MMT_MakeBronze_Hand | 5 |
+| 青铜（`MMT_Bronze`） | 4.0 | 600 | 金属 | MMT_MakeBronze_Electric、MMT_MakeBronze_Hand | 17 |
 | 铅矾矿（`MMT_Anglesite`） | 1 | 300 | — | MMT_ConvertToLead | 2 |
 | 铝土矿（`MMT_AluminiumOre`） | 1 | 600 | — | MMT_ConvertToAluminium | 1 |
 | 铅合金（`MMT_LeadBar`） | 6 | 300 | 金属 | MMT_SmeltLeadBar_Electric、MMT_SmeltLeadBar_Hand | 0 |
@@ -198,12 +198,12 @@
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
-| 原始零部件（`MMT_ComponentMedieval`） | 6 | 300 | — | MMT_MakeComponentMedieval_Wood、MMT_MakeComponentMedieval_Metal | 2 |
-| 电线（`MMT_Wire`） | 1.5 | 600 | — | MMT_MakeWire_Hand、MMT_MakeWire_Electric | 12 |
-| 机械组件（`MMT_Mechanism`） | 200 | 75 | — | MMT_MakeMechanism_Hand、MMT_MakeMechanism_Electric | 27 |
-| 先进机械组件（`MMT_AdvMechanism`） | 400 | 75 | — | MMT_MakeAdvMechanism_Hand、MMT_MakeAdvMechanism_Electric | 17 |
+| 原始零部件（`MMT_ComponentMedieval`） | 6 | 300 | — | MMT_MakeComponentMedieval_Wood、MMT_MakeComponentMedieval_Metal | 14 |
+| 电线（`MMT_Wire`） | 1.5 | 600 | — | MMT_MakeWire_Hand、MMT_MakeWire_Electric | 24 |
+| 机械组件（`MMT_Mechanism`） | 200 | 75 | — | MMT_MakeMechanism_Hand、MMT_MakeMechanism_Electric | 39 |
+| 先进机械组件（`MMT_AdvMechanism`） | 400 | 75 | — | MMT_MakeAdvMechanism_Hand、MMT_MakeAdvMechanism_Electric | 29 |
 | 高级零部件（`MMT_SpacerComponent`） | 150 | 150 | — | MMT_MakeSpacerComponent | 20 |
-| 超级零部件（`MMT_UltraComponent`） | 200 | 150 | — | MMT_MakeUltraComponent | 11 |
+| 超级零部件（`MMT_UltraComponent`） | 200 | 150 | — | MMT_MakeUltraComponent | 23 |
 
 #### 石化（Petrochem）
 
@@ -265,7 +265,7 @@
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
-| 硫磺（`MMT_Sulfur`） | 1 | 300 | — | MMT_MakeSulfur | 8 |
+| 硫磺（`MMT_Sulfur`） | 1 | 300 | — | MMT_MakeSulfur | 17 |
 
 #### 超级合金（SuperAlloys）
 
@@ -299,7 +299,7 @@
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
-| 淬火油（`MMT_QuenchOil`） | 12 | 75 | — | MMT_MakeQuenchOil | 70 |
+| 淬火油（`MMT_QuenchOil`） | 12 | 75 | — | MMT_MakeQuenchOil | 81 |
 
 #### 武器部件（WeaponParts）
 
@@ -470,7 +470,9 @@
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
-| 亲和调谐凭证（`MMT_ClassToken`） | 1500 | 5 | — | MMT_CraftClassToken | 0 |
+| 初级凭证（`MMT_ClassToken`） | 1500 | 5 | — | MMT_CraftClassToken | 0 |
+| 高级凭证（`MMT_ClassTokenAdvanced`） | 4500 | 5 | — | MMT_CraftClassTokenAdvanced | 0 |
+| 传奇凭证（`MMT_ClassTokenLegendary`） | 12000 | 5 | — | MMT_CraftClassTokenLegendary | 0 |
 
 #### 药品（Drugs）
 
@@ -504,7 +506,9 @@
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
 | 历练书（`MMT_XpBook`） | 120 | 10 | — | — | 0 |
-| 职业凭证碎片（`MMT_ClassTokenFragment`） | 500 | 25 | — | — | 1 |
+| 初级凭证碎片（`MMT_ClassTokenFragment`） | 500 | 25 | — | — | 1 |
+| 高级凭证碎片（`MMT_ClassTokenAdvancedFragment`） | 1500 | 25 | — | — | 1 |
+| 传奇凭证碎片（`MMT_ClassTokenLegendaryFragment`） | 4000 | 25 | — | — | 1 |
 
 #### FieldMedical（FieldMedical）
 
@@ -512,6 +516,22 @@
 | --- | --- | --- | --- | --- | --- |
 | 战地医疗背包（`MMT_MedicalBackpack`） | 1220 | — | — | — | 0 |
 | 医疗气雾胶囊（`MMT_MedAerosolShell`） | — | — | — | — | 0 |
+
+#### MagicModules（MagicModules）
+
+| 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
+| --- | --- | --- | --- | --- | --- |
+| 迅咒模块（`MMT_WeaponModMoCastSpeed`） | 400 | 10 | — | MMT_MakeWeaponModMoCastSpeed | 0 |
+| 奥能模块（`MMT_WeaponModMoMagicDamage`） | 400 | 10 | — | MMT_MakeWeaponModMoMagicDamage | 0 |
+| 强效模块（`MMT_WeaponModMoPotency`） | 400 | 10 | — | MMT_MakeWeaponModMoPotency | 0 |
+| 延程模块（`MMT_WeaponModMoRange`） | 400 | 10 | — | MMT_MakeWeaponModMoRange | 0 |
+| 触法模块（`MMT_WeaponModMoStrike`） | 400 | 10 | — | MMT_MakeWeaponModMoStrike | 0 |
+| 蓄魔模块（`MMT_ApparelModMoManaReserve`） | 700 | 10 | — | MMT_MakeApparelModMoManaReserve | 0 |
+| 回魔模块（`MMT_ApparelModMoManaRegen`） | 700 | 10 | — | MMT_MakeApparelModMoManaRegen | 0 |
+| 节魔模块（`MMT_ApparelModMoManaCost`） | 700 | 10 | — | MMT_MakeApparelModMoManaCost | 0 |
+| 凝神模块（`MMT_ApparelModMoCooldown`） | 700 | 10 | — | MMT_MakeApparelModMoCooldown | 0 |
+| 统御模块（`MMT_ApparelModMoSummon`） | 700 | 10 | — | MMT_MakeApparelModMoSummon | 0 |
+| 替偿模块（`MMT_ApparelModMoSpellPrice`） | 700 | 10 | — | MMT_MakeApparelModMoSpellPrice | 0 |
 
 #### 天然器官（NaturalOrgans）
 
@@ -676,12 +696,19 @@
 | --- | --- | --- | --- | --- | --- |
 | 延时打击预警（`MMT_DelayedStrike`） | — | — | — | — | 0 |
 | 陨石（`MMT_Meteor`） | — | — | — | — | 0 |
+| 二段喷发计时（`MMT_EruptionTimer`） | — | — | — | — | 0 |
 
 #### DisplaceMover（DisplaceMover）
 
 | 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
 | --- | --- | --- | --- | --- | --- |
 | 位移中（`MMT_DisplaceMover`） | — | — | — | — | 0 |
+
+#### EliteSupport（EliteSupport）
+
+| 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
+| --- | --- | --- | --- | --- | --- |
+| 引爆计时（`MMT_DetonationTimer`） | — | — | — | — | 0 |
 
 #### GroundFlame（GroundFlame）
 
@@ -695,6 +722,12 @@
 | --- | --- | --- | --- | --- | --- |
 | 技能地面区域（`MMT_GroundZone`） | — | — | — | — | 0 |
 | 冰冻覆盖物（`MMT_IceBlock`） | — | — | — | — | 0 |
+
+#### MazeDungeon（MazeDungeon）
+
+| 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
+| --- | --- | --- | --- | --- | --- |
+| 迷宫传送门（`MMT_MazePortal`） | — | — | — | — | 0 |
 
 #### NovaRing（NovaRing）
 
@@ -715,6 +748,87 @@
 | --- | --- | --- | --- | --- | --- |
 | 熔火元素领主（`MMT_FireElementalLord`） | — | — | — | — | 0 |
 | 小火元素（`MMT_FireElementalLesser`） | — | — | — | — | 0 |
+
+#### Races_MOBoss（Races_MOBoss）
+
+| 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
+| --- | --- | --- | --- | --- | --- |
+| 溪蛙（`MMT_MOBossRace_BrookFrog`） | — | — | — | — | 0 |
+| 泉獭（`MMT_MOBossRace_SpringOtter`） | — | — | — | — | 0 |
+| 甲龟（`MMT_MOBossRace_ShellTurtle`） | — | — | — | — | 0 |
+| 水灵（`MMT_MOBossRace_Undine`） | — | — | — | — | 0 |
+| 水妖马（`MMT_MOBossRace_Kelpie`） | — | — | — | — | 0 |
+| 天空蝠鲼（`MMT_MOBossRace_SkyManta`） | — | — | — | — | 0 |
+| 利维坦（`MMT_MOBossRace_Leviathan`） | — | — | — | — | 0 |
+| 幼芽精（`MMT_MOBossRace_Sproutling`） | — | — | — | — | 0 |
+| 棘丛狼（`MMT_MOBossRace_BrambleWolf`） | — | — | — | — | 0 |
+| 苔背熊（`MMT_MOBossRace_MossbackBear`） | — | — | — | — | 0 |
+| 树妖（`MMT_MOBossRace_Dryad`） | — | — | — | — | 0 |
+| 木龙（`MMT_MOBossRace_WoodDragon`） | — | — | — | — | 0 |
+| 食人花（`MMT_MOBossRace_Maneater`） | — | — | — | — | 0 |
+| 巨鹿（`MMT_MOBossRace_Greatstag`） | — | — | — | — | 0 |
+| 卵石鼹鼠（`MMT_MOBossRace_PebbleMole`） | — | — | — | — | 0 |
+| 陶土犬（`MMT_MOBossRace_ClayHound`） | — | — | — | — | 0 |
+| 岩甲虫（`MMT_MOBossRace_RockBeetle`） | — | — | — | — | 0 |
+| 魔像（`MMT_MOBossRace_Golem`） | — | — | — | — | 0 |
+| 蛇怪（`MMT_MOBossRace_Basilisk`） | — | — | — | — | 0 |
+| 峭壁犀（`MMT_MOBossRace_CragRhino`） | — | — | — | — | 0 |
+| 擎山龟（`MMT_MOBossRace_AtlasTortoise`） | — | — | — | — | 0 |
+| 云绒羊（`MMT_MOBossRace_FleeceLamb`） | — | — | — | — | 0 |
+| 雾兔（`MMT_MOBossRace_MistHare`） | — | — | — | — | 0 |
+| 云野牛（`MMT_MOBossRace_CloudBison`） | — | — | — | — | 0 |
+| 涅斐勒（`MMT_MOBossRace_Nephele`） | — | — | — | — | 0 |
+| 雷云公羊（`MMT_MOBossRace_ThunderheadRam`） | — | — | — | — | 0 |
+| 云象（`MMT_MOBossRace_CloudElephant`） | — | — | — | — | 0 |
+| 麒麟（`MMT_MOBossRace_Qilin`） | — | — | — | — | 0 |
+| 雪狐（`MMT_MOBossRace_SnowFox`） | — | — | — | — | 0 |
+| 霜狼（`MMT_MOBossRace_FrostWolf`） | — | — | — | — | 0 |
+| 冰川熊（`MMT_MOBossRace_GlacierBear`） | — | — | — | — | 0 |
+| 喀俄涅（`MMT_MOBossRace_Chione`） | — | — | — | — | 0 |
+| 猛犸（`MMT_MOBossRace_Mammoth`） | — | — | — | — | 0 |
+| 霜龙（`MMT_MOBossRace_FrostWyrm`） | — | — | — | — | 0 |
+| 寒冬狼（`MMT_MOBossRace_WinterWolf`） | — | — | — | — | 0 |
+| 黄铜甲虫（`MMT_MOBossRace_BrassBeetle`） | — | — | — | — | 0 |
+| 铁猎犬（`MMT_MOBossRace_IronHound`） | — | — | — | — | 0 |
+| 铁砧蟹（`MMT_MOBossRace_AnvilCrab`） | — | — | — | — | 0 |
+| 水银精（`MMT_MOBossRace_Mercury`） | — | — | — | — | 0 |
+| 锻炉牛（`MMT_MOBossRace_ForgeBull`） | — | — | — | — | 0 |
+| 钢蝎（`MMT_MOBossRace_SteelScorpion`） | — | — | — | — | 0 |
+| 黄铜巨像（`MMT_MOBossRace_BrassColossus`） | — | — | — | — | 0 |
+| 影鼠（`MMT_MOBossRace_ShadeRats`） | — | — | — | — | 0 |
+| 暗影猎犬（`MMT_MOBossRace_ShadowHound`） | — | — | — | — | 0 |
+| 夜鸦（`MMT_MOBossRace_NightRaven`） | — | — | — | — | 0 |
+| 倪克斯（`MMT_MOBossRace_Nyx`） | — | — | — | — | 0 |
+| 梦魇（`MMT_MOBossRace_Nightmare`） | — | — | — | — | 0 |
+| 暗影豹（`MMT_MOBossRace_UmbralPanther`） | — | — | — | — | 0 |
+| 暗影巨兽（`MMT_MOBossRace_UmbralBehemoth`） | — | — | — | — | 0 |
+| 火蝾螈（`MMT_MOBossRace_Salamander`） | — | — | — | — | 0 |
+| 风精（`MMT_MOBossRace_Sylph`） | — | — | — | — | 0 |
+| 雷兽（`MMT_MOBossRace_Raiju`） | — | — | — | — | 0 |
+| 爆燃磷火（`MMT_MOBossRace_BlastWisp`） | — | — | — | — | 0 |
+| 血灵（`MMT_MOBossRace_Sanguis`） | — | — | — | — | 0 |
+| 赫墨拉（`MMT_MOBossRace_Hemera`） | — | — | — | — | 0 |
+| 阿斯特瑞亚（`MMT_MOBossRace_Asteria`） | — | — | — | — | 0 |
+| 凯罗斯（`MMT_MOBossRace_Kairos`） | — | — | — | — | 0 |
+| 欧忒耳佩（`MMT_MOBossRace_Euterpe`） | — | — | — | — | 0 |
+| 菲莉娅（`MMT_MOBossRace_Philia`） | — | — | — | — | 0 |
+| 塔纳托斯（`MMT_MOBossRace_Thanatos`） | — | — | — | — | 0 |
+
+#### Races_SummonBoss（Races_SummonBoss）
+
+| 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
+| --- | --- | --- | --- | --- | --- |
+| 灰烬之王（`MMT_SummonBoss_Varkhan`） | 0 | — | — | — | 0 |
+| 锁链者（`MMT_SummonBoss_Azrakh`） | 0 | — | — | — | 0 |
+| 生命使者（`MMT_SummonBoss_Eiravel`） | 0 | — | — | — | 0 |
+| 远古守护者（`MMT_SummonBoss_Isharu`） | 0 | — | — | — | 0 |
+| 破浪者（`MMT_SummonBoss_Kaethros`） | 0 | — | — | — | 0 |
+| 锻造龙（`MMT_SummonBoss_Ordrahm`） | 0 | — | — | — | 0 |
+| 无主之刃（`MMT_SummonBoss_Raizan`） | 0 | — | — | — | 0 |
+| 风暴使者（`MMT_SummonBoss_Saryth`） | 0 | — | — | — | 0 |
+| 雪之女（`MMT_SummonBoss_Seylune`） | 0 | — | — | — | 0 |
+| 冰之炽天使（`MMT_SummonBoss_Vaelith`） | 0 | — | — | — | 0 |
+| 驭风者（`MMT_SummonBoss_Aeloth`） | 0 | — | — | — | 0 |
 
 #### SkillAura（SkillAura）
 
@@ -779,6 +893,12 @@
 | --- | --- | --- | --- | --- | --- |
 | 雷球（`MMT_SummonOrb`） | — | — | — | — | 0 |
 | 追踪弹（`MMT_SummonHoming`） | — | — | — | — | 0 |
+
+#### SweepBeam（SweepBeam）
+
+| 物品 | 价值 | 堆叠 | 材料 | 产出配方 | 被引用 |
+| --- | --- | --- | --- | --- | --- |
+| 扫掠光束（`MMT_SweepBeam`） | — | — | — | — | 0 |
 
 ## 2. HSK 有而 MMT 未实现的资源/材料
 

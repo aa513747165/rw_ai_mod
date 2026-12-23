@@ -3,7 +3,7 @@
 > **【2026-12-22 已取代】** 旧 MMT 通用历练树（`MMT_Talents_General.xml`、`TalentTreePanel` 内嵌页、独立 `TalentTreeDef` 框架）已整体删除。
 > 现行方案：17 个 MO 亲和觉醒 + 1 个武术觉醒（`G_Martial`）作为 Keystone 叶节点注入 Isekai 12 棵原生星座树语义匹配的分支末端（跨树沿用原生星碎片门槛），与 MO 法术点/IOK 洞察共用 `CompPawnProgress.talentPoints` 统一历练池。
 > 维护点 `tools/data/mmt_talent_tree_mapping.json`（`constellation` 段）→ 生成器 `tools/build_mmt_talent_trees.py` → 生成物 `1.7/Patches/MMT_Patch_IsekaiConstellation.xml`；运行逻辑 `Source/MyModeTest/Progression/IsekaiConstellationBridge.cs`；洗点洗掉特殊节点时同步退还节点 cost 并回退 MO 亲和/法师身份与 IOK 觉醒/学派招式（回退明细见 AGENTS.md `Progression/` 条目）；校验 `tools/validate/talent_tree.py`。下文仅作历史设计存档参考。
-> **2026-12-22 属性点绑定补充**：玩家殖民者 Isekai 六维属性点改由历练池绑定产出——`talentPoints` 每净增 1 点（升级奇1偶2、IOK 洞察收入、星碎片等）同步 +1 `availableStatPoints`，原生 `DevAddLevel` 的 `skillPointsPerLevel` 与特性额外属性点关闭，初始按位阶预分配六维保留。消耗历练点不扣属性点；星座 Respec/FullRespec、MO `ForgetForged`、IOK `Respec` 退款及旧档迁移均在 `IsekaiStatPointBridge` 抑制期内入池并推进基线 `statBoundTalentBaseline`，不重复发属性点也不扣已有属性；重生宝珠洗六维时原生退回 `availableStatPoints` 的部分改转为历练点（未分配属性点保留），`IsekaiLevelBridge.SyncLevelToIsekai` 同步等级时保留未分配属性点。
+> **2026-12-22 属性点绑定补充**：玩家殖民者 Isekai 六维属性点改由历练池绑定产出——`talentPoints` 每净增 1 点（升级每级 1 点、IOK 洞察收入、星碎片等）同步 +1 `availableStatPoints`，原生 `DevAddLevel` 的 `skillPointsPerLevel` 与特性额外属性点关闭，初始按位阶预分配六维保留。消耗历练点不扣属性点；星座 Respec/FullRespec、MO `ForgetForged`、IOK `Respec` 退款及旧档迁移均在 `IsekaiStatPointBridge` 抑制期内入池并推进基线 `statBoundTalentBaseline`，不重复发属性点也不扣已有属性；重生宝珠洗六维时原生退回 `availableStatPoints` 的部分改转为历练点（未分配属性点保留），`IsekaiLevelBridge.SyncLevelToIsekai` 同步等级时保留未分配属性点。
 
 > 本文是天赋树系统的全览手册（设计 + 数值 + 操作 + 管线）。
 > 变更溯源见 `docs/mmt-class-design.md` §9；实现参照 Isekai RPG Leveling（workshop 3657580708，贴图已获授权，代码仅作参考不复制）。

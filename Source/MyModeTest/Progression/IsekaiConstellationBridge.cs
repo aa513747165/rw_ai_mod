@@ -211,7 +211,7 @@ namespace MyModeTest
             if (ManaOdysseyBridge.IsAttuned(pawn, info.moAffinity))
                 return "已调和该亲和（含分歧变异）";
             return "亲和槽已满（" + ManaOdysseyBridge.AttunedCount(pawn) + "/" + ManaOdysseyBridge.AffinitySlots(pawn)
-                + "），可用职业凭证调谐扩槽";
+                + "），可用初级凭证调谐扩槽（后续扩槽需高级/传奇凭证）";
         }
 
         internal static bool TryUnlockSpecialPlayer(PassiveTreeTracker tracker, Pawn pawn, CompPawnProgress mmt,
@@ -468,7 +468,7 @@ namespace MyModeTest
     {
         public static bool Prefix(PassiveTreeTracker __instance, Pawn pawn)
         {
-            // 玩家殖民者的天赋点由 CompPawnProgress.AddXp 按奇 1 偶 2 发放，不再发原生每 5 级 1 星点
+            // 玩家殖民者的天赋点由 CompPawnProgress.AddXp 按每级 1 点发放，不再发原生每 5 级 1 星点
             return !IsekaiConstellationBridge.IsPlayerPoolPawn(pawn, out _);
         }
     }

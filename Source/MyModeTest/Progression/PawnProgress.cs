@@ -29,9 +29,9 @@ namespace MyModeTest
     /// <summary>
     /// 小人历练成长：XP/不限等级/天赋点（统一历练池，与 MO 法术点、IOK 洞察、Isekai 星座节点共用）。
     /// 存档字段全部带默认值，旧存档小人补挂 comp 后从 1 级开始。
-    /// 点数规则：升到奇数级给 1 点、偶数级给 2 点；perkPoints/perks 为旧字段（保留存档兼容）。
+    /// 点数规则：每升 1 级固定给 1 点历练点（不区分奇偶）；perkPoints/perks 为旧字段（保留存档兼容）。
     /// XP 五源制——冥想/击杀/任务/施法/历练书（曲线 100+8×n^1.25）；Isekai 等级作为镜像跟随本等级，
-    /// Isekai 位阶由 MMT EDL 位阶替换（见 IsekaiLevelBridge），MMT EDL 位阶在等级锚 400 时达到 SSS。
+    /// Isekai 位阶由 MMT EDL 位阶替换（见 IsekaiLevelBridge），MMT EDL 位阶在等级锚 500 时达到 SSS。
     /// </summary>
     public class CompPawnProgress : ThingComp
     {
@@ -155,7 +155,7 @@ namespace MyModeTest
             {
                 xp -= XpForLevel(level);
                 level++;
-                gainedPoints += level % 2 == 0 ? 2 : 1;
+                gainedPoints += 1;
                 safetyLoops++;
             }
             talentPoints += gainedPoints;

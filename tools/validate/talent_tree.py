@@ -237,7 +237,7 @@ def validate_talent_tree():
 
     progress = _read(PROGRESS_CS)
     for token in (
-        "public const int MaxLevel = int.MaxValue;", "level % 2 == 0 ? 2 : 1",
+        "public const int MaxLevel = int.MaxValue;", "gainedPoints += 1;",
         "constellationUnlocks", "mmtGrantedMage", "isekaiConstellationMigrated", "MigrateLegacyTalentTree",
         "SyncPoolForPawn", "new IsekaiLeveling.UI.Window_SkillTree(pawn)",
         "talentPoints", "MMT_Perk_Masterwork",

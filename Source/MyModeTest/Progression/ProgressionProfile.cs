@@ -44,7 +44,7 @@ namespace MyModeTest
         /// <summary>B 级以上附能量结晶数。</summary>
         public int crystalCount;
 
-        /// <summary>A 级以上附职业凭证数。</summary>
+        /// <summary>旧委托保底凭证数（2026-12-23 起位阶表全置 0，凭证改为 GuildQuestRank 概率掷点碎片/成品）。</summary>
         public int tokenCount;
 
         /// <summary>精英词缀掷点概率（Boss 与精英守卫共用，§5.2）。</summary>
@@ -121,10 +121,10 @@ namespace MyModeTest
                 (2, 11f, 55f, 85f, 0.88f, 0.6f, 1800f, 162, 0, 0, 0.15f, 1, 1, 0f, 0.20f, 3, 0f),
                 (3, 21f, 80f, 115f, 1.06f, 0.9f, 3200f, 292, 0, 0, 0.3f, 1, 1, 0f, 0.25f, 3, 0f),
                 (4, 34f, 110f, 155f, 1.25f, 1.2f, 5000f, 525, 2, 0, 0.5f, 1, 1, 0f, 0.30f, 3, 0f),
-                (5, 51f, 150f, 230f, 1.44f, 1.5f, 7200f, 945, 3, 1, 0.3f, 1, 1, 0.1f, 0.35f, 6, 0.35f),
-                (6, 72f, 220f, 320f, 1.63f, 1.8f, 9800f, 1701, 4, 1, 0.5f, 1, 2, 0.2f, 0.40f, 9, 0.40f),
-                (7, 98f, 300f, 620f, 1.81f, 2.2f, 12800f, 3062, 5, 1, 0.75f, 2, 2, 0.3f, 0.45f, 9, 0.45f),
-                (8, 127f, 600f, 100000f, 2f, 2.6f, 16200f, 5511, 6, 1, 1f, 2, 3, 0.4f, 0.50f, 12, 0.50f),
+                (5, 51f, 150f, 230f, 1.44f, 1.5f, 7200f, 945, 3, 0, 0.3f, 1, 1, 0.1f, 0.35f, 6, 0.35f),
+                (6, 72f, 220f, 320f, 1.63f, 1.8f, 9800f, 1701, 4, 0, 0.5f, 1, 2, 0.2f, 0.40f, 9, 0.40f),
+                (7, 98f, 300f, 620f, 1.81f, 2.2f, 12800f, 3062, 5, 0, 0.75f, 2, 2, 0.3f, 0.45f, 9, 0.45f),
+                (8, 127f, 600f, 100000f, 2f, 2.6f, 16200f, 5511, 6, 0, 1f, 2, 3, 0.4f, 0.50f, 12, 0.50f),
             };
             // Boss 机制复杂度四字段（mmt-boss-tier-design §4）：技能数 / 阶段化 / 召唤波 / 渲染放大
             (int skills, bool phase, bool wave, float scale)[] bossRows =
@@ -247,11 +247,11 @@ namespace MyModeTest
 
         // ---- 合成（§2.3，权重走设置默认 7:3；× 难度系数设置） ----
 
-        /// <summary>等级锚达到 SSS 的参考历练等级（等级 400 对应 EDL SSS）。</summary>
-        public const float SssAnchorLevel = 400f;
+        /// <summary>等级锚达到 SSS 的参考历练等级（等级 500 对应 EDL SSS）。</summary>
+        public const float SssAnchorLevel = 500f;
 
-        /// <summary>历练等级映射为 EDL 等级锚值：按 SSS 档 minEDL 与当前等级权重反算，使 level=400 时
-        /// 零财富、难度系数 1 下的即时 EDL 恰好等于 SSS minEDL（127）；level 超过 400 后继续线性上升（位阶仍封顶 SSS）。</summary>
+        /// <summary>历练等级映射为 EDL 等级锚值：按 SSS 档 minEDL 与当前等级权重反算，使 level=500 时
+        /// 零财富、难度系数 1 下的即时 EDL 恰好等于 SSS minEDL（127）；level 超过 500 后继续线性上升（位阶仍封顶 SSS）。</summary>
         public static float LevelEdlAnchor(float level)
         {
             MMT_ProgressionTierDef sss = TierByIndex(8);
@@ -280,7 +280,7 @@ namespace MyModeTest
             return comp.AverageEDL(RawEDL(homeMap));
         }
 
-        /// <summary>当前殖民地段位（等级锚达到 400 时直接锁定 SSS，不等 10 天移动平均追平；否则按 EDL 区间查表）。</summary>
+        /// <summary>当前殖民地段位（等级锚达到 500 时直接锁定 SSS，不等 10 天移动平均追平；否则按 EDL 区间查表）。</summary>
         public static MMT_ProgressionTierDef TierOf(Map homeMap)
         {
             if (ColonyLevel() >= SssAnchorLevel)

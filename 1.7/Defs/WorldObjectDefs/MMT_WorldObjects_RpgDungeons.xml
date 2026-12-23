@@ -162,15 +162,16 @@
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>4</minTier><maxTier>4</maxTier></li>
           <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>5</minTier></li>
-          <li><thingDefName>MMT_AncientDatacore</thingDefName><countRange>1~1</countRange><minTier>5</minTier></li>
+          <li><thingDefName>MMT_AncientDatacore</thingDefName><countRange>0~1</countRange><minTier>5</minTier></li>
           <li><thingDefName>MMT_XpBook</thingDefName><countRange>3~4</countRange><minTier>3</minTier></li>
           <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>2~3</countRange><minTier>3</minTier><maxTier>4</maxTier></li>
           <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>3~4</countRange><minTier>5</minTier></li>
         </tieredRewards>
+        <!-- Boss 掉落数量随机化：原固定 2~2 → 1~2、固定 1~1 → 0~1（2026-12-23） -->
         <gearRewards>
-          <li><count>2~2</count><minTier>3</minTier></li>
-          <li><count>1~1</count><minTier>4</minTier><maxTier>4</maxTier></li>
-          <li><count>1~1</count><minTier>5</minTier></li>
+          <li><count>1~2</count><minTier>3</minTier></li>
+          <li><count>0~1</count><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><count>0~1</count><minTier>5</minTier></li>
         </gearRewards>
       </li>
     </modExtensions>

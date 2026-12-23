@@ -160,12 +160,12 @@ def validate_progression_tiers() -> None:
     for rank in ("F", "E"):
         assert_equal(child_text(defs[f"MMT_Tier_{rank}"], "affixChance"), "0", f"{rank} affixChance（D 前无词缀）")
 
-    # 经验曲线常量一致性（不限等级：奇数级 1 点、偶数级 2 点；曲线保持 100+8×n^1.25）
+    # 经验曲线常量一致性（不限等级：每升 1 级固定 1 点，不区分奇偶；曲线保持 100+8×n^1.25）
     progress = _read(PROGRESS_CS)
     if not re.search(r"MaxLevel\s*=\s*int\.MaxValue\b", progress):
         fail("PawnProgress.cs MaxLevel 应为 int.MaxValue（不限等级上限）")
-    if "level % 2 == 0 ? 2 : 1" not in progress:
-        fail("PawnProgress.cs 缺少奇数级 1 点、偶数级 2 点的点数规则")
+    if "gainedPoints += 1;" not in progress or "level % 2" in progress:
+        fail("PawnProgress.cs 应为每升 1 级固定给 1 点（不区分奇偶）")
     if "LevelToMax" in progress:
         fail("PawnProgress.cs 不应保留满级直升（无等级上限，应改为连升级调试动作）")
     for token in ("100f", "8f", "1.25", "BuildXpTable", "XpForLevel"):

@@ -118,8 +118,10 @@
       <li>MMT_MakeApparelModImmunity</li>
       <li>MMT_MakeApparelModMindWard</li>
       <li>MMT_MakeApparelModRegen</li>
-      <!-- 副本链：职业凭证碎片 3 合 1（mmt-dungeon-design.md §3.2） -->
+      <!-- 副本链：三档凭证碎片各自 3 合 1（mmt-dungeon-design.md §3.2；2026-12-23 高级/传奇碎片配方） -->
       <li>MMT_CraftClassToken</li>
+      <li>MMT_CraftClassTokenAdvanced</li>
+      <li>MMT_CraftClassTokenLegendary</li>
     </recipes>
     <comps>
       <li Class="CompProperties_Flickable" />

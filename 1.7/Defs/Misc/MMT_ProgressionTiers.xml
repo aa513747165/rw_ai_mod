@@ -150,7 +150,7 @@
     <xpReward>7200</xpReward>
     <silverReward>945</silverReward>
     <crystalCount>3</crystalCount>
-    <tokenCount>1</tokenCount>
+    <tokenCount>0</tokenCount>
     <affixChance>0.3</affixChance>
     <affixCountRange>1~1</affixCountRange>
     <eliteGuardChance>0.1</eliteGuardChance>
@@ -176,7 +176,7 @@
     <xpReward>9800</xpReward>
     <silverReward>1701</silverReward>
     <crystalCount>4</crystalCount>
-    <tokenCount>1</tokenCount>
+    <tokenCount>0</tokenCount>
     <affixChance>0.5</affixChance>
     <affixCountRange>1~2</affixCountRange>
     <eliteGuardChance>0.2</eliteGuardChance>
@@ -202,7 +202,7 @@
     <xpReward>12800</xpReward>
     <silverReward>3062</silverReward>
     <crystalCount>5</crystalCount>
-    <tokenCount>1</tokenCount>
+    <tokenCount>0</tokenCount>
     <affixChance>0.75</affixChance>
     <affixCountRange>2~2</affixCountRange>
     <eliteGuardChance>0.3</eliteGuardChance>
@@ -228,7 +228,7 @@
     <xpReward>16200</xpReward>
     <silverReward>5511</silverReward>
     <crystalCount>6</crystalCount>
-    <tokenCount>1</tokenCount>
+    <tokenCount>0</tokenCount>
     <affixChance>1</affixChance>
     <affixCountRange>2~3</affixCountRange>
     <eliteGuardChance>0.4</eliteGuardChance>

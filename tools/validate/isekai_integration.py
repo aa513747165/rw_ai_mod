@@ -53,7 +53,7 @@ def validate_isekai_integration() -> None:
             fail(f"UnifiedQuestBridge.cs 缺少: {token}")
 
     p = _read(progress)
-    for token in ("public const int MaxLevel = int.MaxValue;", "level % 2 == 0 ? 2 : 1",
+    for token in ("public const int MaxLevel = int.MaxValue;", "gainedPoints += 1;",
                   "IsekaiLevelBridge.SyncLevelToIsekai", "new IsekaiLeveling.UI.Window_SkillTree(pawn)",
                   "statBoundTalentBaseline", "IsekaiStatPointBridge.SyncFromTalentPool"):
         if token not in p:
