@@ -221,6 +221,9 @@ namespace MyModeTest
             }
         }
 
+        private static System.Reflection.PropertyInfo selThingProp;
+        private static bool selThingPropSearched;
+
         private static void ItabVisiblePostfix(object __instance, ref bool __result)
         {
             if (!__result)
@@ -230,7 +233,16 @@ namespace MyModeTest
             try
             {
                 ITab tab = __instance as ITab;
-                Pawn pawn = tab == null ? null : Traverse.Create(tab).Property("SelThing").GetValue<Thing>() as Pawn;
+                if (tab == null)
+                    return;
+                if (!selThingPropSearched)
+                {
+                    selThingPropSearched = true;
+                    selThingProp = AccessTools.Property(typeof(ITab), "SelThing");
+                }
+                Pawn pawn = selThingProp != null
+                    ? selThingProp.GetValue(tab, null) as Pawn
+                    : Traverse.Create(tab).Property("SelThing").GetValue<Thing>() as Pawn;
                 if (pawn?.Faction != null && pawn.Faction.IsPlayer
                     && ManaOdysseyBridge.AttunedCount(pawn) <= 0
                     && !MartialBridge.HasMartialAwakening(pawn))

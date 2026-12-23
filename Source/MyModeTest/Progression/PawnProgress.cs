@@ -68,6 +68,8 @@ namespace MyModeTest
         public bool mmtGrantedMartial;
         /// <summary>旧通用树迁移到 Isekai 星座节点完成标记。</summary>
         public bool isekaiConstellationMigrated;
+        /// <summary>已移除的旧武术节点 G_Martial 残留清理标记（一次性迁移清理，避免每次窗口同步重复扫列表）。</summary>
+        public bool martialLegacyScrubbed;
         /// <summary>旧档迁移完成标记。</summary>
         public bool perkMigrated;
 
@@ -344,6 +346,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref mmtGrantedMage, "mmtGrantedMage");
             Scribe_Values.Look(ref mmtGrantedMartial, "mmtGrantedMartial");
             Scribe_Values.Look(ref isekaiConstellationMigrated, "isekaiConstellationMigrated");
+            Scribe_Values.Look(ref martialLegacyScrubbed, "martialLegacyScrubbed");
             Scribe_Values.Look(ref perkMigrated, "perkMigrated");
             if (perks == null)
             {

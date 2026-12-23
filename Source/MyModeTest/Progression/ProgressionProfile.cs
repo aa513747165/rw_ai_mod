@@ -203,10 +203,18 @@ namespace MyModeTest
 
         // ---- 等级锚（§2.1：max(平均, 最高×0.75)，与旧 GuildQuestRank.ForColony 同公式） ----
 
-        /// <summary>殖民地等效历练等级（全部自由殖民者）。</summary>
+        private static int colonyLevelCacheTick = -1000;
+        private static float colonyLevelCacheValue = 1f;
+
+        /// <summary>殖民地等效历练等级（全部自由殖民者；15 tick 短缓存，避免位阶/EDL 查询反复跨图枚举殖民者）。</summary>
         public static float ColonyLevel()
         {
-            return SquadLevel(PawnsFinder.AllMaps_FreeColonists);
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (now >= colonyLevelCacheTick && now - colonyLevelCacheTick < 15)
+                return colonyLevelCacheValue;
+            colonyLevelCacheTick = now;
+            colonyLevelCacheValue = SquadLevel(PawnsFinder.AllMaps_FreeColonists);
+            return colonyLevelCacheValue;
         }
 
         /// <summary>队伍等效历练等级（§4.3 副本队伍快照口径：仅算到场的自由殖民者）。</summary>

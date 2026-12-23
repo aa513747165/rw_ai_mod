@@ -517,21 +517,29 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>pawn 身上的词缀清单。</summary>
-        public static List<MMT_EliteAffixDef> AffixesOf(Pawn pawn)
+        /// <summary>向已有列表填充 pawn 的词缀（复用列表，避免高频 UI/结算重复 new List）。</summary>
+        public static void FillAffixes(Pawn pawn, List<MMT_EliteAffixDef> result)
         {
-            List<MMT_EliteAffixDef> result = new List<MMT_EliteAffixDef>();
+            result.Clear();
             if (pawn?.health?.hediffSet == null)
             {
-                return result;
+                return;
             }
-            foreach (Hediff h in pawn.health.hediffSet.hediffs)
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
             {
-                if (h is Hediff_MMT_Affix affixHediff && affixHediff.Affix != null)
+                if (hediffs[i] is Hediff_MMT_Affix affixHediff && affixHediff.Affix != null)
                 {
                     result.Add(affixHediff.Affix);
                 }
             }
+        }
+
+        /// <summary>pawn 身上的词缀清单（低频调用；高频路径请用 FillAffixes 复用列表或直接遍历 hediffs）。</summary>
+        public static List<MMT_EliteAffixDef> AffixesOf(Pawn pawn)
+        {
+            List<MMT_EliteAffixDef> result = new List<MMT_EliteAffixDef>();
+            FillAffixes(pawn, result);
             return result;
         }
 
@@ -546,15 +554,23 @@ namespace MyModeTest
             return rank != null ? Mathf.RoundToInt(rank.Severity) : -1;
         }
 
-        /// <summary>某类词缀的数值合计（吸血/荆棘结算用；取最大者，多条不叠乘）。</summary>
+        /// <summary>某类词缀的数值合计（吸血/荆棘结算用；取最大者，多条不叠乘）。直接扫 hediff 列表，不分配临时 List。</summary>
         public static float SustainFactor(Pawn pawn, MMTAffixKind kind, System.Func<MMT_EliteAffixDef, float> selector)
         {
             float best = 0f;
-            foreach (MMT_EliteAffixDef a in AffixesOf(pawn))
+            List<Hediff> hediffs = pawn?.health?.hediffSet?.hediffs;
+            if (hediffs == null)
             {
-                if (a.effectKind == kind)
+                return best;
+            }
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is Hediff_MMT_Affix ah && ah.Affix != null
+                    && ah.Affix.effectKind == kind)
                 {
-                    best = Mathf.Max(best, selector(a));
+                    float v = selector(ah.Affix);
+                    if (v > best)
+                        best = v;
                 }
             }
             return best;
@@ -564,9 +580,15 @@ namespace MyModeTest
         public static float KillRewardFactor(Pawn victim)
         {
             float factor = 1f;
-            foreach (MMT_EliteAffixDef a in AffixesOf(victim))
+            List<Hediff> hediffs = victim?.health?.hediffSet?.hediffs;
+            if (hediffs == null)
             {
-                factor *= a.rewardFactor;
+                return factor;
+            }
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                if (hediffs[i] is Hediff_MMT_Affix ah && ah.Affix != null)
+                    factor *= ah.Affix.rewardFactor;
             }
             return factor;
         }
@@ -598,16 +620,22 @@ namespace MyModeTest
         public static string AffixPrefix(Pawn pawn)
         {
             List<MMT_EliteAffixDef> affixes = AffixesOf(pawn);
-            if (affixes.Count == 0)
+            return BuildAffixPrefix(affixes);
+        }
+
+        /// <summary>由已有词缀列表拼接前缀字符串（StringBuilder 一次成形）。</summary>
+        public static string BuildAffixPrefix(List<MMT_EliteAffixDef> affixes)
+        {
+            if (affixes == null || affixes.Count == 0)
             {
                 return "";
             }
-            string text = "";
-            foreach (MMT_EliteAffixDef a in affixes)
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(affixes.Count * 8);
+            for (int i = 0; i < affixes.Count; i++)
             {
-                text += a.label + "·";
+                sb.Append(affixes[i].label).Append('·');
             }
-            return text;
+            return sb.ToString();
         }
 
         /// <summary>愈合最重伤势（再生/吸血共用）：severity 归零时移除伤势。</summary>

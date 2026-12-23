@@ -54,6 +54,11 @@ namespace MyModeTest
 
         public static bool IsAvailable => Def != null;
 
+        // 当 tick 有效缓存：GetMaxHealth / StatPart 在同一 tick 内会被反复调用，0 级（无压缩 hediff）也缓存；
+        // tick 变化即整体清空，不跨 tick 残留且字典大小有界。
+        private static Dictionary<Pawn, float> levelTickCache = new Dictionary<Pawn, float>();
+        private static int levelCacheTick = -1;
+
         public static float ToLevel(float budgetPoints)
         {
             return Mathf.Max(0f, budgetPoints) / Mathf.Max(1f, MazeTier.Cfg.compressionPointsPerUnit);
@@ -63,8 +68,18 @@ namespace MyModeTest
         {
             if (p?.health?.hediffSet == null || Def == null)
                 return 0f;
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (now != levelCacheTick)
+            {
+                levelCacheTick = now;
+                levelTickCache.Clear();
+            }
+            if (levelTickCache.TryGetValue(p, out float cached))
+                return cached;
             Hediff h = p.health.hediffSet.GetFirstHediffOfDef(Def);
-            return h != null ? Mathf.Max(0f, h.Severity) : 0f;
+            float level = h != null ? Mathf.Max(0f, h.Severity) : 0f;
+            levelTickCache[p] = level;
+            return level;
         }
 
         /// <summary>把压缩预算点数折算成等级 L 累加到目标怪物的压缩 hediff（幂等叠加；返回是否成功投入）。</summary>
@@ -86,6 +101,8 @@ namespace MyModeTest
                 if (next <= old && old < Def.maxSeverity)
                     next = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(old) + 1);
                 h.Severity = Mathf.Clamp(next, 0f, Def.maxSeverity);
+                if (Find.TickManager != null && levelCacheTick == Find.TickManager.TicksGame)
+                    levelTickCache.Remove(p);
                 return h.Severity > old;
             }
             catch (Exception ex)
@@ -229,20 +246,12 @@ namespace MyModeTest
             if (l <= 0f)
                 return;
             MazeCompression.ComputeBonuses(l, out _, out float dmgMult, out _, out float cdMult, out float armorAdd);
-            switch (parentStat?.defName)
-            {
-                case "MeleeDamageFactor":
-                    val *= dmgMult;
-                    break;
-                case "RangedCooldownFactor":
-                case "MeleeCooldownFactor":
-                    val *= cdMult;
-                    break;
-                case "ArmorRating_Sharp":
-                case "ArmorRating_Blunt":
-                    val += armorAdd;
-                    break;
-            }
+            if (parentStat == StatDefOf.MeleeDamageFactor)
+                val *= dmgMult;
+            else if (parentStat == StatDefOf.RangedCooldownFactor || parentStat == StatDefOf.MeleeCooldownFactor)
+                val *= cdMult;
+            else if (parentStat == StatDefOf.ArmorRating_Sharp || parentStat == StatDefOf.ArmorRating_Blunt)
+                val += armorAdd;
         }
 
         public override string ExplanationPart(StatRequest req)
@@ -253,15 +262,13 @@ namespace MyModeTest
             if (l <= 0f)
                 return null;
             MazeCompression.ComputeBonuses(l, out _, out float dmgMult, out _, out float cdMult, out float armorAdd);
-            switch (parentStat?.defName)
-            {
-                case "MeleeDamageFactor": return $"MMT迷宫压缩 L{l:F1}：近战伤害 ×{dmgMult:F2}";
-                case "RangedCooldownFactor":
-                case "MeleeCooldownFactor": return $"MMT迷宫压缩 L{l:F1}：攻击冷却 ×{cdMult:F3}";
-                case "ArmorRating_Sharp":
-                case "ArmorRating_Blunt": return $"MMT迷宫压缩 L{l:F1}：护甲 +{armorAdd:F3}";
-                default: return null;
-            }
+            if (parentStat == StatDefOf.MeleeDamageFactor)
+                return $"MMT迷宫压缩 L{l:F1}：近战伤害 ×{dmgMult:F2}";
+            if (parentStat == StatDefOf.RangedCooldownFactor || parentStat == StatDefOf.MeleeCooldownFactor)
+                return $"MMT迷宫压缩 L{l:F1}：攻击冷却 ×{cdMult:F3}";
+            if (parentStat == StatDefOf.ArmorRating_Sharp || parentStat == StatDefOf.ArmorRating_Blunt)
+                return $"MMT迷宫压缩 L{l:F1}：护甲 +{armorAdd:F3}";
+            return null;
         }
     }
 

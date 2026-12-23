@@ -364,9 +364,12 @@ namespace MyModeTest
     [HarmonyPatch(typeof(ITab_IsekaiStats), "GetLevelRank")]
     public static class Patch_EdlRank_StatusTabLevelRank
     {
+        private static readonly System.Reflection.PropertyInfo SelPawnProp =
+            AccessTools.Property(typeof(ITab_IsekaiStats), "SelPawn");
+
         public static void Postfix(ITab_IsekaiStats __instance, ref string __result)
         {
-            Pawn pawn = Traverse.Create(__instance).Property("SelPawn").GetValue<Pawn>();
+            Pawn pawn = SelPawnProp?.GetValue(__instance, null) as Pawn;
             if (pawn != null && pawn.Faction != null && pawn.Faction.IsPlayer && CompPawnProgress.Get(pawn) != null)
                 __result = IsekaiLevelBridge.EdlRankNameFor(pawn);
         }
@@ -375,9 +378,12 @@ namespace MyModeTest
     [HarmonyPatch(typeof(Window_DetailedStats), "GetLevelRank")]
     public static class Patch_EdlRank_DetailedStatsLevelRank
     {
+        private static readonly System.Reflection.FieldInfo PawnField =
+            AccessTools.Field(typeof(Window_DetailedStats), "pawn");
+
         public static void Postfix(Window_DetailedStats __instance, ref string __result)
         {
-            Pawn pawn = Traverse.Create(__instance).Field("pawn").GetValue<Pawn>();
+            Pawn pawn = PawnField?.GetValue(__instance) as Pawn;
             if (pawn != null && pawn.Faction != null && pawn.Faction.IsPlayer && CompPawnProgress.Get(pawn) != null)
                 __result = IsekaiLevelBridge.EdlRankNameFor(pawn);
         }

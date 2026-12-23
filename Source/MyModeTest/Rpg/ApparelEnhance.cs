@@ -64,6 +64,21 @@ namespace MyModeTest
         /// <summary>各词条的品质掷点乘数（与 enchants 同序，存档持久化；旧档词条补 1.0）。</summary>
         private List<float> enchantRolls = new List<float>();
 
+        /// <summary>词条效果聚合缓存（按 key 一次性汇总，AddEnchant / 读档时置空重建）。</summary>
+        private Dictionary<string, float> effectSumCache;
+
+        /// <summary>是否有实际强化或附魔（0 级无词条时所有乘加因子均为恒等值）。</summary>
+        public bool HasEnhancementOrEnchants
+        {
+            get { return level > 0 || (enchants != null && enchants.Count > 0); }
+        }
+
+        /// <summary>是否有附魔词条（GetEffectSum 只取决于词条，不含强化等级）。</summary>
+        public bool HasEnchants
+        {
+            get { return enchants != null && enchants.Count > 0; }
+        }
+
         /// <summary>危险受击特效开关（荆棘/放电/毒雾；默认开，存档持久化，旧档缺省回退 true）。</summary>
         private bool triggerEffectsEnabled = true;
 
@@ -147,26 +162,34 @@ namespace MyModeTest
             }
             enchants.Add(moduleDef);
             enchantRolls.Add(EnchantQualityRoll.RollMultiplier(parent));
+            effectSumCache = null;
             return overwritten;
         }
 
-        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Apparel*）；每条效果 × 该词条的品质掷点乘数（代价项同步放大）。</summary>
+        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Apparel*）；一次性汇总全部 key 后走字典查询。</summary>
         public float GetEffectSum(string key)
         {
-            float sum = 0f;
-            for (int i = 0; i < enchants.Count; i++)
+            if (effectSumCache == null)
             {
-                ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
-                if (ext?.effects == null)
-                    continue;
-                float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
-                for (int j = 0; j < ext.effects.Count; j++)
+                Dictionary<string, float> cache = new Dictionary<string, float>();
+                for (int i = 0; i < enchants.Count; i++)
                 {
-                    if (ext.effects[j].key == key)
-                        sum += ext.effects[j].valuePerItem * roll;
+                    ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
+                    if (ext?.effects == null)
+                        continue;
+                    float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
+                    for (int j = 0; j < ext.effects.Count; j++)
+                    {
+                        string k = ext.effects[j].key;
+                        if (k == null)
+                            continue;
+                        cache.TryGetValue(k, out float prev);
+                        cache[k] = prev + ext.effects[j].valuePerItem * roll;
+                    }
                 }
+                effectSumCache = cache;
             }
-            return sum;
+            return effectSumCache.TryGetValue(key, out float sum) ? sum : 0f;
         }
 
         // ---- 聚合属性（StatWorker 补丁消费；均先过设置门控） ----
@@ -315,6 +338,7 @@ namespace MyModeTest
         public override void PostExposeData()
         {
             base.PostExposeData();
+            effectSumCache = null;
             Scribe_Values.Look(ref level, "apparelEnhanceLevel", 0);
             Scribe_Collections.Look(ref enchants, "apparelEnchants", LookMode.Def);
             Scribe_Collections.Look(ref enchantRolls, "apparelEnchantRolls", LookMode.Value);
@@ -460,68 +484,103 @@ namespace MyModeTest
             StatDef stat = __instance == null ? null : StatField(__instance);
             if (stat == null)
                 return;
-            // ---- 防具自身维度：护甲三防与保暖/隔温 ----
+            // ---- 防具自身维度：先判 5 个目标 stat 再取 comp，非目标防具属性直接返回 ----
             if (req.Thing is Apparel apparel)
             {
+                bool sharp = stat == StatDefOf.ArmorRating_Sharp;
+                bool blunt = stat == StatDefOf.ArmorRating_Blunt;
+                bool heat = stat == StatDefOf.ArmorRating_Heat;
+                bool insCold = stat == StatDefOf.Insulation_Cold;
+                bool insHeat = stat == StatDefOf.Insulation_Heat;
+                if (!sharp && !blunt && !heat && !insCold && !insHeat)
+                    return;
                 if (!EnhanceLadder.ApparelEquipEligible(apparel.def))
                     return;
                 CompApparelEnhancement comp = apparel.TryGetComp<CompApparelEnhancement>();
-                if (comp == null)
+                if (comp == null || !comp.HasEnhancementOrEnchants)
                     return;
-                if (stat == StatDefOf.ArmorRating_Sharp)
+                if (sharp)
                     __result *= comp.ArmorSharpFactor;
-                else if (stat == StatDefOf.ArmorRating_Blunt)
+                else if (blunt)
                     __result *= comp.ArmorBluntFactor;
-                else if (stat == StatDefOf.ArmorRating_Heat)
+                else if (heat)
                     __result *= comp.ArmorHeatFactor;
-                else if (stat == StatDefOf.Insulation_Cold)
+                else if (insCold)
                     __result *= comp.InsulationColdFactor;
-                else if (stat == StatDefOf.Insulation_Heat)
+                else
                     __result *= comp.InsulationHeatFactor;
                 return;
             }
-            // ---- 穿戴者维度：移速/工作速度/射击精度/灵敏/愈合/免疫（乘法），负重/闪避/痛阈/崩溃阈值（加法） ----
+            // ---- 穿戴者维度：循环外一次解析 key 与加/乘类型，单遍扫防具；MO 属性额外计入主手武器 ----
             Pawn pawn = req.Pawn;
             if (pawn == null)
                 return;
-            // ---- MO 魔法属性（Mana Odyssey 软兼容）：防具 + 主手武器词条合计；MO 缺席时映射表为空直接落空 ----
-            if (MoMagicEnchantStats.TryApply(stat, pawn, ref __result))
-                return;
-            if (pawn.apparel == null)
-                return;
-            bool additive = stat == StatDefOf.CarryingCapacity || stat == StatDefOf.MeleeDodgeChance
-                || stat == StatDefOf.PainShockThreshold || stat == StatDefOf.MentalBreakThreshold;
-            bool multiplicative = stat == StatDefOf.MoveSpeed || stat == StatDefOf.WorkSpeedGlobal
-                || stat == StatDefOf.ShootingAccuracyPawn || stat == StatDefOf.PsychicSensitivity
-                || stat == StatDefOf.InjuryHealingFactor || stat == StatDefOf.ImmunityGainSpeedFactor;
-            if (!additive && !multiplicative)
-                return;
-            float sum = 0f;
-            foreach (Apparel ap in pawn.apparel.WornApparel)
+            string key = null;
+            bool additive = false;
+            bool isMo = false;
+            if (stat == StatDefOf.MoveSpeed)
+                key = ModuleEffectKeys.ApparelMoveSpeed;
+            else if (stat == StatDefOf.CarryingCapacity)
             {
-                CompApparelEnhancement comp = ap.TryGetComp<CompApparelEnhancement>();
-                if (comp == null || !EnhanceLadder.ApparelEquipEligible(ap.def))
-                    continue;
-                if (stat == StatDefOf.MoveSpeed)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelMoveSpeed);
-                else if (stat == StatDefOf.CarryingCapacity)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelCarryCapacity);
-                else if (stat == StatDefOf.MeleeDodgeChance)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelDodgeChance);
-                else if (stat == StatDefOf.WorkSpeedGlobal)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelWorkSpeedFactor);
-                else if (stat == StatDefOf.PainShockThreshold)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelPainShockThreshold);
-                else if (stat == StatDefOf.ShootingAccuracyPawn)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelShootingAccuracy);
-                else if (stat == StatDefOf.MentalBreakThreshold)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelMentalThreshold);
-                else if (stat == StatDefOf.PsychicSensitivity)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelPsychicSensitivity);
-                else if (stat == StatDefOf.InjuryHealingFactor)
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelHealingFactor);
-                else
-                    sum += comp.GetEffectSum(ModuleEffectKeys.ApparelImmunitySpeed);
+                key = ModuleEffectKeys.ApparelCarryCapacity;
+                additive = true;
+            }
+            else if (stat == StatDefOf.MeleeDodgeChance)
+            {
+                key = ModuleEffectKeys.ApparelDodgeChance;
+                additive = true;
+            }
+            else if (stat == StatDefOf.WorkSpeedGlobal)
+                key = ModuleEffectKeys.ApparelWorkSpeedFactor;
+            else if (stat == StatDefOf.PainShockThreshold)
+            {
+                key = ModuleEffectKeys.ApparelPainShockThreshold;
+                additive = true;
+            }
+            else if (stat == StatDefOf.ShootingAccuracyPawn)
+                key = ModuleEffectKeys.ApparelShootingAccuracy;
+            else if (stat == StatDefOf.MentalBreakThreshold)
+            {
+                key = ModuleEffectKeys.ApparelMentalThreshold;
+                additive = true;
+            }
+            else if (stat == StatDefOf.PsychicSensitivity)
+                key = ModuleEffectKeys.ApparelPsychicSensitivity;
+            else if (stat == StatDefOf.InjuryHealingFactor)
+                key = ModuleEffectKeys.ApparelHealingFactor;
+            else if (stat == StatDefOf.ImmunityGainSpeedFactor)
+                key = ModuleEffectKeys.ApparelImmunitySpeed;
+            else if (MoMagicEnchantStats.TryGetKey(stat, out string moKey, out bool moAdditive))
+            {
+                key = moKey;
+                additive = moAdditive;
+                isMo = true;
+            }
+            else
+            {
+                return;
+            }
+
+            float sum = 0f;
+            if (pawn.apparel != null)
+            {
+                foreach (Apparel ap in pawn.apparel.WornApparel)
+                {
+                    CompApparelEnhancement comp = ap.TryGetComp<CompApparelEnhancement>();
+                    if (comp == null || !comp.HasEnchants || !EnhanceLadder.ApparelEquipEligible(ap.def))
+                        continue;
+                    sum += comp.GetEffectSum(key);
+                }
+            }
+            if (isMo)
+            {
+                ThingWithComps primary = pawn.equipment?.Primary;
+                if (primary != null && EnhanceLadder.EquipEligible(primary.def))
+                {
+                    CompWeaponEnhancement weaponComp = primary.TryGetComp<CompWeaponEnhancement>();
+                    if (weaponComp != null && weaponComp.HasEnchants)
+                        sum += weaponComp.GetEffectSum(key);
+                }
             }
             // 注意不能 sum <= 0 短路：硬撑/灵壁等词条本就是负值
             if (sum == 0f)
@@ -583,17 +642,24 @@ namespace MyModeTest
         /// 若 stat 是 MO 魔法属性则应用附魔词条合计并返回 true（无词条时原样返回 true 短路后续分支）；
         /// 非 MO 属性（或 MO 缺席）返回 false。
         /// </summary>
+        public static bool TryGetKey(StatDef stat, out string key, out bool additive)
+        {
+            key = null;
+            additive = false;
+            if (stat == null || !StatToKey.TryGetValue(stat, out key))
+                return false;
+            additive = key == ModuleEffectKeys.MoManaReserve;
+            return true;
+        }
+
         public static bool TryApply(StatDef stat, Pawn pawn, ref float value)
         {
-            if (stat == null || pawn == null)
-                return false;
-            string key;
-            if (!StatToKey.TryGetValue(stat, out key))
+            if (pawn == null || !TryGetKey(stat, out string key, out bool additive))
                 return false;
             float sum = SumKey(pawn, key);
             if (sum == 0f)
                 return true;
-            if (key == ModuleEffectKeys.MoManaReserve)
+            if (additive)
                 value += sum;
             else
                 value *= 1f + sum;

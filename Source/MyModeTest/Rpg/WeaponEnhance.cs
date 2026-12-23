@@ -64,6 +64,21 @@ namespace MyModeTest
         /// <summary>各词条的品质掷点乘数（与 enchants 同序，存档持久化；旧档词条补 1.0）。</summary>
         private List<float> enchantRolls = new List<float>();
 
+        /// <summary>词条效果聚合缓存（按 key 一次性汇总，AddEnchant / 读档时置空重建）。</summary>
+        private Dictionary<string, float> effectSumCache;
+
+        /// <summary>是否有实际强化或附魔效果（0 级且无词条时各倍率/加值均为恒等值）。</summary>
+        public bool HasEnhancementOrEnchants
+        {
+            get { return level > 0 || (enchants != null && enchants.Count > 0); }
+        }
+
+        /// <summary>是否有附魔词条（GetEffectSum 只取决于词条，不含强化等级）。</summary>
+        public bool HasEnchants
+        {
+            get { return enchants != null && enchants.Count > 0; }
+        }
+
         /// <summary>危险命中特效开关（爆炸/引雷/毒气/燃烧；默认开，存档持久化，旧档缺省回退 true）。</summary>
         private bool triggerEffectsEnabled = true;
 
@@ -159,26 +174,34 @@ namespace MyModeTest
             }
             enchants.Add(moduleDef);
             enchantRolls.Add(EnchantQualityRoll.RollMultiplier(parent));
+            effectSumCache = null;
             return overwritten;
         }
 
-        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Weapon*）；每条效果 × 该词条的品质掷点乘数（代价项同步放大）。</summary>
+        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Weapon*）；一次性汇总全部 key 后走字典查询。</summary>
         public float GetEffectSum(string key)
         {
-            float sum = 0f;
-            for (int i = 0; i < enchants.Count; i++)
+            if (effectSumCache == null)
             {
-                ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
-                if (ext?.effects == null)
-                    continue;
-                float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
-                for (int j = 0; j < ext.effects.Count; j++)
+                Dictionary<string, float> cache = new Dictionary<string, float>();
+                for (int i = 0; i < enchants.Count; i++)
                 {
-                    if (ext.effects[j].key == key)
-                        sum += ext.effects[j].valuePerItem * roll;
+                    ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
+                    if (ext?.effects == null)
+                        continue;
+                    float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
+                    for (int j = 0; j < ext.effects.Count; j++)
+                    {
+                        string k = ext.effects[j].key;
+                        if (k == null)
+                            continue;
+                        cache.TryGetValue(k, out float prev);
+                        cache[k] = prev + ext.effects[j].valuePerItem * roll;
+                    }
                 }
+                effectSumCache = cache;
             }
-            return sum;
+            return effectSumCache.TryGetValue(key, out float sum) ? sum : 0f;
         }
 
         /// <summary>伤害总倍率：强化复利 × (1 + 词条伤害加成)。</summary>
@@ -320,6 +343,7 @@ namespace MyModeTest
         public override void PostExposeData()
         {
             base.PostExposeData();
+            effectSumCache = null;
             Scribe_Values.Look(ref level, "weaponEnhanceLevel", 0);
             Scribe_Collections.Look(ref enchants, "weaponEnchants", LookMode.Def);
             Scribe_Collections.Look(ref enchantRolls, "weaponEnchantRolls", LookMode.Value);
@@ -975,11 +999,15 @@ namespace MyModeTest
         public static readonly AccessTools.FieldRef<Projectile, Thing> ProjectileEquipment =
             AccessTools.FieldRefAccess<Projectile, Thing>("equipment");
 
-        /// <summary>取装备上生效的强化 comp（含设置排除判定）。</summary>
+        /// <summary>取装备上生效的强化 comp（含设置排除判定；0 级且无词条时恒等无效果，直接返回 null 早退）。</summary>
         public static CompWeaponEnhancement ActiveEnhancement(Thing equipment)
         {
             if (equipment is ThingWithComps twc && EnhanceLadder.EquipEligible(twc.def))
-                return twc.TryGetComp<CompWeaponEnhancement>();
+            {
+                CompWeaponEnhancement comp = twc.TryGetComp<CompWeaponEnhancement>();
+                if (comp != null && comp.HasEnhancementOrEnchants)
+                    return comp;
+            }
             return null;
         }
     }

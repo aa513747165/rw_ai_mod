@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -148,13 +149,18 @@ namespace MyModeTest
         {
             absorbed = false;
             if (__instance?.health?.hediffSet == null) return true;
-            foreach (Hediff h in __instance.health.hediffSet.hediffs)
+            List<Hediff> hediffs = __instance.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
             {
-                HediffComp_MMTShield shield = h.TryGetComp<HediffComp_MMTShield>();
-                if (shield != null && shield.TryAbsorb(ref dinfo))
+                if (!(hediffs[i] is HediffWithComps hwc) || hwc.comps == null)
+                    continue;
+                for (int j = 0; j < hwc.comps.Count; j++)
                 {
-                    absorbed = true;
-                    return false;
+                    if (hwc.comps[j] is HediffComp_MMTShield shield && shield.TryAbsorb(ref dinfo))
+                    {
+                        absorbed = true;
+                        return false;
+                    }
                 }
             }
             return true;

@@ -249,6 +249,10 @@ namespace MyModeTest
     {
         private static HediffDef worldBossDef;
 
+        /// <summary>缩放后的 Graphic 缓存（按原共享 Graphic + 倍率复用，避免每次 GraphicFor 都 GetCopy 新建对象）。</summary>
+        private static readonly Dictionary<Graphic, KeyValuePair<float, Graphic>> scaledCache =
+            new Dictionary<Graphic, KeyValuePair<float, Graphic>>();
+
         public static void Postfix(Pawn pawn, ref Graphic __result)
         {
             if (__result == null || pawn?.health?.hediffSet == null)
@@ -259,21 +263,56 @@ namespace MyModeTest
             {
                 worldBossDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss");
             }
-            if (worldBossDef != null && pawn.health.hediffSet.HasHediff(worldBossDef))
+            HediffDef rankDef = EliteAffixUtil.BossRankDef;
+            // 单趟扫描同时找世界 Boss 标记与 BossRank（原版两份方法各扫一遍）
+            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
+            bool isWorld = false;
+            bool foundRank = false;
+            int rank = -1;
+            for (int i = 0; i < hediffs.Count; i++)
             {
-                __result = __result.GetCopy(__result.drawSize * 1.5f);
+                Hediff h = hediffs[i];
+                if (worldBossDef != null && h.def == worldBossDef)
+                {
+                    isWorld = true;
+                    break;
+                }
+                if (rankDef != null && h.def == rankDef && !foundRank)
+                {
+                    foundRank = true;
+                    rank = Mathf.RoundToInt(h.Severity);
+                }
+            }
+
+            float scale = 1f;
+            if (isWorld)
+            {
+                scale = 1.5f;
+            }
+            else
+            {
+                if (rank < 0 || rank >= EliteAffixUtil.WorldBossSeverity)
+                {
+                    return;
+                }
+                scale = ProgressionProfile.TierByIndex(rank).bossRenderScale;
+                if (scale <= 1.01f)
+                {
+                    return;
+                }
+            }
+
+            if (scaledCache.TryGetValue(__result, out KeyValuePair<float, Graphic> kv)
+                && kv.Key == scale && kv.Value != null)
+            {
+                __result = kv.Value;
                 return;
             }
-            int rank = EliteAffixUtil.BossRankOf(pawn);
-            if (rank < 0 || rank >= EliteAffixUtil.WorldBossSeverity)
-            {
-                return;
-            }
-            float scale = ProgressionProfile.TierByIndex(rank).bossRenderScale;
-            if (scale > 1.01f)
-            {
-                __result = __result.GetCopy(__result.drawSize * scale);
-            }
+            Graphic copy = __result.GetCopy(__result.drawSize * scale);
+            if (scaledCache.Count > 256)
+                scaledCache.Clear();
+            scaledCache[__result] = new KeyValuePair<float, Graphic>(scale, copy);
+            __result = copy;
         }
     }
 

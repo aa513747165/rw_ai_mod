@@ -297,7 +297,11 @@ namespace MyModeTest
         {
             if (pawn == null || mmt?.constellationUnlocks == null || tracker == null)
                 return;
-            ScrubRemovedMartialNode(tracker);
+            if (!mmt.martialLegacyScrubbed)
+            {
+                ScrubRemovedMartialNode(tracker);
+                mmt.martialLegacyScrubbed = true;
+            }
             for (int i = mmt.constellationUnlocks.Count - 1; i >= 0; i--)
             {
                 string nid = mmt.constellationUnlocks[i];
@@ -563,8 +567,17 @@ namespace MyModeTest
     [HarmonyPatch(typeof(Window_SkillTree), nameof(Window_SkillTree.DoWindowContents))]
     public static class Patch_Constellation_SkillTreeContents
     {
+        private static Pawn lastPawn;
+        private static int lastTick = -1000;
+
         public static void Prefix(Pawn ___pawn)
         {
+            // DoWindowContents 每个 OnGUI 事件调用多次；重对账 10 tick 一次足够，点数镜像在 AddXp 等处已即时同步
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (ReferenceEquals(lastPawn, ___pawn) && now >= lastTick && now - lastTick < 10)
+                return;
+            lastPawn = ___pawn;
+            lastTick = now;
             IsekaiConstellationBridge.SyncPoolForPawn(___pawn);
         }
     }

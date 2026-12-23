@@ -137,20 +137,32 @@ namespace MyModeTest
             return count;
         }
 
-        /// <summary>统一效果查询：Σ 已安装模块物品 ModuleExtension 中 key 的 valuePerItem。</summary>
+        /// <summary>词条效果聚合缓存（安装/卸载/读档时置空重建）。</summary>
+        private Dictionary<string, float> effectSumCache;
+
+        /// <summary>统一效果查询：Σ 已安装模块物品 ModuleExtension 中 key 的 valuePerItem（缓存字典查询）。</summary>
         public float GetEffectSum(string effectKey)
         {
-            float sum = 0f;
-            for (int i = 0; i < installed.Count; i++)
+            if (effectSumCache == null)
             {
-                ModuleExtension ext = installed[i].itemDef?.GetModExtension<ModuleExtension>();
-                if (ext?.effects == null)
-                    continue;
-                for (int j = 0; j < ext.effects.Count; j++)
-                    if (ext.effects[j].key == effectKey)
-                        sum += ext.effects[j].valuePerItem;
+                Dictionary<string, float> cache = new Dictionary<string, float>();
+                for (int i = 0; i < installed.Count; i++)
+                {
+                    ModuleExtension ext = installed[i].itemDef?.GetModExtension<ModuleExtension>();
+                    if (ext?.effects == null)
+                        continue;
+                    for (int j = 0; j < ext.effects.Count; j++)
+                    {
+                        string k = ext.effects[j].key;
+                        if (k == null)
+                            continue;
+                        cache.TryGetValue(k, out float prev);
+                        cache[k] = prev + ext.effects[j].valuePerItem;
+                    }
+                }
+                effectSumCache = cache;
             }
-            return sum;
+            return effectSumCache.TryGetValue(effectKey, out float sum) ? sum : 0f;
         }
 
         /// <summary>按物品 def 分组的已装计数（供检查面板/页签通用展示，按安装顺序）。</summary>
@@ -229,6 +241,7 @@ namespace MyModeTest
                 return false;
             ModuleExtension ext = module.def.GetModExtension<ModuleExtension>();
             installed.Add(new InstalledSlotItem { slotKey = ext.slotKey, itemDef = module.def });
+            effectSumCache = null;
             module.Destroy();
             parent.BroadcastCompSignal(SignalModulesChanged);
             return true;
@@ -243,6 +256,7 @@ namespace MyModeTest
                     continue;
                 ThingDef itemDef = installed[i].itemDef;
                 installed.RemoveAt(i);
+                effectSumCache = null;
                 if (itemDef != null)
                     GenPlace.TryPlaceThing(ThingMaker.MakeThing(itemDef), parent.InteractionCell, parent.Map, ThingPlaceMode.Near);
                 parent.BroadcastCompSignal(SignalModulesChanged);
@@ -257,12 +271,14 @@ namespace MyModeTest
                 if (item.itemDef != null)
                     GenPlace.TryPlaceThing(ThingMaker.MakeThing(item.itemDef), parent.Position, map, ThingPlaceMode.Near);
             installed.Clear();
+            effectSumCache = null;
             base.PostDeSpawn(map, mode);
         }
 
         public override void PostExposeData()
         {
             base.PostExposeData();
+            effectSumCache = null;
             Scribe_Collections.Look(ref installed, "installed", LookMode.Deep);
             // 旧存档兼容：老格式只存三个计数（字段名沿用，仅加载时读；保存不写出→单向迁移）
             if (Scribe.mode == LoadSaveMode.LoadingVars)

@@ -23,6 +23,9 @@ namespace MyModeTest
         /// <summary>扫描间隔（tick）。</summary>
         private const int ScanInterval = 60;
 
+        /// <summary>血条健康/词缀快照刷新间隔（tick，按 pawn ID 错峰；避免每个 OnGUI 事件重复扫部位与 hediff）。</summary>
+        private const int HealthRefreshTicks = 10;
+
         /// <summary>最多显示条数。</summary>
         private const int MaxBars = 5;
 
@@ -57,6 +60,12 @@ namespace MyModeTest
             public float ExpandAnim01;
             public float HealthPct = 1f;
             public float LagPct = 1f;
+            public float CurHp;
+            public float MaxHp;
+            public int BossRank = -1;
+            public string DisplayTitle = "";
+            public IMMTBossPhaseHediff PhaseHediff;
+            public readonly List<MMT_EliteAffixDef> Affixes = new List<MMT_EliteAffixDef>();
             public Vector2 ScrollPos;
             public readonly List<PartRow> Rows = new List<PartRow>();
         }
@@ -75,6 +84,7 @@ namespace MyModeTest
         }
 
         private readonly List<BarEntry> entries = new List<BarEntry>();
+        private readonly List<BarEntry> visibleBuffer = new List<BarEntry>();
 
         // ---- 贴图缓存（缺图静默回退纯色；段位徽章按 rank 5~9 索引 0~4）----
         private static readonly string[] BadgeNames = { "A", "S", "SS", "SSS", "World" };
@@ -82,7 +92,7 @@ namespace MyModeTest
         private static bool pipSearched;
         private static readonly Texture2D[] badgeTex = new Texture2D[5];
         private static readonly bool[] badgeSearched = new bool[5];
-        private static readonly Dictionary<string, Texture2D> affixIconCache = new Dictionary<string, Texture2D>();
+
 
         private static Texture2D PipTex
         {
@@ -114,13 +124,19 @@ namespace MyModeTest
         }
 
         /// <summary>词缀图标贴图（defName MMT_Affix_X → MMT_AffixIcon_X；缺图返回 null）。</summary>
+        private static readonly Dictionary<MMT_EliteAffixDef, Texture2D> affixIconByDef = new Dictionary<MMT_EliteAffixDef, Texture2D>();
+
         private static Texture2D AffixIcon(MMT_EliteAffixDef affix)
         {
-            string path = "UI/BossHud/" + affix.defName.Replace("MMT_Affix_", "MMT_AffixIcon_");
-            if (!affixIconCache.TryGetValue(path, out Texture2D tex))
+            if (affix == null)
             {
+                return null;
+            }
+            if (!affixIconByDef.TryGetValue(affix, out Texture2D tex))
+            {
+                string path = "UI/BossHud/" + affix.defName.Replace("MMT_Affix_", "MMT_AffixIcon_");
                 tex = ContentFinder<Texture2D>.Get(path, false);
-                affixIconCache[path] = tex;
+                affixIconByDef[affix] = tex;
             }
             return tex;
         }
@@ -225,6 +241,7 @@ namespace MyModeTest
             entry = new BarEntry { Pawn = pawn };
             BuildRows(entry);
             UpdateEntryHealth(entry);
+            RefreshSnapshotExtras(entry);
             entry.LagPct = entry.HealthPct;
             for (int i = 0; i < entry.Rows.Count; i++)
             {
@@ -278,11 +295,14 @@ namespace MyModeTest
         }
 
         /// <summary>刷新主条与部位行的健康快照。血量百分比走原版 SummaryHealthPercent：
-        /// 单核心身体 Boss 唯一部件即总血条；GCF 巨兽的 SummaryHealthPercent 已被 GCF 补丁为同步算法。</summary>
+        /// 单核心身体 Boss 唯一部件即总血条；GCF 巨兽的 SummaryHealthPercent 已被 GCF 补丁为同步算法。
+        /// 部位循环内一次求值同时填充行进度与主条 Cur/Max 数值，避免重复 GetPartHealth/GetMaxHealth。</summary>
         private static void UpdateEntryHealth(BarEntry entry)
         {
             Pawn pawn = entry.Pawn;
             HediffSet hediffSet = pawn?.health?.hediffSet;
+            entry.CurHp = 0f;
+            entry.MaxHp = 0f;
             if (pawn == null || pawn.Dead || hediffSet == null)
             {
                 entry.HealthPct = 0f;
@@ -297,17 +317,43 @@ namespace MyModeTest
             for (int i = 0; i < entry.Rows.Count; i++)
             {
                 PartRow row = entry.Rows[i];
+                float maxHp = Mathf.Max(1f, row.Part.def.GetMaxHealth(pawn));
+                row.MaxHp = maxHp;
                 bool missing = hediffSet.PartIsMissing(row.Part);
-                float cur = missing ? 0f : Mathf.Clamp(hediffSet.GetPartHealth(row.Part), 0f, row.MaxHp);
-                row.Pct = Mathf.Clamp01(cur / row.MaxHp);
+                float rawCur = hediffSet.GetPartHealth(row.Part);
+                float cur = missing ? 0f : Mathf.Clamp(rawCur, 0f, maxHp);
+                row.Pct = Mathf.Clamp01(cur / maxHp);
                 row.Severed = missing;
+                entry.CurHp += rawCur;
+                entry.MaxHp += maxHp;
             }
+        }
+
+        /// <summary>刷新段位、词缀、标题与阶段徽记快照（同样 10 tick 一次）。</summary>
+        private static void RefreshSnapshotExtras(BarEntry entry)
+        {
+            Pawn pawn = entry.Pawn;
+            entry.BossRank = EliteAffixUtil.BossRankOf(pawn);
+            EliteAffixUtil.FillAffixes(pawn, entry.Affixes);
+            entry.DisplayTitle = EliteAffixUtil.BuildAffixPrefix(entry.Affixes) + pawn.LabelShortCap;
+            entry.PhaseHediff = FindPhaseHediff(pawn);
         }
 
         public override void MapComponentTick()
         {
             base.MapComponentTick();
-            if (Find.TickManager.TicksGame % ScanInterval != 0)
+            int now = Find.TickManager.TicksGame;
+            // 血条快照每 10 tick 按 pawn 错峰刷新一次，OnGUI 只读缓存字段
+            for (int i = 0; i < entries.Count; i++)
+            {
+                BarEntry e = entries[i];
+                if (e.Pawn != null && (now + e.Pawn.thingIDNumber) % HealthRefreshTicks == 0)
+                {
+                    UpdateEntryHealth(e);
+                    RefreshSnapshotExtras(e);
+                }
+            }
+            if (now % ScanInterval != 0)
             {
                 return;
             }
@@ -395,8 +441,6 @@ namespace MyModeTest
                             Mathf.Max(2f, DrawerToggleSpeed) * dt * 0.45f);
                     }
 
-                    UpdateEntryHealth(e);
-
                     if (e.Exiting && e.Presence01 <= 0.001f)
                     {
                         entries.RemoveAt(i--);
@@ -408,7 +452,8 @@ namespace MyModeTest
                 }
 
                 // 迷雾不可见剔除（退场动画中的条目保留以完成收起）+ 排序：段位高 → HP% 低优先
-                List<BarEntry> visible = new List<BarEntry>();
+                List<BarEntry> visible = visibleBuffer;
+                visible.Clear();
                 foreach (BarEntry e in entries)
                 {
                     if (e.Exiting && e.Presence01 > 0.001f)
@@ -426,11 +471,9 @@ namespace MyModeTest
                 }
                 visible.Sort((a, b) =>
                 {
-                    int rankA = EliteAffixUtil.BossRankOf(a.Pawn);
-                    int rankB = EliteAffixUtil.BossRankOf(b.Pawn);
-                    if (rankA != rankB)
+                    if (a.BossRank != b.BossRank)
                     {
-                        return rankB.CompareTo(rankA);
+                        return b.BossRank.CompareTo(a.BossRank);
                     }
                     return a.HealthPct.CompareTo(b.HealthPct);
                 });
@@ -479,26 +522,6 @@ namespace MyModeTest
             GUI.color = Color.white;
             Widgets.Label(rect, text);
             Text.Anchor = TextAnchor.UpperLeft;
-        }
-
-        /// <summary>按部位求和的具体血量（原版只有汇总百分比；Boss 血条要显示数值）。
-        /// 单核心身体 Boss 求和即核心当前/最大 HP。</summary>
-        private static void GetHpNumbers(Pawn pawn, out float cur, out float max)
-        {
-            cur = 0f;
-            max = 0f;
-            BodyDef body = pawn.RaceProps?.body;
-            if (body == null)
-            {
-                return;
-            }
-            HediffSet hediffSet = pawn.health.hediffSet;
-            List<BodyPartRecord> parts = body.AllParts;
-            for (int i = 0; i < parts.Count; i++)
-            {
-                max += parts[i].def.GetMaxHealth(pawn);
-                cur += hediffSet.GetPartHealth(parts[i]);
-            }
         }
 
         /// <summary>血量填充色：健康绿 / 受伤黄 / 濒死红三段（GCF EvaluateFillColor 移植）。</summary>
@@ -553,7 +576,7 @@ namespace MyModeTest
             }
             float barH = MainBarHeight;
             bool isSelected = entry.Pawn != null && Find.Selector != null && Find.Selector.IsSelected(entry.Pawn);
-            string displayTitle = EliteAffixUtil.AffixPrefix(entry.Pawn) + entry.Pawn.LabelShortCap;
+            string displayTitle = entry.DisplayTitle;
 
             // ---- 布局：标题牌匾在上，血条槽居中，右侧展开按钮 ----
             float axisX = Mathf.Round(centerX);
@@ -576,7 +599,7 @@ namespace MyModeTest
             float btnW = Mathf.Max(26f, barH);
             Rect btnRect = new Rect(trackRect.xMax + 7f, barY, btnW, barH);
 
-            int bossRank = EliteAffixUtil.BossRankOf(entry.Pawn);
+            int bossRank = entry.BossRank;
             Color tierBorder = bossRank >= 0 ? TierColor(bossRank) : BorderColor;
             Color activeBorder = isSelected
                 ? new Color(Mathf.Min(1f, tierBorder.r + 0.22f), Mathf.Min(1f, tierBorder.g + 0.22f),
@@ -605,7 +628,7 @@ namespace MyModeTest
                 DrawSymmetricTitleDivider(axisX, barY - 3f, trackW, false, activeBorder, brightTrim, alpha);
 
                 // 词缀图标紧随牌匾右侧（最多 4 个防超宽）
-                List<MMT_EliteAffixDef> affixes = EliteAffixUtil.AffixesOf(entry.Pawn);
+                List<MMT_EliteAffixDef> affixes = entry.Affixes;
                 int tagCount = Mathf.Min(affixes.Count, 4);
                 float iconSize = titleRect.height - 8f;
                 float cursor = plaqueRect.xMax + 4f;
@@ -653,7 +676,7 @@ namespace MyModeTest
             // ---- 3. HP 具体数值居中（当前/上限 按部位求和；括号附汇总百分比；末条附 +N）----
             if (unfold > 0.45f)
             {
-                GetHpNumbers(entry.Pawn, out float curHp, out float maxHp);
+                float curHp = entry.CurHp, maxHp = entry.MaxHp;
                 string hpText = maxHp > 0f
                     ? Mathf.RoundToInt(curHp).ToString("N0") + " / " + Mathf.RoundToInt(maxHp).ToString("N0")
                         + "  (" + (dispPct * 100f).ToString("F0") + "%)"
@@ -685,7 +708,7 @@ namespace MyModeTest
                 }
 
                 // ---- 5. 阶段徽记叠右端盖（任意 IMMTBossPhaseHediff：世界 Boss 与通用段位 Boss 通吃；缺图回退文本）----
-                IMMTBossPhaseHediff phaseHediff = FindPhaseHediff(entry.Pawn);
+                IMMTBossPhaseHediff phaseHediff = entry.PhaseHediff;
                 if (phaseHediff != null)
                 {
                     float pipSize = barH * 1.45f;

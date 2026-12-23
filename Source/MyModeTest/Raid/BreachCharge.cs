@@ -133,6 +133,11 @@ namespace MyModeTest
     [HarmonyPatch(typeof(JobGiver_AIFightEnemy), "TryGiveJob")]
     public static class Patch_BreachChargeAggro
     {
+        // 找不到可到达建筑时的重搜冷却（tick）：避免无目标携带者每轮 AI 评估都跑 9999 范围全图寻路搜索
+        private const int SearchFailCooldownTicks = 120;
+        private static readonly System.Collections.Generic.Dictionary<Pawn, int> s_noTargetUntil =
+            new System.Collections.Generic.Dictionary<Pawn, int>();
+
         public static bool Prefix(Pawn pawn, ref Job __result)
         {
             // 总开关（入口第一行廉价短路）
@@ -141,6 +146,9 @@ namespace MyModeTest
             if (!BreachChargeUtil.IsCarrier(pawn)) return true;
             if (pawn.Faction == null || !pawn.Faction.HostileTo(Faction.OfPlayerSilentFail)) return true;
             if (pawn.Map == null) return true;
+            int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (s_noTargetUntil.TryGetValue(pawn, out int untilTick) && now < untilTick)
+                return true;
             bool elite = EliteBreacherUtil.IsElite(pawn);
             // 精英 100% 主动；普通携带者按保守曲线掷点（每次决策掷一次）
             if (!elite && !Rand.Chance(BreachChargeUtil.AggroChance())) return true;
@@ -148,7 +156,14 @@ namespace MyModeTest
             // （统一要求能走到贴脸，避免墙外卡死）
             Thing target = elite ? FindWallTarget(pawn) : null;
             if (target == null) target = FindBuildingTarget(pawn);
-            if (target == null) return true;
+            if (target == null)
+            {
+                if (s_noTargetUntil.Count > 256)
+                    s_noTargetUntil.Clear();
+                s_noTargetUntil[pawn] = now + SearchFailCooldownTicks;
+                return true;
+            }
+            s_noTargetUntil.Remove(pawn);
             // 下发投掷爆墙炸弹作业；定期过期重评估以便脱战回打 pawn
             Job job = JobMaker.MakeJob(BreachChargeUtil.ThrowJobDef, target);
             job.expiryInterval = 500;
