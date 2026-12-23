@@ -553,6 +553,22 @@ namespace MyModeTest
             targetLanes = 1 + (slotsComp != null ? (int)slotsComp.GetEffectSum(ModuleEffectKeys.ExtraLanes) : 0);
         }
 
+        /// <summary>把本机所有可能产出的物品 def 加入集合（供 Magic Storage 网络产物回收识别）。</summary>
+        internal void CollectPossibleOutputs(HashSet<ThingDef> outDefs)
+        {
+            if (outDefs == null)
+                return;
+            if (Props.outputDef != null)
+            {
+                outDefs.Add(Props.outputDef);
+                return;
+            }
+            OreSiftPool.CollectPossibleOres(outDefs);
+            // 滤网掺沙判定也可能产出沙子
+            if (MMT_DefOf.MMT_Sand != null)
+                outDefs.Add(MMT_DefOf.MMT_Sand);
+        }
+
         /// <summary>扫描相邻进料口，汇总可接受的输入物品与总数量（每 tick 至多调用一次）。</summary>
         private void ScanHoppers(List<Thing> sources, out int available)
         {

@@ -75,6 +75,12 @@ namespace MyModeTest
             get { return BaseFertility + (fuelComp != null && fuelComp.Fuel > 0f ? FuelFertilityBonus : 0f); }
         }
 
+        /// <summary>当前作物成熟收获物 def（未选种为 null，供 Magic Storage 网络回收识别产物）。</summary>
+        internal ThingDef CurrentHarvestedThingDef
+        {
+            get { return selectedPlant != null ? selectedPlant.plant.harvestedThingDef : null; }
+        }
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);

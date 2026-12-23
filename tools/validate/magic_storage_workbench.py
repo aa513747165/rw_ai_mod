@@ -22,6 +22,9 @@ PATCH_XML = "1.7/Patches/MMT_Patch_MagicStorageWorkbench.xml"
 PACKAGE_ID = "mjcg.magicstorage"
 NODE_CLASS = "MagicStorage.CompProperties_StorageNode"
 WORKTABLE_CLASSES = ("Building_WorkTable", "MyModeTest.Building_WeaponEnhanceBench")
+AUTO_CLASSES = ("MyModeTest.Building_AutoFarm", "MyModeTest.Building_LivestockMachine")
+AUTO_PROCESSOR_COMP = "MyModeTest.CompProperties_AutoProcessor"
+CHUNK_DRILL_COMP = "MyModeTest.CompProperties_ChunkDrill"
 
 
 def _effective_class(td: ET.Element, by_name: dict[str, ET.Element]) -> str:
@@ -39,9 +42,22 @@ def _effective_class(td: ET.Element, by_name: dict[str, ET.Element]) -> str:
 
 
 def _is_target_xml(td: ET.Element) -> bool:
+    """与 MMT_Patch_MagicStorageWorkbench.xml XPath 及 C# IsMmtWorkbench/IsAutoMachineDef 同步。"""
     name = td.findtext("defName") or ""
     tc = (td.findtext("thingClass") or "").strip()
-    return name.startswith("MMT_") and tc in WORKTABLE_CLASSES
+    if not name.startswith("MMT_"):
+        return False
+    if tc in WORKTABLE_CLASSES or tc in AUTO_CLASSES:
+        return True
+    comps = td.find("comps")
+    if comps is not None:
+        for li in comps.findall("li"):
+            cls = li.get("Class")
+            if cls == AUTO_PROCESSOR_COMP:
+                return True
+            if cls == CHUNK_DRILL_COMP and (li.findtext("autoDrill") or "").strip() == "true":
+                return True
+    return False
 
 
 def _simulate_patch(root: ET.Element) -> None:
@@ -83,6 +99,8 @@ def validate_magic_storage_workbench() -> None:
         '"MagicStorage.StorageNetwork"',
         '"MagicStorage.StorageReception"',
         '"MagicStorage.VanillaBillStorage"',
+        '"MagicStorage.StorageFuelSupply"',
+        '"Deliver"',
         '"CollectIngredients"',
         '"HasOutputOn"',
         '"MapComponentTick"',
@@ -92,6 +110,9 @@ def validate_magic_storage_workbench() -> None:
         "CollectIngredientsPrefix",
         "MapTickPostfix",
         "CollectOutputsForBench",
+        "IsMmtAutoMachine",
+        "SupplyAutoMachineFuel",
+        "CollectOutputsForAutoMachine",
         "IsReservedByAnyoneOf",
         "ForbidUtility.IsForbidden",
         "ReferenceEquals",
@@ -112,7 +133,11 @@ def validate_magic_storage_workbench() -> None:
         if op.get("MayRequire") != PACKAGE_ID:
             fail("MagicStorage 工作台补丁 Operation 必须带 MayRequire='mjcg.magicstorage'")
         xpath = op.findtext("xpath") or ""
-        for needle in ("MMT_", "Building_WorkTable", "MyModeTest.Building_WeaponEnhanceBench"):
+        for needle in (
+            "MMT_", "Building_WorkTable", "MyModeTest.Building_WeaponEnhanceBench",
+            "MyModeTest.Building_AutoFarm", "MyModeTest.Building_LivestockMachine",
+            AUTO_PROCESSOR_COMP, CHUNK_DRILL_COMP, "autoDrill = 'true'",
+        ):
             if needle not in xpath:
                 fail(f"补丁 xpath 缺少目标限定 {needle}: {xpath}")
         value = op.find("value")
@@ -147,6 +172,29 @@ def validate_magic_storage_workbench() -> None:
         if expected not in work_names:
             fail(f"工作台目标集合缺少 {expected}")
 
+    auto_names = {
+        td.findtext("defName") for td in concrete
+        if _is_target_xml(td) and (td.findtext("thingClass") or "").strip() not in WORKTABLE_CLASSES
+    }
+    expected_auto = {
+        "MMT_AutoGrinder", "MMT_AutoSieve", "MMT_CrystalIncubator",
+        "MMT_AutoChunkDrill", "MMT_AutoFarm", "MMT_LivestockMachine",
+    }
+    if auto_names != expected_auto:
+        fail(f"自动化设备目标集合不符：期望 {sorted(expected_auto)}，实际 {sorted(auto_names)}")
+    for name in ("MMT_ChunkDrill", "MMT_ElectricChunkDrill", "MMT_Hopper"):
+        if name in auto_names or name in work_names:
+            fail(f"{name} 非自动化直连目标，不应被注入 CompStorageNode")
+
+    # XPath 直接按 thingClass/comps 子节点匹配，目标 ThingDef 必须显式声明对应节点
+    for td in concrete:
+        if _is_target_xml(td):
+            name = td.findtext("defName")
+            tc = (td.findtext("thingClass") or "").strip()
+            if not tc:
+                fail(f"{name} 未显式写出 thingClass，补丁 XPath 无法直接匹配")
+
+    target_names = work_names | auto_names
     sim_root = ET.Element("Defs")
     for td in concrete:
         sim_root.append(copy.deepcopy(td))
@@ -157,7 +205,7 @@ def validate_magic_storage_workbench() -> None:
         node_count = 0 if comps is None else sum(
             1 for li in comps.findall("li") if li.get("Class") == NODE_CLASS
         )
-        expected = 1 if name in work_names else 0
+        expected = 1 if name in target_names else 0
         if node_count != expected:
             fail(f"{name} 模拟补丁后 {NODE_CLASS} 数量为 {node_count}，期望 {expected}")
 

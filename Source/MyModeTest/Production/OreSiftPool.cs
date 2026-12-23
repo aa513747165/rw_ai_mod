@@ -129,6 +129,16 @@ namespace MyModeTest
             return RollOre();
         }
 
+        /// <summary>把矿石池内全部矿石 def 加入集合（供自动筛子产物回收识别用，不做研究门槛裁剪以免漏收已产出的存量）。</summary>
+        public static void CollectPossibleOres(HashSet<ThingDef> outDefs)
+        {
+            if (outDefs == null)
+                return;
+            foreach (KeyValuePair<ThingDef, float> kv in Pool)
+                if (kv.Key != null)
+                    outDefs.Add(kv.Key);
+        }
+
         /// <summary>该池条目是否被滤网放行：研究门槛锁定的稀有矿一律不放行；白名单内直接放行；其它滤网的白名单矿不放行；未分类矿按权重归窗对档放行。</summary>
         private static bool Allowed(MeshFilterExtension ext, KeyValuePair<ThingDef, float> entry)
         {

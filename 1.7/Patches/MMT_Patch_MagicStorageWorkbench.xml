@@ -2,10 +2,11 @@
 <Patch>
   <!-- [DR] Magic Storage（packageId mjcg.magicstorage）软兼容：
        仅在对方 MOD 激活时给全部 MMT 配方工作台（Building_WorkTable 及子类，含装备强化台）
+       与自动化设备（CompAutoProcessor 机组、autoDrill=true 的自动采石机、自动农场、畜牧机器）
        追加 CompStorageNode，使 MS_StorageConduit / MS_HiddenStorageConduit 可直接连接并视为同网络节点。
-       输入输出桥接逻辑见 Source/MyModeTest/Patches/MagicStorageWorkbenchBridge.cs。 -->
+       工作台与自动化设备的输入/输出桥接逻辑见 Source/MyModeTest/Patches/MagicStorageWorkbenchBridge.cs。 -->
   <Operation Class="PatchOperationAdd" MayRequire="mjcg.magicstorage">
-    <xpath>Defs/ThingDef[starts-with(defName, 'MMT_') and (thingClass = 'Building_WorkTable' or thingClass = 'MyModeTest.Building_WeaponEnhanceBench') and not(comps)]</xpath>
+    <xpath>Defs/ThingDef[starts-with(defName, 'MMT_') and (thingClass = 'Building_WorkTable' or thingClass = 'MyModeTest.Building_WeaponEnhanceBench' or thingClass = 'MyModeTest.Building_AutoFarm' or thingClass = 'MyModeTest.Building_LivestockMachine' or comps/li[@Class = 'MyModeTest.CompProperties_AutoProcessor'] or comps/li[@Class = 'MyModeTest.CompProperties_ChunkDrill' and autoDrill = 'true']) and not(comps)]</xpath>
     <value>
       <comps>
         <li Class="MagicStorage.CompProperties_StorageNode" />
@@ -13,7 +14,7 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationAdd" MayRequire="mjcg.magicstorage">
-    <xpath>Defs/ThingDef[starts-with(defName, 'MMT_') and (thingClass = 'Building_WorkTable' or thingClass = 'MyModeTest.Building_WeaponEnhanceBench')]/comps[not(li[@Class = 'MagicStorage.CompProperties_StorageNode'])]</xpath>
+    <xpath>Defs/ThingDef[starts-with(defName, 'MMT_') and (thingClass = 'Building_WorkTable' or thingClass = 'MyModeTest.Building_WeaponEnhanceBench' or thingClass = 'MyModeTest.Building_AutoFarm' or thingClass = 'MyModeTest.Building_LivestockMachine' or comps/li[@Class = 'MyModeTest.CompProperties_AutoProcessor'] or comps/li[@Class = 'MyModeTest.CompProperties_ChunkDrill' and autoDrill = 'true'])]/comps[not(li[@Class = 'MagicStorage.CompProperties_StorageNode'])]</xpath>
     <value>
       <li Class="MagicStorage.CompProperties_StorageNode" />
     </value>

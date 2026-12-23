@@ -234,6 +234,16 @@ namespace MyModeTest
             slotsComp = parent.GetComp<CompModuleSlots>();
         }
 
+        /// <summary>把当前动物产物源的全部产物 def 加入集合（供 Magic Storage 网络产物回收识别）。</summary>
+        internal void CollectPossibleOutputs(HashSet<ThingDef> outDefs)
+        {
+            if (outDefs == null || sources == null)
+                return;
+            for (int i = 0; i < sources.Count; i++)
+                if (sources[i] != null && sources[i].productDef != null)
+                    outDefs.Add(sources[i].productDef);
+        }
+
         public override void PostExposeData()
         {
             base.PostExposeData();

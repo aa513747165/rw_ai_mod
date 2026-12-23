@@ -10,13 +10,18 @@ using Verse.AI;
 namespace MyModeTest
 {
     /// <summary>
-    /// [DR] Magic Storage（packageId mjcg.magicstorage）工作台管道软兼容桥。
+    /// [DR] Magic Storage（packageId mjcg.magicstorage）工作台与自动化设备管道软兼容桥。
     /// 纯反射 + Harmony 手动挂接，不编译期引用 MagicStorage.dll；未安装时静默跳过。
-    /// 节点组件由 MMT_Patch_MagicStorageWorkbench.xml 在 MayRequire 下追加到全部 MMT 配方工作台。
-    /// 直连语义：工作台成为 CompStorageNode，接上管道连到核心与仓储单元后：
+    /// 节点组件由 MMT_Patch_MagicStorageWorkbench.xml 在 MayRequire 下追加到全部 MMT 配方工作台及自动化设备。
+    /// 工作台直连语义：工作台成为 CompStorageNode，接上管道连到核心与仓储单元后：
     /// - 作为本图有效输出能力来源（HasOutputOn 放行本网络），复用原 MOD 的选料/预扣/送达/回滚计划；
     /// - 选料候选严格限定为工作台自身 CompStorageNode.Network 内的库存，不串用本图其它网络的仓储；
     /// - 每 60 tick 把工作台周边未保留、未禁用的配方产物经 StorageReception.Transfer 回收入所连网络。
+    /// 自动化设备直连语义（CompAutoProcessor / 自动版 CompChunkDrill / Building_AutoFarm / CompLivestockMachine）：
+    /// - 不介入配方 Bill（自动化设备无 Bill），燃料仓输入复用 MagicStorage.StorageFuelSupply.Deliver
+    ///   从本网络补入 fuelFilter 允许的燃料（遵循设备"允许自动补充"开关与 autoRefuelPercent 阈值）；
+    /// - 每 60 tick 把交互格周边属于本机可能产物的落地堆叠经 StorageReception.Transfer 回收入网，
+    ///   仓满或过滤拒绝则留在地面；货架/料口/存储格上的物品不回收，防吸回造成往返循环。
     /// </summary>
     public static class MagicStorageWorkbenchBridge
     {
@@ -28,6 +33,7 @@ namespace MyModeTest
         private static Type networkType;
         private static Type receptionType;
         private static Type vanillaBillStorageType;
+        private static Type fuelSupplyType;
 
         private static PropertyInfo nodeNetworkProp;
         private static PropertyInfo networkCanWorkProp;
@@ -45,6 +51,9 @@ namespace MyModeTest
         private static MethodInfo mapTickMethod;
         private static MethodInfo mapNotifyFactionChangedMethod;
         private static MethodInfo setFactionMethod;
+        private static MethodInfo deliverFuelMethod;
+
+        private static HashSet<ThingDef> autoMachineDefs;
 
         public static bool IsActive => active;
 
@@ -90,8 +99,9 @@ namespace MyModeTest
             networkType = AccessTools.TypeByName("MagicStorage.StorageNetwork");
             receptionType = AccessTools.TypeByName("MagicStorage.StorageReception");
             vanillaBillStorageType = AccessTools.TypeByName("MagicStorage.VanillaBillStorage");
+            fuelSupplyType = AccessTools.TypeByName("MagicStorage.StorageFuelSupply");
             if (nodeCompType == null || mapCompType == null || networkType == null
-                || receptionType == null || vanillaBillStorageType == null)
+                || receptionType == null || vanillaBillStorageType == null || fuelSupplyType == null)
                 return false;
 
             nodeNetworkProp = AccessTools.Property(nodeCompType, "Network");
@@ -109,18 +119,67 @@ namespace MyModeTest
             mapTickMethod = AccessTools.Method(mapCompType, "MapComponentTick", Type.EmptyTypes);
             mapNotifyFactionChangedMethod = AccessTools.Method(mapCompType, "NotifyFactionChanged", new[] { typeof(Thing) });
             setFactionMethod = AccessTools.Method(typeof(Building), nameof(Building.SetFaction));
+            deliverFuelMethod = AccessTools.Method(fuelSupplyType, "Deliver", new[]
+            {
+                typeof(Building), networkType, typeof(CompRefuelable), typeof(IEnumerable<ThingDef>), typeof(bool)
+            });
 
             return nodeNetworkProp != null && networkCanWorkProp != null && networkCoreProp != null
                 && mapNodesProp != null && networkContainsMapMethod != null && networkHasOutputOnMethod != null
                 && networkAvailableToWithdrawMethod != null && networkGetMatchingStacksMethod != null
                 && allowsIngredientMethod != null && collectIngredientsMethod != null && receptionTransferMethod != null
-                && mapEnsureCurrentMethod != null && mapTickMethod != null;
+                && mapEnsureCurrentMethod != null && mapTickMethod != null && deliverFuelMethod != null;
         }
 
         private static bool IsMmtWorkbench(Thing thing)
         {
             return thing is Building_WorkTable && thing.def != null && thing.def.defName != null
                 && thing.def.defName.StartsWith("MMT_", StringComparison.Ordinal);
+        }
+
+        /// <summary>自动化设备判定（与 MMT_Patch_MagicStorageWorkbench.xml 的 XPath 条件严格一致）。</summary>
+        private static bool IsAutoMachineDef(ThingDef def)
+        {
+            if (def == null || def.defName == null
+                || !def.defName.StartsWith("MMT_", StringComparison.Ordinal) || def.thingClass == null)
+                return false;
+            if (def.thingClass != typeof(Building_AutoFarm) && def.thingClass != typeof(Building_LivestockMachine)
+                && !typeof(Building).IsAssignableFrom(def.thingClass))
+                return false;
+            if (def.thingClass == typeof(Building_AutoFarm) || def.thingClass == typeof(Building_LivestockMachine))
+                return true;
+            if (def.comps == null)
+                return false;
+            for (int i = 0; i < def.comps.Count; i++)
+            {
+                CompProperties cp = def.comps[i];
+                if (cp is CompProperties_AutoProcessor)
+                    return true;
+                CompProperties_ChunkDrill drill = cp as CompProperties_ChunkDrill;
+                if (drill != null && drill.autoDrill)
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool IsMmtAutoMachine(Thing thing)
+        {
+            Building b = thing as Building;
+            if (b == null || b.def == null)
+                return false;
+            if (autoMachineDefs == null)
+            {
+                autoMachineDefs = new HashSet<ThingDef>();
+                foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+                    if (IsAutoMachineDef(def))
+                        autoMachineDefs.Add(def);
+            }
+            return autoMachineDefs.Contains(b.def);
+        }
+
+        private static bool IsMmtBridgeTarget(Thing thing)
+        {
+            return IsMmtWorkbench(thing) || IsMmtAutoMachine(thing);
         }
 
         private static ThingComp FindNodeComp(Thing thing)
@@ -296,6 +355,122 @@ namespace MyModeTest
                     Log.ErrorOnce("[myModeTest] Magic Storage 工作台单台回收异常: " + ex, 77120104);
                 }
             }
+
+            // 自动化设备：从本网络补燃料仓，并回收交互格周边的落地产物
+            foreach (object nodeObj in nodes)
+            {
+                ThingComp nodeComp = nodeObj as ThingComp;
+                Building building = nodeComp != null ? nodeComp.parent as Building : null;
+                if (building == null || !IsMmtAutoMachine(building) || !building.Spawned || building.Destroyed
+                    || building.Faction != Faction.OfPlayer)
+                    continue;
+                try
+                {
+                    object network = nodeNetworkProp.GetValue(nodeComp);
+                    if (!IsNetworkReadyFor(network, map, building.Faction))
+                        continue;
+                    protectedItems = protectedItems ?? CollectProtectedItems(map);
+                    SupplyAutoMachineFuel(building, network);
+                    CollectOutputsForAutoMachine(building, network, protectedItems);
+                }
+                catch (Exception ex)
+                {
+                    Log.ErrorOnce("[myModeTest] Magic Storage 自动化设备单台处理异常: " + ex, 77120106);
+                }
+            }
+        }
+
+        /// <summary>从设备所属网络给 CompRefuelable 燃料仓补料：先查网络内实际匹配燃料过滤器的堆叠 def
+        /// （覆盖类别过滤如 PlantFoodRaw），再交给 MagicStorage.StorageFuelSupply.Deliver 原生事务补满。
+        /// immediate=false 遵循"允许自动补充"开关与 autoRefuelPercent 阈值。</summary>
+        private static void SupplyAutoMachineFuel(Building building, object network)
+        {
+            CompRefuelable fuel = building.GetComp<CompRefuelable>();
+            if (fuel == null || fuel.Props == null || fuel.Props.fuelFilter == null || deliverFuelMethod == null)
+                return;
+            ThingFilter filter = fuel.Props.fuelFilter;
+            List<Thing> stacks = new List<Thing>();
+            networkGetMatchingStacksMethod.Invoke(network, new object[]
+            {
+                new Predicate<ThingDef>(def => def != null && filter.Allows(def)), stacks
+            });
+            if (stacks.Count == 0)
+                return;
+            List<ThingDef> fuelTypes = new List<ThingDef>();
+            HashSet<ThingDef> seen = new HashSet<ThingDef>();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                ThingDef def = stacks[i] != null ? stacks[i].def : null;
+                if (def != null && filter.Allows(def) && seen.Add(def))
+                    fuelTypes.Add(def);
+            }
+            if (fuelTypes.Count == 0)
+                return;
+            deliverFuelMethod.Invoke(null, new object[] { building, network, fuel, fuelTypes, false });
+        }
+
+        private static void CollectOutputsForAutoMachine(Building building, object network, HashSet<Thing> protectedItems)
+        {
+            HashSet<ThingDef> productDefs = new HashSet<ThingDef>();
+            CompAutoProcessor processor = building.GetComp<CompAutoProcessor>();
+            if (processor != null)
+                processor.CollectPossibleOutputs(productDefs);
+            CompChunkDrill drill = building.GetComp<CompChunkDrill>();
+            if (drill != null && drill.Props != null && drill.Props.autoDrill && drill.Props.productDef != null)
+                productDefs.Add(drill.Props.productDef);
+            Building_AutoFarm farm = building as Building_AutoFarm;
+            if (farm != null && farm.CurrentHarvestedThingDef != null)
+                productDefs.Add(farm.CurrentHarvestedThingDef);
+            CompLivestockMachine livestock = building.GetComp<CompLivestockMachine>();
+            if (livestock != null)
+                livestock.CollectPossibleOutputs(productDefs);
+            if (productDefs.Count == 0)
+                return;
+
+            Map map = building.Map;
+            CellRect area = GenAdj.OccupiedRect(building).ExpandedBy(3);
+            List<Thing> candidates = new List<Thing>();
+            foreach (IntVec3 cell in area)
+            {
+                if (cell.y != building.Position.y || !GenGrid.InBounds(cell, map))
+                    continue;
+                List<Thing> things = cell.GetThingList(map);
+                // 货架/料口/存储单元格上的物品不碰（这些格子的物品 Spawned 且能被 IsReserved 过滤漏掉，防往返抽料）
+                bool onSlotGroup = false;
+                for (int i = 0; i < things.Count; i++)
+                {
+                    if (things[i] is ISlotGroupParent)
+                    {
+                        onSlotGroup = true;
+                        break;
+                    }
+                }
+                if (onSlotGroup)
+                    continue;
+                for (int i = 0; i < things.Count; i++)
+                {
+                    Thing item = things[i];
+                    if (item == null || !productDefs.Contains(item.def))
+                        continue;
+                    if (!item.Spawned || item.Map != map || item.Destroyed || protectedItems.Contains(item))
+                        continue;
+                    if (ForbidUtility.IsForbidden(item, building.Faction))
+                        continue;
+                    if (map.reservationManager.IsReservedByAnyoneOf(item, building.Faction))
+                        continue;
+                    candidates.Add(item);
+                }
+            }
+
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Thing item = candidates[i];
+                if (!item.Spawned || item.Map != map || item.Destroyed)
+                    continue;
+                if (map.reservationManager.IsReservedByAnyoneOf(item, building.Faction))
+                    continue;
+                receptionTransferMethod.Invoke(null, new object[] { network, item, map, item.Position });
+            }
         }
 
         private static HashSet<Thing> CollectProtectedItems(Map map)
@@ -381,7 +556,7 @@ namespace MyModeTest
 
         private static void SetFactionPostfix(Building __instance)
         {
-            if (__instance == null || !IsMmtWorkbench(__instance) || !__instance.Spawned || __instance.Map == null)
+            if (__instance == null || !IsMmtBridgeTarget(__instance) || !__instance.Spawned || __instance.Map == null)
                 return;
             try
             {
