@@ -67,8 +67,8 @@ EXPECTED_BOSS = [
     (3, True, True, 1.5),
 ]
 
-# 词缀出现概率逐段断言（D 段下放：D 0.15 / C 0.3 / B 0.5）
-EXPECTED_AFFIX_CHANCE = [0.0, 0.0, 0.15, 0.3, 0.5, 0.3, 0.5, 0.75, 1.0]
+# 词缀出现概率逐段断言（单调不降：D 0.15 / C 0.3 / B 0.5 / A 0.6 / S 0.7 / SS 0.8 / SSS 1.0）
+EXPECTED_AFFIX_CHANCE = [0.0, 0.0, 0.15, 0.3, 0.5, 0.6, 0.7, 0.8, 1.0]
 
 
 def _read(path: str) -> str:
@@ -143,6 +143,8 @@ def validate_progression_tiers() -> None:
         # 词缀出现概率逐段断言
         if _float(child_text(node, "affixChance")) != EXPECTED_AFFIX_CHANCE[i]:
             fail(f"{rank} affixChance: 期望 {EXPECTED_AFFIX_CHANCE[i]}，实际 {child_text(node, 'affixChance')}")
+        if i > 0 and _float(child_text(node, "affixChance")) < EXPECTED_AFFIX_CHANCE[i - 1]:
+            fail(f"{rank} affixChance 低于前段位阶（出现倒挂）")
 
     # combatPower 区间与 BossPool.AutoScanMinCombatPower 衔接：= F 段 cpMax（40，F 起出 Boss）
     bosspool = _read(BOSSPOOL_CS)
@@ -181,8 +183,26 @@ def validate_progression_tiers() -> None:
         if token not in settings:
             fail(f"MMTSettings.cs 缺少便捷读取: {token}")
 
-    # ProgressionProfile 关键实现接线
+    # ProgressionProfile 关键实现接线与内置回退表（FallbackTiers）同步校验
     profile = _read(PROFILE_CS)
+    fb_block = re.search(r"FallbackTiers\(\).*?rows\s*=\s*\{(.*?)\n            \};", profile, re.S)
+    if not fb_block:
+        fail("未找到 ProgressionProfile.FallbackTiers 内置 rows 表")
+    else:
+        fb_rows = re.findall(
+            r"\(\s*(\d+),\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)f,\s*(\d+),\s*(\d+),",
+            fb_block.group(1))
+        if len(fb_rows) != 9:
+            fail(f"FallbackTiers rows 应解析出 9 行，实得 {len(fb_rows)}")
+        else:
+            for i, row in enumerate(fb_rows):
+                affix_ch, amin, amax = float(row[10]), int(row[11]), int(row[12])
+                if affix_ch != EXPECTED_AFFIX_CHANCE[i]:
+                    fail(f"FallbackTiers[{i}] affixChance={affix_ch} 与 XML/期望 {EXPECTED_AFFIX_CHANCE[i]} 不一致")
+                rank = EXPECTED_RANKS[i]
+                xml_range = child_text(defs[f"MMT_Tier_{rank}"], "affixCountRange")
+                if xml_range != f"{amin}~{amax}":
+                    fail(f"FallbackTiers[{rank}] affixCountRange {amin}~{amax} 与 XML {xml_range} 不一致")
     for token in ("MMT_ProgressionTierDef", "ColonyLevel", "SquadLevel", "WealthLevel", "RawEDL",
                   "LevelEdlAnchor", "SssAnchorLevel",
                   "GameComponent_Progression", "TierForEDL",

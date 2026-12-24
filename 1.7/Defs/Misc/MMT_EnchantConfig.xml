@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 附魔双属性全局配置（合并 Isekai 符文后唯一真源，读取类 EnchantConfig）：
+       稀有度 F~SSS（索引 0~8）：制造与普通生成固定 F；F~A 可在强化台右键「模块升稀」确定性升稀（rarityUpCosts）；
+       S~SSS 仅对应 EDL 位阶 Boss 掉落（不可制造、不可升稀）。
+       阶级 I~V（1~5）：初始安装 I 阶，强化台「词条升阶」升至 II~V（狗粮为任意附魔模块，不限 def/稀有度/阶级）。
+       词条数值：ModuleEffect.scaleWithRarity=true 乘 稀有度倍率×阶级倍率；false 为固定收益或固定代价不缩放。 -->
+  <MyModeTest.MMT_EnchantConfigDef>
+    <defName>MMT_EnchantConfig</defName>
+    <rarityLabels>
+      <li>F</li><li>E</li><li>D</li><li>C</li><li>B</li><li>A</li><li>S</li><li>SS</li><li>SSS</li>
+    </rarityLabels>
+    <rarityFactors>
+      <li>1.0</li><li>1.1</li><li>1.2</li><li>1.3</li><li>1.4</li><li>1.5</li><li>1.7</li><li>1.9</li><li>2.2</li>
+    </rarityFactors>
+    <tierLabels>
+      <li>I</li><li>II</li><li>III</li><li>IV</li><li>V</li>
+    </tierLabels>
+    <tierFactors>
+      <li>1.0</li><li>1.12</li><li>1.25</li><li>1.4</li><li>1.6</li>
+    </tierFactors>
+    <!-- 旧版随机制造稀有度权重（仅外部显式调用 RollCraftRarity 时使用，如副本模块物品掉落；制造账单已固定 F） -->
+    <craftRarityWeights>
+      <li>30</li><li>24</li><li>18</li><li>14</li><li>9</li><li>5</li>
+    </craftRarityWeights>
+    <!-- 旧档 Isekai 符文迁移为词条时的默认稀有度（5 = A） -->
+    <migratedRuneRarityIndex>5</migratedRuneRarityIndex>
+    <!-- Boss 掉落模块成品概率（按 Boss EDL 位阶 F~SSS 索引；每次掉 1 件该稀有度模块） -->
+    <bossModuleDropChances>
+      <li>0.25</li><li>0.25</li><li>0.25</li><li>0.25</li><li>0.25</li><li>0.25</li><li>0.4</li><li>0.5</li><li>0.65</li>
+    </bossModuleDropChances>
+    <manaEssenceDef>Isekai_ManaEssence</manaEssenceDef>
+    <energyCrystalDef>MMT_EnergyCrystal</energyCrystalDef>
+    <datacoreDef>MMT_AncientDatacore</datacoreDef>
+    <archotechShardDef>MMT_ArchotechShard</archotechShardDef>
+    <!-- 词条升阶材料（索引 0=升II，1=升III，2=升IV，3=升V；duplicateModule 由任意附魔模块充当狗粮） -->
+    <tierUpCosts>
+      <li><manaEssence>5</manaEssence><duplicateModule>1</duplicateModule><energyCrystal>0</energyCrystal><datacore>0</datacore></li>
+      <li><manaEssence>10</manaEssence><duplicateModule>1</duplicateModule><energyCrystal>0</energyCrystal><datacore>0</datacore></li>
+      <li><manaEssence>20</manaEssence><duplicateModule>2</duplicateModule><energyCrystal>3</energyCrystal><datacore>0</datacore></li>
+      <li><manaEssence>35</manaEssence><duplicateModule>3</duplicateModule><energyCrystal>6</energyCrystal><datacore>0</datacore></li>
+    </tierUpCosts>
+    <!-- 模块物品升稀材料（索引 0=F→E，1=E→D，2=D→C，3=C→B，4=B→A；100% 成功，A 封顶，S~SSS 不可升稀） -->
+    <rarityUpCosts>
+      <li><manaEssence>8</manaEssence><energyCrystal>0</energyCrystal><archotechShard>0</archotechShard></li>
+      <li><manaEssence>15</manaEssence><energyCrystal>0</energyCrystal><archotechShard>0</archotechShard></li>
+      <li><manaEssence>25</manaEssence><energyCrystal>1</energyCrystal><archotechShard>0</archotechShard></li>
+      <li><manaEssence>40</manaEssence><energyCrystal>2</energyCrystal><archotechShard>0</archotechShard></li>
+      <li><manaEssence>70</manaEssence><energyCrystal>4</energyCrystal><archotechShard>1</archotechShard></li>
+    </rarityUpCosts>
+  </MyModeTest.MMT_EnchantConfigDef>
+</Defs>

@@ -24,6 +24,8 @@ namespace MyModeTest
         /// <summary>按目标 HealthScale 缩放的治疗量池系数（>0 时取代 healAmount：
         /// 池 = 系数 × max(1, 目标 HealthScale)，召唤兽圣愈之光按原作 40×体型 用）。</summary>
         public float healAmountPerHealthScale;
+        /// <summary>按目标总最大生命比例缩放的治疗量池（>0 时优先于以上两项，池 = 系数 × 总部位最大生命）。</summary>
+        public float maxHpFraction;
         /// <summary>头顶小图标贴图（默认原版绿十字）。</summary>
         public string iconTexPath = "Things/Mote/HealingCross";
         public Color iconTint = new Color(0.4f, 1f, 0.5f);
@@ -40,6 +42,20 @@ namespace MyModeTest
     /// <summary>治疗统一入口：回血 + 治疗特效。</summary>
     public static class MMTHealUtil
     {
+        /// <summary>存活部位最大生命总和（含迷宫压缩与 Isekai 生命缩放，至少 1）。</summary>
+        public static float TotalMaxHealth(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null)
+                return 100f;
+            float sum = 0f;
+            foreach (BodyPartRecord part in pawn.health.hediffSet.GetNotMissingParts())
+            {
+                if (part?.def != null)
+                    sum += part.def.GetMaxHealth(pawn);
+            }
+            return Mathf.Max(1f, sum);
+        }
+
         /// <summary>对一批目标施放治疗（只有 pawn 回血，所有 pawn 放特效），返回实际治疗人数。</summary>
         public static int Apply(Thing caster, IEnumerable<Thing> targets, MMTHealParams p)
         {
@@ -73,9 +89,11 @@ namespace MyModeTest
                 return;
             }
             // 治疗量池：从重伤到轻伤依次回复（只治非永久性伤口）
-            float pool = p.healAmountPerHealthScale > 0f
-                ? p.healAmountPerHealthScale * Mathf.Max(1f, pawn.HealthScale)
-                : p.healAmount;
+            float pool = p.maxHpFraction > 0f
+                ? p.maxHpFraction * TotalMaxHealth(pawn)
+                : p.healAmountPerHealthScale > 0f
+                    ? p.healAmountPerHealthScale * Mathf.Max(1f, pawn.HealthScale)
+                    : p.healAmount;
             if (pool > 0f)
             {
                 foreach (Hediff_Injury injury in pawn.health.hediffSet.hediffs
@@ -117,6 +135,8 @@ namespace MyModeTest
         public float healAmount = 15f;
         /// <summary>按目标 HealthScale 缩放的治疗量池系数（>0 时取代 healAmount）。</summary>
         public float healAmountPerHealthScale;
+        /// <summary>按目标总最大生命比例缩放的治疗量池（>0 时优先于以上两项；Boss 治疗池按最大生命比例防血量池脱节）。</summary>
+        public float maxHpFraction;
         public string iconTexPath = "Things/Mote/HealingCross";
         public Color iconTint = new Color(0.4f, 1f, 0.5f);
         public float iconSeconds = 1.5f;
@@ -143,6 +163,7 @@ namespace MyModeTest
             {
                 healAmount = Props.healAmount,
                 healAmountPerHealthScale = Props.healAmountPerHealthScale,
+                maxHpFraction = Props.maxHpFraction,
                 iconTexPath = Props.iconTexPath,
                 iconTint = Props.iconTint,
                 iconDurationTicks = Mathf.Max(1, Props.iconSeconds.SecondsToTicks()),

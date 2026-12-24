@@ -134,6 +134,25 @@ namespace MyModeTest
             get { return bossBudgetFraction > 0f; }
         }
 
+        // —— 城市废墟（Ancient urban ruins 软依赖）地图替换参数 ——
+        /// <summary>是否允许本据点类型抽用 AUR 城市废墟布局（并在玩家未另选普通蓝图时替换程序化布局）。</summary>
+        public bool useUrbanRuinsMap;
+
+        /// <summary>城市废墟布局四边离地图边缘的最小边距（格）。</summary>
+        public int urbanRuinsMargin = 8;
+
+        /// <summary>额外剥离的建筑 thingClass FullName 列表（跨层传送/物料电梯基类已内置剥离）。</summary>
+        public List<string> urbanRuinsExcludedClassNames;
+
+        /// <summary>额外剥离的 ThingDef defName 列表。</summary>
+        public List<string> urbanRuinsExcludedThingDefs;
+
+        /// <summary>跳过的物件 defName 前缀（污垢/垃圾等，如 Filth_、AM_Filth）。</summary>
+        public List<string> urbanRuinsSkipThingPrefixes;
+
+        /// <summary>跨层入口传送门剥离后的原位装饰替换 defName（默认 AUR 封死楼梯 AM_BlockedStairs，缺失则不生成）。</summary>
+        public string urbanRuinsPortalReplacementDefName;
+
         public ThingDef ResolveWallDef()
         {
             return DefDatabase<ThingDef>.GetNamedSilentFail(wallDefName ?? "Wall") ?? ThingDefOf.Wall;
@@ -413,13 +432,15 @@ namespace MyModeTest
         /// cellPicker：以某格为中心找落点（返回 Invalid 时用 fallback 格）。
         /// 附魔模块掉落（§3.2 五档扩展）：数量 = 档位基础（scanTiers.moduleDrops）+ 快照段位难度加成，
         /// 模块档位池随扫描档位上移（LootRoll.RollModuleDrop）。
+        /// 返回实际生成落地的物品总市价（不含被 itemFilter 过滤掉的物品），供迷宫巢穴包计入清层预算结算。
         /// </summary>
-        public static void SpawnTiered(Map map, StockpileRewardExtension ext, int tier,
+        public static float SpawnTiered(Map map, StockpileRewardExtension ext, int tier,
             System.Func<IntVec3, IntVec3> cellPicker, IntVec3 fallbackCenter, int snapshotTier = -1,
             System.Func<ThingDef, bool> itemFilter = null, System.Action<float> onFilteredValue = null)
         {
+            float spawnedValue = 0f;
             if (ext == null)
-                return;
+                return spawnedValue;
             ScanTier tierCfg = CompDeepSpaceScanner.GetTierConfig(tier);
             if (ext.tieredRewards != null)
             {
@@ -439,6 +460,7 @@ namespace MyModeTest
                     stack.stackCount = count;
                     IntVec3 cell = cellPicker != null ? cellPicker(fallbackCenter) : fallbackCenter;
                     GenSpawn.Spawn(stack, cell.IsValid ? cell : fallbackCenter, map);
+                    spawnedValue += stack.MarketValue * Mathf.Max(1, stack.stackCount);
                 }
             }
             if (ext.gearRewards != null)
@@ -461,6 +483,7 @@ namespace MyModeTest
                         }
                         IntVec3 cell = cellPicker != null ? cellPicker(fallbackCenter) : fallbackCenter;
                         GenSpawn.Spawn(piece, cell.IsValid ? cell : fallbackCenter, map);
+                        spawnedValue += piece.MarketValue * Mathf.Max(1, piece.stackCount);
                     }
                 }
             }
@@ -471,9 +494,14 @@ namespace MyModeTest
                 if (modDef == null)
                     continue;
                 Thing mod = ThingMaker.MakeThing(modDef);
+                CompEnchantModule modComp = mod.TryGetComp<CompEnchantModule>();
+                if (modComp != null)
+                    modComp.rarityIndex = EnchantConfig.RollCraftRarity();
                 IntVec3 cell = cellPicker != null ? cellPicker(fallbackCenter) : fallbackCenter;
                 GenSpawn.Spawn(mod, cell.IsValid ? cell : fallbackCenter, map);
+                spawnedValue += mod.MarketValue * Mathf.Max(1, mod.stackCount);
             }
+            return spawnedValue;
         }
     }
 
@@ -613,8 +641,8 @@ namespace MyModeTest
             ThingDef wallDef = layout.ResolveWallDef();
             ThingDef wallStuff = SampleStuffFromGuards(guards) ?? layout.ResolveWallStuff(wallDef);
 
-            // 3. 玩家蓝图选用：在设置面板为本据点类型启用过蓝图时随机抽一张，无则程序化布局兜底
-            DungeonBlueprint blueprint = DungeonBlueprintStore.PickFor(def, tier);
+            // 3. 玩家蓝图/AUR 城市废墟布局选用：合并候选后随机抽一张，无则程序化布局兜底
+            DungeonBlueprint blueprint = DungeonBlueprintStore.PickFor(def, tier, map.Size);
 
             // 4. 布局中心：地图中心附近找可建造区（蓝图为其外接矩形半径）
             int half = blueprint != null
@@ -627,7 +655,13 @@ namespace MyModeTest
             // 蓝图锚点（Boss/守卫）：盖章时记录落点，生成阶段按锚点生成指定生物
             List<DungeonAnchorPoint> bossAnchors = new List<DungeonAnchorPoint>();
             List<DungeonAnchorPoint> guardAnchors = new List<DungeonAnchorPoint>();
-            if (blueprint != null)
+            if (blueprint != null && blueprint.UsesExtendedStamp)
+            {
+                // 城市废墟/导出扩展蓝图：清场铺地形 + 剥离跨层结构与 AUR 原生箱，只取地图，守卫/Boss/奖励仍走下方 MMT 原链路
+                poweredTurret = StampUrbanRuinsBlueprint(map, blueprint, layout, faction, rewardExt, tier,
+                    out postCells, out center, out half, bossAnchors, guardAnchors);
+            }
+            else if (blueprint != null)
             {
                 // 蓝图路径：逐条落建筑（炮塔挂宿主派系），奖励散布内部空格（无独立库房）
                 poweredTurret = StampBlueprint(map, blueprint, center, faction, out postCells,
@@ -1208,18 +1242,290 @@ namespace MyModeTest
             return needsPower;
         }
 
+        // ==================== 城市废墟增强盖章 ====================
+
+        /// <summary>
+        /// 盖城市废墟/扩展蓝图：清理布局矩形内岩石/植物/无派系岩体与旧屋顶，铺地形/屋顶/物件并还原属性。
+        /// 只使用地图：剥离跨层传送门与物料电梯（入口可原位换封死楼梯装饰）、不生成 AUR 原生 Lootbox（原位记为 MMT 奖励落点）、
+        /// 忽略 AUR faction/pawns（仅炮塔挂宿主派系，其余中立），不生成全图迷雾。
+        /// </summary>
+        private bool StampUrbanRuinsBlueprint(Map map, DungeonBlueprint bp, DungeonLayoutExtension layout,
+            Faction faction, StockpileRewardExtension rewardExt, int tier, out List<IntVec3> postCells,
+            out IntVec3 center, out int half, List<DungeonAnchorPoint> bossAnchors,
+            List<DungeonAnchorPoint> guardAnchors)
+        {
+            postCells = new List<IntVec3>();
+            bool needsPower = false;
+            int margin = Mathf.Max(2, layout.urbanRuinsMargin);
+            IntVec3 origin = map.Center - new IntVec3(bp.width / 2, 0, bp.height / 2);
+            int minOx = margin, maxOx = map.Size.x - margin - bp.width;
+            int minOz = margin, maxOz = map.Size.z - margin - bp.height;
+            int ox = maxOx >= minOx ? Mathf.Clamp(origin.x, minOx, maxOx) : origin.x;
+            int oz = maxOz >= minOz ? Mathf.Clamp(origin.z, minOz, maxOz) : origin.z;
+            origin = new IntVec3(ox, 0, oz);
+            center = origin + new IntVec3(bp.width / 2, 0, bp.height / 2);
+            half = Mathf.Max(8, Mathf.Max(bp.width, bp.height) / 2);
+
+            CellRect rect = new CellRect(origin.x, origin.z, bp.width, bp.height);
+            // 1. 预处理清场（先于铺地形/生成建筑）：移除旧屋顶；只清污垢、植物、矿体与无派系岩体，绝不误伤带派系建筑（如机械集群回退）
+            List<Thing> toDestroy = new List<Thing>();
+            foreach (IntVec3 c in rect)
+            {
+                if (!c.InBounds(map))
+                    continue;
+                if (map.roofGrid.RoofAt(c) != null)
+                    map.roofGrid.SetRoof(c, null);
+                List<Thing> things = c.GetThingList(map);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    Thing t = things[i];
+                    if (t is Filth || t is Plant || t.def.mineable)
+                        toDestroy.Add(t);
+                    else if (t is Building b && b.Faction == null && t.def.building != null && t.def.building.isEdifice)
+                        toDestroy.Add(t);
+                }
+            }
+            for (int i = 0; i < toDestroy.Count; i++)
+            {
+                if (!toDestroy[i].Destroyed)
+                    toDestroy[i].Destroy(DestroyMode.Vanish);
+            }
+
+            // 2. 铺地形
+            if (bp.terrainGroups != null)
+            {
+                for (int g = 0; g < bp.terrainGroups.Count; g++)
+                {
+                    DungeonBlueprintCellGroup group = bp.terrainGroups[g];
+                    if (group == null || group.cells == null)
+                        continue;
+                    TerrainDef td = DefDatabase<TerrainDef>.GetNamedSilentFail(group.defName);
+                    if (td == null)
+                        continue;
+                    for (int c = 0; c < group.cells.Count; c++)
+                    {
+                        IntVec3 cell = origin + group.cells[c];
+                        if (cell.InBounds(map))
+                            map.terrainGrid.SetTerrain(cell, td);
+                    }
+                }
+            }
+
+            // 3. 物件逐条生成
+            List<IntVec3> rewardDropCells = new List<IntVec3>();
+            ThingDef portalRepl = layout.urbanRuinsPortalReplacementDefName.NullOrEmpty()
+                ? null : DefDatabase<ThingDef>.GetNamedSilentFail(layout.urbanRuinsPortalReplacementDefName);
+            if (portalRepl != null && DungeonUrbanRuinsBridge.IsCrossLayerPortalOrElevator(portalRepl, layout))
+                portalRepl = null;
+            int spawned = 0, skipped = 0;
+            for (int i = 0; i < bp.entries.Count; i++)
+            {
+                DungeonBlueprintEntry e = bp.entries[i];
+                if (e == null || e.defName.NullOrEmpty())
+                    continue;
+                ThingDef bd = DefDatabase<ThingDef>.GetNamedSilentFail(e.defName);
+                if (bd == null)
+                {
+                    skipped++;
+                    continue;
+                }
+                IntVec3 cell = origin + e.offset;
+                if (!cell.InBounds(map))
+                {
+                    skipped++;
+                    continue;
+                }
+                CompProperties_DungeonAnchor anchorProps = bd.GetCompProperties<CompProperties_DungeonAnchor>();
+                if (anchorProps != null)
+                {
+                    DungeonAnchorPoint point = new DungeonAnchorPoint { Cell = cell, Config = e.anchorConfig };
+                    if (anchorProps.kind == DungeonAnchorKind.Boss)
+                        bossAnchors.Add(point);
+                    else
+                        guardAnchors.Add(point);
+                    continue;
+                }
+                if (DungeonUrbanRuinsBridge.IsSkipThing(bd, layout))
+                    continue;
+                if (DungeonUrbanRuinsBridge.IsCrossLayerPortalOrElevator(bd, layout))
+                {
+                    if (typeof(MapPortal).IsAssignableFrom(bd.thingClass) && portalRepl != null
+                        && IsUrbanFootprintFree(map, cell, Rot4.North, portalRepl))
+                    {
+                        ThingDef ps = portalRepl.MadeFromStuff ? GenStuff.DefaultStuffFor(portalRepl) : null;
+                        Thing repl = ThingMaker.MakeThing(portalRepl, ps);
+                        if (repl != null)
+                        {
+                            GenSpawn.Spawn(repl, cell, map, Rot4.North);
+                            if (repl.def.CanHaveFaction)
+                                repl.SetFaction(null);
+                        }
+                    }
+                    continue;
+                }
+                if (DungeonUrbanRuinsBridge.IsAurLootbox(bd))
+                {
+                    rewardDropCells.Add(cell);
+                    continue;
+                }
+
+                Rot4 rot = new Rot4(e.rot);
+                if (!IsUrbanFootprintFree(map, cell, rot, bd))
+                {
+                    skipped++;
+                    continue;
+                }
+                ThingDef stuff = null;
+                if (bd.MadeFromStuff)
+                {
+                    if (!e.stuffDefName.NullOrEmpty())
+                        stuff = DefDatabase<ThingDef>.GetNamedSilentFail(e.stuffDefName);
+                    if (stuff == null)
+                        stuff = GenStuff.DefaultStuffFor(bd);
+                }
+                Thing thing = ThingMaker.MakeThing(bd, stuff);
+                if (thing == null)
+                {
+                    skipped++;
+                    continue;
+                }
+                if (e.count > 1 && bd.stackLimit > 1)
+                    thing.stackCount = Mathf.Min(bd.stackLimit, e.count);
+                Thing result = GenSpawn.Spawn(thing, cell, map, rot);
+                Thing placed = result != null ? result : thing;
+                bool isTurret = bd.building != null && bd.building.turretGunDef != null;
+                if (placed.def.CanHaveFaction)
+                    placed.SetFaction(isTurret ? faction : null);
+
+                if (e.hitPoints > 0)
+                    placed.HitPoints = Mathf.Max(1, Mathf.Min(placed.MaxHitPoints, e.hitPoints));
+                if (e.growth >= 0f && placed is Plant plant)
+                    plant.Growth = Mathf.Clamp01(e.growth);
+                if (e.storedEnergy > 0f)
+                    DungeonUrbanRuinsBridge.TrySetBatteryEnergy(placed.TryGetComp<CompPowerBattery>(), e.storedEnergy);
+                if (e.quality >= 0)
+                    placed.TryGetComp<CompQuality>()?.SetQuality((QualityCategory)e.quality, ArtGenerationContext.Colony);
+                if (!e.colorDefName.NullOrEmpty())
+                {
+                    ColorDef cd = DefDatabase<ColorDef>.GetNamedSilentFail(e.colorDefName);
+                    CompColorable cc = placed.TryGetComp<CompColorable>();
+                    if (cd != null && cc != null)
+                        cc.SetColor(cd.color);
+                }
+
+                if (isTurret || placed is Building_Door)
+                    postCells.Add(cell);
+                // 仅炮塔用电才触发原版 GenStep_Power，避免给城市大量灯具/设备乱铺电缆
+                if (isTurret && bd.HasComp(typeof(CompPowerTrader)))
+                    needsPower = true;
+                CompRefuelable fuel = placed.TryGetComp<CompRefuelable>();
+                if (fuel != null)
+                    fuel.Refuel(fuel.Props.fuelCapacity);
+                spawned++;
+            }
+
+            // 4. 铺屋顶（厚岩顶映射为建造屋顶，避免城市废墟屋顶坍塌机制触发）
+            if (bp.roofGroups != null)
+            {
+                RoofDef constructedRoof = DefDatabase<RoofDef>.GetNamedSilentFail("RoofConstructed");
+                for (int g = 0; g < bp.roofGroups.Count; g++)
+                {
+                    DungeonBlueprintCellGroup group = bp.roofGroups[g];
+                    if (group == null || group.cells == null)
+                        continue;
+                    RoofDef rd = group.defName == "RoofRockThick"
+                        ? constructedRoof
+                        : DefDatabase<RoofDef>.GetNamedSilentFail(group.defName);
+                    if (rd == null)
+                        continue;
+                    for (int c = 0; c < group.cells.Count; c++)
+                    {
+                        IntVec3 cell = origin + group.cells[c];
+                        if (cell.InBounds(map))
+                            map.roofGrid.SetRoof(cell, rd);
+                    }
+                }
+            }
+
+            // 5. 守卫哨位回退（优先门/炮塔格，无则散布布局内可站立空格）
+            if (postCells.Count == 0)
+            {
+                List<IntVec3> open = new List<IntVec3>();
+                foreach (IntVec3 c in rect)
+                {
+                    if (c.InBounds(map) && c.Standable(map) && c.GetFirstBuilding(map) == null)
+                        open.Add(c);
+                }
+                for (int i = 0; i < Mathf.Min(32, open.Count); i++)
+                    postCells.Add(open.RandomElement());
+                if (postCells.Count == 0)
+                    postCells.Add(center);
+            }
+
+            // 6. MMT 奖励（优先投在原 AUR 箱子原位，其次布局内空格）
+            int rewardHalf = Mathf.Max(2, Mathf.Min(half, 70));
+            SpawnRewards(map, CellRect.CenteredOn(center, rewardHalf), rewardExt, tier, rewardDropCells);
+
+            Log.Message("[MMT] 城市废墟布局「" + (bp.label ?? bp.name) + "」已生成：成功 " + spawned
+                + " 件，尺寸/重叠跳过 " + skipped + "，战利品落点 " + rewardDropCells.Count);
+            return needsPower;
+        }
+
+        /// <summary>增强盖章落位判定：footprint 全格界内、无冲突建筑/岩体/植物且满足地形承载。</summary>
+        private static bool IsUrbanFootprintFree(Map map, IntVec3 cell, Rot4 rot, ThingDef bd)
+        {
+            if (bd == null || !cell.InBounds(map))
+                return false;
+            bool isBuilding = bd.building != null || bd.Fillage != FillCategory.None;
+            CellRect fp = GenAdj.OccupiedRect(cell, rot, bd.size);
+            foreach (IntVec3 fc in fp)
+            {
+                if (!fc.InBounds(map))
+                    return false;
+                if (isBuilding)
+                {
+                    if (fc.GetFirstBuilding(map) != null)
+                        return false;
+                }
+                else if (fc.GetEdifice(map) != null)
+                    return false;
+                if (bd.thingClass != null && typeof(Plant).IsAssignableFrom(bd.thingClass) && fc.GetPlant(map) != null)
+                    return false;
+            }
+            if (bd.terrainAffordanceNeeded != null)
+            {
+                TerrainDef terrain = cell.GetTerrain(map);
+                if (terrain == null || terrain.affordances == null || !terrain.affordances.Contains(bd.terrainAffordanceNeeded))
+                    return false;
+            }
+            return true;
+        }
+
         // ==================== 奖励 ====================
 
         /// <summary>奖励堆 + 装备箱（§3.1/§3.2）：静态堆全档位，tieredRewards/gearRewards 走共享分档生成。</summary>
-        private void SpawnRewards(Map map, CellRect interior, StockpileRewardExtension ext, int tier)
+        private void SpawnRewards(Map map, CellRect interior, StockpileRewardExtension ext, int tier,
+            List<IntVec3> preferredCells = null)
         {
             if (ext == null)
                 return;
             List<IntVec3> cells = new List<IntVec3>();
-            foreach (IntVec3 c in interior)
+            if (preferredCells != null)
             {
-                if (c.InBounds(map) && c.Standable(map) && c.GetFirstBuilding(map) == null)
-                    cells.Add(c);
+                for (int i = 0; i < preferredCells.Count; i++)
+                {
+                    IntVec3 c = preferredCells[i];
+                    if (c.InBounds(map) && c.Standable(map))
+                        cells.Add(c);
+                }
+            }
+            if (cells.Count == 0)
+            {
+                foreach (IntVec3 c in interior)
+                {
+                    if (c.InBounds(map) && c.Standable(map) && c.GetFirstBuilding(map) == null)
+                        cells.Add(c);
+                }
             }
             IntVec3 fallback = cells.Count > 0 ? cells[0] : map.Center;
             if (ext.rewards != null)
@@ -1242,14 +1548,19 @@ namespace MyModeTest
 
         private static IntVec3 PickCell(List<IntVec3> cells, IntVec3 fallback)
         {
-            return cells.Count > 0 ? cells.RandomElement() : fallback;
+            if (cells == null || cells.Count == 0)
+                return fallback;
+            int idx = Rand.RangeInclusive(0, cells.Count - 1);
+            IntVec3 cell = cells[idx];
+            cells.RemoveAt(idx);
+            return cell;
         }
     }
 
     /// <summary>
     /// 装备箱生成（§3.2）：武器走 PawnWeaponGenerator.AllWeaponPairs（含 mod 武器，
     /// 沿用原版技术等级过滤思路，≤ 玩家科技等级）；防具扫全库 IsApparel。
-    /// 品质按档位地板/天花板掷点，强化/附魔走 LootRoll.RollForTier（战利品档 0-3 映射位阶 E/C/S/SS）。
+    /// 品质按档位地板/天花板掷点，强化/附魔走 LootRoll.RollPlayerReward（lootTier 直接对应玩家奖励 Band 1~5）。
     /// </summary>
     public static class DungeonGearGen
     {
@@ -1273,8 +1584,8 @@ namespace MyModeTest
             ThingWithComps gear = (ThingWithComps)ThingMaker.MakeThing(pair.thing, pair.stuff);
             QualityCategory q = (QualityCategory)Rand.RangeInclusive((int)qMin, (int)qMax);
             gear.TryGetComp<CompQuality>()?.SetQuality(q, ArtGenerationContext.Colony);
-            // 战利品档 0-3 映射 EDL 位阶 E/C/S/SS（lootTier×2+1），走统一位阶掷点
-            LootRoll.RollForTier(gear, lootTier * 2 + 1);
+            // 玩家奖励装备走独立玩家战利品掷点（lootTier 即奖励 Band 1~5），不再误用敌人位阶概率表
+            LootRoll.RollPlayerReward(gear, Mathf.Clamp(lootTier, 1, 5));
             return gear;
         }
 

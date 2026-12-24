@@ -10,7 +10,7 @@ namespace MyModeTest
     /// Elite Raid Plus 软兼容桥（未安装 ERP 时静默跳过，与 ManaOdysseyCompat 同款反射挂点模式）：
     /// ERP 压缩袭击后在 CompressionBatch.Complete 里逐个 pawn 调 EliteEnhancementService.Apply 挂精英等级，
     /// 本桥 postfix 该入口——增强成功（EnhancementOutcome.Applied）时，按 EDL 位阶 + ERP 精英等级抬档
-    /// （tierIndex + erpLevel/2，钳 0~8）对 pawn 的武器/防具做"只升不降"补掷（LootRoll.RollForTier upgradeOnly），
+    /// （tierIndex + erpLevel/2，钳 0~8）对 pawn 的武器/防具做"只升不降"补掷（LootRoll.UpgradeGearOnly 不覆盖词条），
     /// 让 ERP 的溢出转化同时支持 MMT 的装备强化等级+附魔（装备数值向）。开关 eliteRaidPlusBoostEnabled。
     /// </summary>
     public static class EliteRaidPlusCompat
@@ -44,12 +44,12 @@ namespace MyModeTest
             int boosted = UnityEngine.Mathf.Clamp(tierIndex + level / 2, 0, 8);
             ThingWithComps weapon = pawn.equipment != null ? pawn.equipment.Primary : null;
             if (weapon != null)
-                LootRoll.RollForTier(weapon, boosted, true);
+                LootRoll.UpgradeGearOnly(weapon, boosted);
             if (pawn.apparel == null)
                 return;
             var worn = pawn.apparel.WornApparel;
             for (int i = 0; i < worn.Count; i++)
-                LootRoll.RollForTier(worn[i], boosted, true);
+                LootRoll.UpgradeGearOnly(worn[i], boosted);
         }
     }
 }

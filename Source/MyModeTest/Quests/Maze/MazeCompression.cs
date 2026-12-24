@@ -233,8 +233,9 @@ namespace MyModeTest
 
     /// <summary>
     /// 压缩 hediff 属性注入 StatPart（挂点见 1.7/Patches/MMT_Patch_MazeCompressionStats.xml）：
-    /// 只作用于带 MMT_MazeCompression hediff 的人物个体，按 severity（压缩等级 L）计算近战伤害/冷却/护甲；
-    /// 生命上限走 Patch_MazeCompression_BodyPartMaxHealth，远程单发伤害走 Patch_MazeCompression_ProjectileDamage。
+    /// 只作用于带 MMT_MazeCompression hediff 的人物个体，按 severity（压缩等级 L）计算冷却/护甲；
+    /// 生命上限走 Patch_MazeCompression_BodyPartMaxHealth，近战单发伤害走 Patch_MazeCompression_MeleeDamage
+    /// （Thing.TakeDamage 直乘 dmgMult，不塞进 MeleeDamageFactor 以免顶破 MeleeDamageFactor 帽），远程走 Projectile.DamageAmount。
     /// </summary>
     public class StatPart_MMTMazeCompression : StatPart
     {
@@ -245,10 +246,8 @@ namespace MyModeTest
             float l = MazeCompression.GetLevel(pawn);
             if (l <= 0f)
                 return;
-            MazeCompression.ComputeBonuses(l, out _, out float dmgMult, out _, out float cdMult, out float armorAdd);
-            if (parentStat == StatDefOf.MeleeDamageFactor)
-                val *= dmgMult;
-            else if (parentStat == StatDefOf.RangedCooldownFactor || parentStat == StatDefOf.MeleeCooldownFactor)
+            MazeCompression.ComputeBonuses(l, out _, out _, out _, out float cdMult, out float armorAdd);
+            if (parentStat == StatDefOf.RangedCooldownFactor || parentStat == StatDefOf.MeleeCooldownFactor)
                 val *= cdMult;
             else if (parentStat == StatDefOf.ArmorRating_Sharp || parentStat == StatDefOf.ArmorRating_Blunt)
                 val += armorAdd;
@@ -261,14 +260,31 @@ namespace MyModeTest
             float l = MazeCompression.GetLevel(pawn);
             if (l <= 0f)
                 return null;
-            MazeCompression.ComputeBonuses(l, out _, out float dmgMult, out _, out float cdMult, out float armorAdd);
-            if (parentStat == StatDefOf.MeleeDamageFactor)
-                return $"MMT迷宫压缩 L{l:F1}：近战伤害 ×{dmgMult:F2}";
+            MazeCompression.ComputeBonuses(l, out _, out _, out _, out float cdMult, out float armorAdd);
             if (parentStat == StatDefOf.RangedCooldownFactor || parentStat == StatDefOf.MeleeCooldownFactor)
                 return $"MMT迷宫压缩 L{l:F1}：攻击冷却 ×{cdMult:F3}";
             if (parentStat == StatDefOf.ArmorRating_Sharp || parentStat == StatDefOf.ArmorRating_Blunt)
                 return $"MMT迷宫压缩 L{l:F1}：护甲 +{armorAdd:F3}";
             return null;
+        }
+    }
+
+    /// <summary>压缩近战伤害：在 Thing.TakeDamage 末端（优先级 -1000，晚于 Isekai 及其它 Mod 的 Priority.Last 前缀）对近战伤害
+    /// 乘一次 dmgMult（1 + L × compressionDamagePerLevel），与远程 Projectile.DamageAmount 的 rangedDmgMult 同曲线、同只乘一次。</summary>
+    [HarmonyPatch(typeof(Thing), nameof(Thing.TakeDamage))]
+    public static class Patch_MazeCompression_MeleeDamage
+    {
+        [HarmonyPriority(-1000)]
+        public static void Prefix(ref DamageInfo dinfo)
+        {
+            if (!(dinfo.Instigator is Pawn attacker) || !IsekaiStatCapBridge.IsMeleeDamageInfo(dinfo))
+                return;
+            float l = MazeCompression.GetLevel(attacker);
+            if (l <= 0f)
+                return;
+            MazeCompression.ComputeBonuses(l, out _, out float dmgMult, out _, out _, out _);
+            if (dmgMult > 1f && dinfo.Amount > 0f)
+                dinfo.SetAmount(dinfo.Amount * dmgMult);
         }
     }
 
@@ -292,6 +308,8 @@ namespace MyModeTest
     [HarmonyPatch(typeof(Projectile), nameof(Projectile.DamageAmount), MethodType.Getter)]
     public static class Patch_MazeCompression_ProjectileDamage
     {
+        // 优先级 -1000：晚于其它 Mod 对 Projectile.DamageAmount 的修改后再乘压缩远程倍率（纯乘算可交换，不重复叠乘）
+        [HarmonyPriority(-1000)]
         public static void Postfix(Projectile __instance, ref int __result)
         {
             if (__instance == null || !(__instance.Launcher is Pawn shooter))

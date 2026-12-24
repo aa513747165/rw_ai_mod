@@ -186,7 +186,7 @@ namespace MyModeTest
                 int gearCount = Rand.Range(1, 3);
                 for (int i = 0; i < gearCount; i++)
                 {
-                    ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 3,
+                    ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 4,
                         QualityCategory.Masterwork, QualityCategory.Legendary);
                     if (gear != null)
                         rewards.Add(gear);

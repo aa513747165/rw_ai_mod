@@ -28,29 +28,35 @@ namespace MyModeTest
 
         private static List<ThingDef>[] runeBuckets;
 
-        /// <summary>发放一层清层的预算版散装堆与转盘宝箱（调用方需保证已拦截原 Mod 默认清层战利品）。</summary>
-        public static void SpawnClearLootAndChests(Map map, int layer, DungeonMapComponent comp)
+        /// <summary>发放一层清层的预算版散装堆与转盘宝箱（调用方需保证已拦截原 Mod 默认清层战利品）。
+        /// budgetOverride 非空时按指定剩余预算配散装（BOSS 层扣除巢穴包市价后的余额；为 0 时只放原版宝箱不配散装）。</summary>
+        public static void SpawnClearLootAndChests(Map map, int layer, DungeonMapComponent comp, float? budgetOverride = null)
         {
-            if (map == null || !MazeTier.GrantsClearLoot(layer))
+            if (map == null || (!budgetOverride.HasValue && !MazeTier.GrantsClearLoot(layer)))
                 return;
 
             MobRankTier rank = comp != null
                 ? comp.Rank
                 : (MobRankTier)Mathf.Clamp(Mathf.FloorToInt(MazeTier.RankIndexForLayer(layer, MazeTier.SnapshotEdlTierForLoot())), 0, 9);
             DungeonKindDef kind = comp?.Kind ?? MazeTier.ResolveKindForFloor(layer);
-            float budget = MazeTier.ClearLootBudget(map, layer, kind);
-
-            Log.Message($"[MMT] 迷宫第 {layer} 层清层掉落：{MazeTier.DescribeClearLootBudget(map, layer, kind)}");
-
-            if (budget <= 0f)
-                return;
-
-            List<Thing> loot = BuildClearLoot(map, rank, kind, budget);
+            float budget = budgetOverride ?? MazeTier.ClearLootBudget(map, layer, kind);
             IntVec3 center = comp != null && comp.RewardCell.IsValid ? comp.RewardCell : TowerFloors.ArrivalCell(map);
-            PlaceLootList(map, loot, center);
+
+            if (budget > 0f)
+            {
+                Log.Message(budgetOverride.HasValue
+                    ? $"[MMT] 迷宫第 {layer} 层扣除巢穴包后的剩余散装预算 {budget:F0} 银开始配货"
+                    : $"[MMT] 迷宫第 {layer} 层清层掉落：{MazeTier.DescribeClearLootBudget(map, layer, kind)}");
+                List<Thing> loot = BuildClearLoot(map, rank, kind, budget);
+                PlaceLootList(map, loot, center);
+            }
+            else
+            {
+                Log.Message($"[MMT] 迷宫第 {layer} 层 BOSS 巢穴包市价已覆盖本层清层预算，本层不再另发预算散装堆。");
+            }
 
             if (comp != null)
-                PlaceClearChests(map, comp, rank, budget, center);
+                PlaceClearChests(map, comp, rank, Mathf.Max(0f, budget), center);
         }
 
         /// <summary>构造预算为 V 的清层物品列表（不放置到地图；所有自产物均过当前科技门禁）。</summary>
@@ -325,14 +331,23 @@ namespace MyModeTest
             if (gear == null || !tech.IsAllowed(gear.def))
                 return null;
 
-            LootRoll.RollForTier(gear, rollTier, false);
+            LootRoll.RollPlayerReward(gear, RewardBandForTier(rollTier));
             ApplyGearConcentration(gear, target, rollTier);
             return gear;
         }
 
+        /// <summary>迷宫宝箱 rollTier（EDL 位阶 0~8）→ 玩家奖励 Band 1~5。</summary>
+        private static int RewardBandForTier(int rollTier)
+        {
+            if (rollTier <= 1) return 1;
+            if (rollTier <= 3) return 2;
+            if (rollTier <= 5) return 3;
+            return rollTier == 6 ? 4 : 5;
+        }
+
         private static void ApplyGearConcentration(ThingWithComps gear, float targetValue, int rollTier)
         {
-            if (gear == null || targetValue <= 0f || !MMTSettings.LootRollEnabled)
+            if (gear == null || targetValue <= 0f || !MMTSettings.PlayerLootRollEnabled)
                 return;
             float richThreshold = targetValue * 0.5f;
             if (ValueOf(gear) < richThreshold)
@@ -344,13 +359,13 @@ namespace MyModeTest
                 bool raised = TryRaiseGearLevel(gear, 1);
                 if (!raised)
                 {
-                    LootRoll.RollForTier(gear, Mathf.Max(rollTier, 6), true);
-                    if (!raised && ValueOf(gear) <= before * 1.02f)
+                    LootRoll.FillEmptySlotsPlayer(gear, RewardBandForTier(Mathf.Max(rollTier, 6)));
+                    if (ValueOf(gear) <= before * 1.02f)
                         break;
                 }
                 else if (ValueOf(gear) < targetValue)
                 {
-                    LootRoll.RollForTier(gear, rollTier, true);
+                    LootRoll.FillEmptySlotsPlayer(gear, RewardBandForTier(rollTier));
                 }
             }
         }

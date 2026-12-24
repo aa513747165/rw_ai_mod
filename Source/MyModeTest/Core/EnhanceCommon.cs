@@ -86,18 +86,70 @@ namespace MyModeTest
     {
         /// <summary>已安装附魔词条（模块物品 def，只读）。</summary>
         IReadOnlyList<ThingDef> Enchants { get; }
-        /// <summary>各词条的品质掷点乘数（与 Enchants 同序，只读；旧档词条为 1.0）。</summary>
+        /// <summary>旧档兼容的品质乘数列表（仅持久化对齐，不再参与词条计算）。</summary>
         IReadOnlyList<float> EnchantRolls { get; }
+        /// <summary>各词条稀有度索引（0~8 对应 F~SSS，与 Enchants 同序）。</summary>
+        IReadOnlyList<int> EnchantRarities { get; }
+        /// <summary>各词条阶级（1~5 对应 I~V，与 Enchants 同序）。</summary>
+        IReadOnlyList<int> EnchantTiers { get; }
         /// <summary>附魔槽位数。</summary>
         int EnchantSlots { get; }
         /// <summary>本装备接受的模块槽位类别（WeaponEnchant / ApparelEnchant）。</summary>
         string ModuleSlotKey { get; }
         /// <summary>能否安装某词条模块。</summary>
         bool CanAddEnchant(ThingDef moduleDef);
-        /// <summary>安装词条；槽满覆盖最早装的并返回被覆盖 def（无覆盖返回 null）。</summary>
+        /// <summary>安装词条（默认 F 稀有度 I 阶）；槽满覆盖最早装的并返回被覆盖 def（无覆盖返回 null）。</summary>
         ThingDef AddEnchant(ThingDef moduleDef);
-        /// <summary>词条效果合计。</summary>
+        /// <summary>安装指定稀有度/阶级的词条（手工附魔：槽满覆盖最早装的）。</summary>
+        ThingDef AddEnchant(ThingDef moduleDef, int rarityIndex, int tier);
+        /// <summary>安全写入（随机掷点/补掷专用）：仅在有空槽且词条未重复时追加，绝不覆盖已有词条。</summary>
+        bool TryAddEnchantDirect(ThingDef moduleDef, int rarityIndex, int tier);
+        /// <summary>敌人掉落装备的价值折扣标记（强化/附魔增值打折，手工强化或附魔一次后清除）。</summary>
+        bool ValueDiscounted { get; set; }
+        /// <summary>旧档符文迁移专用：直接追加不触发槽满覆盖；同模块已存在则取较大稀有度/阶级合并。</summary>
+        void AddMigratedEnchant(ThingDef moduleDef, int rarityIndex, int tier);
+        /// <summary>指定词条是否可升阶（未达 V 阶）。</summary>
+        bool CanUpgradeEnchantTier(int index);
+        /// <summary>指定词条阶级 +1（材料与成功率由作业侧处理，本方法只负责升阶）。</summary>
+        void UpgradeEnchantTier(int index);
+        /// <summary>词条效果合计（按 稀有度倍率 × 阶级倍率 缩放）。</summary>
         float GetEffectSum(string key);
+    }
+
+    /// <summary>强化等级改变装备最大耐久时保持当前耐久百分比（避免高倍率耐久曲线把装备变成残血）。</summary>
+    public static class EnhanceCondition
+    {
+        public static int LiveMax(Thing item)
+        {
+            if (item == null)
+                return 1;
+            item.GetStatValue(StatDefOf.MaxHitPoints);
+            return Mathf.Max(1, item.MaxHitPoints);
+        }
+
+        public static void Preserve(Thing item, Action change)
+        {
+            if (change == null)
+                return;
+            if (item == null || item.def == null || !item.def.useHitPoints || item.HitPoints <= 0)
+            {
+                change();
+                return;
+            }
+            int oldMax = LiveMax(item);
+            float frac = Mathf.Clamp01(item.HitPoints / (float)oldMax);
+            change();
+            int newMax = LiveMax(item);
+            item.HitPoints = Mathf.Clamp(Mathf.RoundToInt(newMax * frac), 1, newMax);
+        }
+
+        /// <summary>新产出奖励装备直接补满耐久（先刷缓存再写 HitPoints）。</summary>
+        public static void FillToMax(Thing item)
+        {
+            if (item == null || item.def == null || !item.def.useHitPoints)
+                return;
+            item.HitPoints = LiveMax(item);
+        }
     }
 
     /// <summary>已解析的具体材料需求（轮替条目落定到一个 def + 数量）。</summary>
@@ -272,9 +324,8 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 附魔品质掷点：安装词条时按装备当前品质掷一次乘数（定死、随词条持久化），
-    /// 词条全部效果值（含代价项）统一 × 该乘数；品质低于一般的装备禁止附魔。
-    /// 重铸升品质不重掷，重附魔才重 roll。运行时仅 GetEffectSum 每条效果多 1 次乘法，几乎零开销。
+    /// 附魔品质门槛：品质低于一般的装备禁止手工附魔（QualityAllows）。
+    /// RollMultiplier 为旧版品质掷点兼容保留，附魔重做后新装词条不再乘品质乘数（改乘 稀有度倍率×阶级倍率）。
     /// </summary>
     public static class EnchantQualityRoll
     {

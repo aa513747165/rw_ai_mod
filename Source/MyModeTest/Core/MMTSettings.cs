@@ -26,19 +26,25 @@ namespace MyModeTest
         public bool weaponEnhanceVanillaOnly = false;
         /// <summary>仅限 MMT/原版防具强化：勾上后防具强化 comp 对其它 mod 防具不生效。</summary>
         public bool apparelEnhanceVanillaOnly = false;
+        /// <summary>合并 Isekai 精炼/符文到 MMT 强化/附魔（默认开；关闭恢复 Isekai 原生精炼窗口，已迁移数据不还原）。</summary>
+        public bool mergeIsekaiForgeEnabled = true;
 
         // —— 随机掉落强化/附魔（RPG 支柱一，mmt-rpg-design.md §1） ——
-        /// <summary>随机强化/附魔总开关：袭击者装备生成时掷初始强化等级与附魔词条（关闭不掷点，既有数据保留）。</summary>
+        /// <summary>敌人装备随机强化/附魔开关：普通袭击者与精英/Boss 装备生成掷点（关闭敌人不再掷点，既有数据保留）。</summary>
         public bool lootRollEnabled = true;
-        /// <summary>掷点概率倍率（0-3）：放大强化出现概率与附魔概率。</summary>
+        /// <summary>玩家奖励装备随机强化/附魔开关：副本/探索/迷宫宝箱/Isekai 奖励装备掷点（独立于敌人开关）。</summary>
+        public bool playerLootRollEnabled = true;
+        /// <summary>普通敌人附魔概率倍率（0-3）：只放大普通敌人的附魔出现概率，不影响精英/Boss 与玩家奖励。</summary>
         public float lootRollChanceFactor = 1f;
+        /// <summary>敌人掉落装备价值折扣系数（0-1，默认 0.4）：敌人装备被缴获后强化/附魔增值乘此比例，手工强化/附魔一次后恢复全值。</summary>
+        public float enemyGearValueFactor = 0.4f;
         /// <summary>袭击强度位阶缩放：一切袭击威胁点 × EDL 位阶系数（F 0.5 → SSS 2.0，含副本位阶系数）。</summary>
         public bool raidEdlScalingEnabled = true;
         /// <summary>强化/附魔计入市场价值：每级强化 +lootValuePerLevel，每条附魔按模块价值加成。</summary>
         public bool lootValueBonusEnabled = true;
-        /// <summary>每级强化的市场价值加成（0-0.3，默认 0.08：满级 15 ≈ ×2.2）。</summary>
-        public float lootValuePerLevel = 0.08f;
-        /// <summary>附魔市场价值系数（0-3，默认 1：每条 += 模块基础价值 × 品质掷点乘数 × 本系数）。</summary>
+        /// <summary>每级强化的市场价值加成（0-0.3，默认 0.04：满级 15 ≈ ×1.6）。</summary>
+        public float lootValuePerLevel = 0.04f;
+        /// <summary>附魔市场价值系数（0-3，默认 1：每条 += 模块基础价值 × 稀有度×阶级倍率 × 本系数）。</summary>
         public float lootValueEnchantFactor = 1f;
         /// <summary>Elite Raid Plus 联动：ERP 压缩转化的精英 pawn 按精英等级抬位阶对装备做只升不降补掷（强化/附魔）。</summary>
         public bool eliteRaidPlusBoostEnabled = true;
@@ -88,8 +94,12 @@ namespace MyModeTest
         public float isekaiMaxPawnMarketValue = 50000f;
         /// <summary>装备远程武器射程上限（格，30-100，默认 60）。</summary>
         public float isekaiMaxRangedRange = 60f;
-        /// <summary>非迷宫压缩人物近战伤害倍率（MeleeDamageFactor）上限（2-30，默认 10）。</summary>
+        /// <summary>人物近战伤害倍率（MeleeDamageFactor）上限（2-30，默认 10；压缩近战额外加成走 TakeDamage 不经此 Stat）。</summary>
         public float isekaiMaxMeleeDamageFactor = 10f;
+        /// <summary>承伤系数（IncomingDamageFactor）合并下限（0.05-0.5，默认 0.2 = 承伤系数链最多减伤 80%）。</summary>
+        public float isekaiMinIncomingDamageFactor = 0.2f;
+        /// <summary>人物自然护甲属性（ArmorRating_Sharp/Blunt，不含防具单件护甲）合并上限（0.2-2.5，默认 1.0）。</summary>
+        public float isekaiMaxNaturalArmor = 1.0f;
 
         // —— 武器附魔特效（附魔2 借鉴词条；危险类另有单件武器 gizmo 开关） ——
         /// <summary>危险命中特效总开关（爆炸/引雷/毒气/燃烧；与武器 gizmo 两层门控）。</summary>
@@ -194,6 +204,14 @@ namespace MyModeTest
         public float dungeonTierCostFactor = 1f;
         /// <summary>玩家自建副本蓝图（跨存档全局；恢复默认设置不清除——蓝图是内容不是调参）。</summary>
         public List<DungeonBlueprint> dungeonBlueprints = new List<DungeonBlueprint>();
+        /// <summary>城市废墟地图与类型总开关（Ancient urban ruins 软依赖桥；关闭则副本全部回退原布局且不刷城市废墟）。</summary>
+        public bool urbanRuinsBridgeEnabled = true;
+        /// <summary>同时将试炼场/职业圣殿/远古守卫巢穴的地图替换为城市废墟布局（只使用地图，守卫/奖励/任务逻辑不变）。</summary>
+        public bool urbanRuinsReplaceExistingDungeons = true;
+        /// <summary>在设置面板被单独禁用的 AUR 布局 defName 列表。</summary>
+        public List<string> urbanRuinsDisabledLayouts = new List<string>();
+        /// <summary>手动框选保存副本蓝图的边长上限（默认 40，范围 20-250）。</summary>
+        public int dungeonBlueprintMaxEdge = 40;
 
         // —— 统一难度体系（mmt-progression-difficulty-design.md §7.1） ——
         /// <summary>难度权重·等级占比（0.3-1.0；默认 0.7 = 等级 7 : 财富 3，1.0 = 纯等级，0.3 = 等级 3 : 财富 7）。</summary>
@@ -365,14 +383,30 @@ namespace MyModeTest
             get { return Instance != null && Instance.apparelEnhanceVanillaOnly; }
         }
 
+        /// <summary>Isekai 精炼/符文合并总开关（默认开）。</summary>
+        public static bool MergeIsekaiForgeEnabled
+        {
+            get { return Instance == null || Instance.mergeIsekaiForgeEnabled; }
+        }
+
         public static bool LootRollEnabled
         {
             get { return Instance == null || Instance.lootRollEnabled; }
         }
 
+        public static bool PlayerLootRollEnabled
+        {
+            get { return Instance == null || Instance.playerLootRollEnabled; }
+        }
+
         public static float LootRollChanceFactor
         {
             get { return Instance != null ? Instance.lootRollChanceFactor : 1f; }
+        }
+
+        public static float EnemyGearValueFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.enemyGearValueFactor, 0f, 1f) : 0.4f; }
         }
 
         /// <summary>袭击强度位阶缩放开关（默认开；关 = 袭击威胁点不乘位阶系数）。</summary>
@@ -390,7 +424,7 @@ namespace MyModeTest
         /// <summary>每级强化的市场价值加成（0-0.3 钳制，默认 0.08）。</summary>
         public static float LootValuePerLevel
         {
-            get { return Instance != null ? Mathf.Clamp(Instance.lootValuePerLevel, 0f, 0.3f) : 0.08f; }
+            get { return Instance != null ? Mathf.Clamp(Instance.lootValuePerLevel, 0f, 0.3f) : 0.04f; }
         }
 
         /// <summary>附魔市场价值系数（0-3 钳制，默认 1）。</summary>
@@ -508,6 +542,16 @@ namespace MyModeTest
         public static float IsekaiMaxMeleeDamageFactor
         {
             get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxMeleeDamageFactor, 2f, 30f) : 10f; }
+        }
+
+        public static float IsekaiMinIncomingDamageFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMinIncomingDamageFactor, 0.05f, 0.5f) : 0.2f; }
+        }
+
+        public static float IsekaiMaxNaturalArmor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.isekaiMaxNaturalArmor, 0.2f, 2.5f) : 1.0f; }
         }
 
         public static bool ApparelHazardEffects
@@ -703,11 +747,14 @@ namespace MyModeTest
             enableWeaponRangedLeech = true;
             enableWeaponCorpseBurst = true;
             apparelEnhanceVanillaOnly = false;
+            mergeIsekaiForgeEnabled = true;
             lootRollEnabled = true;
+            playerLootRollEnabled = true;
             lootRollChanceFactor = 1f;
+            enemyGearValueFactor = 0.4f;
             raidEdlScalingEnabled = true;
             lootValueBonusEnabled = true;
-            lootValuePerLevel = 0.08f;
+            lootValuePerLevel = 0.04f;
             lootValueEnchantFactor = 1f;
             eliteRaidPlusBoostEnabled = true;
             pawnProgressEnabled = true;
@@ -732,12 +779,18 @@ namespace MyModeTest
             isekaiMaxPawnMarketValue = 50000f;
             isekaiMaxRangedRange = 60f;
             isekaiMaxMeleeDamageFactor = 10f;
+            isekaiMinIncomingDamageFactor = 0.2f;
+            isekaiMaxNaturalArmor = 1.0f;
             apparelHazardEffects = true;
             enableApparelThorns = true;
             enableApparelDischarge = true;
             enableApparelToxicCloud = true;
             rpgQuestsEnabled = true;
             bossEncountersEnabled = true;
+            urbanRuinsBridgeEnabled = true;
+            urbanRuinsReplaceExistingDungeons = true;
+            urbanRuinsDisabledLayouts = new List<string>();
+            dungeonBlueprintMaxEdge = 40;
             dungeonFactionBlacklist = "";
             dungeonTurretBlacklist = "";
             dungeonTierCostFactor = 1f;
@@ -791,11 +844,14 @@ namespace MyModeTest
             Scribe_Values.Look(ref enableWeaponRangedLeech, "enableWeaponRangedLeech", true);
             Scribe_Values.Look(ref enableWeaponCorpseBurst, "enableWeaponCorpseBurst", true);
             Scribe_Values.Look(ref apparelEnhanceVanillaOnly, "apparelEnhanceVanillaOnly", false);
+            Scribe_Values.Look(ref mergeIsekaiForgeEnabled, "mergeIsekaiForgeEnabled", true);
             Scribe_Values.Look(ref lootRollEnabled, "lootRollEnabled", true);
+            Scribe_Values.Look(ref playerLootRollEnabled, "playerLootRollEnabled", true);
             Scribe_Values.Look(ref lootRollChanceFactor, "lootRollChanceFactor", 1f);
+            Scribe_Values.Look(ref enemyGearValueFactor, "enemyGearValueFactor", 0.4f);
             Scribe_Values.Look(ref raidEdlScalingEnabled, "raidEdlScalingEnabled", true);
             Scribe_Values.Look(ref lootValueBonusEnabled, "lootValueBonusEnabled", true);
-            Scribe_Values.Look(ref lootValuePerLevel, "lootValuePerLevel", 0.08f);
+            Scribe_Values.Look(ref lootValuePerLevel, "lootValuePerLevel", 0.04f);
             Scribe_Values.Look(ref lootValueEnchantFactor, "lootValueEnchantFactor", 1f);
             Scribe_Values.Look(ref eliteRaidPlusBoostEnabled, "eliteRaidPlusBoostEnabled", true);
             Scribe_Values.Look(ref pawnProgressEnabled, "pawnProgressEnabled", true);
@@ -820,6 +876,8 @@ namespace MyModeTest
             Scribe_Values.Look(ref isekaiMaxPawnMarketValue, "isekaiMaxPawnMarketValue", 50000f);
             Scribe_Values.Look(ref isekaiMaxRangedRange, "isekaiMaxRangedRange", 60f);
             Scribe_Values.Look(ref isekaiMaxMeleeDamageFactor, "isekaiMaxMeleeDamageFactor", 10f);
+            Scribe_Values.Look(ref isekaiMinIncomingDamageFactor, "isekaiMinIncomingDamageFactor", 0.2f);
+            Scribe_Values.Look(ref isekaiMaxNaturalArmor, "isekaiMaxNaturalArmor", 1.0f);
             Scribe_Values.Look(ref apparelHazardEffects, "apparelHazardEffects", true);
             Scribe_Values.Look(ref enableApparelThorns, "enableApparelThorns", true);
             Scribe_Values.Look(ref enableApparelDischarge, "enableApparelDischarge", true);
@@ -839,6 +897,12 @@ namespace MyModeTest
             Scribe_Collections.Look(ref dungeonBlueprints, "dungeonBlueprints", LookMode.Deep);
             if (dungeonBlueprints == null)
                 dungeonBlueprints = new List<DungeonBlueprint>();
+            Scribe_Values.Look(ref urbanRuinsBridgeEnabled, "urbanRuinsBridgeEnabled", true);
+            Scribe_Values.Look(ref urbanRuinsReplaceExistingDungeons, "urbanRuinsReplaceExistingDungeons", true);
+            Scribe_Collections.Look(ref urbanRuinsDisabledLayouts, "urbanRuinsDisabledLayouts", LookMode.Value);
+            Scribe_Values.Look(ref dungeonBlueprintMaxEdge, "dungeonBlueprintMaxEdge", 40);
+            if (urbanRuinsDisabledLayouts == null)
+                urbanRuinsDisabledLayouts = new List<string>();
         }
     }
 }

@@ -122,7 +122,11 @@
       <li>MMT_CraftClassToken</li>
       <li>MMT_CraftClassTokenAdvanced</li>
       <li>MMT_CraftClassTokenLegendary</li>
-    </recipes>
+          <li>MMT_MakeWeaponModSplash</li>
+      <li>MMT_MakeWeaponModFlame</li>
+      <li>MMT_MakeWeaponModThunder</li>
+      <li>MMT_MakeApparelModDurability</li>
+</recipes>
     <comps>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Power">

@@ -176,21 +176,25 @@ namespace MyModeTest
                     return;
                 }
 
+                // 随从本体 CP 与随从压缩均计入 B_boss：先扣 Boss 本体与随从本体，剩余预算先给随从压缩（封顶内），余下再转化 Boss 本体
+                float bossCost = DungeonSpawnResolver.CombatPowerOf(boss.kindDef);
+                float minionBodyCost = MazeLeftoverUpgrade.MinionBodyCost(bossRoom, boss);
+                float roomLeftover = Mathf.Max(0f, __state.budget - bossCost - minionBodyCost);
+                float minionApplied = 0f;
                 if (MazeTier.Cfg.bossMinionCompressionEnabled)
                 {
-                    string minionDetail = MazeLeftoverUpgrade.SpendForBossMinions(bossRoom, boss, __state.budget);
-                    Log.Message($"[MMT] 迷宫第 {__state.layer} 层 Boss 随从预算压缩：{minionDetail}。");
+                    string minionDetail = MazeLeftoverUpgrade.SpendForBossMinions(bossRoom, boss, __state.budget, roomLeftover, out minionApplied);
+                    Log.Message($"[MMT] 迷宫第 {__state.layer} 层 Boss 随从预算压缩（随从本体计 {minionBodyCost:F0} 点）：{minionDetail}。");
                 }
 
                 if (MazeTier.Cfg.bossLeftoverUpgradeEnabled)
                 {
                     MMT_MazeTierDef cfg = MazeTier.Cfg;
-                    float bossCost = DungeonSpawnResolver.CombatPowerOf(boss.kindDef);
-                    float leftover = Mathf.Max(0f, __state.budget - bossCost);
+                    float leftover = Mathf.Max(0f, roomLeftover - minionApplied);
                     string detail = MazeLeftoverUpgrade.SpendForBoss(boss, rank, leftover);
                     float share = Mathf.Max(0f, 1f - cfg.dungeonGuardFraction);
                     Log.Message($"[MMT] 迷宫第 {__state.layer} 层预算 BOSS（份额 {share:F2}）预算 {__state.budget:F0} 点，抽中 "
-                        + $"{boss.kindDef.defName}（本体计 {bossCost:F0} 点），剩余 {leftover:F0} 点转化：{detail}。");
+                        + $"{boss.kindDef.defName}（本体计 {bossCost:F0} 点、随从本体计 {minionBodyCost:F0} 点、随从压缩计 {minionApplied:F0} 点），剩余 {leftover:F0} 点转化：{detail}。");
                 }
             }
             catch (Exception ex)

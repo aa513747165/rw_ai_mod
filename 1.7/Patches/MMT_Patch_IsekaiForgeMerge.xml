@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 符文与附魔合并：停用 Isekai 符文制作配方在工作台（符文台）的显示，
+       保留 RecipeDef 与符文物品 ThingDef（避免旧档/外部引用 defName 红字）。
+       运行时不删除时由 mergeIsekaiForgeEnabled 控制的窗口/入口隐藏见 IsekaiForgeMerge.cs。 -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[starts-with(defName,"Isekai_CraftRune_")]/recipeUsers/li[.="Isekai_RunicStation"]</xpath>
+    <match Class="PatchOperationRemove">
+      <xpath>Defs/RecipeDef[starts-with(defName,"Isekai_CraftRune_")]/recipeUsers/li[.="Isekai_RunicStation"]</xpath>
+    </match>
+  </Operation>
+</Patch>

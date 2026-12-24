@@ -19,8 +19,22 @@ namespace MyModeTest
         /// <summary>强化等级上限（默认 15）。</summary>
         public int maxLevel = 15;
 
-        /// <summary>每级伤害加成（复利，0.05 = 每级 ×1.05，满级 ≈×2.08）。</summary>
-        public float damageBonusPerLevel = 0.05f;
+        /// <summary>近战武器每级伤害加成（线性，0.05 = 每级 +5%）。</summary>
+        public float meleeDamageBonusPerLevel = 0.05f;
+        /// <summary>远程武器每级伤害加成（线性，0.035 = 每级 +3.5%）。</summary>
+        public float rangedDamageBonusPerLevel = 0.035f;
+        /// <summary>近战武器每级冷却缩减（线性，0.012 = 每级 -1.2%，总冷却合并钳 0.55~1.35）。</summary>
+        public float meleeCooldownReductionPerLevel = 0.012f;
+        /// <summary>远程武器每级冷却缩减（线性，0.015 = 每级 -1.5%，总冷却合并钳 0.55~1.35）。</summary>
+        public float rangedCooldownReductionPerLevel = 0.015f;
+        /// <summary>远程武器每级精度加值（0.015 = +1.5%，仅 pawn 路径结算一次）。</summary>
+        public float rangedAccuracyPerLevel = 0.015f;
+        /// <summary>武器每级质量减免（线性，0.02 = 每级 -2%，质量因子下限 0.70）。</summary>
+        public float massReductionPerLevel = 0.02f;
+        /// <summary>装备最大耐久每级线性加成（0.06 = +6%×L）。</summary>
+        public float maxHitPointsLinearPerLevel = 0.06f;
+        /// <summary>装备最大耐久每级二次加成（默认 0，纯线性成长）。</summary>
+        public float maxHitPointsQuadPerLevel = 0f;
 
         /// <summary>满级额外护甲穿透（加法，0.10 = +10%）。</summary>
         public float finalLevelArmorPen = 0.10f;
@@ -38,7 +52,7 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 武器强化 Comp：强化等级（赌博线，伤害复利）+ 附魔词条列表（确定线，模块物品安装）。
+    /// 武器强化 Comp：强化等级（赌博线，线性伤害与冷却成长）+ 附魔词条列表（确定线，模块物品安装）。
     /// 数值效果由伤害/冷却/命中补丁读取本 comp 的聚合系数；特殊机制词条（值>0 启用）
     /// 在命中结算补丁统一处理。附魔槽位：基础 1，+7 解锁第 2 槽，+13 解锁第 3 槽。
     /// </summary>
@@ -61,8 +75,14 @@ namespace MyModeTest
         /// <summary>已安装附魔词条（模块物品 def，存档持久化；效果从 def 的 ModuleExtension 读取）。</summary>
         private List<ThingDef> enchants = new List<ThingDef>();
 
-        /// <summary>各词条的品质掷点乘数（与 enchants 同序，存档持久化；旧档词条补 1.0）。</summary>
+        /// <summary>旧档兼容品质乘数（仅 Scribe 兼容保留，不再参与计算）。</summary>
         private List<float> enchantRolls = new List<float>();
+
+        /// <summary>各词条稀有度索引（0~8 = F~SSS，与 enchants 同序；null 用于旧档识别）。</summary>
+        private List<int> enchantRarities;
+
+        /// <summary>各词条阶级（1~5 = I~V，与 enchants 同序；null 用于旧档识别）。</summary>
+        private List<int> enchantTiers;
 
         /// <summary>词条效果聚合缓存（按 key 一次性汇总，AddEnchant / 读档时置空重建）。</summary>
         private Dictionary<string, float> effectSumCache;
@@ -85,6 +105,15 @@ namespace MyModeTest
         /// <summary>本 tick 的必中掷骰缓存 tick（UI 命中预览与实际射击共享同一结果，不持久化）。</summary>
         private int lastSureHitTick = -1;
         private bool lastSureHitResult;
+
+        /// <summary>敌人掉落装备的价值折扣标记（手工强化/附魔/升阶一次后清除）。</summary>
+        private bool valueDiscounted;
+
+        public bool ValueDiscounted
+        {
+            get { return valueDiscounted; }
+            set { valueDiscounted = value; }
+        }
 
         private CompProperties_WeaponEnhancement Props
         {
@@ -115,10 +144,22 @@ namespace MyModeTest
             get { return enchants; }
         }
 
-        /// <summary>各词条的品质掷点乘数（与 enchants 同序，只读）。</summary>
+        /// <summary>IEnchantable：旧档兼容乘数表（恒 1）。</summary>
         public IReadOnlyList<float> EnchantRolls
         {
             get { return enchantRolls; }
+        }
+
+        /// <summary>IEnchantable：各词条稀有度索引（0~8）。</summary>
+        public IReadOnlyList<int> EnchantRarities
+        {
+            get { return enchantRarities; }
+        }
+
+        /// <summary>IEnchantable：各词条阶级（1~5）。</summary>
+        public IReadOnlyList<int> EnchantTiers
+        {
+            get { return enchantTiers; }
         }
 
         /// <summary>附魔槽位数：基础 1，+7 第 2 槽，+13 第 3 槽。</summary>
@@ -159,93 +200,188 @@ namespace MyModeTest
             return moduleDef != null && !enchants.Contains(moduleDef);
         }
 
-        /// <summary>安装词条（模块物品在作业侧已消耗）；槽满时覆盖最早装的词条并返回被覆盖 def（无覆盖返回 null）。新词条按装备当前品质掷一次乘数。</summary>
+        /// <summary>安装词条（默认 F 稀有度 I 阶）；槽满覆盖最早装的并返回被覆盖 def。</summary>
         public ThingDef AddEnchant(ThingDef moduleDef)
+        {
+            return AddEnchant(moduleDef, 0, 1);
+        }
+
+        /// <summary>安装指定稀有度/阶级词条（手工附魔：模块物品在作业侧已消耗；槽满覆盖最早装的）。</summary>
+        public ThingDef AddEnchant(ThingDef moduleDef, int rarityIndex, int tier)
         {
             if (!CanAddEnchant(moduleDef))
                 return null;
+            EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
             ThingDef overwritten = null;
             if (enchants.Count >= EnchantSlots && enchants.Count > 0)
             {
                 overwritten = enchants[0];
                 enchants.RemoveAt(0);
-                if (enchantRolls.Count > 0)
-                    enchantRolls.RemoveAt(0);
+                enchantRarities.RemoveAt(0);
+                enchantTiers.RemoveAt(0);
+                enchantRolls.RemoveAt(0);
             }
             enchants.Add(moduleDef);
-            enchantRolls.Add(EnchantQualityRoll.RollMultiplier(parent));
+            enchantRarities.Add(EnchantConfig.ClampRarity(rarityIndex));
+            enchantTiers.Add(EnchantConfig.ClampTier(tier));
+            enchantRolls.Add(1f);
             effectSumCache = null;
+            valueDiscounted = false;
             return overwritten;
         }
 
-        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Weapon*）；一次性汇总全部 key 后走字典查询。</summary>
+        /// <summary>安全写入：仅在有剩余槽位且不重复时追加，绝不覆盖已有词条。</summary>
+        public bool TryAddEnchantDirect(ThingDef moduleDef, int rarityIndex, int tier)
+        {
+            if (!CanAddEnchant(moduleDef) || enchants.Count >= EnchantSlots)
+                return false;
+            EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
+            enchants.Add(moduleDef);
+            enchantRarities.Add(EnchantConfig.ClampRarity(rarityIndex));
+            enchantTiers.Add(EnchantConfig.ClampTier(tier));
+            enchantRolls.Add(1f);
+            effectSumCache = null;
+            return true;
+        }
+
+        /// <summary>旧档符文迁移：直接追加不触发槽满覆盖；同模块已存在则取较大稀有度与阶级合并。</summary>
+        public void AddMigratedEnchant(ThingDef moduleDef, int rarityIndex, int tier)
+        {
+            if (moduleDef == null)
+                return;
+            EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
+            int existing = enchants.IndexOf(moduleDef);
+            int r = EnchantConfig.ClampRarity(rarityIndex);
+            int t = EnchantConfig.ClampTier(tier);
+            if (existing >= 0)
+            {
+                if (r > enchantRarities[existing]) enchantRarities[existing] = r;
+                if (t > enchantTiers[existing]) enchantTiers[existing] = t;
+            }
+            else
+            {
+                enchants.Add(moduleDef);
+                enchantRarities.Add(r);
+                enchantTiers.Add(t);
+                enchantRolls.Add(1f);
+            }
+            effectSumCache = null;
+        }
+
+        public bool CanUpgradeEnchantTier(int index)
+        {
+            return index >= 0 && index < enchants.Count && enchantTiers != null
+                && index < enchantTiers.Count && enchantTiers[index] < 5;
+        }
+
+        public void UpgradeEnchantTier(int index)
+        {
+            if (!CanUpgradeEnchantTier(index))
+                return;
+            enchantTiers[index]++;
+            effectSumCache = null;
+            valueDiscounted = false;
+        }
+
+        /// <summary>词条效果合计（按 ModuleEffect.scaleWithRarity 决定是否乘 稀有度×阶级 倍率）；按 key 缓存。</summary>
         public float GetEffectSum(string key)
         {
             if (effectSumCache == null)
-            {
-                Dictionary<string, float> cache = new Dictionary<string, float>();
-                for (int i = 0; i < enchants.Count; i++)
-                {
-                    ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
-                    if (ext?.effects == null)
-                        continue;
-                    float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
-                    for (int j = 0; j < ext.effects.Count; j++)
-                    {
-                        string k = ext.effects[j].key;
-                        if (k == null)
-                            continue;
-                        cache.TryGetValue(k, out float prev);
-                        cache[k] = prev + ext.effects[j].valuePerItem * roll;
-                    }
-                }
-                effectSumCache = cache;
-            }
+                effectSumCache = EnchantConfig.BuildEffectSumCache(enchants, enchantRarities, enchantTiers);
             return effectSumCache.TryGetValue(key, out float sum) ? sum : 0f;
         }
 
-        /// <summary>伤害总倍率：强化复利 × (1 + 词条伤害加成)。</summary>
+        /// <summary>伤害总倍率：近战 1+0.05L / 远程 1+0.035L × (1 + 词条伤害钳制[-0.4,+0.6])，总因子下限 0.5。</summary>
         public float DamageFactor
         {
             get
             {
-                return Mathf.Pow(1f + Props.damageBonusPerLevel, level)
-                    * (1f + GetEffectSum(ModuleEffectKeys.WeaponDamageFactor));
+                float perLevel = parent.def.IsRangedWeapon ? Props.rangedDamageBonusPerLevel : Props.meleeDamageBonusPerLevel;
+                float modDamage = Mathf.Clamp(GetEffectSum(ModuleEffectKeys.WeaponDamageFactor), -0.4f, 0.6f);
+                return Mathf.Max(0.5f, (1f + perLevel * level) * (1f + modDamage));
             }
         }
 
-        /// <summary>护甲穿透加值：词条合计 + 满级奖励。</summary>
+        /// <summary>近战等级冷却因子（1 - 1.2%×L，下限 0.55）。</summary>
+        public float LevelMeleeCooldownFactor
+        {
+            get { return Mathf.Max(0.55f, 1f - Props.meleeCooldownReductionPerLevel * level); }
+        }
+
+        /// <summary>远程等级冷却因子（1 - 1.5%×L，下限 0.55）。</summary>
+        public float LevelRangedCooldownFactor
+        {
+            get { return Mathf.Max(0.55f, 1f - Props.rangedCooldownReductionPerLevel * level); }
+        }
+
+        /// <summary>总远程冷却倍率：等级与词条合并后统一钳 [0.55, 1.35]（替代双因子连乘）。</summary>
+        public float TotalRangedCooldownFactor
+        {
+            get { return Mathf.Clamp((1f - Props.rangedCooldownReductionPerLevel * level) * CooldownFactor, 0.55f, 1.35f); }
+        }
+
+        /// <summary>总近战冷却倍率：等级与词条合并后统一钳 [0.55, 1.35]。</summary>
+        public float TotalMeleeCooldownFactor
+        {
+            get { return Mathf.Clamp((1f - Props.meleeCooldownReductionPerLevel * level) * CooldownFactor, 0.55f, 1.35f); }
+        }
+
+        /// <summary>远程等级精度加值（+1.5%×L）。</summary>
+        public float RangedAccuracyAdd
+        {
+            get { return Props.rangedAccuracyPerLevel * level; }
+        }
+
+        /// <summary>武器等级质量因子：1 - 2%×L（下限 0.70）。</summary>
+        public float LevelMassFactor
+        {
+            get { return Mathf.Max(0.7f, 1f - Props.massReductionPerLevel * level); }
+        }
+
+        /// <summary>装备最大耐久等级因子：纯线性 1 + 6%×L（上限 2.5）。</summary>
+        public float LevelMaxHitPointsFactor
+        {
+            get { return Mathf.Min(2.5f, 1f + Props.maxHitPointsLinearPerLevel * level + Props.maxHitPointsQuadPerLevel * level * level); }
+        }
+
+        /// <summary>护甲穿透加值：词条合计 + 满级奖励（钳 0~0.35）。</summary>
         public float ArmorPenAdd
         {
             get
             {
-                return GetEffectSum(ModuleEffectKeys.WeaponArmorPen)
-                    + (IsMaxLevel ? Props.finalLevelArmorPen : 0f);
+                return Mathf.Clamp(GetEffectSum(ModuleEffectKeys.WeaponArmorPen)
+                    + (IsMaxLevel ? Props.finalLevelArmorPen : 0f), 0f, 0.35f);
             }
         }
 
-        /// <summary>冷却倍率（词条负值减冷却，保底 ×0.2）。</summary>
+        /// <summary>词条冷却倍率（合并前钳 [0.65, 1.25]，最终由 Total*CooldownFactor 统一收口）。</summary>
         public float CooldownFactor
         {
-            get { return Mathf.Max(0.2f, 1f + GetEffectSum(ModuleEffectKeys.WeaponCooldownFactor)); }
+            get { return Mathf.Clamp(1f + GetEffectSum(ModuleEffectKeys.WeaponCooldownFactor), 0.65f, 1.25f); }
         }
 
-        /// <summary>瞄准时间倍率（词条负值减瞄准，保底 ×0.2）。</summary>
+        /// <summary>瞄准时间倍率（词条钳制 [0.65, 1.5]）。</summary>
         public float WarmupFactor
         {
-            get { return Mathf.Max(0.2f, 1f + GetEffectSum(ModuleEffectKeys.WeaponWarmupFactor)); }
+            get { return Mathf.Clamp(1f + GetEffectSum(ModuleEffectKeys.WeaponWarmupFactor), 0.65f, 1.5f); }
         }
 
-        /// <summary>命中倍率（词条负值降命中，保底 ×0.1）。</summary>
+        /// <summary>命中倍率（词条钳制 [0.5, 1.3]）。</summary>
         public float HitChanceFactor
         {
-            get { return Mathf.Max(0.1f, 1f + GetEffectSum(ModuleEffectKeys.WeaponHitChance)); }
+            get { return Mathf.Clamp(1f + GetEffectSum(ModuleEffectKeys.WeaponHitChance), 0.5f, 1.3f); }
         }
 
         /// <summary>射程加值（词条合计加法，格；仅远程 verb 有意义）。</summary>
         public float RangeBonus
         {
             get { return GetEffectSum(ModuleEffectKeys.WeaponRangeBonus); }
+        }
+
+        /// <summary>守护词条承伤减免（基础值上限 15%，由 MMT_WornDamageAbsorbPatch 在 PreApplyDamage 阶段与防具减伤合并后封顶 35%）。</summary>
+        public float GuardianReduce
+        {
+            get { return Mathf.Min(0.15f, Mathf.Max(0f, GetEffectSum(ModuleEffectKeys.WeaponGuardian))); }
         }
 
         /// <summary>强化到下一级的成功率（满级为 0；结果 × 设置倍率）。</summary>
@@ -288,16 +424,18 @@ namespace MyModeTest
                 return false;
             if (Rand.Chance(NextLevelSuccessRate))
             {
-                level++;
+                EnhanceCondition.Preserve(parent, delegate { level++; });
+                valueDiscounted = false;
                 return true;
             }
             return false;
         }
 
-        /// <summary>掉落掷点直接写入强化等级（仅 LootRoll 调用：不耗材料、不走成功率）。</summary>
+        /// <summary>掉落掷点/迁移直接写入强化等级（不耗材料、不走成功率，保持耐久百分比）。</summary>
         public void SetLevelForLoot(int newLevel)
         {
-            level = Mathf.Clamp(newLevel, 0, Props.maxLevel);
+            int target = Mathf.Clamp(newLevel, 0, Props.maxLevel);
+            EnhanceCondition.Preserve(parent, delegate { level = target; });
         }
 
         /// <summary>物品标签：首个带前缀的附魔词条加"前缀·"，再追加强化等级后缀（多词条只取第一个，防交易/堆叠界面超长）。</summary>
@@ -323,7 +461,15 @@ namespace MyModeTest
                 return null;
             string text = null;
             if (level > 0)
-                text = "强化等级: +" + level + "（伤害 ×" + DamageFactor.ToString("F2") + "）";
+            {
+                if (parent.def.IsRangedWeapon)
+                    text = "强化等级: +" + level + "（伤害 +" + (Props.rangedDamageBonusPerLevel * level * 100f).ToString("F0")
+                        + "%，冷却 -" + (Props.rangedCooldownReductionPerLevel * level * 100f).ToString("F0")
+                        + "%，精度 +" + (Props.rangedAccuracyPerLevel * level * 100f).ToString("F0") + "%）";
+                else
+                    text = "强化等级: +" + level + "（伤害 +" + (Props.meleeDamageBonusPerLevel * level * 100f).ToString("F0")
+                        + "%，冷却 -" + (Props.meleeCooldownReductionPerLevel * level * 100f).ToString("F0") + "%）";
+            }
             if (enchants.Count > 0)
             {
                 string names = "";
@@ -331,35 +477,51 @@ namespace MyModeTest
                 {
                     if (i > 0)
                         names += "、";
-                    names += enchants[i].label;
-                    if (i < enchantRolls.Count)
-                        names += "(×" + enchantRolls[i].ToString("F2") + ")";
+                    int r = enchantRarities != null && i < enchantRarities.Count ? enchantRarities[i] : 0;
+                    int t = enchantTiers != null && i < enchantTiers.Count ? enchantTiers[i] : 1;
+                    names += enchants[i].label + " [" + EnchantConfig.RarityLabel(r) + "·" + EnchantConfig.TierLabel(t) + "]";
+                    names += ModuleScaleTag(enchants[i].GetModExtension<ModuleExtension>(), r, t);
                 }
                 text = (text == null ? "" : text + "\n") + "附魔（" + enchants.Count + "/" + EnchantSlots + "）: " + names;
             }
             return text;
         }
 
+        /// <summary>词条缩放标注：全固定 / 部分固定部分缩放 / 全缩放。</summary>
+        public static string ModuleScaleTag(ModuleExtension ext, int r, int t)
+        {
+            if (ext?.effects == null || ext.effects.Count == 0)
+                return "(固定效果)";
+            int scaling = 0;
+            for (int j = 0; j < ext.effects.Count; j++)
+            {
+                ModuleEffect ef = ext.effects[j];
+                if (ef?.key != null && ef.scaleWithRarity && !EnchantConfig.NonScalingFlagKeys.Contains(ef.key))
+                    scaling++;
+            }
+            if (scaling == 0)
+                return "(固定效果)";
+            string mult = "×" + EnchantConfig.EffectFactor(r, t).ToString("F2");
+            return scaling == ext.effects.Count ? "(" + mult + ")" : "(收益" + mult + "，代价固定)";
+        }
+
         public override void PostExposeData()
         {
             base.PostExposeData();
             effectSumCache = null;
+            Scribe_Values.Look(ref valueDiscounted, "valueDiscounted", false);
             Scribe_Values.Look(ref level, "weaponEnhanceLevel", 0);
             Scribe_Collections.Look(ref enchants, "weaponEnchants", LookMode.Def);
             Scribe_Collections.Look(ref enchantRolls, "weaponEnchantRolls", LookMode.Value);
+            Scribe_Collections.Look(ref enchantRarities, "weaponEnchantRarities", LookMode.Value);
+            Scribe_Collections.Look(ref enchantTiers, "weaponEnchantTiers", LookMode.Value);
             // 默认值必须写 true：旧存档缺节点时保持"危险特效开启"，与字段初值一致
             Scribe_Values.Look(ref triggerEffectsEnabled, "weaponTriggerFx", true);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (enchants == null)
                     enchants = new List<ThingDef>();
-                // 掷点乘数表与词条表对齐：旧档缺节点/长度不足时补 1.0（效果不变，平滑迁移）
-                if (enchantRolls == null)
-                    enchantRolls = new List<float>();
-                while (enchantRolls.Count < enchants.Count)
-                    enchantRolls.Add(1f);
-                if (enchantRolls.Count > enchants.Count)
-                    enchantRolls.RemoveRange(enchants.Count, enchantRolls.Count - enchants.Count);
+                EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
             }
         }
 
@@ -562,6 +724,9 @@ namespace MyModeTest
                 yield return new FloatMenuOption("装备强化台（已被其他人预定）", null);
                 yield break;
             }
+            // 模块升稀针对模块物品本身（原地升稀无需装入台内），空台也可发起
+            yield return new FloatMenuOption("模块升稀（模块物品 F~B → E~A，100% 成功）",
+                delegate { ModuleRarityUpMenu.StartSelection(selPawn, parent); });
             Thing held = HeldItem;
             if (held == null)
             {
@@ -614,6 +779,9 @@ namespace MyModeTest
                 yield return new FloatMenuOption("附魔装备：" + name + "（槽位 " + enh.Enchants.Count + "/" + enh.EnchantSlots + "）",
                     delegate { StartEnchantSelection(selPawn); });
             }
+            // 附魔升阶入口（I→V，100% 成功，耗魔力精华+同模块狗粮等）
+            foreach (FloatMenuOption opt in EnchantTierUpMenu.BuildOptions(this, selPawn))
+                yield return opt;
             // 重铸入口（品质线：一般→良好→极佳→大师，极佳→大师需远古合金；失败仅损失材料）
             CompQuality quality = held.TryGetComp<CompQuality>();
             if (quality != null)
@@ -680,23 +848,39 @@ namespace MyModeTest
             return list;
         }
 
-        /// <summary>附魔入口：列出地图上与本小人背包中可用的附魔模块（按台内装备的槽位类别过滤）。</summary>
+        /// <summary>附魔入口：列出地图上与本小人背包中可用的附魔模块，按 (模块 def, 稀有度) 分组聚合防刷屏。</summary>
         private void StartEnchantSelection(Pawn selPawn)
         {
             IEnchantable enh = Enhancement;
             if (enh == null)
                 return;
             List<Thing> modules = FindEnchantModules(selPawn, enh.ModuleSlotKey);
-            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            Dictionary<string, List<Thing>> groups = new Dictionary<string, List<Thing>>();
             foreach (Thing m in modules)
             {
-                Thing local = m;
                 if (!enh.CanAddEnchant(m.def))
                     continue;
-                ModuleExtension ext = m.def.GetModExtension<ModuleExtension>();
+                int rarity = m.TryGetComp<CompEnchantModule>()?.rarityIndex ?? 0;
+                string key = m.def.defName + "|" + rarity;
+                if (!groups.TryGetValue(key, out List<Thing> list))
+                {
+                    list = new List<Thing>();
+                    groups[key] = list;
+                }
+                list.Add(m);
+            }
+            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            foreach (List<Thing> group in groups.Values)
+            {
+                Thing rep = group[0];
+                int rarity = EnchantConfig.ClampRarity(rep.TryGetComp<CompEnchantModule>()?.rarityIndex ?? 0);
+                ModuleExtension ext = rep.def.GetModExtension<ModuleExtension>();
                 string effect = ext != null ? ext.effectReport : "";
-                options.Add(new FloatMenuOption(m.def.LabelCap + "（" + effect + "）",
-                    delegate { OrderEnchant(selPawn, local); }));
+                string label = rep.def.label + " [" + EnchantConfig.RarityLabel(rarity) + "]"
+                    + "（基础：" + effect + "；" + CompWeaponEnhancement.ModuleScaleTag(ext, rarity, 1).Trim('(', ')')
+                    + "；可安装 " + group.Count + " 件）";
+                Thing local = rep;
+                options.Add(new FloatMenuOption(label, delegate { OrderEnchant(selPawn, local); }));
             }
             if (options.Count == 0)
             {
@@ -969,15 +1153,13 @@ namespace MyModeTest
             if (pawn.inventory.innerContainer.Contains(module))
                 pawn.inventory.innerContainer.Remove(module);
             ThingDef moduleDef = module.def;
+            int rarity = EnchantConfig.ClampRarity(module.TryGetComp<CompEnchantModule>()?.rarityIndex ?? 0);
             module.Destroy(DestroyMode.Vanish);
-            ThingDef overwritten = enh.AddEnchant(moduleDef);
+            ThingDef overwritten = enh.AddEnchant(moduleDef, rarity, 1);
             Thing station = job.GetTarget(TargetIndex.A).Thing;
             MoteMaker.ThrowText(station.DrawPos, Map, "附魔完成", Color.green, 3f);
-            string msg = "附魔完成：" + enh.ParentThing.LabelCap + " 获得词条「" + moduleDef.label + "」";
-            // 新词条恒在末尾：取刚掷出的品质乘数展示
-            int lastIdx = enh.Enchants.Count - 1;
-            if (lastIdx >= 0 && lastIdx < enh.EnchantRolls.Count)
-                msg += "（品质掷点 ×" + enh.EnchantRolls[lastIdx].ToString("F2") + "）";
+            string msg = "附魔完成：" + enh.ParentThing.LabelCap + " 获得词条「" + moduleDef.label
+                + " [" + EnchantConfig.RarityLabel(rarity) + "·I]」";
             if (overwritten != null)
                 msg += "（覆盖了旧词条「" + overwritten.label + "」）";
             Messages.Message(msg, new LookTargets(station), MessageTypeDefOf.PositiveEvent, false);
@@ -1053,14 +1235,14 @@ namespace MyModeTest
                 return;
             ref float factor = ref FactorFromEquipment(ref __result);
             factor *= comp.HitChanceFactor;
-            // ---- 必中词条：每发掷一次（按 tick 缓存，UI 预览与实射一致），命中因子拉满即必中 ----
-            float sureHit = comp.GetEffectSum(ModuleEffectKeys.WeaponGuaranteedHit);
+            // ---- 必中词条：概率上限 50%，按 tick 缓存（UI 预览与实射一致），命中因子拉满即必中 ----
+            float sureHit = Mathf.Min(0.5f, comp.GetEffectSum(ModuleEffectKeys.WeaponGuaranteedHit));
             if (sureHit > 0f && MMTSettings.EnableWeaponGuaranteedHit && comp.RollGuaranteedHit(sureHit))
                 factor = 999f;
         }
     }
 
-    /// <summary>远程冷却：VerbProperties.AdjustedCooldownTicks × 词条冷却倍率。</summary>
+    /// <summary>远程冷却：VerbProperties.AdjustedCooldownTicks × 总远程冷却倍率（等级与词条合并钳 0.55~1.35）。</summary>
     [HarmonyPatch(typeof(VerbProperties), nameof(VerbProperties.AdjustedCooldownTicks), typeof(Verb), typeof(Pawn))]
     public static class Patch_WeaponCooldownRanged
     {
@@ -1068,7 +1250,7 @@ namespace MyModeTest
         {
             CompWeaponEnhancement comp = WeaponEnhancePatches.ActiveEnhancement(ownerVerb?.EquipmentSource);
             if (comp != null)
-                __result = Mathf.Max(1, Mathf.RoundToInt(__result * comp.CooldownFactor));
+                __result = Mathf.Max(1, Mathf.RoundToInt(__result * comp.TotalRangedCooldownFactor));
         }
     }
 
@@ -1123,7 +1305,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>近战冷却：Tool.AdjustedCooldown（实例重载）× 词条冷却倍率。</summary>
+    /// <summary>近战冷却：Tool.AdjustedCooldown × 总近战冷却倍率（合并钳 0.55~1.35，绝对秒数下限 0.5 秒）。</summary>
     [HarmonyPatch(typeof(Tool), nameof(Tool.AdjustedCooldown), typeof(Thing))]
     public static class Patch_WeaponCooldownMelee
     {
@@ -1131,22 +1313,7 @@ namespace MyModeTest
         {
             CompWeaponEnhancement comp = WeaponEnhancePatches.ActiveEnhancement(ownerEquipment);
             if (comp != null)
-                __result = Mathf.Max(0.2f, __result * comp.CooldownFactor);
-        }
-    }
-
-    /// <summary>守护词条：持此武器者承伤减免（ildump 核实 1.7 PreApplyDamage(Verse.Pawn) 为虚方法，prefix 改伤害量）。</summary>
-    [HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
-    public static class Patch_WeaponGuardian
-    {
-        public static void Prefix(Pawn __instance, ref DamageInfo dinfo)
-        {
-            CompWeaponEnhancement comp = WeaponEnhancePatches.ActiveEnhancement(__instance?.equipment?.Primary);
-            if (comp == null)
-                return;
-            float guard = comp.GetEffectSum(ModuleEffectKeys.WeaponGuardian);
-            if (guard > 0f)
-                dinfo.SetAmount(dinfo.Amount * (1f - Mathf.Min(0.5f, guard)));
+                __result = Mathf.Max(0.5f, __result * comp.TotalMeleeCooldownFactor);
         }
     }
 
@@ -1212,6 +1379,31 @@ namespace MyModeTest
             get { return armorShredDef ?? (armorShredDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_Hediff_ArmorShred")); }
         }
 
+        /// <summary>控制内置冷却 hediff（雷暴/压制共享 180 tick ICD，防高频锁晕）。</summary>
+        private static HediffDef stunIcdDef;
+        private static HediffDef StunIcdDef
+        {
+            get { return stunIcdDef ?? (stunIcdDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_EnchantStunCooldown")); }
+        }
+
+        private static HediffDef bossRankDef;
+
+        private static HediffDef BossRankDef
+        {
+            get { return bossRankDef ?? (bossRankDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_BossRank")); }
+        }
+
+        private static bool HasControlIcd(Pawn victim)
+        {
+            return victim != null && StunIcdDef != null && victim.health.hediffSet.HasHediff(StunIcdDef);
+        }
+
+        private static void ApplyControlIcd(Pawn victim)
+        {
+            if (victim != null && StunIcdDef != null && !victim.health.hediffSet.HasHediff(StunIcdDef))
+                victim.health.AddHediff(StunIcdDef);
+        }
+
         /// <summary>CompShield.energy 字段访问（保护字段，Harmony FieldRef 免反射开销）。</summary>
         private static readonly AccessTools.FieldRef<CompShield, float> ShieldEnergyField =
             AccessTools.FieldRefAccess<CompShield, float>("energy");
@@ -1219,6 +1411,10 @@ namespace MyModeTest
         /// <summary>CompShield.Break 方法委托（保护方法）。</summary>
         private static readonly Action<CompShield> ShieldBreak =
             AccessTools.MethodDelegate<Action<CompShield>>(AccessTools.Method(typeof(CompShield), "Break"));
+
+        /// <summary>烈焰词条火焰伤害递归保护。</summary>
+        [ThreadStatic]
+        private static bool inFireDamage;
 
         public static void Apply(CompWeaponEnhancement comp, Thing attacker, Thing hitThing,
             float baseDamage, DamageDef damageDef, bool blockedByShield, bool isMelee, float meleeDealt, Map map)
@@ -1251,11 +1447,11 @@ namespace MyModeTest
                 return;
             }
 
-            // ---- 暴击：掷词条暴击率，命中追加 1+暴虐值 次等额伤害（默认 ×2，暴虐词条 ×3） ----
-            float critChance = comp.GetEffectSum(ModuleEffectKeys.WeaponCritChance);
+            // ---- 暴击：掷词条暴击率（上限 60%），命中追加 1+暴虐值 次等额伤害（默认 ×2，暴虐词条固定 +1 即 ×3） ----
+            float critChance = Mathf.Min(0.6f, comp.GetEffectSum(ModuleEffectKeys.WeaponCritChance));
             if (critChance > 0f && baseDamage > 0f && Rand.Chance(critChance))
             {
-                int critExtra = 1 + (int)comp.GetEffectSum(ModuleEffectKeys.WeaponCritDamage);
+                int critExtra = 1 + (int)Mathf.Clamp(comp.GetEffectSum(ModuleEffectKeys.WeaponCritDamage), 0f, 2f);
                 for (int i = 0; i < critExtra; i++)
                     hitThing.TakeDamage(new DamageInfo(damageDef ?? DamageDefOf.Cut, baseDamage, 0f, -1f, attacker));
                 MoteMaker.ThrowText(hitThing.DrawPos, map, "暴击!", Color.yellow, 1.5f);
@@ -1270,7 +1466,7 @@ namespace MyModeTest
             }
 
             // ---- EMP 弹：对机械按词条倍率追加 EMP 伤害并短路眩晕 ----
-            float empFactor = comp.GetEffectSum(ModuleEffectKeys.WeaponEmp);
+            float empFactor = Mathf.Min(1.5f, comp.GetEffectSum(ModuleEffectKeys.WeaponEmp));
             if (empFactor > 0f && victim != null
                 && victim.RaceProps != null && victim.RaceProps.IsMechanoid && baseDamage > 0f)
             {
@@ -1283,6 +1479,53 @@ namespace MyModeTest
             if (comp.GetEffectSum(ModuleEffectKeys.WeaponIncendiary) > 0f && hazardOn)
                 FireUtility.TryAttachFire(hitThing, 0.25f, attacker);
 
+            // ---- 雷暴（符文合并）：命中概率眩晕 60 tick（概率上限 15%，与压制共享 180 tick 同目标 ICD） ----
+            float stunChance = Mathf.Min(0.15f, comp.GetEffectSum(ModuleEffectKeys.WeaponStunChance));
+            if (stunChance > 0f && victim != null && !victim.Dead && victim.stances?.stunner != null
+                && !HasControlIcd(victim) && Rand.Chance(stunChance))
+            {
+                victim.stances.stunner.StunFor(60, attacker, false);
+                ApplyControlIcd(victim);
+                MoteMaker.ThrowText(victim.DrawPos, map, "雷暴", new Color(0.6f, 0.7f, 1f), 1f);
+            }
+
+            // ---- 烈焰（符文合并）：追加火焰伤害（ThreadStatic 防火焰伤害二次触发词条链） ----
+            float fireDamage = comp.GetEffectSum(ModuleEffectKeys.WeaponFireDamage);
+            if (fireDamage > 0f && !inFireDamage && baseDamage > 0f)
+            {
+                float amount = Mathf.Min(baseDamage * fireDamage, baseDamage * 2f);
+                if (amount > 0.5f)
+                {
+                    inFireDamage = true;
+                    try
+                    {
+                        hitThing.TakeDamage(new DamageInfo(DamageDefOf.Flame, amount, 0f, -1f, attacker));
+                    }
+                    finally
+                    {
+                        inFireDamage = false;
+                    }
+                }
+            }
+
+            // ---- 横扫（符文合并）：近战命中溅射相邻格敌对目标（不误伤友军） ----
+            float splash = comp.GetEffectSum(ModuleEffectKeys.WeaponSplash);
+            if (isMelee && splash > 0f && baseDamage > 0f && map != null)
+            {
+                foreach (IntVec3 cell in GenRadial.RadialCellsAround(hitThing.Position, 1.5f, true))
+                {
+                    if (!cell.InBounds(map))
+                        continue;
+                    Pawn nearby = cell.GetFirstPawn(map);
+                    if (nearby == null || nearby == victim || nearby == attacker || nearby.Dead || nearby.Downed)
+                        continue;
+                    if (attacker != null && !nearby.HostileTo(attacker))
+                        continue;
+                    nearby.TakeDamage(new DamageInfo(damageDef ?? DamageDefOf.Cut, baseDamage * splash, 0f, -1f, attacker));
+                    MoteMaker.ThrowText(nearby.DrawPos, map, "横扫", new Color(0.9f, 0.7f, 0.3f), 1f);
+                }
+            }
+
             // ---- 冰霜：命中附加减速 hediff（-20% 移速，3 秒；重复命中刷新时长） ----
             if (comp.GetEffectSum(ModuleEffectKeys.WeaponFrost) > 0f && victim != null && !victim.Dead && FrostDef != null)
             {
@@ -1293,7 +1536,7 @@ namespace MyModeTest
             }
 
             // ---- 吸血（近战专属）：实际伤害的百分比转为攻击者治疗 ----
-            float leech = comp.GetEffectSum(ModuleEffectKeys.WeaponLifeLeech);
+            float leech = Mathf.Min(0.2f, comp.GetEffectSum(ModuleEffectKeys.WeaponLifeLeech));
             if (isMelee && leech > 0f && meleeDealt > 0f && attacker is Pawn attackerPawn)
             {
                 float budget = meleeDealt * leech;
@@ -1337,8 +1580,8 @@ namespace MyModeTest
                 }
             }
 
-            // ---- 爆裂（危险特效）：命中概率触发小爆炸（半径 1.9，伤害 ×0.35） ----
-            float explode = comp.GetEffectSum(ModuleEffectKeys.WeaponExplode);
+            // ---- 爆裂（危险特效）：命中概率触发小爆炸（概率上限 30%，半径 1.9，伤害 ×0.35） ----
+            float explode = Mathf.Min(0.3f, comp.GetEffectSum(ModuleEffectKeys.WeaponExplode));
             if (explode > 0f && hazardOn && MMTSettings.EnableWeaponExplode && baseDamage > 0f
                 && map != null && Rand.Chance(explode))
             {
@@ -1365,19 +1608,22 @@ namespace MyModeTest
                 MoteMaker.ThrowText(hitThing.DrawPos, map, "毒气", new Color(0.5f, 0.8f, 0.3f), 1f);
             }
 
-            // ---- 压制：命中概率眩晕（通用控制，与 EMP 短路同款调用） ----
-            float suppression = comp.GetEffectSum(ModuleEffectKeys.WeaponSuppression);
+            // ---- 压制：命中概率眩晕 90 tick（概率上限 15%，与雷暴共享 180 tick 同目标 ICD） ----
+            float suppression = Mathf.Min(0.15f, comp.GetEffectSum(ModuleEffectKeys.WeaponSuppression));
             if (suppression > 0f && MMTSettings.EnableWeaponSuppression && victim != null && !victim.Dead
-                && victim.stances?.stunner != null && Rand.Chance(suppression))
+                && victim.stances?.stunner != null && !HasControlIcd(victim) && Rand.Chance(suppression))
             {
                 victim.stances.stunner.StunFor(90, attacker, false);
+                ApplyControlIcd(victim);
                 MoteMaker.ThrowText(victim.DrawPos, map, "压制", Color.gray, 1f);
             }
 
-            // ---- 缴械：命中概率打掉目标主手武器（倒地/死亡跳过） ----
-            float disarm = comp.GetEffectSum(ModuleEffectKeys.WeaponDisarm);
+            // ---- 缴械：命中固定概率（上限 3%，不随倍率放大）打掉目标主手武器（倒地/死亡/MMT Boss 免疫） ----
+            float disarm = Mathf.Min(0.03f, comp.GetEffectSum(ModuleEffectKeys.WeaponDisarm));
             if (disarm > 0f && MMTSettings.EnableWeaponDisarm && victim != null && !victim.Dead && !victim.Downed
-                && victim.equipment?.Primary != null && Rand.Chance(disarm))
+                && victim.equipment?.Primary != null
+                && (BossRankDef == null || !victim.health.hediffSet.HasHediff(BossRankDef))
+                && Rand.Chance(disarm))
             {
                 ThingWithComps dropped;
                 if (victim.equipment.TryDropEquipment(victim.equipment.Primary, out dropped, victim.Position, false))
@@ -1501,7 +1747,7 @@ namespace MyModeTest
             }
 
             // ---- 汲取（远程吸血）：远程命中按伤害 × 系数治疗攻击者 ----
-            float rangedLeech = comp.GetEffectSum(ModuleEffectKeys.WeaponRangedLeech);
+            float rangedLeech = Mathf.Min(0.1f, comp.GetEffectSum(ModuleEffectKeys.WeaponRangedLeech));
             if (!isMelee && rangedLeech > 0f && MMTSettings.EnableWeaponRangedLeech && baseDamage > 0f
                 && attacker is Pawn leechPawn)
             {
@@ -1566,6 +1812,10 @@ namespace MyModeTest
         public static JobDef MMT_EnchantWeapon;
         /// <summary>重铸装备作业（品质线）。</summary>
         public static JobDef MMT_ReforgeGear;
+        /// <summary>词条升阶作业。</summary>
+        public static JobDef MMT_UpgradeEnchantTier;
+        /// <summary>模块物品升稀作业。</summary>
+        public static JobDef MMT_UpgradeModuleRarity;
 
         static MMT_WeaponEnhanceDefOf()
         {

@@ -15,13 +15,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>锋利</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>0</lootGrade>
+        <weight>10</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>伤害 +8%</effectReport>
-        <effects><li><key>WeaponDamageFactor</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>WeaponDamageFactor</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -35,13 +42,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>精准</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>0</lootGrade>
+        <weight>10</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中 +8%</effectReport>
-        <effects><li><key>WeaponHitChance</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>WeaponHitChance</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -49,19 +63,27 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModSwift</defName>
     <label>轻巧模块</label>
-    <description>低级武器附魔模块：枪机轻量化改造件。安装后武器冷却 -8%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>低级武器附魔模块：枪机轻量化改造件。安装后武器冷却 -6%（随稀有度/阶级倍率缩放）。在装备强化台对台内武器安装（右键强化台）。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModSwift</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>轻巧</labelPrefix>
-        <effectReport>冷却 -8%</effectReport>
-        <effects><li><key>WeaponCooldownFactor</key><valuePerItem>-0.08</valuePerItem></li></effects>
+        <category>Tempo</category>
+        <lootGrade>0</lootGrade>
+        <weight>6</weight>
+        <conflictGroup>cooldown</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>冷却 -6%</effectReport>
+        <effects><li><key>WeaponCooldownFactor</key><valuePerItem>-0.06</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -75,13 +97,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>穿透</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>0</lootGrade>
+        <weight>10</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>护甲穿透 +15%</effectReport>
-        <effects><li><key>WeaponArmorPen</key><valuePerItem>0.15</valuePerItem></li></effects>
+        <effects><li><key>WeaponArmorPen</key><valuePerItem>0.15</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -96,13 +125,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>致命</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>1</lootGrade>
+        <weight>10</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>暴击率 +5%（暴击双倍伤害）</effectReport>
-        <effects><li><key>WeaponCritChance</key><valuePerItem>0.05</valuePerItem></li></effects>
+        <effects><li><key>WeaponCritChance</key><valuePerItem>0.05</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -110,22 +146,29 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModGale</defName>
     <label>疾风模块</label>
-    <description>中级武器附魔模块：整套反应加速器。安装后冷却 -12%、瞄准时间 -20%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>中级武器附魔模块：整套反应加速器。安装后冷却 -8%、瞄准时间 -12%（随倍率缩放）。在装备强化台对台内武器安装（右键强化台）。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModGale</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>疾风</labelPrefix>
-        <effectReport>冷却 -12%，瞄准 -20%</effectReport>
+        <category>Tempo</category>
+        <lootGrade>1</lootGrade>
+        <weight>6</weight>
+        <conflictGroup>cooldown</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>冷却 -8%，瞄准 -12%</effectReport>
         <effects>
-          <li><key>WeaponCooldownFactor</key><valuePerItem>-0.12</valuePerItem></li>
-          <li><key>WeaponWarmupFactor</key><valuePerItem>-0.20</valuePerItem></li>
-        </effects>
+          <li><key>WeaponCooldownFactor</key><valuePerItem>-0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li>
+          <li><key>WeaponWarmupFactor</key><valuePerItem>-0.12</valuePerItem><scaleWithRarity>true</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -133,22 +176,28 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModHeavy</defName>
     <label>重击模块</label>
-    <description>中级武器附魔模块：惯性增重锤头。安装后伤害 +12%，近战命中使目标踉跄击退。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>中级武器附魔模块：惯性增重锤头（近战限定）。安装后伤害 +12%（随倍率缩放），近战命中使目标踉跄击退（固定击退力度）。在装备强化台对台内武器安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModHeavy</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>重击</labelPrefix>
-        <effectReport>伤害 +12%，近战击退</effectReport>
+        <category>Offense</category>
+        <lootGrade>1</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>MeleeOnly</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>伤害 +12%，近战击退（近战限定）</effectReport>
         <effects>
-          <li><key>WeaponDamageFactor</key><valuePerItem>0.12</valuePerItem></li>
-          <li><key>WeaponKnockback</key><valuePerItem>1</valuePerItem></li>
-        </effects>
+          <li><key>WeaponDamageFactor</key><valuePerItem>0.12</valuePerItem><scaleWithRarity>true</scaleWithRarity></li>
+          <li><key>WeaponKnockback</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -156,22 +205,29 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModRapid</defName>
     <label>速射模块</label>
-    <description>中级武器附魔模块：超载扳机组，以精度换射速。安装后冷却 -15%，但命中 -4%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>中级武器附魔模块：超载扳机组，以精度换射速。安装后冷却 -10%（随倍率缩放），但命中 -5%（固定代价不放大）。在装备强化台对台内武器安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModRapid</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>速射</labelPrefix>
-        <effectReport>冷却 -15%，命中 -4%（取舍）</effectReport>
+        <category>Tempo</category>
+        <lootGrade>1</lootGrade>
+        <weight>5</weight>
+        <conflictGroup>cooldown</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>冷却 -10%，命中 -5%（代价固定）</effectReport>
         <effects>
-          <li><key>WeaponCooldownFactor</key><valuePerItem>-0.15</valuePerItem></li>
-          <li><key>WeaponHitChance</key><valuePerItem>-0.04</valuePerItem></li>
-        </effects>
+          <li><key>WeaponCooldownFactor</key><valuePerItem>-0.1</valuePerItem><scaleWithRarity>true</scaleWithRarity></li>
+          <li><key>WeaponHitChance</key><valuePerItem>-0.05</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -186,13 +242,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>EMP</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>对机械伤害 +50% 并短路眩晕</effectReport>
-        <effects><li><key>WeaponEmp</key><valuePerItem>0.5</valuePerItem></li></effects>
+        <effects><li><key>WeaponEmp</key><valuePerItem>0.5</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -206,13 +269,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>燃烧</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>5</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中点燃目标</effectReport>
-        <effects><li><key>WeaponIncendiary</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponIncendiary</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -226,13 +296,21 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>吸血</labelPrefix>
+        <category>Sustain</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <conflictGroup>leech</conflictGroup>
+        <weaponTypeLimit>MeleeOnly</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>近战：伤害 5% 转为治疗</effectReport>
-        <effects><li><key>WeaponLifeLeech</key><valuePerItem>0.05</valuePerItem></li></effects>
+        <effects><li><key>WeaponLifeLeech</key><valuePerItem>0.05</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -246,13 +324,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>破盾</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>对能量护盾额外消耗 +50%</effectReport>
-        <effects><li><key>WeaponShieldBreaker</key><valuePerItem>0.5</valuePerItem></li></effects>
+        <effects><li><key>WeaponShieldBreaker</key><valuePerItem>0.5</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -266,13 +351,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>冰霜</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中减速 20%（3 秒）</effectReport>
-        <effects><li><key>WeaponFrost</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponFrost</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -281,19 +373,26 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModExecute</defName>
     <label>处决模块</label>
-    <description>极品武器附魔模块：弱点终结协议。安装后目标血量低于 20% 时伤害 ×2。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>极品武器附魔模块：弱点终结协议（玩家专属，不进敌人随机池）。安装后目标血量低于 20% 时追加一次等额伤害（固定机制不缩放）。在装备强化台对台内武器安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModExecute</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>处决</labelPrefix>
-        <effectReport>目标血量 &lt;20% 时伤害 ×2</effectReport>
-        <effects><li><key>WeaponExecute</key><valuePerItem>1</valuePerItem></li></effects>
+        <category>Offense</category>
+        <lootGrade>3</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>目标血量 &lt;20% 时追加等额伤害（固定）</effectReport>
+        <effects><li><key>WeaponExecute</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -307,13 +406,20 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>链电</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>3</lootGrade>
+        <weight>4</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中弹射 2 格内另一目标（50% 伤害）</effectReport>
-        <effects><li><key>WeaponChainLightning</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponChainLightning</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -327,13 +433,20 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>时折</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>3</lootGrade>
+        <weight>2</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>击杀后本次冷却归零</effectReport>
-        <effects><li><key>WeaponTimeFold</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponTimeFold</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -341,22 +454,28 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModOverload</defName>
     <label>过载模块</label>
-    <description>极品武器附魔模块：约束解除器，以过热为代价压榨极限输出。安装后伤害 +25%，但冷却 +15%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>极品武器附魔模块：约束解除器，以过热为代价压榨极限输出（取舍词条，不进敌人池）。安装后伤害 +20%（收益随倍率缩放），但冷却 +12%（固定代价不随倍率放大）。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModOverload</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>过载</labelPrefix>
-        <effectReport>伤害 +25%，冷却 +15%（取舍）</effectReport>
+        <category>Tradeoff</category>
+        <lootGrade>3</lootGrade>
+        <weight>4</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>伤害 +20%，冷却 +12%（代价固定）</effectReport>
         <effects>
-          <li><key>WeaponDamageFactor</key><valuePerItem>0.25</valuePerItem></li>
-          <li><key>WeaponCooldownFactor</key><valuePerItem>0.15</valuePerItem></li>
-        </effects>
+          <li><key>WeaponDamageFactor</key><valuePerItem>0.2</valuePerItem><scaleWithRarity>true</scaleWithRarity></li>
+          <li><key>WeaponCooldownFactor</key><valuePerItem>0.12</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -365,19 +484,29 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModBlitz</defName>
     <label>极速模块</label>
-    <description>中级武器附魔模块：反应炉超频改造，以威力换射速的极端调校。安装后武器冷却 -65%、伤害 -75%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>取舍武器附魔模块：反应炉超频改造，以威力换射速的均衡调校。安装后冷却 -20%、伤害 -15%（均为固定数值不缩放，不会变成零伤害机关枪）。在装备强化台安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModBlitz</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>极速</labelPrefix>
-        <effectReport>冷却 -65%，伤害 -75%</effectReport>
-        <effects><li><key>WeaponCooldownFactor</key><valuePerItem>-0.65</valuePerItem></li><li><key>WeaponDamageFactor</key><valuePerItem>-0.75</valuePerItem></li></effects>
+        <category>Tradeoff</category>
+        <lootGrade>1</lootGrade>
+        <weight>4</weight>
+        <conflictGroup>cooldown</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>冷却 -20%，伤害 -15%（固定取舍）</effectReport>
+        <effects>
+          <li><key>WeaponCooldownFactor</key><valuePerItem>-0.2</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>
+          <li><key>WeaponDamageFactor</key><valuePerItem>-0.15</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -386,19 +515,28 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModGambler</defName>
     <label>赌徒诅咒模块</label>
-    <description>极品武器附魔模块：来源不明的诅咒芯片，把全部精度献祭给威力。安装后武器伤害 ×3，命中 -90%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>极品武器附魔模块：来源不明的诅咒芯片（取舍词条，不进敌人池）。安装后伤害 +50%（收益随倍率缩放），但命中 -45%（固定代价不随倍率放大）。在装备强化台安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModGambler</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>赌徒</labelPrefix>
-        <effectReport>伤害 ×3，命中 -90%</effectReport>
-        <effects><li><key>WeaponDamageFactor</key><valuePerItem>2.0</valuePerItem></li><li><key>WeaponHitChance</key><valuePerItem>-0.90</valuePerItem></li></effects>
+        <category>Tradeoff</category>
+        <lootGrade>3</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>伤害 +50%，命中 -45%（代价固定）</effectReport>
+        <effects>
+          <li><key>WeaponDamageFactor</key><valuePerItem>0.5</valuePerItem><scaleWithRarity>true</scaleWithRarity></li>
+          <li><key>WeaponHitChance</key><valuePerItem>-0.45</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -407,19 +545,29 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModRiot</defName>
     <label>镇暴模块</label>
-    <description>极品武器附魔模块：镇暴镇压协议，低致命高压制。安装后武器伤害 -50%，命中 35% 使目标眩晕。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>镇暴武器附魔模块：低致命高压制（取舍词条，不进敌人池）。安装后伤害 -20%、命中 8% 使目标眩晕（均为固定数值；眩晕共享 3 秒同目标控制抗性）。在装备强化台安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModRiot</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>镇暴</labelPrefix>
-        <effectReport>伤害 -50%，命中 35% 眩晕</effectReport>
-        <effects><li><key>WeaponDamageFactor</key><valuePerItem>-0.50</valuePerItem></li><li><key>WeaponSuppression</key><valuePerItem>0.35</valuePerItem></li></effects>
+        <category>Tradeoff</category>
+        <lootGrade>3</lootGrade>
+        <weight>3</weight>
+        <conflictGroup>stun</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>伤害 -20%，命中 8% 眩晕（固定）</effectReport>
+        <effects>
+          <li><key>WeaponDamageFactor</key><valuePerItem>-0.2</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>
+          <li><key>WeaponSuppression</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -428,19 +576,26 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModExplode</defName>
     <label>爆裂模块</label>
-    <description>高级武器附魔模块：微型装药战斗部。安装后命中 25% 触发小爆炸（半径 1.9，伤害 = 本次 35%）。小心误伤——可在武器 gizmo 或 Mod 设置关闭。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：微型装药战斗部。安装后命中 15% 基础概率触发小爆炸（概率随倍率缩放，上限 30%；半径 1.9，伤害 = 本次 35%）。可在武器 gizmo 或 Mod 设置关闭。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModExplode</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>爆裂</labelPrefix>
-        <effectReport>命中 25% 触发小爆炸</effectReport>
-        <effects><li><key>WeaponExplode</key><valuePerItem>0.25</valuePerItem></li></effects>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>true</hazard>
+        <effectReport>命中 15% 触发小爆炸（概率上限 30%）</effectReport>
+        <effects><li><key>WeaponExplode</key><valuePerItem>0.15</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -455,13 +610,20 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>引雷</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>3</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>true</hazard>
         <effectReport>命中 2.5% 召唤落雷</effectReport>
-        <effects><li><key>WeaponStormCall</key><valuePerItem>0.025</valuePerItem></li></effects>
+        <effects><li><key>WeaponStormCall</key><valuePerItem>0.025</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -470,19 +632,26 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModGas</defName>
     <label>毒气模块</label>
-    <description>高级武器附魔模块：毒气播撒战斗部。安装后命中 25% 在落点释放毒气（无 Biotech 时退化为对血肉目标附加毒性积累）。可在武器 gizmo 或 Mod 设置关闭。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：毒气播撒战斗部（制造专属，不进敌人随机池）。安装后命中 25%（固定概率）在落点释放毒气（无 Biotech 时退化为对血肉目标附加毒性积累）。可在武器 gizmo 或 Mod 设置关闭。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModGas</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>毒气</labelPrefix>
-        <effectReport>命中 25% 释放毒气</effectReport>
-        <effects><li><key>WeaponGas</key><valuePerItem>0.25</valuePerItem></li></effects>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>2</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>true</hazard>
+        <effectReport>命中 25% 释放毒气（固定概率）</effectReport>
+        <effects><li><key>WeaponGas</key><valuePerItem>0.25</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -491,19 +660,27 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModSuppress</defName>
     <label>压制模块</label>
-    <description>高级武器附魔模块：冲击震荡弹头。安装后命中 10% 使目标眩晕 1.5 秒。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：冲击震荡弹头。安装后命中 8% 基础概率使目标眩晕 1.5 秒（概率随倍率缩放，上限 15%；目标被眩晕后获得 3 秒震荡抗性，不再被雷暴/压制连晕）。在装备强化台安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModSuppress</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>压制</labelPrefix>
-        <effectReport>命中 10% 眩晕</effectReport>
-        <effects><li><key>WeaponSuppression</key><valuePerItem>0.10</valuePerItem></li></effects>
+        <category>Control</category>
+        <lootGrade>2</lootGrade>
+        <weight>6</weight>
+        <conflictGroup>stun</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>命中 8% 眩晕（概率上限 15%，共享 3 秒控制冷却）</effectReport>
+        <effects><li><key>WeaponSuppression</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -512,19 +689,27 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModDisarm</defName>
     <label>缴械模块</label>
-    <description>高级武器附魔模块：武器干扰谐振器。安装后命中 5% 打掉目标手中的武器。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：武器干扰谐振器（玩家专属，不进敌人池）。安装后命中 3% 打掉目标手中的武器（固定概率不缩放；对带 Boss 位阶的目标免疫）。在装备强化台安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModDisarm</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>缴械</labelPrefix>
-        <effectReport>命中 5% 缴械</effectReport>
-        <effects><li><key>WeaponDisarm</key><valuePerItem>0.05</valuePerItem></li></effects>
+        <category>Control</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <conflictGroup>disarm</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>命中 3% 缴械（固定概率，Boss 免疫）</effectReport>
+        <effects><li><key>WeaponDisarm</key><valuePerItem>0.03</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -539,13 +724,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>剧毒</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中附加毒性积累 +8%</effectReport>
-        <effects><li><key>WeaponToxic</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>WeaponToxic</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -560,13 +752,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>虫敌</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>对昆虫伤害 +40%</effectReport>
-        <effects><li><key>WeaponInsectBane</key><valuePerItem>0.4</valuePerItem></li></effects>
+        <effects><li><key>WeaponInsectBane</key><valuePerItem>0.4</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -581,13 +780,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>急救</labelPrefix>
+        <category>Sustain</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中友军按伤害 ×2 治疗</effectReport>
-        <effects><li><key>WeaponMending</key><valuePerItem>2.0</valuePerItem></li></effects>
+        <effects><li><key>WeaponMending</key><valuePerItem>2.0</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -596,19 +802,27 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModGuardian</defName>
     <label>守护模块</label>
-    <description>高级武器附魔模块：偏导力场发生器。安装后持有此武器期间受到的伤害 -20%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：偏导力场发生器。安装后持有此武器期间受到的伤害 -10%（随倍率缩放，守护上限 15%；与防具承伤减免合并结算，总减免封顶 35%）。在装备强化台对台内武器安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModGuardian</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>守护</labelPrefix>
-        <effectReport>持有期间承伤 -20%</effectReport>
-        <effects><li><key>WeaponGuardian</key><valuePerItem>0.2</valuePerItem></li></effects>
+        <category>Sustain</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <conflictGroup>weaponMitigation</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>持有期间承伤 -10%（总减免与防具合计上限 35%）</effectReport>
+        <effects><li><key>WeaponGuardian</key><valuePerItem>0.1</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -623,13 +837,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>悟战</labelPrefix>
+        <category>Utility</category>
+        <lootGrade>2</lootGrade>
+        <weight>5</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中获取武器技能经验</effectReport>
-        <effects><li><key>WeaponSkillExp</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponSkillExp</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -638,19 +859,28 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModSureHit</defName>
     <label>必中模块</label>
-    <description>极品武器附魔模块：弹道预知协处理器，以更长的瞄准换取必然命中的一击。安装后每发 35% 概率必中，瞄准时间 +30%。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>极品武器附魔模块：弹道预知协处理器，以更长的瞄准换取必然命中的一击（玩家专属）。安装后每发 35% 固定概率必中（总概率上限 50%），瞄准时间 +30%（固定）。在装备强化台安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModSureHit</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>必中</labelPrefix>
-        <effectReport>35% 必中，瞄准 +30%</effectReport>
-        <effects><li><key>WeaponGuaranteedHit</key><valuePerItem>0.35</valuePerItem></li><li><key>WeaponWarmupFactor</key><valuePerItem>0.30</valuePerItem></li></effects>
+        <category>Tempo</category>
+        <lootGrade>3</lootGrade>
+        <weight>4</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>35% 必中，瞄准 +30%（固定数值）</effectReport>
+        <effects>
+          <li><key>WeaponGuaranteedHit</key><valuePerItem>0.35</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>
+          <li><key>WeaponWarmupFactor</key><valuePerItem>0.30</valuePerItem><scaleWithRarity>false</scaleWithRarity></li>        </effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -659,19 +889,26 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModLongRange</defName>
     <label>长程模块</label>
-    <description>高级武器附魔模块：加长导轨与弹道补偿器。安装后武器射程 +2 格（仅远程武器有效）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：加长导轨与弹道补偿器（远程限定）。安装后武器射程 +2 格（固定数值不缩放）。在装备强化台对台内武器安装（右键强化台）。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModLongRange</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>长程</labelPrefix>
-        <effectReport>射程 +2</effectReport>
-        <effects><li><key>WeaponRangeBonus</key><valuePerItem>2</valuePerItem></li></effects>
+        <category>Offense</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>RangedOnly</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>射程 +2（固定）</effectReport>
+        <effects><li><key>WeaponRangeBonus</key><valuePerItem>2</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -685,13 +922,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>神射</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>2</lootGrade>
+        <weight>10</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中 +16%</effectReport>
-        <effects><li><key>WeaponHitChance</key><valuePerItem>0.16</valuePerItem></li></effects>
+        <effects><li><key>WeaponHitChance</key><valuePerItem>0.16</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -699,19 +943,27 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModMagazine</defName>
     <label>扩容模块</label>
-    <description>高级武器附魔模块：并联供弹机构。安装后武器每次连发弹数 +2（仅连发远程武器有效）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：并联供弹机构（远程限定）。安装后武器每次连发弹数 +2（固定不缩放；随机附魔只对原生连发武器入池）。在装备强化台对台内武器安装（右键强化台）。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModMagazine</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>扩容</labelPrefix>
-        <effectReport>连发弹数 +2</effectReport>
-        <effects><li><key>WeaponBurstShots</key><valuePerItem>2</valuePerItem></li></effects>
+        <category>Tempo</category>
+        <lootGrade>2</lootGrade>
+        <weight>6</weight>
+        <conflictGroup>magazine</conflictGroup>
+        <weaponTypeLimit>RangedOnly</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>连发弹数 +2（固定，仅连发武器随机入池）</effectReport>
+        <effects><li><key>WeaponBurstShots</key><valuePerItem>2</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -725,13 +977,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>致盲</labelPrefix>
+        <category>Control</category>
+        <lootGrade>2</lootGrade>
+        <weight>4</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中致盲（视力 -30%，5 秒）</effectReport>
-        <effects><li><key>WeaponBlinding</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponBlinding</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -745,13 +1004,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>蚀甲</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>5</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中蚀甲（护甲 -25%，5 秒）</effectReport>
-        <effects><li><key>WeaponArmorShred</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponArmorShred</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -765,13 +1031,21 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>放血</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>4</weight>
+        <conflictGroup>bleed</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>命中流血积累 +3%（仅血肉）</effectReport>
-        <effects><li><key>WeaponBleed</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponBleed</key><valuePerItem>1</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -779,19 +1053,26 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModSmoke</defName>
     <label>烟幕模块</label>
-    <description>高级武器附魔模块：烟雾播撒战斗部。安装后命中 25% 在落点释放烟幕。可在武器 gizmo 或 Mod 设置关闭。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>高级武器附魔模块：烟雾播撒战斗部（制造专属战术道具，不进敌人池与装备随机附魔池）。安装后命中 25%（固定概率）在落点释放烟幕。可在武器 gizmo 或 Mod 设置关闭。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModSmoke</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>烟幕</labelPrefix>
-        <effectReport>命中 25% 释放烟幕</effectReport>
-        <effects><li><key>WeaponSmoke</key><valuePerItem>0.25</valuePerItem></li></effects>
+        <category>Utility</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>true</hazard>
+        <effectReport>命中 25% 释放烟幕（固定，不进随机装备池）</effectReport>
+        <effects><li><key>WeaponSmoke</key><valuePerItem>0.25</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -805,13 +1086,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>屠夫</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>对血肉伤害 +30%</effectReport>
-        <effects><li><key>WeaponFleshBane</key><valuePerItem>0.3</valuePerItem></li></effects>
+        <effects><li><key>WeaponFleshBane</key><valuePerItem>0.3</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -825,13 +1113,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>破城</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>2</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>对建筑伤害 +50%</effectReport>
-        <effects><li><key>WeaponDemolition</key><valuePerItem>0.5</valuePerItem></li></effects>
+        <effects><li><key>WeaponDemolition</key><valuePerItem>0.5</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -846,13 +1141,21 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>嗜血</labelPrefix>
+        <category>Sustain</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <conflictGroup>leech</conflictGroup>
+        <weaponTypeLimit>MeleeOnly</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>近战：伤害 10% 转为治疗</effectReport>
-        <effects><li><key>WeaponLifeLeech</key><valuePerItem>0.10</valuePerItem></li></effects>
+        <effects><li><key>WeaponLifeLeech</key><valuePerItem>0.10</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -866,13 +1169,20 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>磁暴</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>3</lootGrade>
+        <weight>5</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>对机械伤害 +100% 并短路眩晕</effectReport>
-        <effects><li><key>WeaponEmp</key><valuePerItem>1.0</valuePerItem></li></effects>
+        <effects><li><key>WeaponEmp</key><valuePerItem>1.0</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -886,13 +1196,20 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>暴虐</labelPrefix>
+        <category>Offense</category>
+        <lootGrade>3</lootGrade>
+        <weight>5</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>暴击伤害 ×3</effectReport>
-        <effects><li><key>WeaponCritDamage</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponCritDamage</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -900,19 +1217,27 @@
   <ThingDef ParentName="ResourceBase">
     <defName>MMT_WeaponModTerror</defName>
     <label>威慑模块</label>
-    <description>极品武器附魔模块：次声波恐惧谐振器。安装后命中 15% 使目标恐慌逃跑（对倒地与机械目标无效）。在装备强化台对台内武器安装（右键强化台）。</description>
+    <description>极品武器附魔模块：次声波恐惧谐振器。安装后命中 15%（固定概率不缩放）使目标恐慌逃跑（对倒地与机械目标无效）。在装备强化台对台内武器安装。</description>
     <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModTerror</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>威慑</labelPrefix>
-        <effectReport>命中 15% 恐慌逃跑</effectReport>
-        <effects><li><key>WeaponTerror</key><valuePerItem>0.15</valuePerItem></li></effects>
+        <category>Control</category>
+        <lootGrade>3</lootGrade>
+        <weight>3</weight>
+        <conflictGroup>terror</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>命中 15% 恐慌逃跑（固定概率）</effectReport>
+        <effects><li><key>WeaponTerror</key><valuePerItem>0.15</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -926,13 +1251,21 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>汲取</labelPrefix>
+        <category>Sustain</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <conflictGroup>leech</conflictGroup>
+        <weaponTypeLimit>RangedOnly</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>远程：伤害 3% 转为治疗</effectReport>
-        <effects><li><key>WeaponRangedLeech</key><valuePerItem>0.03</valuePerItem></li></effects>
+        <effects><li><key>WeaponRangedLeech</key><valuePerItem>0.03</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -946,13 +1279,111 @@
     <tickerType>Rare</tickerType><techLevel>Archotech</techLevel>
     <statBases><MarketValue>2000</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>尸爆</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>3</lootGrade>
+        <weight>3</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>true</hazard>
         <effectReport>击杀时尸体爆炸</effectReport>
-        <effects><li><key>WeaponCorpseBurst</key><valuePerItem>1</valuePerItem></li></effects>
+        <effects><li><key>WeaponCorpseBurst</key><valuePerItem>1</valuePerItem><scaleWithRarity>false</scaleWithRarity></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 符文合并扩展：中级 -->
+
+  
+  <ThingDef ParentName="ResourceBase">
+    <defName>MMT_WeaponModSplash</defName>
+    <label>横扫模块</label>
+    <description>中级武器附魔模块（符文合并）：近战命中对相邻格敌对目标追加基础伤害 8% 的溅射（近战限定，不误伤友军）。基础（F·I）溅射 8%，实际效果随稀有度与阶级倍率放大。在装备强化台安装。</description>
+    <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModSplash</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>900</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>1</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>横扫</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>1</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>MeleeOnly</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>近战溅射 +8%</effectReport>
+        <effects><li><key>WeaponSplash</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 符文合并扩展：高级 -->
+
+  
+  <ThingDef ParentName="ResourceBase">
+    <defName>MMT_WeaponModFlame</defName>
+    <label>烈焰模块</label>
+    <description>高级武器附魔模块（符文合并）：命中追加基础伤害 15% 的火焰伤害（纯伤害词条，不受危险点燃开关限制）。基础（F·I）+15%，实际效果随稀有度与阶级倍率放大。在装备强化台安装。</description>
+    <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModFlame</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>1200</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>1</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>烈焰</labelPrefix>
+        <category>Elemental</category>
+        <lootGrade>2</lootGrade>
+        <weight>8</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Normal</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>火焰伤害 +15%</effectReport>
+        <effects><li><key>WeaponFireDamage</key><valuePerItem>0.15</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 符文合并扩展：极品 -->
+
+  
+  <ThingDef ParentName="ResourceBase">
+    <defName>MMT_WeaponModThunder</defName>
+    <label>雷暴模块</label>
+    <description>极品武器附魔模块（符文合并）：命中 6% 基础概率使目标眩晕 1 秒（概率随稀有度与阶级倍率放大，上限 15%；目标被眩晕后获得 3 秒震荡抗性，与压制共享冷却）。在装备强化台安装。</description>
+    <graphicData><texPath>Things/Item/MMT/WeaponMod/MMT_WeaponModThunder</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <soundInteract>Metal_Drop</soundInteract><soundDrop>Metal_Drop</soundDrop>
+    <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
+    <statBases><MarketValue>1800</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
+    <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
+    <stackLimit>1</stackLimit>
+    <modExtensions>
+      <li Class="MyModeTest.ModuleExtension">
+        <slotKey>WeaponEnchant</slotKey>
+        <labelPrefix>雷暴</labelPrefix>
+        <category>Control</category>
+        <lootGrade>3</lootGrade>
+        <weight>5</weight>
+        <conflictGroup>stun</conflictGroup>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>EliteOnly</enemyPolicy>
+        <inPlayerGearLoot>true</inPlayerGearLoot>
+        <hazard>false</hazard>
+        <effectReport>眩晕 6% 基础（上限 15%，共享 3 秒控制冷却）</effectReport>
+        <effects><li><key>WeaponStunChance</key><valuePerItem>0.06</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>

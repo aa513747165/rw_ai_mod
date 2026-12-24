@@ -46,7 +46,7 @@ EXPECTED_SKILLS = [
 ]
 
 EXPECTED_HEDIFF_COUNT = 24  # 18 一次性 buff/debuff/减伤 + 6 光环脉冲
-VALID_AI_MODES = {"SelfBuff", "AllyBuffAura", "Heal", "Debuff"}
+VALID_AI_MODES = {"SelfBuff", "AllyBuffAura", "EnemyDebuffAura", "Heal", "Debuff"}
 BUFF_COMPS = ("MyModeTest.CompProperties_MMTBuffFX", "MyModeTest.CompProperties_MMTAura")
 RANKS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS"]
 
@@ -87,6 +87,19 @@ def validate_bossskillpool() -> None:
         mode = child_text(ext, "aiMode")
         if mode not in VALID_AI_MODES:
             fail(f"{name} aiMode 非法: {mode}")
+        min_allies = int(ext.findtext("minAllies") or "0")
+        if mode == "AllyBuffAura" and min_allies < 1:
+            fail(f"{name} AllyBuffAura 友方光环 minAllies 应 ≥1（防单人空放群体增益），实际 {min_allies}")
+        if mode == "EnemyDebuffAura":
+            if min_allies < 1:
+                fail(f"{name} EnemyDebuffAura minAllies 应 ≥1，实际 {min_allies}")
+            for comp in node.findall("comps/li"):
+                if comp.attrib.get("Class") == "MyModeTest.CompProperties_MMTAura" and comp.findtext("targetFriendly") != "false":
+                    fail(f"{name} EnemyDebuffAura 光环 comp 必须 targetFriendly=false")
+        if mode == "Heal":
+            heal_comps = [c for c in node.findall("comps/li") if c.attrib.get("Class") == "MyModeTest.CompProperties_MMTSkillHeal"]
+            if not heal_comps or float(heal_comps[0].findtext("maxHpFraction") or "0") <= 0:
+                fail(f"{name} Heal 治疗池应按目标最大生命比例 maxHpFraction 配置，避免 HealthScale 脱节")
         # 图标贴图存在
         icon = child_text(node, "iconPath")
         if not icon or not Path(f"1.7/Textures/{icon}.png").exists():
@@ -123,7 +136,8 @@ def validate_bossskillpool() -> None:
     # BossSkillPool.cs 关键实现接线
     cs = _read(POOL_CS)
     for token in ("DefModExtension_MMTBossSkill", "GrantBossSkills", "HediffComp_BossSkillAI",
-                  "HediffCompProperties_BossSkillAI", "MMTBossSkillAI"):
+                  "HediffCompProperties_BossSkillAI", "MMTBossSkillAI", "EnemyDebuffAura",
+                  "DefModExtension_MMTEliteSkillAI", "HediffComp_EliteSkillAI", "TryCastMarkedEliteSkills"):
         if token not in cs:
             fail(f"BossSkillPool.cs 缺少: {token}")
 

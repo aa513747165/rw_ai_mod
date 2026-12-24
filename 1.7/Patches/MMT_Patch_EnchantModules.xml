@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 附魔模块统一挂 CompEnchantModule（稀有度载体）并改 stackLimit=1：
+       不同稀有度的同种模块绝不混堆合并导致稀有度串值。覆盖武器/防具/MO 魔法附魔模块。 -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")] and not(comps)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")] and not(comps)]</xpath>
+      <value><comps /></value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")] and not(stackLimit)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")] and not(stackLimit)]</xpath>
+      <value><stackLimit>1</stackLimit></value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")]]/stackLimit</xpath>
+    <value><stackLimit>1</stackLimit></value>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")] and not(comps/li[@Class="MyModeTest.CompProperties_EnchantModule"])]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[modExtensions/li[@Class="MyModeTest.ModuleExtension" and (slotKey="WeaponEnchant" or slotKey="ApparelEnchant")] and not(comps/li[@Class="MyModeTest.CompProperties_EnchantModule"])]/comps</xpath>
+      <value><li Class="MyModeTest.CompProperties_EnchantModule" /></value>
+    </match>
+  </Operation>
+</Patch>

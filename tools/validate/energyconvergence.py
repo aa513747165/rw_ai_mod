@@ -257,9 +257,20 @@ def validate_crystalcultivation() -> None:
     assert_equal(child_text(refine, "researchPrerequisite"), "MMT_EnergyCrystalCultivation", "提纯配方研究前置")
     if refine.find("products") is None or refine.find("products").findtext("MMT_CrystalEssence") is None:
         fail("提纯配方 products 必须产出 MMT_CrystalEssence")
-    for need in ("MMT_LumenBulb", "Neutroamine"):
+    for need in ("MMT_LumenBulb", "Neutroamine", "Isekai_BigManaCore"):
         if need not in li_values(refine, "fixedIngredientFilter/thingDefs"):
             fail(f"提纯配方缺少原料: {need}")
+    actual_inputs = {}
+    for ing in refine.findall("ingredients/li"):
+        defs = li_values(ing, "filter/thingDefs")
+        if len(defs) == 1:
+            actual_inputs[defs[0]] = ing.findtext("count")
+    assert_equal(
+        actual_inputs,
+        {"MMT_LumenBulb": "24", "Neutroamine": "3", "Isekai_BigManaCore": "12"},
+        "提纯配方原料配比（折合单个晶能精粹：球茎12+中性胺1.5+大型魔力核心6）",
+    )
+    assert_equal(refine.find("products").findtext("MMT_CrystalEssence"), "2", "提纯配方产出数量")
     # 挂石化产品实验室
     chemlab = def_map(parse_xml(CHEMLAB_BUILDING_XML))
     if "MMT_RefineCrystalEssence" not in li_values(chemlab["MMT_ElectricChemLab"], "recipes"):

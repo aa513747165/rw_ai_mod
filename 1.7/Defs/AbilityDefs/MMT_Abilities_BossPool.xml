@@ -162,7 +162,7 @@
         <minTierIndex>4</minTierIndex>
         <weight>8</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -203,7 +203,7 @@
         <minTierIndex>4</minTierIndex>
         <weight>8</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -244,7 +244,7 @@
         <minTierIndex>6</minTierIndex>
         <weight>6</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -663,7 +663,7 @@
     </verbProperties>
     <comps>
       <li Class="MyModeTest.CompProperties_MMTSkillHeal">
-        <healAmountPerHealthScale>25</healAmountPerHealthScale>
+        <maxHpFraction>0.10</maxHpFraction>
       </li>
     </comps>
     <modExtensions>
@@ -699,7 +699,7 @@
     </verbProperties>
     <comps>
       <li Class="MyModeTest.CompProperties_MMTSkillHeal">
-        <healAmount>20</healAmount>
+        <maxHpFraction>0.06</maxHpFraction>
         <radius>5</radius>
       </li>
     </comps>
@@ -736,7 +736,7 @@
     </verbProperties>
     <comps>
       <li Class="MyModeTest.CompProperties_MMTSkillHeal">
-        <healAmount>30</healAmount>
+        <maxHpFraction>0.08</maxHpFraction>
         <radius>8</radius>
       </li>
     </comps>
@@ -773,7 +773,7 @@
     </verbProperties>
     <comps>
       <li Class="MyModeTest.CompProperties_MMTSkillHeal">
-        <healAmountPerHealthScale>40</healAmountPerHealthScale>
+        <maxHpFraction>0.12</maxHpFraction>
         <radius>10</radius>
       </li>
     </comps>
@@ -982,7 +982,7 @@
         <minTierIndex>3</minTierIndex>
         <weight>8</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -1023,7 +1023,7 @@
         <minTierIndex>4</minTierIndex>
         <weight>8</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -1064,7 +1064,7 @@
         <minTierIndex>5</minTierIndex>
         <weight>8</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -1104,8 +1104,8 @@
       <li Class="MyModeTest.DefModExtension_MMTBossSkill">
         <minTierIndex>6</minTierIndex>
         <weight>6</weight>
-        <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <aiMode>EnemyDebuffAura</aiMode>
+        <minAllies>1</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -1145,8 +1145,8 @@
       <li Class="MyModeTest.DefModExtension_MMTBossSkill">
         <minTierIndex>7</minTierIndex>
         <weight>6</weight>
-        <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <aiMode>EnemyDebuffAura</aiMode>
+        <minAllies>1</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>
@@ -1187,7 +1187,7 @@
         <minTierIndex>8</minTierIndex>
         <weight>6</weight>
         <aiMode>AllyBuffAura</aiMode>
-        <minAllies>0</minAllies>
+        <minAllies>2</minAllies>
       </li>
     </modExtensions>
   </AbilityDef>

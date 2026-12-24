@@ -132,13 +132,16 @@ def validate_maze() -> None:
         if token not in portal:
             fail(f"CompMazePortal.cs 缺少 {token}")
 
-    # ---- C#：spine（扣原默认掉落、统一发预算版原版奖励，BOSS 层叠加 MMT 巢穴奖励） ----
+    # ---- C#：spine（扣原默认掉落、统一发预算版原版奖励，BOSS 层巢穴奖励计入清层预算） ----
     spine = _text(SPINE_CS)
     for token in ("MultiFloorSpineWorker", "WithholdsFloorLoot", "OnFloorCleared",
                   "MazeTier.IsBossLayer", "DungeonRewardGen.SpawnTiered",
-                  "BossLairPartDefName", "MazeBudgetLootGen.SpawnClearLootAndChests"):
+                  "BossLairPartDefName", "MazeBudgetLootGen.SpawnClearLootAndChests",
+                  "bossLairCountsInLootBudget", "remainingBudget", "lairValue"):
         if token not in spine:
             fail(f"MMTMazeSpineWorker.cs 缺少 {token}")
+    if "<bossLairCountsInLootBudget>true</bossLairCountsInLootBudget>" not in xml:
+        fail("迷宫 BOSS 层巢穴包默认应计入清层预算 bossLairCountsInLootBudget=true")
 
     # ---- 掉落预算公式与配货生成器（docs/mmt-maze-loot-design.md） ----
     require_files([LOOT_BUDGET_CS])
@@ -160,7 +163,8 @@ def validate_maze() -> None:
                 "lootRespectTechLevel", "lootTechCapOverride", "lootAllowCrossModItems",
                 "lootRefGearUnitBudget", "lootMaterialBudgetShare", "lootMaxExtraMaterialStacks",
                 "lootRefMaterialStackValue", "lootMaxCoreStacks", "lootHighValueMaterialTopN",
-                "lootMaxFillerMaterialStacks", "lootFillerHardMaxStacks", "bossLairMaxExtraCopies"):
+                "lootMaxFillerMaterialStacks", "lootFillerHardMaxStacks", "bossLairMaxExtraCopies",
+                "bossLairCountsInLootBudget"):
         if f"<{tag}>" not in xml:
             fail(f"MMT_MazeDungeon.xml 缺少掉落参数 <{tag}>")
     if _num(xml, "lootRefRaidPoints") <= 0 or _num(xml, "lootRaidScalePower") <= 0:
@@ -276,12 +280,12 @@ def validate_maze() -> None:
             fail(f"MazeSpawnPool.cs 缺少混编/兼容接缝 {token}")
     if "MazeCreatureModCompat.TryPatch(harmony)" not in _text(MOD_CS):
         fail("MyModeTestMod.cs 未调用 MazeCreatureModCompat.TryPatch(harmony)")
-    # 剩余预算转化为怪物装备补掷/词缀/ERP 压缩精英/Isekai 精英化
+    # 剩余预算转化为怪物装备强化等级补掷（只升等级不附魔）/词缀/ERP 压缩精英/Isekai 精英化
     if "<spendLeftoverBudgetOnUpgrades>true</spendLeftoverBudgetOnUpgrades>" not in xml:
         fail("MMT_MazeDungeon.xml 应默认开启剩余预算转化 spendLeftoverBudgetOnUpgrades=true")
     require_files([LEFTOVER_CS])
     leftover = _text(LEFTOVER_CS)
-    for token in ("PopulateCombatRoom", "SpendForRoom", "LootRoll.RollForTier", "RollAffixes",
+    for token in ("PopulateCombatRoom", "SpendForRoom", "LootRoll.UpgradeGearLevelOnly", "RollAffixes",
                   "EliteRaidPlus.EliteEnhancementService", "SetEliteOverride(true)", "SpendForBoss"):
         if token not in leftover:
             fail(f"MazeLeftoverUpgrade.cs 缺少剩余预算强化接缝 {token}")
@@ -307,7 +311,8 @@ def validate_maze() -> None:
     comp_cs = _text(COMP_CS)
     for token in ("SolveLevels", "AddBudgetPoints", "StatPart_MMTMazeCompression", "MMT_MazeCompression",
                   "Patch_MazeCompression_BodyPartMaxHealth", "GetMaxHealth",
-                  "Patch_MazeCompression_ProjectileDamage", "DamageAmount"):
+                  "Patch_MazeCompression_ProjectileDamage", "DamageAmount",
+                  "Patch_MazeCompression_MeleeDamage", "Thing.TakeDamage"):
         if token not in comp_cs:
             fail(f"MazeCompression.cs 缺少压缩接缝 {token}")
     for token in ("MazeCompression.SolveLevels", "MazeCompression.AddBudgetPoints", "MazeCompression.ToLevel"):
@@ -330,10 +335,19 @@ def validate_maze() -> None:
         fail("MMT_Hediffs_MazeCompression.xml 缺少 defName/hediffClass/maxSeverity")
     if _num(comp_h, "maxSeverity") < 1e20:
         fail("MMT_MazeCompression maxSeverity 应 >=1e20（替代旧 1e12 早封顶硬顶）")
-    for stat_name in ("MeleeDamageFactor", "ArmorRating_Sharp", "ArmorRating_Blunt",
+    for stat_name in ("ArmorRating_Sharp", "ArmorRating_Blunt",
                       "RangedCooldownFactor", "MeleeCooldownFactor"):
         if f'defName="{stat_name}"' not in _text(COMP_PATCH_XML):
             fail(f"压缩 StatPart 补丁未注入 {stat_name}")
+    if 'defName="MeleeDamageFactor"' in _text(COMP_PATCH_XML):
+        fail("压缩近战伤害不应再注入 MeleeDamageFactor（走 Thing.TakeDamage 末端直乘，避免顶破 10 倍属性帽）")
+    if _num(xml, "compressionMaxArmor") > 0.5 or _num(xml, "compressionCooldownFloor") < 0.15:
+        fail("压缩护甲加值上限 compressionMaxArmor 应 ≤0.5 且冷却软底 compressionCooldownFloor 应 ≥0.15（防护甲近免伤/攻速失控）")
+    for token in ("MinionBodyCost", "roomLeftover", "minionApplied"):
+        if token not in bossb:
+            fail(f"MazeBossBudget.cs 缺少 Boss 房内预算扣减（随从本体/压缩计入 B_boss）: {token}")
+    if "maxPool" not in leftover:
+        fail("MazeLeftoverUpgrade.SpendForBossMinions 缺少 maxPool 房间剩余预算封顶参数")
     if 'defName="IncomingDamageFactor"' in _text(COMP_PATCH_XML):
         fail("压缩生命不应再走 IncomingDamageFactor（夹 0.01 会把有效生命封顶在 100 倍），应走 BodyPartDef.GetMaxHealth")
     # 防回归：bool 返回的 TryPickCreature Prefix 跳过原方法时必须写 __result=true，否则原代码收到 false 直接空房退出

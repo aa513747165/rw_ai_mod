@@ -11,11 +11,11 @@
 | 项 | 数量 |
 | --- | --- |
 | MMT 矿脉 | 12 |
-| MMT 配方 | 437 |
+| MMT 配方 | 522 |
 | 与 HSK 数值一致 | 122 |
 | 与 HSK 有数值差异 | 57 |
 | HSK 有对应资源但无对应配方 | 9 |
-| MMT 新增（HSK 无对应资源） | 249 |
+| MMT 新增（HSK 无对应资源） | 334 |
 
 ### 1.1 按家族统计
 
@@ -23,6 +23,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 高级合金（AdvancedAlloys） | 13 | 13 | 0 | 0 | 0 |
 | 农业（Agriculture） | 5 | 5 | 0 | 0 | 0 |
+| ApparelEnhance（ApparelEnhance） | 24 | 0 | 0 | 0 | 24 |
 | 仿生（Bionics） | 86 | 0 | 0 | 0 | 86 |
 | 仿生移除（BionicsRemove） | 30 | 0 | 0 | 0 | 30 |
 | 陶瓷（Ceramics） | 4 | 2 | 2 | 0 | 0 |
@@ -30,6 +31,7 @@
 | 混凝土（Concrete） | 5 | 4 | 1 | 0 | 0 |
 | 药品（Drugs） | 10 | 1 | 5 | 2 | 2 |
 | DrugsExt（DrugsExt） | 17 | 0 | 1 | 3 | 13 |
+| Dungeon（Dungeon） | 3 | 0 | 0 | 0 | 3 |
 | 电动金属（Electric） | 12 | 7 | 5 | 0 | 0 |
 | 电动电子（ElectricElectronics） | 3 | 0 | 3 | 0 | 0 |
 | 电动石化（ElectricPetrochem） | 5 | 0 | 5 | 0 | 0 |
@@ -37,6 +39,7 @@
 | 电子（Electronics） | 4 | 0 | 4 | 0 | 0 |
 | EnergyCrystal（EnergyCrystal） | 2 | 0 | 0 | 0 | 2 |
 | 玻璃（Glass） | 11 | 5 | 6 | 0 | 0 |
+| MagicModules（MagicModules） | 11 | 0 | 0 | 0 | 11 |
 | 物质（Matter） | 14 | 14 | 0 | 0 | 0 |
 | 医药（Medicine） | 11 | 2 | 6 | 0 | 3 |
 | 金属（Metal） | 5 | 5 | 0 | 0 | 0 |
@@ -58,6 +61,7 @@
 | 顶级材料（TopMaterials） | 11 | 7 | 0 | 4 | 0 |
 | 炮塔弹药（TurretAmmo） | 4 | 0 | 0 | 0 | 4 |
 | 炮塔箱（TurretCrates） | 4 | 4 | 0 | 0 | 0 |
+| WeaponEnhance（WeaponEnhance） | 47 | 0 | 0 | 0 | 47 |
 | 武器部件（WeaponParts） | 14 | 14 | 0 | 0 | 0 |
 | 古代武器（Weapons_Archaic） | 10 | 0 | 0 | 0 | 10 |
 | 常规武器（Weapons_Conventional） | 58 | 0 | 0 | 0 | 58 |
@@ -196,7 +200,129 @@
 - **HSK** `VG_Minesalt`：— -> 盐(Salt)×5 @ VG_SaltMine ｜ 工作量=1800
 - **对比**：数值一致
 
-### 3.3 仿生（Bionics）
+### 3.3 ApparelEnhance（ApparelEnhance）
+
+#### 制作强固模块（`MMT_MakeApparelModFortify`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 强固模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作御刃模块（`MMT_MakeApparelModBladeWard`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 御刃模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作壁垒模块（`MMT_MakeApparelModBulwark`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 壁垒模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作保暖模块（`MMT_MakeApparelModWarmth`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 保暖模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作隔温模块（`MMT_MakeApparelModCooling`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 隔温模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作御热模块（`MMT_MakeApparelModHeatWard`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 御热模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作吸收模块（`MMT_MakeApparelModAbsorb`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 吸收模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作灵巧模块（`MMT_MakeApparelModEvasion`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 灵巧模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作疾行模块（`MMT_MakeApparelModSwift`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 疾行模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作负重模块（`MMT_MakeApparelModPorter`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 负重模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作复苏模块（`MMT_MakeApparelModRecovery`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 复苏模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作法拉第模块（`MMT_MakeApparelModEmpShield`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 法拉第模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作勤勉模块（`MMT_MakeApparelModDiligent`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 勤勉模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作荆棘模块（`MMT_MakeApparelModThorns`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 荆棘模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作放电模块（`MMT_MakeApparelModDischarge`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 放电模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作神佑模块（`MMT_MakeApparelModAegis`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 神佑模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作轻羽模块（`MMT_MakeApparelModFeather`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 轻羽模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作毒雾模块（`MMT_MakeApparelModToxicCloud`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 毒雾模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作镇痛模块（`MMT_MakeApparelModNumbing`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 镇痛模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作稳手模块（`MMT_MakeApparelModSteady`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 稳手模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作硬撑模块（`MMT_MakeApparelModGrit`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 硬撑模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作免疫模块（`MMT_MakeApparelModImmunity`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 免疫模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作灵壁模块（`MMT_MakeApparelModMindWard`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 灵壁模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作再生模块（`MMT_MakeApparelModRegen`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 再生模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+### 3.4 仿生（Bionics）
 
 #### 制造人造骨骼（`MMT_MakeArtificialBone`）
 
@@ -628,7 +754,7 @@
 - **MMT**：[Medicine]×1 + 肌肉线×1 -> — @ — ｜ 工作量=7500 ｜ 研究:义肢安装 IX(MMT_ProsthesisInstall_E1)，技能:Medicine≥13
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.4 仿生移除（BionicsRemove）
+### 3.5 仿生移除（BionicsRemove）
 
 #### 移除脑激励器（`MMT_RemoveBrainStimulator`）
 
@@ -780,7 +906,7 @@
 - **MMT**：— -> — @ — ｜ 工作量=0 ｜ 研究:义肢安装 IX(MMT_ProsthesisInstall_E1)
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.5 陶瓷（Ceramics）
+### 3.6 陶瓷（Ceramics）
 
 #### 烧制陶瓷（10个）（`MMT_MakeCeramics`）
 
@@ -806,14 +932,14 @@
 - **HSK** `BurnApparel`：— -> 灰烬(Ash)×2 @ Campfire, ElectricCrematorium, Kiln ｜ 工作量=200 ｜ 研究:Craft_0
 - **对比**：产出 4 vs HSK 2；工作量 800 vs HSK 200
 
-### 3.6 充能护盾（ChargeShield）
+### 3.7 充能护盾（ChargeShield）
 
 #### 组装充能护盾腰带（`MMT_MakeChargeShieldPack`）
 
 - **MMT**：集成电路×2 + 太空零件(ComponentSpacer)×4 + 铁钛合金(Plasteel)×30 + 电线×10 -> 充能护盾腰带 Mk.II×1 @ 电动装配台 ｜ 工作量=8000 ｜ 研究:充能技术(MMT_RechargeableTech)，技能:Crafting≥10
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.7 混凝土（Concrete）
+### 3.8 混凝土（Concrete）
 
 #### 搅拌混凝土（`MMT_MixConcrete_Hand`）
 
@@ -845,7 +971,7 @@
 - **HSK** `make_dirt_Electric`：沙(SandResource)×20 + 肥料(Fertilizer)×10 -> 土堆(Dirt)×30 @ 电动混凝土搅拌机(EConcreteMixer) ｜ 工作量=1500 ｜ 研究:Concrete_C2
 - **对比**：数值一致
 
-### 3.8 药品（Drugs）
+### 3.9 药品（Drugs）
 
 #### 合成中性胺（天然）（`MMT_MakeNeutroamine`）
 
@@ -903,7 +1029,7 @@
 - **HSK** `VG_BulkIbuprofen`：Neutroamine×4 -> 止痛药(VG_Ibuprofen)×4 @ DrugLab ｜ 工作量=720 ｜ 研究:PenoxycylineProduction，技能:Medicine≥10
 - **对比**：数值一致
 
-### 3.9 DrugsExt（DrugsExt）
+### 3.10 DrugsExt（DrugsExt）
 
 #### 合成灵能结晶（`MMT_MakeSynchroCrystal`）
 
@@ -991,7 +1117,24 @@
 - **MMT**：MedicineUltratech×2 + 微芯片集成电路×2 + 超级零部件×2 + Neutroamine×4 -> MechSerumResurrector×1 @ 高级药物合成台 ｜ 工作量=6000 ｜ 研究:毒品 X(MMT_Drugs_E2)，技能:Medicine≥15
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.10 电动金属（Electric）
+### 3.11 Dungeon（Dungeon）
+
+#### 装订初级凭证（`MMT_CraftClassToken`）
+
+- **MMT**：初级凭证碎片×3 -> 初级凭证×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 装订高级凭证（`MMT_CraftClassTokenAdvanced`）
+
+- **MMT**：高级凭证碎片×3 -> 高级凭证×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 装订传奇凭证（`MMT_CraftClassTokenLegendary`）
+
+- **MMT**：传奇凭证碎片×3 -> 传奇凭证×1 @ 装备强化台 ｜ 工作量=8000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+### 3.12 电动金属（Electric）
 
 #### 提炼铜（20个）（`MMT_SmeltCopperBar_Electric`）
 
@@ -1065,7 +1208,7 @@
 - **HSK** `MakeMetalCan`：[Metallic]×8 -> 金属罐(MetalCan)×15 @ ElectricSmelter ｜ 工作量=800 ｜ 研究:Metals_C1，技能:Crafting≥2
 - **对比**：数值一致
 
-### 3.11 电动电子（ElectricElectronics）
+### 3.13 电动电子（ElectricElectronics）
 
 #### 组装电子元件（`MMT_AssembleElectronicParts_Electric`）
 
@@ -1085,7 +1228,7 @@
 - **HSK** `MakeMicrochipIntegratedCircuits`：集成电路(Electronics)×2 + 碳纤维锭(CarbonAlloy)×5 + GoldBar×5 -> 微芯片集成电路(Microchips)×1 @ 电子器件工作台(TableElectronics) ｜ 工作量=3500 ｜ 研究:Electronics_D1，技能:Crafting≥16
 - **对比**：工作量 2400 vs HSK 3500；技能 Crafting≥14 vs HSK Crafting≥16
 
-### 3.12 电动石化（ElectricPetrochem）
+### 3.14 电动石化（ElectricPetrochem）
 
 #### 电蒸馏聚合物（`MMT_DistillPolymers_Electric`）
 
@@ -1117,7 +1260,7 @@
 - **HSK** `MakeCarbon`：聚合物(Polymers)×25 + [Coal]×25 + 合成橡胶(Rubber)×15 -> 碳聚物(Carbon)×12 @ 石化产品实验室(TableChemlab) ｜ 工作量=4000 ｜ 研究:Oil_Industry_C6，技能:Crafting≥15
 - **对比**：工作量 2800 vs HSK 4000；技能 Crafting≥12 vs HSK Crafting≥15
 
-### 3.13 电动木材（ElectricWood）
+### 3.15 电动木材（ElectricWood）
 
 #### 加工木板（`MMT_MakeWoodPlanks_Electric`）
 
@@ -1149,7 +1292,7 @@
 - **HSK** `MakeRedWoodPlanks_Electric`：红木(RedWoodLog)×20 -> 红木木板(RedWoodPlank)×30 @ 电动锯木台(TableSawmillElectric) ｜ 工作量=1200 ｜ 研究:Metals_C1，技能:Crafting≥6
 - **对比**：数值一致
 
-### 3.14 电子（Electronics）
+### 3.16 电子（Electronics）
 
 #### 提炼硅（`MMT_ExtractSilicon_Hand`）
 
@@ -1175,7 +1318,7 @@
 - **HSK** `MakeMicrochipIntegratedCircuits`：集成电路(Electronics)×2 + 碳纤维锭(CarbonAlloy)×5 + GoldBar×5 -> 微芯片集成电路(Microchips)×1 @ 电子器件工作台(TableElectronics) ｜ 工作量=3500 ｜ 研究:Electronics_D1，技能:Crafting≥16
 - **对比**：技能 Crafting≥12 vs HSK Crafting≥16
 
-### 3.15 EnergyCrystal（EnergyCrystal）
+### 3.17 EnergyCrystal（EnergyCrystal）
 
 #### 凝聚能量结晶（`MMT_MakeEnergyCrystal`）
 
@@ -1184,10 +1327,10 @@
 
 #### 提纯晶能精粹（`MMT_RefineCrystalEssence`）
 
-- **MMT**：辉晶球茎×8 + Neutroamine×1 -> 晶能精粹×2 @ 石化产品实验室 ｜ 工作量=4000 ｜ 研究:能量结晶培育(MMT_EnergyCrystalCultivation)，技能:Crafting≥8
+- **MMT**：辉晶球茎×24 + Neutroamine×3 + Isekai_BigManaCore×12 -> 晶能精粹×2 @ 石化产品实验室 ｜ 工作量=4000 ｜ 研究:能量结晶培育(MMT_EnergyCrystalCultivation)，技能:Crafting≥8
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.16 玻璃（Glass）
+### 3.18 玻璃（Glass）
 
 #### 将石砖碾磨成碎石（`MMT_MakeCrushedStone_Hand`）
 
@@ -1255,7 +1398,64 @@
 - **HSK** `MakeReinforcedGlass`：玻璃生料(GlassBatch)×40 + 碳聚物(Carbon)×5 + 人造纤维(SyntheticFibers)×5 -> 强化玻璃块(ReinforcedGlass)×5 @ 玻璃制作台(GlassworkTable) ｜ 工作量=1400 ｜ 研究:Glass_C1，技能:Crafting≥8
 - **对比**：数值一致
 
-### 3.17 物质（Matter）
+### 3.19 MagicModules（MagicModules）
+
+#### 制作迅咒模块（`MMT_MakeWeaponModMoCastSpeed`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 迅咒模块×1 @ — ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作奥能模块（`MMT_MakeWeaponModMoMagicDamage`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 奥能模块×1 @ — ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作强效模块（`MMT_MakeWeaponModMoPotency`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 强效模块×1 @ — ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作延程模块（`MMT_MakeWeaponModMoRange`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 延程模块×1 @ — ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作触法模块（`MMT_MakeWeaponModMoStrike`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 触法模块×1 @ — ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作蓄魔模块（`MMT_MakeApparelModMoManaReserve`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 蓄魔模块×1 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作回魔模块（`MMT_MakeApparelModMoManaRegen`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 回魔模块×1 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作节魔模块（`MMT_MakeApparelModMoManaCost`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 节魔模块×1 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作凝神模块（`MMT_MakeApparelModMoCooldown`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 凝神模块×1 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作统御模块（`MMT_MakeApparelModMoSummon`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 统御模块×1 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作替偿模块（`MMT_MakeApparelModMoSpellPrice`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 替偿模块×1 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+### 3.20 物质（Matter）
 
 #### 转化为无机物（`MMT_ConvertResourcesRaw`）
 
@@ -1341,7 +1541,7 @@
 - **HSK** `ConvertToSulphates`：无机物(Matter)×50 -> 硫酸盐(Sulphates)×100 @ 无机物转化器(MatterConverter) ｜ 工作量=12000 ｜ 研究:Super_matter_E1，技能:Crafting≥15
 - **对比**：数值一致
 
-### 3.18 医药（Medicine）
+### 3.21 医药（Medicine）
 
 #### 制作粗制绷带（`MMT_MakeBandagekitcrude`）
 
@@ -1406,7 +1606,7 @@
 - **MMT**：微芯片集成电路×1 + 抗生素×2 + 生物合成材料×2 + 石蜡×3 + Neutroamine×2 + Synthread×5 + 塑料×20 -> MedicineUltratech×1 @ 电动制药台 ｜ 工作量=1400 ｜ 研究:医疗物资 VI(MMT_Medicine_D1)，技能:Medicine≥15
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.19 金属（Metal）
+### 3.22 金属（Metal）
 
 #### 提炼铜（10个）（`MMT_SmeltCopperBar_Hand`）
 
@@ -1438,14 +1638,14 @@
 - **HSK** `MakeLeadBars_Hand`：铅矾矿(Anglesite)×10 -> 铅合金(LeadBar)×10 @ 熔炉(TableFurnace) ｜ 工作量=1100 ｜ 研究:Craft_B1，技能:Crafting≥2
 - **对比**：数值一致
 
-### 3.20 核能（Nuclear）
+### 3.23 核能（Nuclear）
 
 #### 组装核燃料棒（`MMT_MakeFuelRod`）
 
 - **MMT**：Uranium×100 + [MMT_SLDBar]×20 -> 核燃料棒×1 @ — ｜ 工作量=8000 ｜ 研究:核能发电(MMT_NuclearPower)，技能:Crafting≥12
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.21 矿粉（OrePowder）
+### 3.24 矿粉（OrePowder）
 
 #### 破碎粗矿石（`MMT_CrushCoarseOre`）
 
@@ -1472,7 +1672,7 @@
 - **MMT**：矿粉×20 -> — @ 电动筛子 ｜ 工作量=900
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.22 零件（Parts）
+### 3.25 零件（Parts）
 
 #### 使用木板组装原始零部件（`MMT_MakeComponentMedieval_Wood`）
 
@@ -1558,7 +1758,7 @@
 - **HSK** `Make_ComponentUltra`：[RARBar]×15 + [USLDHBar]×10 + [PRSBar]×5 -> 超级零部件(ComponentUltra)×10 @ 自动化装配器(RobAssem) ｜ 工作量=4500 ｜ 研究:Components_E1，技能:Crafting≥13
 - **对比**：数值一致
 
-### 3.23 石化（Petrochem）
+### 3.26 石化（Petrochem）
 
 #### 压取原油（`MMT_PumpCrudeOil`）
 
@@ -1595,7 +1795,7 @@
 - **HSK** `MakeCarbon`：聚合物(Polymers)×25 + [Coal]×25 + 合成橡胶(Rubber)×15 -> 碳聚物(Carbon)×12 @ 石化产品实验室(TableChemlab) ｜ 工作量=4000 ｜ 研究:Oil_Industry_C6，技能:Crafting≥15
 - **对比**：技能 Crafting≥10 vs HSK Crafting≥15
 
-### 3.24 石化扩展（PetrochemExt）
+### 3.27 石化扩展（PetrochemExt）
 
 #### 精炼石蜡（10个）（`MMT_MakeParaffins`）
 
@@ -1663,7 +1863,7 @@
 - **HSK** `MakeSurfactant`：盐(Salt)×10 + 硫磺(Sulfur)×15 + [Alcohol_Bottles]×15 -> 表面活性剂(Surfactant)×50 @ Brewery, DrugLab, ElectricBrewery ｜ 工作量=4000 ｜ 研究:Firefoam，技能:Crafting≥8
 - **对比**：技能 Crafting≥12,Intellectual≥4 vs HSK Crafting≥8
 
-### 3.25 贵金属（Precious）
+### 3.28 贵金属（Precious）
 
 #### 提炼纯银合金（10个）（`MMT_SmeltSilver_Hand`）
 
@@ -1677,7 +1877,7 @@
 - **HSK** `ConvertToGold`：无机物(Matter)×60 -> 金矿(Gold)×20 @ 无机物转化器(MatterConverter) ｜ 工作量=12000 ｜ 研究:Super_matter_E1，技能:Crafting≥15
 - **对比**：首投入 12 vs HSK 60；产出 15 vs HSK 20；工作量 750 vs HSK 12000；技能 Crafting≥3 vs HSK Crafting≥15
 
-### 3.26 处理机模块（ProcessorModules）
+### 3.29 处理机模块（ProcessorModules）
 
 #### 组装超频模块（`MMT_MakeOverclockModule`）
 
@@ -1694,14 +1894,14 @@
 - **MMT**：[MMT_RARBar]×8 + 先进机械组件×2 + 集成电路×2 + 合成橡胶×15 + 金(Gold)×5 -> 增值模块×1 @ 电动装配台 ｜ 工作量=4200 ｜ 研究:自动机增效(MMT_AutoBoost)，技能:Crafting≥10
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.27 灵能护盾（PsychicShield）
+### 3.30 灵能护盾（PsychicShield）
 
 #### 组装灵能护盾腰带（`MMT_MakePsychicShieldBelt`）
 
 - **MMT**：PsychicAmplifier×1 + 太空零件(ComponentSpacer)×4 + 铁钛合金(Plasteel)×15 + 金(Gold)×10 -> 灵能护盾腰带×1 @ 电动装配台 ｜ 工作量=8000 ｜ 研究:灵能护盾技术(MMT_PsychicShieldTech)，技能:Crafting≥10
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.28 机器人（Robotics）
+### 3.31 机器人（Robotics）
 
 #### 制造动力电池（`MMT_MakeHexcell`）
 
@@ -1727,14 +1927,14 @@
 - **HSK** `Make_ComponentSpacer`：[USLDBar]×25 + [PRSBar]×5 -> 高级零部件(ComponentSpacer)×10 @ AdvToolBench ｜ 工作量=3500 ｜ 研究:Components_D1，技能:Crafting≥9
 - **对比**：首投入 1 vs HSK 25；产出 8 vs HSK 10；工作量 1000 vs HSK 3500；技能 Crafting≥10 vs HSK Crafting≥9
 
-### 3.29 护盾（Shield）
+### 3.32 护盾（Shield）
 
 #### 组装部署式护盾发生器（`MMT_MakeDeployableShield`）
 
 - **MMT**：钢(Steel)×25 + 机械组件×2 + 工业零件(ComponentIndustrial)×2 + 电线×5 -> 部署式护盾发生器×1 @ 电动装配台 ｜ 工作量=4000 ｜ 研究:部署式护盾技术(MMT_DeployableShieldTech)，技能:Crafting≥6
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.30 ShieldTiers（ShieldTiers）
+### 3.33 ShieldTiers（ShieldTiers）
 
 #### 制作玉质护符（`MMT_MakeWardTalisman`）
 
@@ -1751,7 +1951,7 @@
 - **MMT**：集成电路×4 + 太空零件(ComponentSpacer)×6 + 铁钛合金(Plasteel)×40 + 增值模块×2 -> 远古护盾腰带 Mk.III×1 @ 电动装配台 ｜ 工作量=12000 ｜ 研究:远古护盾技术(MMT_ArchoShieldTech)，技能:Crafting≥12
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.31 筛网（SieveMeshes）
+### 3.34 筛网（SieveMeshes）
 
 #### 编织木滤网（`MMT_MakeMeshWood`）
 
@@ -1768,21 +1968,21 @@
 - **MMT**：强化玻璃块×10 + 金(Gold)×8 + 太空零件(ComponentSpacer)×1 -> 精密滤网×1 @ — ｜ 工作量=4000 ｜ 研究:精密筛分(MMT_PrecisionSifting)，技能:Crafting≥6
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.32 状态备份（StateBackup）
+### 3.35 状态备份（StateBackup）
 
 #### 植入生命备份核心（`MMT_InstallStateBackupCore`）
 
 - **MMT**：[Medicine]×2 + 生命备份核心×1 -> — @ — ｜ 工作量=5000 ｜ 研究:义肢安装 VIII(MMT_ProsthesisInstall_D4)，技能:Medicine≥14
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.33 TeleportModules（TeleportModules）
+### 3.36 TeleportModules（TeleportModules）
 
 #### 组装充能效率模块（`MMT_MakeChargeEfficiencyModule`）
 
 - **MMT**：电线×20 + [MMT_RARBar]×8 + 集成电路×3 + 高级零部件×2 -> 充能效率模块×1 @ 电动装配台 ｜ 工作量=4000 ｜ 研究:充能增效(MMT_ChargeBoost)，技能:Crafting≥10
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.34 纺织（Textiles）
+### 3.37 纺织（Textiles）
 
 #### 纺织布（`MMT_MakeCloth`）
 
@@ -1861,7 +2061,7 @@
 - **MMT**：野玫瑰 或 金丝桃 或 薄荷叶×4 -> 染料×8 @ — ｜ 工作量=400 ｜ 研究:艺术用品(MMT_ArtSupplies)，技能:Crafting≥3
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.35 顶级材料（TopMaterials）
+### 3.38 顶级材料（TopMaterials）
 
 #### 合成磁性材料（`MMT_BuildMagneticMaterial`）
 
@@ -1925,7 +2125,7 @@
 - **HSK** `MakeBioferriteAlloy`：Bioferrite×10 + 铁矿石(Iron)×10 + [Coal]×5 -> 生物铁合金(BioferriteAlloy)×10 @ BioferriteShaper ｜ 工作量=2100 ｜ 研究:BioferriteShaping，技能:Crafting≥9
 - **对比**：数值一致
 
-### 3.36 炮塔弹药（TurretAmmo）
+### 3.39 炮塔弹药（TurretAmmo）
 
 #### 制作20x102mm  弹药（全金属被甲弹）x40（`MMT_MakeAmmo_20x102mm_FMJ`）
 
@@ -1947,7 +2147,7 @@
 - **MMT**：钢(Steel)×40 + 火药×6 -> 14.5x114mm 机枪弹（全金属被甲弹）×100 @ — ｜ 工作量=4000 ｜ 技能:Crafting≥5
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.37 炮塔箱（TurretCrates）
+### 3.40 炮塔箱（TurretCrates）
 
 #### 制作M2 .50勃朗宁机枪组件箱（`MMT_BuildMGTurret_Crate`）
 
@@ -1973,7 +2173,244 @@
 - **HSK** `BuildOerlikonautocannon_Crate`：武器部件(Weapon_Parts)×15 + 火炮武器部件(Cannon_Component)×1 + [Metallic]×45 + 合成橡胶(Rubber)×15 -> 20x102mm厄利孔机炮组件箱(Oerlikonautocannon_Crate)×1 @ HeavyArmsBench ｜ 工作量=13500 ｜ 研究:Heavy_turrets_C3，技能:Crafting≥12
 - **对比**：数值一致
 
-### 3.38 武器部件（WeaponParts）
+### 3.41 WeaponEnhance（WeaponEnhance）
+
+#### 调配淬火油（3份）（`MMT_MakeQuenchOil`）
+
+- **MMT**：兽脂×5 + 氧化化合燃料×2 -> 淬火油×3 @ 石化产品实验室 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作锋利模块（`MMT_MakeWeaponModSharp`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 锋利模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作精准模块（`MMT_MakeWeaponModAccurate`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 精准模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作轻巧模块（`MMT_MakeWeaponModSwift`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 轻巧模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作穿透模块（`MMT_MakeWeaponModPierce`）
+
+- **MMT**：淬火油×2 + 能量结晶×3 -> 穿透模块×1 @ 装备强化台 ｜ 工作量=2400 ｜ 技能:Crafting≥6
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作致命模块（`MMT_MakeWeaponModDeadly`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 致命模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作疾风模块（`MMT_MakeWeaponModGale`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 疾风模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作重击模块（`MMT_MakeWeaponModHeavy`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 重击模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作速射模块（`MMT_MakeWeaponModRapid`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 速射模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作EMP弹模块（`MMT_MakeWeaponModEmp`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> EMP弹模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作燃烧弹模块（`MMT_MakeWeaponModIncendiary`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 燃烧弹模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作吸血模块（`MMT_MakeWeaponModLifeLeech`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 吸血模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作破盾模块（`MMT_MakeWeaponModShieldBreaker`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 破盾模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作冰霜模块（`MMT_MakeWeaponModFrost`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 冰霜模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作处决模块（`MMT_MakeWeaponModExecute`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 处决模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作连锁闪电模块（`MMT_MakeWeaponModChainLightning`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 连锁闪电模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作时空折叠模块（`MMT_MakeWeaponModTimeFold`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 时空折叠模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作过载模块（`MMT_MakeWeaponModOverload`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 过载模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作极速模块（`MMT_MakeWeaponModBlitz`）
+
+- **MMT**：淬火油×3 + 钛合金×8 -> 极速模块×1 @ 装备强化台 ｜ 工作量=4000 ｜ 技能:Crafting≥8
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作赌徒诅咒模块（`MMT_MakeWeaponModGambler`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 赌徒诅咒模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作镇暴模块（`MMT_MakeWeaponModRiot`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 镇暴模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作爆裂模块（`MMT_MakeWeaponModExplode`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 爆裂模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作引雷模块（`MMT_MakeWeaponModStormCall`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 引雷模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作毒气模块（`MMT_MakeWeaponModGas`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 毒气模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作压制模块（`MMT_MakeWeaponModSuppress`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 压制模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作缴械模块（`MMT_MakeWeaponModDisarm`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 缴械模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作剧毒模块（`MMT_MakeWeaponModToxic`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 剧毒模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作虫敌模块（`MMT_MakeWeaponModInsectBane`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 虫敌模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作急救模块（`MMT_MakeWeaponModMending`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 急救模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作守护模块（`MMT_MakeWeaponModGuardian`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 守护模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作悟战模块（`MMT_MakeWeaponModInsight`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 悟战模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作必中模块（`MMT_MakeWeaponModSureHit`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 必中模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作长程模块（`MMT_MakeWeaponModLongRange`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 长程模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作神射模块（`MMT_MakeWeaponModDeadeye`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 神射模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作扩容模块（`MMT_MakeWeaponModMagazine`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 扩容模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作致盲模块（`MMT_MakeWeaponModBlinding`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 致盲模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作蚀甲模块（`MMT_MakeWeaponModCorrode`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 蚀甲模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作放血模块（`MMT_MakeWeaponModBleed`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 放血模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作烟幕模块（`MMT_MakeWeaponModSmoke`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 烟幕模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作屠夫模块（`MMT_MakeWeaponModSlaughter`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 屠夫模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作破城模块（`MMT_MakeWeaponModDemolition`）
+
+- **MMT**：淬火油×4 + 远古合金×10 -> 破城模块×1 @ 装备强化台 ｜ 工作量=6000 ｜ 技能:Crafting≥10
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作嗜血模块（`MMT_MakeWeaponModVampire`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 嗜血模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作磁暴模块（`MMT_MakeWeaponModDisruptor`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 磁暴模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作暴虐模块（`MMT_MakeWeaponModBrutal`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 暴虐模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作威慑模块（`MMT_MakeWeaponModTerror`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 威慑模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作汲取模块（`MMT_MakeWeaponModRangedLeech`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 汲取模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+#### 制作尸爆模块（`MMT_MakeWeaponModCorpseBurst`）
+
+- **MMT**：淬火油×5 + 远古碎晶×5 + 远古数据核心×1 -> 尸爆模块×1 @ 装备强化台 ｜ 工作量=9000 ｜ 技能:Crafting≥12
+- **HSK**：无对应资源（MMT 新增）
+
+### 3.42 武器部件（WeaponParts）
 
 #### 制造武器部件（`MMT_MakeWeaponParts`）
 
@@ -2059,7 +2496,7 @@
 - **HSK** `MakePlasma_Component`：[USLDBar]×20 + [HCMBar]×10 + 生物合成材料(BiosyntheticMaterial)×4 + 微芯片集成电路(Microchips)×1 -> 离子武器部件(Plasma_Component)×1 @ 未来武器工作台(MechWeaponCraftingWorkTable) ｜ 工作量=2100 ｜ 研究:ChargedShot，技能:Crafting≥15
 - **对比**：数值一致
 
-### 3.39 古代武器（Weapons_Archaic）
+### 3.43 古代武器（Weapons_Archaic）
 
 #### 制作EMP手榴弹（`MMT_MakeEMPGrenades`）
 
@@ -2111,7 +2548,7 @@
 - **MMT**：[MMT_SLDBar] 或 [MMT_USLDBar]×12 + [MMT_HCMBar]×4 + Chemfuel×15 + 火药 或 Chemfuel×3 + 工业零件(ComponentIndustrial)×2 -> 毒气手雷×5 @ — ｜ 工作量=3200 ｜ 研究:ToxGas(ToxGas)
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.40 常规武器（Weapons_Conventional）
+### 3.44 常规武器（Weapons_Conventional）
 
 #### 制作伯莱塔93R冲锋手枪（`MMT_Build93RBurstPistol`）
 
@@ -2403,7 +2840,7 @@
 - **MMT**：重型武器部件×1 + 武器部件×8 + 工业零件(ComponentIndustrial)×10 + [MMT_MetallicBar]×35 + 塑料×30 -> M60E4通用机枪×1 @ — ｜ 工作量=24000 ｜ 研究:MultibarrelWeapons(MultibarrelWeapons)，技能:Crafting≥13
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.41 未来武器（Weapons_Futuristic）
+### 3.45 未来武器（Weapons_Futuristic）
 
 #### 制造A-1BW黑寡妇（`MMT_BuildBlackWidow`）
 
@@ -2480,7 +2917,7 @@
 - **MMT**：[MMT_MetallicBar]×15 + 武器部件×3 + 高级零部件×3 + 离子武器部件×1 -> 等离子手榴弹×5 @ — ｜ 工作量=7000 ｜ 研究:ChargedShot(ChargedShot)，技能:Crafting≥14
 - **HSK**：无对应资源（MMT 新增）
 
-### 3.42 木材（Wood）
+### 3.46 木材（Wood）
 
 #### 加工木板（`MMT_MakeWoodPlanks_Hand`）
 
@@ -2512,7 +2949,7 @@
 - **HSK** `MakeRedWoodPlanks_Hand`：红木(RedWoodLog)×10 -> 红木木板(RedWoodPlank)×15 @ 手工锯台(TableSawmillHand) ｜ 工作量=1200 ｜ 研究:Craft_0，技能:Crafting≥3
 - **对比**：数值一致
 
-### 3.43 MMT_Items_NaturalOrgans（MMT_Items_NaturalOrgans）
+### 3.47 MMT_Items_NaturalOrgans（MMT_Items_NaturalOrgans）
 
 #### 安装眼球（`MMT_InstallNaturalEye`）
 
@@ -2635,16 +3072,21 @@
 | 手动混凝土搅拌器(`MMT_ConcreteMixer`) | (2,1) | 工业零件(ComponentIndustrial)×5 + [金属]×135 | 1600 | hand concrete mixer(`ConcreteMixer`) | 工业零件(ComponentIndustrial)×5 + 机械组件(Mechanism)×5 + [StrongMetallic]×135 | 1600 | HSK 多 机械组件(Mechanism)×5 |
 | 电动混凝土搅拌机(`MMT_EConcreteMixer`) | (2,1) | 合成橡胶×45 + 工业零件(ComponentIndustrial)×10 + 电子元件×5 + 机械组件×5 + [金属]×115 | 500W / 5000 | electric concrete mixer(`EConcreteMixer`) | 合成橡胶(Rubber)×45 + 工业零件(ComponentIndustrial)×10 + 电子元件(ElectronicComponents)×5 + 机械组件(Mechanism)×5 + [StrongMetallic]×115 | 500W / 5000 | 一致 |
 | 高级药物合成台(`MMT_AdvDrugLab`) | (3,2) | 塑料×40 + 玻璃块×30 + 微芯片集成电路×2 + 高级零部件×6 + 太空零件(ComponentSpacer)×5 + [金属]×100 | 1500W / 6000 | synthetic organ assembler(`TableSynthetics`) | 塑料(Plastic)×65 + 人造纤维(SyntheticFibers)×20 + 集成电路(Electronics)×6 + 高级零部件(ComponentSpacer)×5 + [RuggedMetallic/木质]×135 | 850W / 5500 | 材料量 100 vs 135；塑料 40 vs 65；MMT 多 玻璃块×30；MMT 多 微芯片集成电路×2；高级零部件 6 vs 5；HSK 多 人造纤维(SyntheticFibers)×20；HSK 多 集成电路(Electronics)×6；功耗 1500 vs 850；工作量 6000 vs 5500 |
+| Boss 召唤器（DEV）(`MMT_BossSummoner`) | (1,1) | 钢(Steel)×5 | 100 | — | — | — | MMT 新增 |
+| 副本 Boss 锚点(`MMT_DungeonBossAnchor`) | (1,1) | 钢(Steel)×2 | 50 | — | — | — | MMT 新增 |
+| 副本守卫锚点(`MMT_DungeonGuardAnchor`) | (1,1) | 钢(Steel)×2 | 50 | — | — | — | MMT 新增 |
 | 电弧炉(`MMT_ElectricArcFurnace`) | (3,3) | 钢筋混凝土×50 + 工业零件(ComponentIndustrial)×15 + 电子元件×6 + [金属]×180 | 2500W / 4500 | electric arc furnace(`EAF`) | 钢筋混凝土(ReinforcedConcrete)×50 + 工业零件(ComponentIndustrial)×15 + 机械组件(Mechanism)×10 + 电子元件(ElectronicComponents)×6 + [RuggedMetallic]×180 | 2500W / 4500 | HSK 多 机械组件(Mechanism)×10 |
 | 电子器件工作台(`MMT_ElectricElectronicsTable`) | (3,1) | 铜×40 + 工业零件(ComponentIndustrial)×10 + [金属]×140 | 600W / 2750 | electronics table(`TableElectronics`) | 铜(CopperBar)×40 + 工业零件(ComponentIndustrial)×10 + 机械组件(Mechanism)×10 + [RuggedMetallic]×140 | 600W / 2750 | HSK 多 机械组件(Mechanism)×10 |
 | 石化产品实验室(`MMT_ElectricChemLab`) | (4,5) | 钢筋混凝土×40 + 玻璃块×50 + 工业零件(ComponentIndustrial)×20 + 电子元件×5 + [金属]×130 | 450W / 5500 | — | — | — | MMT 新增 |
 | 电动木炭窑(`MMT_ElectricCharcoalKiln`) | (3,3) | 工业零件(ComponentIndustrial)×5 + 电子元件×3 + [石质]×180 | 1500W / 3000 | — | — | — | MMT 新增 |
 | 电动锯木台(`MMT_ElectricSawmill`) | (3,1) | 工业零件(ComponentIndustrial)×10 + 电子元件×5 + [金属]×150 | 600W / 5000 | electric sawmill(`TableSawmillElectric`) | 工业零件(ComponentIndustrial)×10 + 电子元件(ElectronicComponents)×5 + 机械组件(Mechanism)×5 + [StrongMetallic]×150 | 600W / 5000 | HSK 多 机械组件(Mechanism)×5 |
 | 电子器件工作台(`MMT_HandElectronicsTable`) | (3,3) | 工业零件(ComponentIndustrial)×5 + [金属]×140 | 2200 | electronics table(`TableElectronics`) | 铜(CopperBar)×40 + 工业零件(ComponentIndustrial)×10 + 机械组件(Mechanism)×10 + [RuggedMetallic]×140 | 600W / 2750 | 工业零件(ComponentIndustrial) 5 vs 10；HSK 多 铜(CopperBar)×40；HSK 多 机械组件(Mechanism)×10；功耗 — vs 600；工作量 2200 vs 2750 |
+| 精英能量墙(`MMT_EliteShieldWall`) | (1,1) | — | — | — | — | — | MMT 新增 |
 | 敌意感应开关(`MMT_EnemyDetectorSwitch`) | — | 钢(Steel)×25 + 工业零件(ComponentIndustrial)×1 | 300 | — | — | — | MMT 新增 |
 | 晶体培养舱(`MMT_CrystalIncubator`) | (2,2) | 钢(Steel)×80 + 玻璃块×20 + 金(Gold)×20 + 先进机械组件×2 | 600W / 4000 | — | — | — | MMT 新增 |
 | 能量聚能发电站(`MMT_EnergyConvergencePlant`) | (3,3) | 钢(Steel)×200 + 碳纤维锭×40 + 金(Gold)×30 + 先进机械组件×4 | -100000W / 10000 | — | — | — | MMT 新增 |
 | 点火充能装置(`MMT_IgnitionCharger`) | (1,1) | 钢(Steel)×50 + 金(Gold)×10 + 工业零件(ComponentIndustrial)×2 | 50W / 2000 | — | — | — | MMT 新增 |
+| 深空扫描仪(`MMT_DeepSpaceScanner`) | (3,3) | 钢(Steel)×150 + 矿物声纳模块×10 + 高级零部件×6 + 金(Gold)×20 | 3000W / 8000 | — | — | — | MMT 新增 |
 | 医疗软子弹(`MMT_HealBolt`) | — | — | — | — | — | — | MMT 新增 |
 | 小型治疗炮塔(`MMT_HealTurret`) | — | 钢(Steel)×20 + 太空零件(ComponentSpacer)×1 + 工业零件(ComponentIndustrial)×2 + [金属]×30 | 100W / 1800 | — | — | — | MMT 新增 |
 | 医疗炮塔投射器(`MMT_HealTurret_Gun`) | — | — | — | — | — | — | MMT 新增 |
@@ -2653,6 +3095,10 @@
 | 电动研磨机(`MMT_ElectricGrinder`) | (1,1) | 机械组件×4 + 工业零件(ComponentIndustrial)×2 + [金属]×50 | 300W / 1500 | — | — | — | MMT 新增 |
 | 手动研磨机(`MMT_HandGrinder`) | (1,1) | [石质]×50 | 800 | — | — | — | MMT 新增 |
 | 畜牧机器(`MMT_LivestockMachine`) | (2,2) | 钢(Steel)×120 + 工业零件(ComponentIndustrial)×8 + 电线×20 + 玻璃块×15 | 800W / 8000 | — | — | — | MMT 新增 |
+| 魔法阵(`MMT_ManaCircle`) | (3,3) | 钢(Steel)×40 + 银(Silver)×120 + 工业零件(ComponentIndustrial)×4 | 3000 | — | — | — | MMT 新增 |
+| 仪式烛台(`MMT_RitualCandle`) | (1,1) | 原木(WoodLog)×15 + 银(Silver)×10 | 600 | — | — | — | MMT 新增 |
+| 魔晶立柱(`MMT_RitualCrystalPillar`) | (1,1) | 钢(Steel)×20 + 银(Silver)×40 + 工业零件(ComponentIndustrial)×1 | 1200 | — | — | — | MMT 新增 |
+| 圣辉水晶塔(`MMT_RitualHolySpire`) | (1,1) | 银(Silver)×80 + 金(Gold)×20 + 太空零件(ComponentSpacer)×2 | 2400 | — | — | — | MMT 新增 |
 | 无机物转化器(`MMT_MatterConverter`) | (3,3) | 人造纤维×50 + 高级零部件×12 + 先进机械组件×6 + 微芯片集成电路×4 + [金属]×280 | 2500W / 9000 | inorganic matter converter(`MatterConverter`) | 人造纤维(SyntheticFibers)×50 + 高级零部件(ComponentSpacer)×12 + 先进机械组件(AdvMechanism)×6 + 微芯片集成电路(Microchips)×4 + [RuggedMetallic]×280 | 2500W / 9000 | 一致 |
 | 量子加工台(`MMT_Matterfab`) | (3,2) | 磁性材料×25 + 高级零部件×10 + 先进机械组件×10 + 微芯片集成电路×2 + [金属]×240 | 8000W / 10000 | quantum fabricator(`Matterfab`) | 磁性材料(MagneticMaterial)×25 + 高级零部件(ComponentSpacer)×10 + 先进机械组件(AdvMechanism)×10 + 微芯片集成电路(Microchips)×2 + [SolidMetallic]×240 | 20000W / 10000 | 功耗 8000 vs 20000 |
 | 粒子对撞台(`MMT_ParticleCollider`) | (7,2) | 钢筋混凝土×150 + 磁性材料×20 + 生物合成材料×15 + 先进机械组件×12 + 微芯片集成电路×3 + [金属]×120 | 15000W / 12000 | hadron collider(`HadronCollider`) | 钢筋混凝土(ReinforcedConcrete)×150 + 磁性材料(MagneticMaterial)×20 + 生物合成材料(BiosyntheticMaterial)×15 + 先进机械组件(AdvMechanism)×12 + 微芯片集成电路(Microchips)×3 + [SolidMetallic]×120 | 1W / 12000 | 功耗 15000 vs 1 |
@@ -2679,12 +3125,70 @@
 | 临时护盾投影器(`MMT_ShieldProjector`) | — | — | — | — | — | — | MMT 新增 |
 | 电动筛子(`MMT_ElectricSieve`) | (2,2) | 机械组件×2 + 工业零件(ComponentIndustrial)×2 + [金属]×60 | 250W / 1200 | — | — | — | MMT 新增 |
 | 手动筛子(`MMT_HandSieve`) | (2,2) | [木质]×75 | 600 | — | — | — | MMT 新增 |
+| 风暴阻尼器(`MMT_StormDampener`) | (2,2) | 强化玻璃块×40 + 金(Gold)×15 | 800W / 4000 | — | — | — | MMT 新增 |
+| 召唤炮塔枪管(`MMT_Gun_SummonTurret`) | — | — | — | — | — | — | MMT 新增 |
 | 折跃传送台(`MMT_TeleportPad`) | (3,3) | 铁钛合金(Plasteel)×120 + Uranium×40 + 太空零件(ComponentSpacer)×6 | 3000W / 12000 | — | — | — | MMT 新增 |
+| 沙袋人偶(`MMT_TrainingDummy`) | — | 土堆×40 + Cloth×20 + 原木(WoodLog)×10 | 800 | — | — | — | MMT 新增 |
+| 沙袋人偶（敌方）(`MMT_TrainingDummyHostile`) | — | — | 0 | — | — | — | MMT 新增 |
+| 酸蚀陷阱·机关型(`MMT_TrapAcidTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 酸蚀陷阱·工业型(`MMT_TrapAcidTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 酸蚀陷阱·太空型(`MMT_TrapAcidTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 酸蚀陷阱·自动型(`MMT_TrapAcidTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 爆炸陷阱·机关型(`MMT_TrapBombTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 爆炸陷阱·工业型(`MMT_TrapBombTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 + 硫磺×10 + 原煤×10 | 2500 | — | — | — | MMT 新增 |
+| 爆炸陷阱·太空型(`MMT_TrapBombTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 + 硫磺×20 + 原煤×20 | 4000 | — | — | — | MMT 新增 |
+| 爆炸陷阱·自动型(`MMT_TrapBombTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 + 硫磺×30 + 原煤×30 | 300W / 6000 | — | — | — | MMT 新增 |
+| 雷链陷阱·机关型(`MMT_TrapChainTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 雷链陷阱·工业型(`MMT_TrapChainTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 雷链陷阱·太空型(`MMT_TrapChainTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 + 能量结晶×5 | 4000 | — | — | — | MMT 新增 |
+| 雷链陷阱·自动型(`MMT_TrapChainTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 + 晶能精粹×3 | 300W / 6000 | — | — | — | MMT 新增 |
+| EMP 陷阱·机关型(`MMT_TrapEMPTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| EMP 陷阱·工业型(`MMT_TrapEMPTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 + 硫磺×10 + 原煤×10 | 2500 | — | — | — | MMT 新增 |
+| EMP 陷阱·太空型(`MMT_TrapEMPTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 + 硫磺×20 + 原煤×20 | 4000 | — | — | — | MMT 新增 |
+| EMP 陷阱·自动型(`MMT_TrapEMPTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 + 硫磺×30 + 原煤×30 | 300W / 6000 | — | — | — | MMT 新增 |
+| 燃烧陷阱·机关型(`MMT_TrapFlameTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 燃烧陷阱·工业型(`MMT_TrapFlameTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 + 硫磺×10 + 原煤×10 | 2500 | — | — | — | MMT 新增 |
+| 燃烧陷阱·太空型(`MMT_TrapFlameTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 + 硫磺×20 + 原煤×20 | 4000 | — | — | — | MMT 新增 |
+| 燃烧陷阱·自动型(`MMT_TrapFlameTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 + 硫磺×30 + 原煤×30 | 300W / 6000 | — | — | — | MMT 新增 |
+| 冰冻陷阱·机关型(`MMT_TrapFreezeTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 冰冻陷阱·工业型(`MMT_TrapFreezeTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 冰冻陷阱·太空型(`MMT_TrapFreezeTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 冰冻陷阱·自动型(`MMT_TrapFreezeTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 灵能震荡陷阱·机关型(`MMT_TrapPsychicTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 灵能震荡陷阱·工业型(`MMT_TrapPsychicTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 灵能震荡陷阱·太空型(`MMT_TrapPsychicTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 + 能量结晶×5 | 4000 | — | — | — | MMT 新增 |
+| 灵能震荡陷阱·自动型(`MMT_TrapPsychicTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 + 晶能精粹×3 | 300W / 6000 | — | — | — | MMT 新增 |
+| 锯刃陷阱·机关型(`MMT_TrapSawTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 锯刃陷阱·工业型(`MMT_TrapSawTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 锯刃陷阱·太空型(`MMT_TrapSawTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 锯刃陷阱·自动型(`MMT_TrapSawTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 减速陷阱·机关型(`MMT_TrapSlowTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 减速陷阱·工业型(`MMT_TrapSlowTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 减速陷阱·太空型(`MMT_TrapSlowTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 减速陷阱·自动型(`MMT_TrapSlowTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 迷烟陷阱·机关型(`MMT_TrapSmokeTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 迷烟陷阱·工业型(`MMT_TrapSmokeTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 迷烟陷阱·太空型(`MMT_TrapSmokeTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 迷烟陷阱·自动型(`MMT_TrapSmokeTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 地刺陷阱·机关型(`MMT_TrapSpikeTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 地刺陷阱·工业型(`MMT_TrapSpikeTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 地刺陷阱·太空型(`MMT_TrapSpikeTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 地刺陷阱·自动型(`MMT_TrapSpikeTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 毒镖陷阱·机关型(`MMT_TrapToxicTA`) | — | 原始零部件×2 + 青铜×15 + 原木(WoodLog)×10 | 1500 | — | — | — | MMT 新增 |
+| 毒镖陷阱·工业型(`MMT_TrapToxicTB`) | — | 斯坦合金×20 + 机械组件×1 + 电线×10 | 2500 | — | — | — | MMT 新增 |
+| 毒镖陷阱·太空型(`MMT_TrapToxicTC`) | — | 先进机械组件×2 + 集成电路×4 + 陶瓷×20 | 4000 | — | — | — | MMT 新增 |
+| 毒镖陷阱·自动型(`MMT_TrapToxicTD`) | — | 超级零部件×1 + 微芯片集成电路×2 + 司太立合金（钨铬钴合金）×20 | 300W / 6000 | — | — | — | MMT 新增 |
+| 装备强化台(`MMT_WeaponEnhanceBench`) | (2,2) | 强化玻璃块×80 + 机器人部件×20 + 碳纤维锭×40 + 微芯片集成电路×4 | 1500W / 6000 | — | — | — | MMT 新增 |
 | 先进武器加工台(`MMT_AdvWeaponCraftingTable`) | (3,1) | 合成橡胶×55 + 工业零件(ComponentIndustrial)×15 + 机械组件×8 + 集成电路×5 + [金属]×160 | 500W / 6500 | advanced weapon crafting workbench(`AdvWeaponCraftingWorkTable`) | 合成橡胶(Rubber)×55 + 工业零件(ComponentIndustrial)×15 + 机械组件(Mechanism)×8 + 集成电路(Electronics)×5 + [RuggedMetallic]×160 | 500W / 6500 | 一致 |
 | 未来武器工作台(`MMT_MechWeaponTable`) | (3,1) | 磁性材料×20 + 太空零件(ComponentSpacer)×12 + 先进机械组件×5 + 生物电子元件×2 + [金属]×190 | 1800W / 11000 | futuristic weapon workbench(`MechWeaponCraftingWorkTable`) | 磁性材料(MagneticMaterial)×20 + 高级零部件(ComponentSpacer)×12 + 先进机械组件(AdvMechanism)×5 + 生物电子元件(BioMicrochips)×2 + [SolidMetallic]×190 | 1800W / 11000 | 一致 |
 | 武器加工台(`MMT_WeaponCraftingTable`) | (3,1) | 工业零件(ComponentIndustrial)×15 + 电子元件×6 + 机械组件×6 + [金属/木质]×140 | 500W / 4000 | weapon crafting workbench(`WeaponCraftingWorkTable`) | 工业零件(ComponentIndustrial)×15 + 电子元件(ElectronicComponents)×6 + 机械组件(Mechanism)×6 + [RuggedMetallic/木质]×140 | 500W / 4000 | 一致 |
+| 纪元奇点(`MMT_Singularity`) | (5,5) | 氧化化合燃料×400 + 远古碎晶×30 + 绘画用品×50 + Uranium×100 | 5000W / 20000 | — | — | — | MMT 新增 |
+| 奇点核心(`MMT_WonderCore`) | (5,5) | 反物质×10 + α阿尔法聚合物×100 + 机器人部件×60 + 远古合金×80 + 高级零部件×20 | 30000 | — | — | — | MMT 新增 |
+| 奇点地基(`MMT_WonderFoundation`) | (5,5) | 土堆×2000 + 混凝土×400 + 钢(Steel)×300 | 15000 | — | — | — | MMT 新增 |
+| 奇点框架(`MMT_WonderFrame`) | (5,5) | 强化玻璃块×300 + 金属罐×200 + 碳纤维锭×150 + 金(Gold)×50 | 20000 | — | — | — | MMT 新增 |
 | 窑炉(`MMT_CharcoalKiln`) | (3,3) | [石质/MMT_Bricks]×180 | 3000 | — | — | — | MMT 新增 |
 | 手工锯台(`MMT_HandSawmill`) | (3,1) | [木质]×120 | 700 | hand sawmill(`TableSawmillHand`) | [WoodLogs]×120 | 700 | 一致 |
+| 魔法石墙(`MMT_MagicStoneWall`) | — | — | — | — | — | — | MMT 新增 |
 
-建筑对比小结：一致 9 / 差异 16 / MMT 新增 43（共 68）。
+建筑对比小结：一致 9 / 差异 16 / MMT 新增 110（共 135）。
 

@@ -18,6 +18,9 @@ namespace MyModeTest
         // 设置窗口滚动位置（不进存档，会话内保持即可）
         private Vector2 settingsScrollPos = Vector2.zero;
 
+        // 城市废墟布局库当前页码（会话内分页，避免内嵌 ScrollView 抢滚轮）
+        private int urbanRuinsLayoutPage;
+
         public MyModeTestMod(ModContentPack content) : base(content)
         {
             // 流程开始：Mod 构造函数由游戏调用，先取设置（各消费端经 MMTSettings.Instance 读取），再应用全部 Harmony 补丁。
@@ -67,8 +70,10 @@ namespace MyModeTest
             MMTSettings s = Settings;
             if (s == null) return;
 
-            // 单页滚动：内容高度按行数估算（含 Isekai 属性上限等分组余量）
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, 3480f);
+            // 单页滚动：内容高度按行数估算（含 Isekai 属性上限与城市废墟布局库分页等分组余量）
+            float aurExtraHeight = DungeonUrbanRuinsBridge.IsAurActive ? 680f : 120f;
+            float viewHeight = 3480f + s.dungeonBlueprints.Count * 90f + aurExtraHeight;
+            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, viewHeight);
             Widgets.BeginScrollView(inRect, ref settingsScrollPos, viewRect);
             Listing_Standard list = new Listing_Standard();
             list.maxOneColumn = true;
@@ -93,25 +98,32 @@ namespace MyModeTest
                 "勾上后强化 comp 不挂到其它 mod 的武器与护盾装备。");
             list.CheckboxLabeled("仅限 MMT/原版防具强化（其它 mod 防具不开放强化）", ref s.apparelEnhanceVanillaOnly,
                 "勾上后防具强化 comp 对其它 mod 的防具不生效。");
+            list.CheckboxLabeled("合并 Isekai 精炼/符文到 MMT 强化/附魔（推荐开启）", ref s.mergeIsekaiForgeEnabled,
+                "开启后关闭 Isekai 原生锻造精炼与符文镶嵌，效果并入 MMT 强化与双属性附魔（稀有度 F~SSS + 阶级 I~V）；锻炉保留魔核蒸馏产魔力精华。关闭仅恢复 Isekai 窗口，已迁移数据不还原。");
             list.Gap();
 
             // —— 随机掉落强化/附魔与袭击强度（RPG 支柱一 + 统一难度体系） ——
             list.Label("【袭击强度与敌人装备】（袭击威胁点 × EDL 位阶系数；敌人装备强化/附魔按位阶掷点，位阶越高越好）");
             list.CheckboxLabeled("袭击强度位阶缩放（一切袭击威胁点 × 位阶系数 F 0.5 → SSS 2.0）", ref s.raidEdlScalingEnabled,
                 "统一作用于原版袭击/机械群/可缩放事件与副本威胁；关闭后回到纯原版威胁点。");
-            list.CheckboxLabeled("启用随机强化/附魔掉落", ref s.lootRollEnabled,
-                "关闭后袭击者装备不再掷点（纯原版白板）；已掷出的装备数据保留。");
+            list.CheckboxLabeled("启用敌人装备随机强化/附魔（普通袭击者 + 精英/Boss）", ref s.lootRollEnabled,
+                "关闭后敌人装备不再掷点（纯原版白板）；已掷出的装备数据保留。迷宫内始终由迷宫预算主导，不受本开关影响。");
             s.lootRollChanceFactor = list.SliderLabeled(
-                "掷点概率倍率 ×" + s.lootRollChanceFactor.ToString("F2"),
-                s.lootRollChanceFactor, 0f, 3f, 0.6f, "放大位阶表里的强化出现概率与附魔概率（0 = 全部白板）。");
-            list.CheckboxLabeled("强化/附魔计入市场价值（敌我同口径）", ref s.lootValueBonusEnabled,
-                "开启后装备的强化等级与附魔词条抬高市场价值：强化过的敌袭装备计入殖民地财富，与袭击强度缩放对等。");
+                "普通敌人附魔概率倍率 ×" + s.lootRollChanceFactor.ToString("F2"),
+                s.lootRollChanceFactor, 0f, 3f, 0.6f, "只放大普通袭击者的附魔出现概率，不影响强化等级区间、精英/Boss 与玩家奖励装备。");
+            list.CheckboxLabeled("启用玩家奖励装备随机强化/附魔（副本/探索/迷宫宝箱/Isekai 奖励）", ref s.playerLootRollEnabled,
+                "独立于敌人装备开关：控制玩家战利品箱、探索扫描与 Isekai 奖励装备的多词条掷点。");
+            list.CheckboxLabeled("强化/附魔计入市场价值", ref s.lootValueBonusEnabled,
+                "开启后装备的强化等级与附魔词条抬高市场价值；敌人携带装备被缴获后强化/附魔增值按下方系数折算，手工强化或附魔一次即恢复全值。");
             s.lootValuePerLevel = list.SliderLabeled(
                 "每级强化价值 +" + s.lootValuePerLevel.ToString("P0"),
-                s.lootValuePerLevel, 0f, 0.3f, 0.6f, "市场价值 ×(1+本值×强化等级)，默认 8%（满级 15 ≈ ×2.2）。");
+                s.lootValuePerLevel, 0f, 0.3f, 0.6f, "市场价值强化增值按 每级加成×等级 计算，默认 4%（满级 15 基础增值 +60%）。");
+            s.enemyGearValueFactor = list.SliderLabeled(
+                "敌人装备增值折算 ×" + s.enemyGearValueFactor.ToString("F2"),
+                s.enemyGearValueFactor, 0f, 1f, 0.6f, "敌人携带的强化/附魔装备被缴获后的增值折扣（默认 0.40），防止靠捡敌方神装刷爆殖民地财富；手工强化或附魔一次后清除折扣。");
             s.lootValueEnchantFactor = list.SliderLabeled(
                 "附魔价值系数 ×" + s.lootValueEnchantFactor.ToString("F2"),
-                s.lootValueEnchantFactor, 0f, 3f, 0.6f, "每条附魔的市场价值 += 模块基础价值 × 词条品质掷点乘数 × 本系数。");
+                s.lootValueEnchantFactor, 0f, 3f, 0.6f, "每条附魔的市场价值 += 模块基础价值 × 词条稀有度×阶级倍率 × 本系数。");
             list.CheckboxLabeled("Elite Raid Plus 联动（压缩精英按精英等级抬位阶补掷装备强化/附魔）", ref s.eliteRaidPlusBoostEnabled,
                 "安装 Elite Raid Plus 后：其压缩转化的精英 pawn 按 ERP 精英等级抬位阶（每 2 级抬 1 档），对武器/防具做只升不降的 LootRoll 补掷；未安装 ERP 时本项无效果。");
             list.Gap();
@@ -183,7 +195,13 @@ namespace MyModeTest
                     s.isekaiMaxMiningSpeed, 5f, 40f, 0.5f, "所有小人最终挖矿速度硬顶（默认 15，对应约 7 tick 一镐；避免每秒碎矿触发矿脉 BFS 与采矿超出伤害结算刷屏）。");
                 s.isekaiMaxMeleeDamageFactor = list.SliderLabeled(
                     "近战伤害倍率（MeleeDamageFactor）上限 ×" + s.isekaiMaxMeleeDamageFactor.ToString("F1"),
-                    s.isekaiMaxMeleeDamageFactor, 2f, 30f, 0.5f, "非迷宫压缩人物（含敌方人形 NPC 的 Isekai STR 软帽后值×被动倍率）上限（默认 10）。不影响 MMT 武器强化（走 Tool 伤害）与迷宫压缩怪伤害。");
+                    s.isekaiMaxMeleeDamageFactor, 2f, 30f, 0.5f, "人物 MeleeDamageFactor 属性上限（默认 10，含敌方 NPC 位阶与被动倍率；迷宫压缩近战额外加成与 MMT 武器强化走伤害直乘，不经此 Stat）。");
+                s.isekaiMinIncomingDamageFactor = list.SliderLabeled(
+                    "承伤系数（IncomingDamageFactor）下限 ×" + s.isekaiMinIncomingDamageFactor.ToString("F2"),
+                    s.isekaiMinIncomingDamageFactor, 0.05f, 0.5f, 0.05f, "合并 BossRank、词缀（坚韧/不屈）、减伤技能与 Isekai VIT 减伤后的承伤系数下限（默认 0.2 = 该乘算链最多减伤 80%；兼容其它 Mod 经 IncomingDamageFactor 的减伤；护盾/吸收与防具减伤另算）。");
+                s.isekaiMaxNaturalArmor = list.SliderLabeled(
+                    "自然护甲属性上限（利/钝）" + s.isekaiMaxNaturalArmor.ToString("F2"),
+                    s.isekaiMaxNaturalArmor, 0.3f, 2.0f, 0.05f, "人物自身自然护甲属性（ArmorRating_Sharp/Blunt）合并上限，默认 1.0。汇总种族基础值与所有 Mod 的词缀/BossRank/Isekai位阶/ERP/技能等护甲偏移后封顶；只限自然护甲这一层，不削减防具单件护甲值，保证穿甲属性仍有收益。");
                 s.isekaiMaxHealthScale = list.SliderLabeled(
                     "人形生命缩放（HealthScale）上限 ×" + s.isekaiMaxHealthScale.ToString("F1"),
                     s.isekaiMaxHealthScale, 3f, 50f, 0.5f, "所有小人形角色（含敌对 NPC）HealthScale 上限（默认 25；VIT 500 基础约 20.8 倍，给星座生命加成留少量余量）。");
@@ -231,7 +249,8 @@ namespace MyModeTest
                 Rect row = list.GetRect(78f);
                 GUI.DrawTexture(new Rect(row.x, row.y, 64f, 64f), bp.GetThumbnail(), ScaleMode.ScaleToFit, true);
                 Rect info = new Rect(row.x + 70f, row.y, row.width - 70f, 24f);
-                Widgets.Label(info, bp.name + "（" + bp.width + "×" + bp.height + "，" + bp.entries.Count + " 座建筑）");
+                Widgets.Label(info, (bp.label.NullOrEmpty() ? bp.name : bp.label)
+                    + "（" + bp.width + "×" + bp.height + "，" + bp.entries.Count + " 座建筑）");
                 if (Widgets.ButtonText(new Rect(row.xMax - 60f, row.y, 60f, 24f), "删除"))
                     DungeonBlueprintStore.Remove(bp.name);
                 // 副本类型开关行
@@ -267,6 +286,69 @@ namespace MyModeTest
                     tx += 68f;
                 }
                 list.Gap(6f);
+            }
+            list.Gap();
+
+            // —— 城市废墟布局库（Ancient urban ruins 可选软依赖，只使用地图） ——
+            list.Label("【城市废墟布局库】（Ancient urban ruins 可选软依赖：只取城市废墟地图，AUR 原任务/跨层/市场逻辑不变）");
+            if (!DungeonUrbanRuinsBridge.IsAurActive)
+            {
+                list.Label("未检测到启用的 Ancient urban ruins（可选软依赖）：当前副本维持原布局，扫描与公会委托也不会刷出城市废墟。");
+            }
+            else
+            {
+                list.CheckboxLabeled("启用城市废墟地图（含新增「城市废墟」据点类型）", ref s.urbanRuinsBridgeEnabled,
+                    "总开关。开启后「城市废墟」进入深空扫描与公会委托共用据点池；关闭则不再生成城市废墟地图，副本回退原布局。");
+                list.CheckboxLabeled("同时替换试炼场 / 职业圣殿 / 远古守卫巢穴的地图为该 mod 地图", ref s.urbanRuinsReplaceExistingDungeons,
+                    "默认开启：上述三类副本与新增「城市废墟」同池抽取 AUR 布局（玩家已勾选启用的普通蓝图仍参与同池）。关闭后这三类副本只用玩家蓝图或原程序化布局。");
+                s.dungeonBlueprintMaxEdge = Mathf.RoundToInt(list.SliderLabeled(
+                    "手动框选副本蓝图单边上限 " + s.dungeonBlueprintMaxEdge + " 格",
+                    s.dungeonBlueprintMaxEdge, 20f, 200f, 0.6f, "默认 40 格；调大可框选城市废墟整张街区（含自定义 Boss/守卫锚点）保存为蓝图。"));
+                List<DungeonBlueprint> aurLayouts = DungeonUrbanRuinsBridge.GetLayouts();
+                const int pageSize = 10;
+                int pageCount = Mathf.Max(1, Mathf.CeilToInt(aurLayouts.Count / (float)pageSize));
+                urbanRuinsLayoutPage = Mathf.Clamp(urbanRuinsLayoutPage, 0, pageCount - 1);
+                Rect pageRow = list.GetRect(28f);
+                if (Widgets.ButtonText(new Rect(pageRow.x, pageRow.y, 100f, 26f), "上一页") && urbanRuinsLayoutPage > 0)
+                    urbanRuinsLayoutPage--;
+                if (Widgets.ButtonText(new Rect(pageRow.x + 108f, pageRow.y, 100f, 26f), "下一页")
+                    && urbanRuinsLayoutPage < pageCount - 1)
+                    urbanRuinsLayoutPage++;
+                Widgets.Label(new Rect(pageRow.x + 220f, pageRow.y + 2f, pageRow.width - 220f, 26f),
+                    "第 " + (urbanRuinsLayoutPage + 1) + " / " + pageCount + " 页（共 " + aurLayouts.Count
+                    + " 张内置布局；单图开关立即生效）");
+                int start = urbanRuinsLayoutPage * pageSize;
+                int end = Mathf.Min(aurLayouts.Count, start + pageSize);
+                for (int i = start; i < end; i++)
+                {
+                    DungeonBlueprint layoutBp = aurLayouts[i];
+                    if (layoutBp == null)
+                        continue;
+                    Rect row = list.GetRect(28f);
+                    string key = layoutBp.sourceLayoutName ?? layoutBp.name;
+                    bool on = !s.urbanRuinsDisabledLayouts.Contains(key);
+                    bool before = on;
+                    Widgets.Checkbox(new Vector2(row.x, row.y + 2f), ref on, 24f);
+                    if (on != before)
+                    {
+                        if (on)
+                            s.urbanRuinsDisabledLayouts.Remove(key);
+                        else if (!s.urbanRuinsDisabledLayouts.Contains(key))
+                            s.urbanRuinsDisabledLayouts.Add(key);
+                        DungeonBlueprintStore.InvalidatePickCache();
+                    }
+                    Widgets.Label(new Rect(row.x + 30f, row.y + 2f, row.width - 210f, 24f),
+                        layoutBp.label + "（" + layoutBp.width + "×" + layoutBp.height
+                        + "，物件 " + layoutBp.entries.Count + "）");
+                    if (Widgets.ButtonText(new Rect(row.xMax - 170f, row.y, 170f, 26f), "导出为可编辑蓝图"))
+                    {
+                        DungeonBlueprint exported = DungeonBlueprintStore.ExportFromLayout(
+                            layoutBp, layoutBp.label + "（城市废墟）", "MMT_SitePart_UrbanRuins");
+                        if (exported != null)
+                            Messages.Message("已导出蓝图「" + exported.name + "」到上方【副本蓝图】列表（默认勾选「城市废墟」类型，可改勾其它类型）。",
+                                MessageTypeDefOf.PositiveEvent, false);
+                    }
+                }
             }
             list.Gap();
 

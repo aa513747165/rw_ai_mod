@@ -4,7 +4,8 @@
        全部 MayRequire=JellyCreative.AManaOdyssey：MO 未安装时模块与配方不加载；已装词条静默失效。
        效果键语义见 ModuleEffectKeys.Mo*，消费端 Patch_ApparelEnhanceStats 的 MO 分支
        （pawn 维度合计 = 穿戴防具 + 主手武器；魔力上限加法，其余乘法，负值词条降属性）。
-       武器向 5 个（输出/施法），防具向 6 个（法力资源/防御）；槽位与现有附魔共用（基础 1，+7/+13 解锁）。 -->
+       武器向 5 个（输出/施法），防具向 6 个（法力资源/防御）；槽位与现有附魔共用（基础 1，+7/+13 解锁）。
+       掷点口径：category=Magic、enemyPolicy=Never、inPlayerGearLoot=false（不随装备随机附到敌人或宝箱装备上；可作为高级模块物品掉落或强化台制造后手工安装，也可作升阶狗粮）。 -->
 
   <!-- ==================== 武器附魔（WeaponEnchant，低级档材料） ==================== -->
   <ThingDef ParentName="ResourceBase" MayRequire="JellyCreative.AManaOdyssey">
@@ -16,13 +17,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>迅咒</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>施法速度 +8%（MO）</effectReport>
-        <effects><li><key>MoCastSpeed</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>MoCastSpeed</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -36,13 +44,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>奥能</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>魔法伤害 +8%（MO）</effectReport>
-        <effects><li><key>MoMagicDamage</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>MoMagicDamage</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -56,13 +71,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>强效</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>法术效能 +6%（MO）</effectReport>
-        <effects><li><key>MoSpellPotency</key><valuePerItem>0.06</valuePerItem></li></effects>
+        <effects><li><key>MoSpellPotency</key><valuePerItem>0.06</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -76,13 +98,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>延程</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>施法距离 +8%（MO）</effectReport>
-        <effects><li><key>MoCastRange</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>MoCastRange</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -96,13 +125,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>400</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>WeaponEnchant</slotKey>
         <labelPrefix>触法</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>法术打击 +10%（MO）</effectReport>
-        <effects><li><key>MoSpellStrikeDamage</key><valuePerItem>0.10</valuePerItem></li></effects>
+        <effects><li><key>MoSpellStrikeDamage</key><valuePerItem>0.10</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -117,13 +153,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>ApparelEnchant</slotKey>
         <labelPrefix>蓄魔</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>魔力上限 +15（MO）</effectReport>
-        <effects><li><key>MoManaReserve</key><valuePerItem>15</valuePerItem></li></effects>
+        <effects><li><key>MoManaReserve</key><valuePerItem>15</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -137,13 +180,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>ApparelEnchant</slotKey>
         <labelPrefix>回魔</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>魔力恢复 +15%（MO）</effectReport>
-        <effects><li><key>MoManaRegen</key><valuePerItem>0.15</valuePerItem></li></effects>
+        <effects><li><key>MoManaRegen</key><valuePerItem>0.15</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -157,13 +207,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>ApparelEnchant</slotKey>
         <labelPrefix>节魔</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>魔力消耗 -6%（MO）</effectReport>
-        <effects><li><key>MoManaCostFactor</key><valuePerItem>-0.06</valuePerItem></li></effects>
+        <effects><li><key>MoManaCostFactor</key><valuePerItem>-0.06</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -177,13 +234,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>ApparelEnchant</slotKey>
         <labelPrefix>凝神</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>法术冷却 -6%（MO）</effectReport>
-        <effects><li><key>MoCooldownFactor</key><valuePerItem>-0.06</valuePerItem></li></effects>
+        <effects><li><key>MoCooldownFactor</key><valuePerItem>-0.06</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -197,13 +261,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>ApparelEnchant</slotKey>
         <labelPrefix>统御</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>召唤强度 +8%（MO）</effectReport>
-        <effects><li><key>MoSummonPower</key><valuePerItem>0.08</valuePerItem></li></effects>
+        <effects><li><key>MoSummonPower</key><valuePerItem>0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>
@@ -217,13 +288,20 @@
     <tickerType>Rare</tickerType><techLevel>Spacer</techLevel>
     <statBases><MarketValue>700</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.2</Flammability><Mass>1</Mass></statBases>
     <thingCategories><li>MMT_ElectronicsCat</li></thingCategories>
-    <stackLimit>10</stackLimit>
+    <stackLimit>1</stackLimit>
     <modExtensions>
       <li Class="MyModeTest.ModuleExtension">
         <slotKey>ApparelEnchant</slotKey>
         <labelPrefix>替偿</labelPrefix>
+        <category>Magic</category>
+        <lootGrade>3</lootGrade>
+        <weight>6</weight>
+        <weaponTypeLimit>Any</weaponTypeLimit>
+        <enemyPolicy>Never</enemyPolicy>
+        <inPlayerGearLoot>false</inPlayerGearLoot>
+        <hazard>false</hazard>
         <effectReport>法术代价 -8%（MO）</effectReport>
-        <effects><li><key>MoSpellPrice</key><valuePerItem>-0.08</valuePerItem></li></effects>
+        <effects><li><key>MoSpellPrice</key><valuePerItem>-0.08</valuePerItem><scaleWithRarity>true</scaleWithRarity></li></effects>
       </li>
     </modExtensions>
   </ThingDef>

@@ -139,8 +139,8 @@ def validate_elite_affixes() -> None:
                                                            _read(BOSSRANK_XML), re.S).group(0))]
         if severities != list(range(10)):
             fail(f"MMT_BossRank stage minSeverity 应为 0~9 连续，实际 {severities}")
-        if child_text(rank_node, "hediffClass") != "HediffWithComps":
-            fail("MMT_BossRank hediffClass 应为 HediffWithComps（挂 BossSkillAI comp）")
+        if child_text(rank_node, "hediffClass") != "MyModeTest.Hediff_MMTBossRank":
+            fail("MMT_BossRank hediffClass 应为 MyModeTest.Hediff_MMTBossRank（ShouldRemove=false 防 F 档 severity=0 被移除）")
         comp_cls = [li.attrib.get("Class", "") for li in rank_node.findall("comps/li")]
         if "MyModeTest.HediffCompProperties_BossSkillAI" not in comp_cls:
             fail("MMT_BossRank 缺少 HediffCompProperties_BossSkillAI（技能池施法 AI）")
@@ -191,6 +191,14 @@ def validate_elite_affixes() -> None:
         icon = child_text(storm, "iconPath")
         if icon and not Path(f"1.7/Textures/{icon}.png").exists():
             fail(f"MMT_Affix_ChainLightning 图标贴图缺失 {icon}")
+        storm_exts = [li.attrib.get("Class", "") for li in storm.findall("modExtensions/li")]
+        if "MyModeTest.DefModExtension_MMTEliteSkillAI" not in storm_exts:
+            fail("MMT_Affix_ChainLightning 缺少 DefModExtension_MMTEliteSkillAI（AI 施放标记）")
+        if "MyModeTest.DefModExtension_MMTBossSkill" in storm_exts:
+            fail("MMT_Affix_ChainLightning 不应挂 DefModExtension_MMTBossSkill（会挤进 30 随机池）")
+    if host is not None and "MyModeTest.HediffCompProperties_EliteSkillAI" not in [
+            li.attrib.get("Class", "") for li in host.findall("comps/li")]:
+        fail("MMT_EliteAffix 宿主缺少 HediffCompProperties_EliteSkillAI（非 Boss 词缀精英技能施放）")
 
     # Boss 血条 HUD 贴图：词缀图标（命名映射 defName 后缀）+ 段位徽章 + 框体 + 阶段徽记
     for name in affixes:
@@ -210,9 +218,18 @@ def validate_elite_affixes() -> None:
                   "HediffComp_TimedExpire", "Patch_EliteAffixSustain",
                   "ApplyBossRank", "ApplyEliteGuard", "RollAffixes", "ApplyAffix",
                   "KillRewardFactor", "DropAffixLoot", "AffixPrefix",
-                  "HealWorstInjury", "BossRankOf", "GrantBossSkills", "MMT_BossPhase"):
+                  "HealWorstInjury", "BossRankOf", "GrantBossSkills", "MMT_BossPhase",
+                  "Hediff_MMTBossRank", "Patch_AffixKillLoot"):
         if token not in cs:
             fail(f"EliteAffix.cs 缺少: {token}")
+
+    # 防回归：多词缀共存（禁原生合并）、光环刷新重置倒计时、近战增伤用 MeleeDamageFactor（非武器侧属性）
+    for token in ("override bool TryMergeWith", "return false;", "ResetTimer()"):
+        if token not in cs:
+            fail(f"EliteAffix.cs 缺少防回归接线: {token}")
+    for path in (AFFIXES_XML, HEDIFF_XML, BOSSRANK_XML, "1.7/Defs/HediffDefs/MMT_Hediffs_BossSkills.xml"):
+        if "<MeleeWeapon_DamageMultiplier>" in _read(path):
+            fail(f"{path} 人物 stage 不应使用武器属性 MeleeWeapon_DamageMultiplier（应为 MeleeDamageFactor）")
 
     # BossHud.cs 贴图加载/缺图回退接线（框体已改版为纯代码绘制，不再查框体贴图）
     hud = _read(HUD_CS)

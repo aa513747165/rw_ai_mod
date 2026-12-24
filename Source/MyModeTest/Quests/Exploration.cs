@@ -73,6 +73,9 @@ namespace MyModeTest
 
         /// <summary>IsekaiMultiFloor 专用：可选固定 MultiFloorDungeonDef defName；留空则按原 mod 可玩池随机。</summary>
         public string planDefName;
+
+        /// <summary>非空时要求该 Mod 已激活且城市废墟软桥开启才可入池（用于 Ancient urban ruins 城市废墟类型门控）。</summary>
+        public string requiredModPackageId;
     }
 
     /// <summary>扫描仪生成契约时抑制原 mod 重复英文/模板信（统一发 MMT 中文扫描结果信，契约任务仍正常挂入任务列表）。</summary>
@@ -195,9 +198,9 @@ namespace MyModeTest
                 case 3:
                     return new ScanTier { tier = 3, label = "全域扫描", minTierIndex = 4, sonarModules = 3, scanDaysFactor = 2f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(1, 2) };
                 case 4:
-                    return new ScanTier { tier = 4, label = "深渊扫描", minTierIndex = 6, sonarModules = 5, scanDaysFactor = 2.8f, lootTier = 3, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(2, 2) };
+                    return new ScanTier { tier = 4, label = "深渊扫描", minTierIndex = 6, sonarModules = 5, scanDaysFactor = 2.8f, lootTier = 4, gearQualityMin = QualityCategory.Masterwork, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(2, 2) };
                 default:
-                    return new ScanTier { tier = 5, label = "绝境扫描", minTierIndex = 7, sonarModules = 7, scanDaysFactor = 3.5f, lootTier = 3, gearQualityMin = QualityCategory.Legendary, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(2, 3) };
+                    return new ScanTier { tier = 5, label = "绝境扫描", minTierIndex = 7, sonarModules = 7, scanDaysFactor = 3.5f, lootTier = 5, gearQualityMin = QualityCategory.Legendary, gearQualityMax = QualityCategory.Legendary, moduleDrops = new IntRange(2, 3) };
             }
         }
 
@@ -500,6 +503,15 @@ namespace MyModeTest
                 return false;
             if (e.requiresBossEncounters && !MMTSettings.BossEncountersEnabled)
                 return false;
+            if (!e.requiredModPackageId.NullOrEmpty())
+            {
+                if (MMTSettings.Instance != null && !MMTSettings.Instance.urbanRuinsBridgeEnabled)
+                    return false;
+                if (ModLister.GetActiveModWithIdentifier(e.requiredModPackageId) == null)
+                    return false;
+                if (!DungeonUrbanRuinsBridge.IsAurActive)
+                    return false;
+            }
             if (e.source == "IsekaiMultiFloor")
                 return HasIsekaiMultiFloorPlanAvailable(e.planDefName);
             if (e.source == "IsekaiContract")

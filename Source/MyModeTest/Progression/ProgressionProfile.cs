@@ -56,13 +56,13 @@ namespace MyModeTest
         /// <summary>精英守卫掷点概率（据点守卫类人个体，§5.2）。</summary>
         public float eliteGuardChance;
 
-        /// <summary>敌人装备强化出现概率（袭击者/LootRoll 掷点；F 0.1 → SSS 0.5，每档 +0.05）。</summary>
+        /// <summary>【兼容保留，LootRoll 已不再读取】旧敌人装备强化出现概率；现行参数见 MMT_LootRollConfig.xml。</summary>
         public float lootEnhanceChance;
 
-        /// <summary>敌人装备强化等级上限（掷中强化时 1~本值均匀取级；F~B=3 / A=6 / S=9 / SS=9 / SSS=12）。</summary>
+        /// <summary>【兼容保留，LootRoll 已不再读取】旧敌人装备强化等级上限；现行参数见 MMT_LootRollConfig.xml。</summary>
         public int lootMaxLevel = 3;
 
-        /// <summary>敌人装备附魔出现概率（位阶 ≥ A 才出现，A 0.35 → SSS 0.5；低于 A 恒 0）。</summary>
+        /// <summary>【兼容保留，LootRoll 已不再读取】旧敌人装备附魔出现概率；现行参数见 MMT_LootRollConfig.xml。</summary>
         public float lootEnchantChance;
 
         /// <summary>生成时授予 Boss 的技能数上限（Boss 技能池，mmt-boss-tier-design §4；0 = 白板）。</summary>
@@ -121,9 +121,9 @@ namespace MyModeTest
                 (2, 11f, 55f, 85f, 0.88f, 0.6f, 1800f, 162, 0, 0, 0.15f, 1, 1, 0f, 0.20f, 3, 0f),
                 (3, 21f, 80f, 115f, 1.06f, 0.9f, 3200f, 292, 0, 0, 0.3f, 1, 1, 0f, 0.25f, 3, 0f),
                 (4, 34f, 110f, 155f, 1.25f, 1.2f, 5000f, 525, 2, 0, 0.5f, 1, 1, 0f, 0.30f, 3, 0f),
-                (5, 51f, 150f, 230f, 1.44f, 1.5f, 7200f, 945, 3, 0, 0.3f, 1, 1, 0.1f, 0.35f, 6, 0.35f),
-                (6, 72f, 220f, 320f, 1.63f, 1.8f, 9800f, 1701, 4, 0, 0.5f, 1, 2, 0.2f, 0.40f, 9, 0.40f),
-                (7, 98f, 300f, 620f, 1.81f, 2.2f, 12800f, 3062, 5, 0, 0.75f, 2, 2, 0.3f, 0.45f, 9, 0.45f),
+                (5, 51f, 150f, 230f, 1.44f, 1.5f, 7200f, 945, 3, 0, 0.6f, 1, 1, 0.1f, 0.35f, 6, 0.35f),
+                (6, 72f, 220f, 320f, 1.63f, 1.8f, 9800f, 1701, 4, 0, 0.7f, 1, 2, 0.2f, 0.40f, 9, 0.40f),
+                (7, 98f, 300f, 620f, 1.81f, 2.2f, 12800f, 3062, 5, 0, 0.8f, 2, 2, 0.3f, 0.45f, 9, 0.45f),
                 (8, 127f, 600f, 100000f, 2f, 2.6f, 16200f, 5511, 6, 0, 1f, 2, 3, 0.4f, 0.50f, 12, 0.50f),
             };
             // Boss 机制复杂度四字段（mmt-boss-tier-design §4）：技能数 / 阶段化 / 召唤波 / 渲染放大

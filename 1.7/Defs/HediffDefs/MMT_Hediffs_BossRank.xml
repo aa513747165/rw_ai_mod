@@ -4,23 +4,24 @@
        severity = 段位 tierIndex（0~8，世界 Boss 9），生成时由副本 worker / Boss 召唤器 / 委托挂上，
        只挂 Boss 个体、不改共享 PawnKindDef。
        血量缩放换算为承伤系数（原版无最大生命属性）：×1.1≈0.91、×1.2≈0.83、×1.5≈0.67、×2≈0.5、×2.8≈0.36、×5≈0.2；
-       伤害缩放 = 近战伤害系数 ×（远程走冷却系数逼近），护甲走钝/利护甲偏移，移速走 MoveSpeed。
-       F/E 为白板档（纯标记）：挂上即被血条 HUD 追踪、BossRankOf ≥0 参与词缀掉落与击杀 XP 口径。
-       hediffClass 为 HediffWithComps：挂 HediffComp_BossSkillAI 驱动 Boss 技能池施放（mmt-boss-tier-design §9）。 -->
+       伤害缩放 = 近战 MeleeDamageFactor（1.7 近战结算读取该人物属性，武器侧 MeleeWeapon_DamageMultiplier 对 pawn 无效）× 远程 RangedCooldownFactor（射速逼近），护甲走钝/利护甲偏移，移速走 MoveSpeed。
+       F/E 属性与技能缩放为白板档（无 stage 属性、无词缀概率、无技能名额；仍享 Boss 装备掷点）：挂上即被血条 HUD 追踪、BossRankOf ≥0。
+       hediffClass 为 MyModeTest.Hediff_MMTBossRank（ShouldRemove=false，防 F 档 severity=0 被健康 tick 移除导致 BossRankOf 回退 -1 与血条丢失）：
+       挂 HediffComp_BossSkillAI 驱动 Boss 技能池与非池精英技能施放（mmt-boss-tier-design §9）。 -->
   <HediffDef>
     <defName>MMT_BossRank</defName>
     <label>霸主威压</label>
     <description>段位化的霸主生物：血量、伤害、护甲与移速随公会段位提升。</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
-    <hediffClass>HediffWithComps</hediffClass>
+    <hediffClass>MyModeTest.Hediff_MMTBossRank</hediffClass>
     <stages>
-      <!-- F 级：白板档（纯标记，触发血条 HUD 与 Boss 掉落口径） -->
+      <!-- F 级：属性白板档（纯标记，触发血条 HUD 与 Boss 掉落/经验口径，仍享 Boss 装备掷点） -->
       <li>
         <minSeverity>0</minSeverity>
         <becomeVisible>true</becomeVisible>
       </li>
-      <!-- E 级：白板档 -->
+      <!-- E 级：属性白板档（仍享 Boss 装备掷点） -->
       <li>
         <minSeverity>1</minSeverity>
       </li>
@@ -44,7 +45,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.91</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.05</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.05</MeleeDamageFactor>
         </statFactors>
       </li>
       <!-- B 级：血量×1.2 伤害×1.1 护甲+5% 移速×1.0（与 A 同数值档，差异在机制层） -->
@@ -56,7 +57,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.83</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.1</MeleeDamageFactor>
           <RangedCooldownFactor>0.95</RangedCooldownFactor>
         </statFactors>
       </li>
@@ -69,7 +70,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.83</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.1</MeleeDamageFactor>
           <RangedCooldownFactor>0.95</RangedCooldownFactor>
         </statFactors>
       </li>
@@ -82,7 +83,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.67</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.2</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.2</MeleeDamageFactor>
           <RangedCooldownFactor>0.9</RangedCooldownFactor>
           <MoveSpeed>1.05</MoveSpeed>
         </statFactors>
@@ -96,7 +97,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.5</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.35</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.35</MeleeDamageFactor>
           <RangedCooldownFactor>0.85</RangedCooldownFactor>
           <MoveSpeed>1.1</MoveSpeed>
         </statFactors>
@@ -110,7 +111,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.36</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.5</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.5</MeleeDamageFactor>
           <RangedCooldownFactor>0.8</RangedCooldownFactor>
           <MoveSpeed>1.15</MoveSpeed>
         </statFactors>
@@ -124,7 +125,7 @@
         </statOffsets>
         <statFactors>
           <IncomingDamageFactor>0.2</IncomingDamageFactor>
-          <MeleeWeapon_DamageMultiplier>1.8</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.8</MeleeDamageFactor>
           <RangedCooldownFactor>0.75</RangedCooldownFactor>
           <MoveSpeed>1.2</MoveSpeed>
         </statFactors>

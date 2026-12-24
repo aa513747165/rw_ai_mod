@@ -104,7 +104,7 @@
             <minTierIndex>6</minTierIndex>
             <sonarModules>5</sonarModules>
             <scanDaysFactor>2.8</scanDaysFactor>
-            <lootTier>3</lootTier>
+            <lootTier>4</lootTier>
             <gearQualityMin>Masterwork</gearQualityMin>
             <gearQualityMax>Legendary</gearQualityMax>
             <moduleDrops>2~2</moduleDrops>
@@ -115,7 +115,7 @@
             <minTierIndex>7</minTierIndex>
             <sonarModules>7</sonarModules>
             <scanDaysFactor>3.5</scanDaysFactor>
-            <lootTier>3</lootTier>
+            <lootTier>5</lootTier>
             <gearQualityMin>Legendary</gearQualityMin>
             <gearQualityMax>Legendary</gearQualityMax>
             <moduleDrops>2~3</moduleDrops>
@@ -157,6 +157,15 @@
             <weight>16</weight>
             <threatFactor>1.4</threatFactor>
             <factionGuards>true</factionGuards>
+          </li>
+          <!-- 城市废墟：仅 Ancient urban ruins 激活且城市废墟桥开关开启时入池（深空扫描与公会委托直建/挂载共用） -->
+          <li>
+            <sitePart>MMT_SitePart_UrbanRuins</sitePart>
+            <label>城市废墟</label>
+            <weight>20</weight>
+            <threatFactor>1.3</threatFactor>
+            <factionGuards>true</factionGuards>
+            <requiredModPackageId>XMB.AncientUrbanrUins.MO</requiredModPackageId>
           </li>
           <!-- Boss 巢穴：低概率进池（权重 4/130 ≈ 3.1%，随池内总权重浮动），受 bossEncountersEnabled 设置门控 -->
           <li>

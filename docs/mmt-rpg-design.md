@@ -48,58 +48,157 @@ MMT 现有 RPG 相邻基础已相当完整，但互不成体系：
 - 存档零改动：不新增 comp、不新增字段，掷点结果就写在既有存档字段里；
 - 挂载零改动：强化 comp 已挂全体武器/防具（跨 Mod），只需在生成钩子处掷点。
 
-### 1.2 随机强化等级（EDL 位阶制）
+### 1.2 三套掷点分离与词条 XML 元数据（现行重制版）
 
-袭击者装备按当前殖民地 EDL 位阶（`ProgressionProfile.TierOf`）掷初始强化等级（直接写 `level`，不耗材料；副本奖励按战利品档映射 tierIndex 走同一函数）：
+旧版「`RollForTier` 唯一入口 + 位阶表 `lootEnhanceChance/lootMaxLevel/lootEnchantChance` + C# 硬编码低/中/高/极品数组」已退役（位阶表三字段保留解析仅作存档/Def 兼容）。现行三套掷点配置全部在 **`1.7/Defs/Misc/MMT_LootRollConfig.xml`**（`MMT_LootRollConfigDef`），词条池归属由模块自身 `ModuleExtension` 元数据声明，C# 不再写死任何模块 defName 池数组：
 
-| 位阶 | 强化出现概率 | 等级上限（1~上限均匀） |
-|---|---|---|
-| F / E / D / C / B | 0.10 / 0.15 / 0.20 / 0.25 / 0.30 | 3 |
-| A | 0.35 | 6 |
-| S / SS | 0.40 / 0.45 | 9 |
-| SSS | 0.50 | 12 |
+| ModuleExtension 字段 | 含义 |
+|---|---|
+| `category` | 流派分类：`Offense` / `Tempo`（冷却/瞄准/必中）/ `Elemental`（元素/特殊弹头）/ `Control`（眩晕/缴械/恐惧/放电）/ `Sustain`（护甲/承伤/吸血/恢复/痛阈）/ `Utility`（负重/勤勉/免疫/悟战/烟幕毒雾）/ `Tradeoff`（取舍词条）/ `Magic`（11 个 MO 魔法模块专用：`enemyPolicy=Never`、`inPlayerGearLoot=false`，绝不随机附到敌人或宝箱装备上；仍可作为高级模块物品掉落或制造后手工安装、作升阶狗粮） |
+| `lootGrade` | 池子档位 0~3（0 基础数值、1 进阶复合、2 机制特效、3 稀有机制），用于 `maxGrade` 过滤与模块物品掉落权重 |
+| `weight` | 池内基础权重（默认 10；低权词条如保暖/隔温=3，Tradeoff=3~4） |
+| `conflictGroup` | 互斥组（`cooldown` / `leech` / `armorMitigation` / `weaponMitigation` / `moveSpeed` / `stun` / `magazine` / `painThreshold` 等）；同组词条不重复出现于同一件装备的随机补池 |
+| `weaponTypeLimit` | `Any` / `MeleeOnly`（吸血/嗜血/重击/横扫）/ `RangedOnly`（汲取/扩容/长程）；含连发加成的扩容只对原生 `burstShotCount > 1` 武器随机入池 |
+| `enemyPolicy` | `Normal`（普通敌人可抽）/ `EliteOnly`（仅精英与 Boss）/ `BossOnly`（预留，仅 Boss）/ `Never`（不进敌人随机池） |
+| `inPlayerGearLoot` | 是否进入玩家奖励装备的随机附魔池（不影响制造；负重/勤勉/免疫/烟幕/毒雾为 `false`） |
+| `hazard` | 危险特效标记（权重减半；`hazard=true` 禁止标 `Normal` 进普通杂兵池，普通池额外强制过滤 `hazard`） |
 
-概率与上限全部写在位阶表 `MMT_ProgressionTiers.xml`（`lootEnhanceChance`/`lootMaxLevel`），C# 只查表。`lootRollChanceFactor` 倍率整体放大出现概率。袭击者携带高强化装备会提升敌对强度——视为特性（掉落与威胁对等），由位阶缩放自然平衡。掉落装备封顶 +12，强化台冲满级 15 仍是材料消化口（淬火油/能量结晶），原强化玩法不变。
+**底层核心规则**：
+- **同枪同属性**：同一装备实例的数值只取决于它自身的等级与词条，不做「在敌人身上一种数值、缴获后另一种数值」的来源暗改；敌我差距只体现在生成时的强化区间、附魔率、稀有度区间与可用池子。
+- **安全写入**：所有随机/补掷词条一律走 `IEnchantable.TryAddEnchantDirect(module, rarity, tier)`——仅在 `enchants.Count < EnchantSlots` 且不重复时追加，**绝不覆盖已有词条**；手工在强化台附魔（`AddEnchant`）仍保留玩家主动选择的槽满覆盖确认。
+- 槽位规则不变：基础 1 槽，+7 解锁第 2 槽，+13 解锁第 3 槽；随机附魔若决定写 2/3 条，先把强化等级抬到对应开槽下限（+7/+13）再写词条。
 
-### 1.3 随机附魔（词条池沿用模块档位）
+**① 普通敌人 `RollRaiderGear(gear, tierIndex)`**（受 `lootRollEnabled` 管，附魔率乘 `lootRollChanceFactor`；生成钩子经 `TryRaiderTier` 过滤敌对派系与迷宫 `SuppressEnemyBuffs`）：
 
-掷完强化等级后掷附魔：直接 `AddEnchant(moduleDef)`（不消耗模块物品；词条数 ≤ 当前槽位 1/+7→2/+13→3）：
+| 位阶 | 武器等级 | 防具等级 | 附魔率 | 稀有度区间 | 池子（非 Tradeoff、非 hazard、enemyPolicy=Normal） |
+|---|---|---|---|---|---|
+| F | 0~1 | 0~1 | 0 | — | Offense/Tempo/Sustain，grade 0 |
+| E | 0~2 | 0~1 | 0 | — | 同上 |
+| D | 0~3 | 0~2 | 3% | F~C（0~3） | Offense/Tempo/Sustain，grade 0 |
+| C | 1~4 | 0~3 | 5% | D~C（2~3） | 同上 |
+| B | 1~5 | 1~4 | 8% | D~B（2~4） | grade ≤1（Offense/Tempo/Sustain） |
+| A | 2~6 | 1~5 | 12% | C~B（3~4） | grade ≤2（Offense/Tempo/Elemental/Sustain） |
+| S | 3~8 | 2~6 | 15% | C~A（3~5） | grade ≤2 同上 |
+| SS | 4~9 | 2~7 | 18% | C~A（3~5） | grade ≤2 同上 |
+| SSS | 5~11 | 3~8 | 20% | B~A（4~5） | grade ≤2 同上（普通杂兵不出 S~SSS 稀有度与 grade 3 稀有机制） |
 
-| 位阶 | 附魔概率 | 每件条数 | 开放池 |
-|---|---|---|---|
-| F~B | 0（不出现） | — | — |
-| A | 0.35 | 至多 1 条 | 低级 + 中级 + 高级 |
-| S / SS | 0.40 / 0.45 | 至多 1 条 | 同上 / +极品 |
-| SSS | 0.50 | 至多 1 条 | 全池（极品权重减半） |
+每件普通敌人装备至多随机附 1 条。
 
-附魔仅位阶 ≥ A 出现（`lootEnchantChance`，A 0.35 → SSS 0.5）；开放池按 tierIndex/2 映射旧四档（S 档起开放极品池）。**词条规则**：
+**② 精英与 Boss `RollEliteGear` / `RollEliteGearForPawn`**（受 `lootRollEnabled` 管，不乘普通敌人 `lootRollChanceFactor`；迷宫内跳过）：
+- 等级只升不降：取 `max(现有等级, 区间新掷, 词条数对应开槽下限)`（开槽下限 II=+7、III=+13）。
+- 主词条：从 `enemyPolicy ∈ {Normal, EliteOnly}`（Boss 另含 `BossOnly`）、非 Tradeoff、`lootGrade ≤ maxGrade`、`category ∈ allowedCategories` 池抽；`conflictGroup` 与已有同 def 去重。
+  - D/C：武器 `+2~4 / +2~5`、防具 `+1~3 / +1~4`，必带 1 条，稀有度 C~B / B。
+  - B：武器 `+3~6`、防具 `+2~4`，1 条 +20% 第 2 条，稀有度 B；A：武器 `+4~8`、防具 `+2~6`，1+35% 第 2 条，稀有度 C~A。
+  - S：武器 `+5~10`、防具 `+3~7`，1+30% 第 2 条，稀有度 B~S；SS：武器 `+7~12`、防具 `+4~9`，1+50% 第 2 条，稀有度 A~S。
+  - SSS：武器 `+9~13`、防具 `+5~10`，普通精英 1+60% 第 2 条（稀有度 A~SS）；**Boss 保底 2 条 +25% 第 3 条**（`bossGuaranteedEnchants=2`），第 3 条稀有度 S~SSS（`bossThirdRarityMin/Max=6~8`）。
+- 额外 Control 分支：B/A/S/SS/SSS 档在填完主词条后，若仍有空槽，额外按 `controlExtraChance`（B 10%、A 及以上 15%）从 `category=Control` 且 `enemyPolicy` 为 `Normal/EliteOnly` 的池最多补 1 条控制词条。
+- 接线位置：`EliteAffixUtil.ApplyBossRank`（所有挂 `MMT_BossRank` 的 Boss，`isBoss=true`）、`ApplyEliteGuard` 掷中精英守卫时（`isBoss=false`）、`EliteBreacher` 与 `EliteSupport` 生成精英单位后（生成钩子中这两类专属精英与普通 BossRank 跳过普通池，避免低级杂词条占槽）。ERP 精英桥 `EliteRaidPlusCompat` 用 `UpgradeGearOnly`（只升等级 + 只填空槽补 1~2 条，绝不覆盖）。
 
-- 词条池 = 既有附魔模块 Def（`MMT_WeaponMod*`/`MMT_ApparelMod*`）按 XML 档位注释分低/中/高/极品四组（实现时照抄分组，校验套件防漏），**新增零个效果键**；
-- 随机附魔与手工附魔**共用同一 `enchants` 列表与槽位**：互不重复、效果叠加、可被手工附魔覆盖——掉落线与制作线完全合流；
-- 类型约束：近战限定词条（吸血 `MMT_WeaponModLifeLeech`）不对远程武器入池，远程限定词条（`MMT_WeaponModRangedLeech`、`MMT_WeaponModMagazine`、`MMT_WeaponModLongRange` 等）不对近战武器入池；防具池与武器池完全分离；
-- 危险特效词条（爆炸/引雷/毒气/烟幕/尸爆等，见 ModuleEffectKeys 注释标注"危险特效"者）在池内权重减半，且仍受既有 gizmo/设置门控；
-- 数值 = 模块 Def 的 valuePerItem 原值（不缩放，与手工附魔等值）。
+**③ 玩家战利品奖励 `RollPlayerReward(gear, rewardBand)`**（受独立开关 `playerLootRollEnabled` 管，不受敌人开关或迷宫屏蔽影响）：
+
+| 档位 Band | 强化等级 | 附魔条数 | 稀有度区间 | 其它参数 |
+|---|---|---|---|---|
+| Band 1 | +1~4 | 保底 1 条 | C~B（3~4） | `maxGrade=1`，类别 Offense/Tempo/Sustain/Utility，Tradeoff 0% |
+| Band 2 | +4~8 | 1 +35% 第 2 条 | C~A（3~5） | `maxGrade=2`，Tradeoff 4%，grade 0 权重 ×0.8 |
+| Band 3 | +7~11 | 1 +60% 第 2 条 | B~S（4~6） | S 稀有度权重 ×0.5，Tradeoff 6%，grade 0 权重 ×0.5 |
+| Band 4 | +9~13 | 保底 2 条 +25% 第 3 条 | B~SS（4~7） | grade 0 权重 ×0.35，Tradeoff 8% |
+| Band 5 | +11~15 | 保底 2 条 +50% 第 3 条 | A~SSS（5~8） | grade 0 权重 ×0.25，Tradeoff 8% |
+
+- 玩家池词条均要求 `inPlayerGearLoot=true` 且通过近战/远程/原生连发限定与 `conflictGroup` 过滤；主池 `category` 在 `allowedCategories` 内（Band 1~2 不含 Control，Band 3~5 含 Control）。Tradeoff 词条不直接混主池，而是每条附魔按 `tradeoffChance`（4%~8%）独立小分支抽取，制造是获取 Tradeoff 模块的确定途径。
+- 接线位置：
+  - `DungeonGearGen.Generate`：`lootTier` 直接对应玩家奖励 Band（探索扫描 1/2/3/4/5 档 XML 与默认表分别对应 Band 1/2/3/4/5；世界 Boss 空投奖励传 Band 5，词缀额外掉落传 Band 2~5）。
+  - 迷宫宝箱 `MazeLootBudget`：位阶映射 Band（0~1→1，2~3→2，4~5→3，6→4，7~8→5）调 `RollPlayerReward`；预算价值集中 `ApplyGearConcentration` 在升满等级后用 `FillEmptySlotsPlayer` 只填空槽提价值（不覆盖已有词条）。
+  - Isekai 奖励装备 `ForgeItemGenerator.TryApplyRandomEnhancement`：`maxRefinement` 0~10 映射 Band 1~5（`ceil(maxRefinement/2)`，1→1、9~10→5），保留 `minRefinement×1.5` 等级下限保底与满耐久。
+- **迷宫敌人剩余预算** `MazeLeftoverUpgrade.TryGearRoll`：改用 `LootRoll.UpgradeGearLevelOnly` 只按位阶上限（`clamp(2+2×tierIndex, 2, 15)`）升强化等级，**不再随机附魔**，完全服从迷宫预算主导口径。
+
+### 1.3 词条收益/代价缩放与全局数值硬顶
+
+**收益吃倍率、代价固定**：`ModuleEffect` 新增 `public bool scaleWithRarity = true;`，`EnchantConfig.BuildEffectSumCache` 逐条效果判断 `mult = (ef.scaleWithRarity && !NonScalingFlagKeys.Contains(key)) ? EffectFactor(rarity, tier) : 1f`。因此同一 `key` 在不同词条可分别缩放或固定（如过载伤害吃倍率、冷却代价固定）。`CompEnchantModule` 与装备 inspect 标注「固定效果 / 部分缩放 / 全缩放」；`WeaponEnhance` 安装菜单同步显示真实缩放规则。
+
+**全局机制硬顶（C# 护栏，防旧档或极端倍率崩坏）**：
+- **伤害**：词条伤害加值合计钳 `[-0.4, +0.6]`，总 `DamageFactor ≥ 0.5`（彻底消灭 Blitz 高稀有度负伤害机关枪）。
+- **冷却/瞄准/命中**：词条 `CooldownFactor` 钳 `[0.65, 1.25]`，与等级合并为 `TotalRangedCooldownFactor`/`TotalMeleeCooldownFactor = Clamp((1-cdLv×L)×CooldownFactor, 0.55, 1.35)`，替代旧双因子连乘；近战秒数额外 `Max(0.5f, …)`、远程 tick `Max(1, …)`。`WarmupFactor` 钳 `[0.65, 1.5]`、`HitChanceFactor` 钳 `[0.5, 1.3]`。
+- **穿甲/暴击/耐久**：`ArmorPenAdd` 钳 `[0, 0.35]`；暴击率上限 `60%`；暴击额外伤害倍率固定（暴虐固定 +1 追加=×3，代码钳 `0~2`）；耐久倍率（含坚韧模块）上限 `×2.5`。
+- **控制与概率**：必中概率上限 **50%**（且 SureHit 为固定 35% 玩家专属）；雷暴眩晕与压制概率各上限 **15%**，共用同一目标 **180 tick 震荡抗性 hediff `MMT_EnchantStunCooldown`**（触发任一控制后目标获得 3 秒免疫，防高频锁晕）；爆裂爆炸概率上限 **30%**；威慑固定 **15%** 不缩放；缴械固定 **3% 不缩放**、对带 `MMT_BossRank` 的目标免疫且不进敌人随机池；近战吸血上限 **20%**、远程汲取上限 **10%**；EMP 追加倍率上限 **1.5**；防具受击放电概率上限 **40%**。
+- **防具承伤/痛阈/移速**：防具承伤减免从逐件 `TryAbsorbDamage` 移出，改由 `MMT_WornDamageAbsorbPatch`（`PreApplyDamage`）全身汇总一次、上限 **25%**；与武器守护（单件上限 15%）合并后**总承伤减免封顶 35%**（护盾/法拉第 EMP 免疫仍走后续接口全额吸收）。痛阈词条全身加和上限 **+8%**（原生痛阈另有 maxValue 0.99）。等级移速改为**取单件最大**而非多件累加，移速总倍率钳 `[0.5, 1.3]`。扩容只对原生连发武器入池；击退 `MeleeOnly`；近战吸血/横扫只给近战武器。
 
 ### 1.4 掉落钩子（掷点从哪触发）
 
-| 来源 | 钩子 | 难度依据 |
+| 来源 | 钩子 / 调用点 | 入口 |
 |---|---|---|
-| 袭击者装备 | `PawnWeaponGenerator.TryGenerateWeaponFor` postfix（紧跟现有 BudgetPatch）；防具同理 spike `PawnApparelGenerator` 钩子 | 当前 EDL 位阶（§1.2/§1.3） |
-| 副本/据点奖励 | 自有生成代码（`SitePartWorker_MMT_Stockpile` 扩展、Boss 掉落）直接调 `LootRoll.RollForTier(gear, tierIndex)` | 战利品档 0-3 映射位阶 E/C/S/SS（×2+1） |
-| ERP 压缩精英 | `EliteRaidPlusCompat` postfix ERP `EliteEnhancementService.Apply` | 位阶 + 精英等级/2 抬档，只升不降补掷 |
+| 普通袭击者武器/防具 | `PawnWeaponGenerator.TryGenerateWeaponFor` / `PawnApparelGenerator.GenerateStartingApparelFor` postfix（`TryRaiderTier` 过滤敌对派系与迷宫，专属精英/BossRank 跳过） | `RollRaiderGear` |
+| Boss / 精英守卫 / 专属精英小队 | `ApplyBossRank`、`ApplyEliteGuard` 掷中、`EliteBreacher`/`EliteSupport` 注入生成后 | `RollEliteGearForPawn` |
+| ERP 压缩精英 | `EliteRaidPlusCompat` postfix `EliteEnhancementService.Apply` | `UpgradeGearOnly`（只升等级+只填空槽） |
+| 迷宫怪物剩余预算 | `MazeLeftoverUpgrade.TryGearRoll` | `UpgradeGearLevelOnly`（只升强化等级） |
+| 玩家奖励装备箱 | `DungeonGearGen.Generate`（副本/探索扫描/词缀掉落/世界 Boss/任务链） | `RollPlayerReward(Band 1~5)` |
+| 迷宫宝箱装备 | `MazeLootBudget.RollGearCandidate` / `ApplyGearConcentration` | `RollPlayerReward` / `FillEmptySlotsPlayer` |
+| Isekai 奖励装备 | `IsekaiForgeMerge` 的 `ForgeItemGenerator.TryApplyRandomEnhancement` Prefix | `RollPlayerReward` |
 
-### 1.5 C# 设计（`Source/MyModeTest/Rpg/LootRoll.cs`，新增）
+### 1.5 市场价值与经济平衡
 
-- 静态类 `LootRoll`：`RollForTier(ThingWithComps gear, int tierIndex, bool upgradeOnly = false)` 唯一掷点入口（袭击者/副本/ERP 桥共用）；按位阶表 `lootEnhanceChance`/`lootMaxLevel` 掷强化等级写入 comp，按 `lootEnchantChance` 掷附魔 `AddEnchant`（至多 1 条）。
-- 池表：静态只读分组（低/中/高/极品 × 武器/防具），近战/远程限定与危险特效清单内嵌；抽取前按 `gear.def.IsRangedWeapon` 过滤限定词条。
-- 不新增 comp/字段/挂载补丁；`CompWeaponEnhancement`/`CompApparelEnhancement` 各加一个 `SetLevelForLoot(int)` 写入方法（`level` 现为私有字段，仅 LootRoll 调用）。
-- 防具生成钩子（已 spike 回填）：1.7 的 `PawnApparelGenerator.GenerateStartingApparelFor(Pawn pawn, PawnGenerationRequest request)` 是着装生成唯一出口，postfix 后遍历 `pawn.apparel.WornApparel` 逐件掷点（护盾腰带无附魔 comp 自动跳过）；武器钩子为 `PawnWeaponGenerator.TryGenerateWeaponFor` postfix 读 `pawn.equipment.Primary`。两钩子仅对玩家敌对派系生效，位阶取 `ProgressionProfile.TierOf(pawn.Map ?? Find.AnyPlayerHomeMap)`。
-- 强化/附魔计入市场价值：`StatPart_MMTEnhanceValue`（`Rpg/LootValueStat.cs`）经 XPath 补丁（`MMT_Patch_MarketValue.xml`）挂原版 MarketValue parts 末尾——每级强化 +`lootValuePerLevel`（默认 8%），每条附魔 += 模块基础价值 × 词条品质掷点乘数 × `lootValueEnchantFactor`（默认 1）；敌我同口径。
+- `StatPart_MMTEnhanceValue`（`Rpg/LootValueStat.cs`）经 `MMT_Patch_MarketValue.xml` 挂 `MarketValue` parts 末尾：增值 = `基础价值 × lootValuePerLevel×L`（默认 **0.04**）+ 附魔价值合计（每条 = 模块基础价值 × 价值倍率 × `lootValueEnchantFactor`）。
+- **全固定数值词条不虚抬价**：模块 `HasOnlyFixedEffects()` 为 true 时价值倍率用 `1 + 0.08×rarity`，不再拿未生效的 `EffectFactor` 放大固定机制词条的售价。
+- **敌人装备缴获折扣**：`IEnchantable.ValueDiscounted`（武器/防具 comp 各自以 `valueDiscounted` Scribe 持久化）在敌人掷点写入时置 `true`；`ValueDiscounted=true` 的装备其**强化/附魔增值部分**乘 `enemyGearValueFactor`（默认 **0.4**，装备白板基础价值不打折）；在强化台**手工强化成功、手工附魔或词条升阶任意一次后清零恢复全值**。防止玩家靠扒敌方神装不花材料直接刷爆殖民地财富。
 
 ### 1.6 设置与校验
 
-- 设置：`lootRollEnabled`（总开关，默认开；关闭时不掷点，既有数据天然保留——数据就在普通强化字段里）、`lootRollChanceFactor`（0–3，默认 1）、`lootValueBonusEnabled`/`lootValuePerLevel`/`lootValueEnchantFactor`（市场价值加成）。
-- 校验套件 `tools/validate/loot_roll.py`：池表与 XML 档位注释分组一致、模块 defName 有效、近战/远程限定标注完整、旧四档模型已移除、StatPart/补丁接线齐全。
+- 设置：`lootRollEnabled`（敌人装备随机强化/附魔总开关）、`playerLootRollEnabled`（玩家奖励装备独立开关，默认 true）、`lootRollChanceFactor`（只乘普通敌人附魔率）、`enemyGearValueFactor`（默认 0.4）、`lootValueBonusEnabled`/`lootValuePerLevel`/`lootValueEnchantFactor`（市场价值）。全部字段含 Scribe 持久化、重置默认值与设置面板条目。
+- 校验套件 `tools/validate/loot_roll.py`：74 个模块元数据完备性与显式 `scaleWithRarity`、Tradeoff/危险词条隔离、代价固定与缴械/吸血等护栏基准、`MMT_LootRollConfig.xml` 区间与权重合法性、三入口与调用方分离（不再出现 `RollForTier`）、无防具 `levelArmorSum` 双加、双开关持久化与 StatPart 折扣接线。合并与双属性附魔校验套件 `tools/validate/forge_merge.py`。
+
+### 1.7 Isekai 精炼/符文 与 MMT 强化/附魔合并（现行规则）
+
+以 MMT 强化 comp（`CompWeaponEnhancement`/`CompApparelEnhancement`/`CompShieldEnhancement`）为唯一数据与结算真源，Isekai 原生锻造精炼（0~10 级）与符文镶嵌（17 种 RuneDef）在合并开关 `mergeIsekaiForgeEnabled`（默认开）开启时整体关闭并迁移进 MMT。
+
+**强化等级属性（0~15 级，成功率表不变，失败只亏材料不掉级；等级变化经 `EnhanceCondition.Preserve` 保持装备耐久百分比）**：
+
+| 对象 | 属性公式（L = 强化等级，均线性非复利） |
+|---|---|
+| 近战武器伤害 | `1 + 5%×L`（+15 ×1.75）× `(1 + 词条WeaponDamageFactor钳[-0.4,+0.6])`，总因子 ≥0.5 |
+| 远程武器伤害 | `1 + 3.5%×L`（+15 ×1.525）× `(1 + 词条伤害钳制)`，总因子 ≥0.5 |
+| 近战攻速（冷却） | `TotalMeleeCooldownFactor = Clamp((1-1.2%×L)×词条冷却因子, 0.55, 1.35)`（`Tool.AdjustedCooldown`，秒数下限 0.5） |
+| 远程冷却 | `TotalRangedCooldownFactor = Clamp((1-1.5%×L)×词条冷却因子, 0.55, 1.35)`（`AdjustedCooldownTicks`，最低 1 tick） |
+| 远程精度 | `+1.5%×L` 加值（`StatPart_MMTWeaponLevelRangedAccuracy` 挂 `ShootingAccuracyPawn`，**仅 pawn 持枪路径结算一次**） |
+| 武器/防具质量 | `max(0.7, 1 - 2%×L)`（`StatPart_MMTEnhanceMass` 挂 `Mass`） |
+| 防具护甲 | 仅装备维度：`基础三防 × (1 + 4%×L) × Armor*Factor`；**删除原 pawn 三防 `levelArmorSum` 叠加**（原生 `ArmorUtility.GetPostArmorDamage` 最后会把 pawn 三防再当一层身体甲结算，旧写法等于双加甲） |
+| 防具移速（穿戴者） | 等级贡献取**单件最大** `0.8%×L`（L15 单件 +12%）+ 词条 `ApparelMoveSpeed` 合计，总倍率钳 `[0.5, 1.3]` |
+| 装备最大耐久 | 纯线性 `min(2.5, 1 + 6%×L)`（+15 ×1.9；`maxHitPointsQuadPerLevel` 置 0，`StatPart_MMTEnhanceMaxHitPoints`；防具坚韧词条合乘后同样封顶 ×2.5） |
+
+满级穿甲（+10%）与满级防具保暖/隔温奖励保留；护盾强化自身电量/换电比公式不动，仅材料表同步。强化材料阶梯（武器、防具、非 MMT 护盾补丁与 MMT 护盾共 5 处 XML 同表）：
+
+| 目标等级 | 材料（全部必须消耗，括号外为每次固定数量，`countPerLevel=1` 表示 ×目标等级） |
+|---|---|
+| +1~+3 | 小型魔核 `Isekai_SmallManaCore` ×3 |
+| +4~+6 | 魔核 `Isekai_ManaCore` ×3 + 钨 `MMT_Tungsten`/钛 `MMT_Titanium`（任选其一）×2 |
+| +7~+9 | 大型魔核 `Isekai_BigManaCore` ×5 + 远古合金 `MMT_AncientAlloy` ×3 |
+| +10~+12 | 能量结晶 `MMT_EnergyCrystal` ×8 + 远古碎晶 `MMT_ArchotechShard` ×2 + 巨型魔核 `Isekai_HugeManaCore` ×目标等级（`countPerLevel=1`） |
+| +13~+15 | 能量结晶 ×10 + 远古碎晶 ×3 + 远古数据核心 `MMT_AncientDatacore` ×1 + 强化核心 `Isekai_ReinforcementCore` ×目标等级（`countPerLevel=1`） |
+
+**附魔双属性：稀有度（F~SSS，0~8）+ 阶级（I~V，1~5）**：
+
+- 配置唯一来源 `MMT_EnchantConfig`（`MMT_EnchantConfigDef`，读取类 `EnchantConfig`）：稀有度倍率 `1.0 / 1.1 / 1.2 / 1.3 / 1.4 / 1.5 / 1.7 / 1.9 / 2.2` 不变，**阶级倍率改为 `1.0 / 1.12 / 1.25 / 1.4 / 1.6`**（V 阶 1.6，使逐级升阶的收益对得起投入）。词条最终值 = `valuePerItem × (scaleWithRarity ? 稀有度倍率×阶级倍率 : 1)`；`NonScalingFlagKeys` 仍作纯开关兼容兜底。
+- 装备存储：comp 并行列表 `enchantRarities`/`enchantTiers` 与 `valueDiscounted` 随档 Scribe；旧档已装词条稀有度/阶级不动（旧词条自动享受新阶级倍率提升、受新全局硬顶保护）。槽位（1/+7→2/+13→3）、品质 ≥ 一般才可手工附魔门槛保留。
+- 模块物品：全部带 `WeaponEnchant`/`ApparelEnchant` 的模块（含 MO 魔法模块）经 `MMT_Patch_EnchantModules.xml` 挂 `CompEnchantModule` 并强制 `stackLimit=1`（模块 XML 本身的 `stackLimit` 也已统一改为 1），`TransformLabel` 显示 `名称 [稀有度]`。**制造与 `ThingMaker.MakeThing` 普通生成固定 F 稀有度（`rarityIndex=0`）**，不再随机 F~A；需要随机稀有度的战利品（副本/探索模块物品掉落）在掉落代码显式调用 `EnchantConfig.RollCraftRarity()` 写入（`craftRarityWeights` 只在此场景生效）。**S~SSS 不能制造也不能升稀**。安装菜单按 `(模块 def, 稀有度)` 分组防刷屏，新装词条初始 I 阶。
+- **模块物品升稀（F→A 确定性，100% 成功，A 封顶）**：右键强化台选「模块升稀」（空台也可发起，模块无需装入台内）→ 子弹窗按 `(模块 def, 稀有度)` 列出 F~B 模块及材料 → 派 `MMT_UpgradeModuleRarity`（`JobDriver_UpgradeModuleRarity`，targetA=强化台、targetB=代表模块、`job.count`=目标稀有度 1~5）。作业收集材料走到强化台后**原地改写该模块物品的 `CompEnchantModule.rarityIndex`**，不新建 Thing、不经普通配方账单生产（不污染账单页、不会触发 `MakeThing` 覆写稀有度）、读档中断安全。材料表 `rarityUpCosts`：
+  - F→E：魔力精华 ×8；E→D：魔力精华 ×15；D→C：魔力精华 ×25 + 能量结晶 ×1；
+  - C→B：魔力精华 ×40 + 能量结晶 ×2；B→A：魔力精华 ×70 + 能量结晶 ×4 + 远古碎晶 `MMT_ArchotechShard` ×1。
+- Boss 模块成品掉落（S~SSS 唯一来源）：`Pawn.Kill` Postfix 对带 `MMT_BossRank` 的 Boss 按 `BossRankOf` 取位阶（世界 Boss severity 9 钳到 8=SSS），按 `bossModuleDropChances` 概率掉落 1 件对应位阶稀有度模块；模块 def 由 `LootRoll.RollModuleDropForBoss(rank)` 按 `MMT_LootRollConfig.xml` 的 **`bossModuleGradeWeights`**（9 位阶 × 4 grade 权重）抽 `lootGrade`，在排除 `Tradeoff` 的池里按 `weight` 抽取（Boss 位阶越低越偏基础词条，SSS 以 grade 2/3 为主）。普通副本/探索模块物品掉落 `RollModuleDrop(scanTier)` 同理由 `moduleDropGradeWeights`（5 档 × 4 grade）驱动，排除 `Tradeoff`（Tradeoff 模块靠强化台制造）。进程内按 `thingIDNumber` 防重，`WorldBoss.GiveReward` 做兜底调用；迷宫地图内跳过尸体掉落（遵循迷宫预算规则）。
+- 词条升阶（I→V，100% 成功）：强化台右键「词条升阶」选词条槽位，派 `MMT_UpgradeEnchantTier`（`JobDriver_UpgradeEnchantTier`）。**狗粮放宽为任意 `CompEnchantModule` 模块物品**（不再要求同 def，不限稀有度/阶级；由 `CountModuleDogfood`/`ConsumeModuleDogfood` 直接从背包+地图未禁止模块中原子扣除，无需预先搬运），升满 I→V 共需 6 个狗粮模块（原 12 个同 def 狗粮）。普通材料 `tierUpCosts`：
+  - 强化 2（I→II）：魔力精华 `Isekai_ManaEssence` ×5 + 任意附魔模块 ×1
+  - 强化 3（II→III）：魔力精华 ×10 + 任意附魔模块 ×1
+  - 强化 4（III→IV）：魔力精华 ×20 + 任意附魔模块 ×2 + 能量结晶 ×3
+  - 强化 5（IV→V）：魔力精华 ×35 + 任意附魔模块 ×3 + 能量结晶 ×6（不再消耗远古数据核心；全档合计精华 70 + 狗粮 6 + 结晶 9）
+
+**符文去重合并（17 个 RuneDef）**：以附魔为主，13 个映射现有模块（Fury→轻巧、Precision→精准、Vampirism→近战吸血/远程汲取、Frost→冰霜、Sharpness→穿透、Devastation→锋利；防具 Evasion→灵巧、Resistance 与 Bulwark→吸收（去重到同一承伤减免）、Regeneration→再生、Warding→硬撑、Vitality→免疫、Swiftness→疾行），4 个独有机制新建模块：
+- `MMT_WeaponModThunder` 雷暴模块（`WeaponStunChance` 0.06 基础，命中概率眩晕 60 tick，概率上限 0.15 且与压制共享 180 tick 同目标控制抗性；Control 池，`enemyPolicy=EliteOnly`）
+- `MMT_WeaponModFlame` 烈焰模块（`WeaponFireDamage` 0.15，追加火焰伤害带 ThreadStatic 递归保护；Elemental 池）
+- `MMT_WeaponModSplash` 横扫模块（`WeaponSplash` 0.08，近战溅射相邻格敌对目标不误伤友军，`MeleeOnly`；Elemental 池）
+- `MMT_ApparelModDurability` 坚韧模块（`ApparelMaxHitPoints` 0.25，装备自身最大耐久加成，与等级合乘上限 ×2.5；Sustain 池）
+
+**Isekai 接管与旧档迁移（`Rpg/IsekaiForgeMerge.cs`）**：
+- `IsekaiLevelingSettings.EnableForgeSystem` getter Prefix 恒 false（合并开启时）→ Isekai 所有精炼/符文 StatPart、命中 proc、穿甲、市场价值与 `Patch_EnhancePawnEquipmentOnGeneration` 敌方生成钩子自动失效；`CompForgeEnhancement` 标签/inspect/额外属性显示屏蔽；隐藏锻炉与符文台「打开窗口」gizmo 和右键项但保留 `Isekai_Forge` 建筑（魔核蒸馏持续产魔力精华供升阶消耗）；XPath `MMT_Patch_IsekaiForgeMerge.xml` 移除 `Isekai_CraftRune_*` 配方的 `Isekai_RunicStation` 引用（保留 RecipeDef/ThingDef 防红字）。关闭合并开关可恢复 Isekai 原生窗口，但已迁移数据不回滚。
+- Isekai `ForgeItemGenerator.TryApplyRandomEnhancement`（精英/世界 Boss/任务奖励共 7 处调用点）Prefix 改道玩家奖励掷点 `LootRoll.RollPlayerReward`（`maxRefinement` 0~10 经 `ceil(maxRefinement/2)` 映射 Band 1~5），并按 `minRefinement×1.5` 折算 MMT 等级下限保底、补满装备耐久。
+- 旧档迁移在 `Game.FinalizeInit` Postfix 执行（幂等：迁移后清零 Isekai `refinementLevel`/`appliedRuneDefNames`/`appliedRuneRanks`）：遍历各图装备与所有容器/尸体，Isekai 精炼等级按 `×1.5`（0~10 → 0~15）取 max 写入 MMT 强化等级（保持耐久百分比），符文按映射表转 MMT 词条（阶级 = 原符文 rank 1~5，稀有度默认 A=`migratedRuneRarityIndex`，`AddMigratedEnchant` 直接追加不受当前槽位上限吞词条、同模块去重取高值）。敌人装备统一只由 MMT `LootRoll` 驱动。
+
 
 ---
 
@@ -222,7 +321,7 @@ Perk = HediffDef（单 stage + statOffsets/statFactors），选择 UI：有可�
 
 **接入扫描仪**：`CompDeepSpaceScanner.SiteTypes` 加权表追加试炼场/职业圣殿（低档副本进随机池，与既有三类据点并列）；Boss 巢穴低概率在池（权重 4/104 ≈ 3.8%，`requiresBossEncounters` 门控），同时由任务链（§3.3）定向生成。据点沿用 30 天过期 TimeoutComp。
 
-**装备箱**：生成时直接调 `LootRoll.Roll(gear, tier)` 产出随机强化/附魔的武器/防具堆（tier：试炼场=1、职业圣殿=2、Boss=3，映射 §1.2 威胁点档），武器从玩家科技水平可用的 weaponTags 池抽（沿用 `PawnWeaponGenerator` 的技术等级过滤思路）。
+**装备箱**：生成时直接调 `LootRoll.RollPlayerReward`（经 `DungeonGearGen.Generate` 的 `lootTier` 对应玩家奖励 Band 1~5，见 §1.2）产出随机强化/附魔武器/防具，武器从玩家科技水平可用的 weaponTags 池抽（沿用 `PawnWeaponGenerator` 的技术等级过滤思路）。
 
 ### 3.2 Boss：池化选取（原版 + Mod 全库，按财富预算，可多只）
 
@@ -264,12 +363,14 @@ QuestScriptDef `MMT_Quest_AncientArmory`（`1.7/Defs/QuestScriptDefs/MMT_Quests_
 
 | 设置项 | 字段 | 默认 | 说明 |
 |---|---|---|---|
-| 随机强化/附魔总开关 | lootRollEnabled | true | 关闭不掷点，数据保留 |
-| 掷点概率倍率 | lootRollChanceFactor | 1.0 | 0–3，放大位阶表强化/附魔出现概率 |
+| 敌人装备随机强化/附魔开关 | lootRollEnabled | true | 普通袭击者 + 精英/Boss；关闭不掷点，已有数据保留；迷宫内始终由预算主导 |
+| 玩家奖励装备随机强化/附魔开关 | playerLootRollEnabled | true | 独立于敌人开关，管副本/探索/迷宫宝箱/Isekai 奖励装备 |
+| 普通敌人附魔概率倍率 | lootRollChanceFactor | 1.0 | 0–3，只放大普通敌人附魔率（不影响强化区间、精英/Boss 与玩家奖励） |
+| 敌人装备增值折算 | enemyGearValueFactor | 0.4 | 0–1，缴获敌装强化/附魔增值折扣；手工强化/附魔/升阶一次后恢复全值 |
 | 袭击强度位阶缩放 | raidEdlScalingEnabled | true | 袭击威胁点 × 位阶系数（F 0.5 → SSS 2.0） |
-| 强化/附魔计入市场价值 | lootValueBonusEnabled | true | 敌我同口径 |
-| 每级强化价值加成 | lootValuePerLevel | 0.08 | 0–0.3，MarketValue ×(1+值×等级) |
-| 附魔价值系数 | lootValueEnchantFactor | 1.0 | 0–3，模块基础价值 × 品质乘数 × 本系数 |
+| 强化/附魔计入市场价值 | lootValueBonusEnabled | true | 控制 MarketValue StatPart 是否生效 |
+| 每级强化价值加成 | lootValuePerLevel | 0.04 | 0–0.3，强化增值 = 基础价值 × 值 × 等级 |
+| 附魔价值系数 | lootValueEnchantFactor | 1.0 | 0–3，模块基础价值 × 词条价值倍率 × 本系数 |
 | 历练/职业总开关 | pawnProgressEnabled | true | 关闭不再获得 XP，Hediff 保留 |
 | 任务链开关 | rpgQuestsEnabled | true | 入口 Incident 第一行短路 |
 | Boss 巢穴开关 | bossEncountersEnabled | true | 玩家主动触发型，默认开 |
@@ -279,7 +380,7 @@ QuestScriptDef `MMT_Quest_AncientArmory`（`1.7/Defs/QuestScriptDefs/MMT_Quests_
 
 ## 5. 性能与存档兼容
 
-- 随机强化/附魔掷点只在装备生成瞬间，结果写入既有 comp 字段（零新增存档字段）；XP 钩子复用既有伤害补丁上下文与 `SkillRecord.Learn`（高频但单条廉价加法，无分配）；无新增 per-tick 全图扫描。
+- 随机强化/附魔掷点只在装备生成瞬间（或 Boss/精英等级挂载时），结果写入既有 comp 列表字段（新增字段仅 `valueDiscounted` bool 与 hediff 标记，均随档 Scribe）；`MMT_EnchantStunCooldown` 只在雷暴/压制实际触发时挂载，由 `HediffComp_TimedExpire` 180 tick 到期自动移除；无新增 per-tick 全图扫描。
 - 历练/职业/perk 数值全走 Hediff stage 原生 statOffsets/statFactors，享受原版 stat 缓存，不写自定义 StatWorker。
 - 存档：全部新字段带默认值；旧存档小人无 comp 时静默跳过；关开关不删数据。
 - 已知风险：CE 环境下远程伤害补丁可能不生效（与终局包 §2 相同结论，设置面板标注；本包不声明 CE 依赖）。

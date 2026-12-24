@@ -75,6 +75,11 @@ def validate_pawn_progress() -> None:
     if 'MMT_Perk_Masterwork", ("生产", 2)' not in cs:
         fail("MMT_Perk_Masterwork 应为生产支、消耗 2 点")
 
+    # 击杀 XP 与词缀掉落解耦：Patch_ProgressKillXp 内不再直接调 DropAffixLoot（防无 CompPawnProgress 击杀者漏发掉落）
+    kill_block = re.search(r"class Patch_ProgressKillXp.*?\n    \}", cs, re.S)
+    if kill_block and "DropAffixLoot" in kill_block.group(0):
+        fail("Patch_ProgressKillXp 不应直接调用 DropAffixLoot（掉落应走独立 Patch_AffixKillLoot）")
+
     # 补丁：历练 comp 挂载 Human；历练树已内嵌 Isekai 面板，不再单独挂旧 ITab
     patch = _read(PATCH_XML)
     if "CompProperties_PawnProgress" not in patch:

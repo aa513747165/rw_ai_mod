@@ -36,7 +36,7 @@ def validate_dungeon_blueprint() -> None:
             fail(f"DungeonBlueprint.cs 缺少关键成员：{token}")
 
     dcs = Path(DUNGEON_CS).read_text(encoding="utf-8")
-    for token in ("DungeonBlueprintStore.PickFor(def, tier)", "StampBlueprint(map, blueprint, center, faction"):
+    for token in ("DungeonBlueprintStore.PickFor(def, tier, map.Size)", "StampBlueprint(map, blueprint, center, faction"):
         if token not in dcs:
             fail(f"Dungeon.cs worker 未接蓝图分支：{token}")
 

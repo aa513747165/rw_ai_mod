@@ -54,11 +54,12 @@
     <researchPrerequisite>MMT_EnergyConvergence</researchPrerequisite>
   </RecipeDef>
 
-  <!-- 提纯晶能精粹：辉晶球茎×8 + 中性胺×1 → 晶能精粹×2（石化产品实验室，能量结晶培育研究解锁） -->
+  <!-- 提纯晶能精粹：单个成本 = 辉晶球茎×12（3 株辉晶花收获量）+ 中性胺×1.5 + 大型魔力核心×6；
+       原版配方按整数件取料，故按 2 倍批量结算整数原料（石化产品实验室，能量结晶培育研究解锁） -->
   <RecipeDef>
     <defName>MMT_RefineCrystalEssence</defName>
     <label>提纯晶能精粹</label>
-    <description>以中性胺为萃取剂，从辉晶球茎中分离出高活性的晶能精粹。产出 2。</description>
+    <description>以中性胺为萃取剂、大型魔力核心为能量介质，从辉晶球茎中分离出高活性的晶能精粹。每批消耗辉晶球茎×24、中性胺×3、大型魔力核心×12，产出 2（折合每个晶能精粹需辉晶球茎×12、中性胺×1.5、大型魔力核心×6）。</description>
     <jobString>正在提纯晶能精粹。</jobString>
     <workAmount>4000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -71,7 +72,7 @@
             <li>MMT_LumenBulb</li>
           </thingDefs>
         </filter>
-        <count>8</count>
+        <count>24</count>
       </li>
       <li>
         <filter>
@@ -79,13 +80,22 @@
             <li>Neutroamine</li>
           </thingDefs>
         </filter>
-        <count>1</count>
+        <count>3</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Isekai_BigManaCore</li>
+          </thingDefs>
+        </filter>
+        <count>12</count>
       </li>
     </ingredients>
     <fixedIngredientFilter>
       <thingDefs>
         <li>MMT_LumenBulb</li>
         <li>Neutroamine</li>
+        <li>Isekai_BigManaCore</li>
       </thingDefs>
     </fixedIngredientFilter>
     <products>

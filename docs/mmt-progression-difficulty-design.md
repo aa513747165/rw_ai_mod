@@ -86,7 +86,8 @@ EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
   <threatFactor>1.06</threatFactor>   <!-- 袭击/副本统一威胁系数 -->
   <bossBudgetFactor>1.0</bossBudgetFactor>      <!-- Boss 预算系数 -->
   <rewardFactor>1.0</rewardFactor>    <!-- 奖励倍率（XP/白银/掉落 tier 基准） -->
-  <lootEnhanceChance>0.25</lootEnhanceChance>   <!-- 敌人装备强化出现概率 -->
+  <!-- 以下 lootEnhanceChance / lootMaxLevel / lootEnchantChance 三字段为兼容保留，LootRoll 已改用 MMT_LootRollConfig.xml -->
+  <lootEnhanceChance>0.25</lootEnhanceChance>   <!-- 【已退役保留】旧敌人装备强化出现概率 -->
   <lootMaxLevel>3</lootMaxLevel>                <!-- 强化等级上限（1~上限均匀） -->
   <lootEnchantChance>0</lootEnchantChance>      <!-- 附魔出现概率（位阶 ≥ A 才出现） -->
   <unlockHints>解锁：世界站点委托</unlockHints>
@@ -107,19 +108,21 @@ EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
 | SS | 7 | 98~127 | 300~620 | 1.81 | 2.2 | |
 | SSS | 8 | 127+ | 600+ | 2.0 | 2.6 | 世界 Boss 事件解锁 |
 
-敌人装备掷点参数（LootRoll 位阶制，mmt-rpg-design.md §1.2/§1.3）：
+敌人装备掷点参数（**已迁移至 `MMT_LootRollConfig.xml`**，见 `mmt-rpg-design.md` §1.2；下表位阶表三字段 `lootEnhanceChance`/`lootMaxLevel`/`lootEnchantChance` 仅作兼容保留，`LootRoll` 已不再读取）：
 
-| 段 | lootEnhanceChance | lootMaxLevel | lootEnchantChance |
-|---|---|---|---|
-| F | 0.10 | 3 | 0 |
-| E | 0.15 | 3 | 0 |
-| D | 0.20 | 3 | 0 |
-| C | 0.25 | 3 | 0 |
-| B | 0.30 | 3 | 0 |
-| A | 0.35 | 6 | 0.35 |
-| S | 0.40 | 9 | 0.40 |
-| SS | 0.45 | 9 | 0.45 |
-| SSS | 0.50 | 12 | 0.50 |
+| 段 | 普通敌人武器强化区间 | 普通敌人防具强化区间 | 普通敌人附魔率（×`lootRollChanceFactor`） | 普通敌人词条稀有度 |
+|---|---|---|---|---|
+| F | 0~1 | 0~1 | 0 | — |
+| E | 0~2 | 0~1 | 0 | — |
+| D | 0~3 | 0~2 | 0.03 | F~C |
+| C | 1~4 | 0~3 | 0.05 | D~C |
+| B | 1~5 | 1~4 | 0.08 | D~B |
+| A | 2~6 | 1~5 | 0.12 | C~B |
+| S | 3~8 | 2~6 | 0.15 | C~A |
+| SS | 4~9 | 2~7 | 0.18 | C~A |
+| SSS | 5~11 | 3~8 | 0.20 | B~A（杂兵不出 S~SSS 词条） |
+
+精英与 Boss 装备走独立精英表 `eliteBands`（只升等级不覆盖词条，Boss 最高保底 2 条+25% 第 3 条），玩家战利品箱走独立 `rewardBands`（Band 1~5，`playerLootRollEnabled` 控制），均不再共用普通杂兵概率。
 
 （2026-12-03 门槛由 0/2/5/10/16/24/34/46/60 整体 ×2.125 放大取整：原 SSS=60 对应等级上限 200 的体系过低，现锚定"150 级 + 200 万财富到顶"。）
 
@@ -196,10 +199,10 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 
 - **武器**：原版 `PawnWeaponGenerator` 按 PawnKindDef 的 `weaponMoney` 从 `AllWeaponPairs`（含 mod 武器，科技等级 ≤ 派系）抽取；`PawnWeaponBudgetPatch`（按袭击威胁点把原版派系 weaponMoney 放大 1~2 倍）当前开关禁用（待 tick 缓存兼容解除袭击上限的 mod，恢复只需改开关）；
 - **防具**：原版 `PawnApparelGenerator` 按 kindDef 的 `apparelMoney`/`apparelTags` 生成；
-- **强化/附魔**：MMT `LootRoll` 两条生成钩子（`TryGenerateWeaponFor` / `GenerateStartingApparelFor` postfix）对**敌对派系** pawn 按 `StorytellerUtility.DefaultThreatPointsNow` 掷强化等级（段位权重表）与附魔词条（tier 递进开放低/中/高/极品池，近战/远程限定过滤，极品与危险词条权重减半）——副本守卫属敌对派系，自动在列；非类人 Boss（魔物/机械/虫/异常/动物）无装备，纯生物战力；
+- **强化/附魔**：普通守卫由 MMT `LootRoll` 两条生成钩子（`TryGenerateWeaponFor` / `GenerateStartingApparelFor` postfix）按当前殖民地 EDL 位阶调 `RollRaiderGear`（`raiderBands` 区间与概率，近战/远程限定与 `enemyPolicy` 过滤，Tradeoff 与危险词条不进普通池）；掷中 `eliteGuardChance` 的精英守卫在 `ApplyEliteGuard` 内改走 `RollEliteGearForPawn`（只升等级不覆盖词条）——副本守卫属敌对派系自动在列；非类人 Boss（魔物/机械/虫/异常/动物）无装备，纯生物战力；
 - 注意：敌人装备强度锚的是**叙事者威胁点**（财富+时间+难度），与据点自身 threatPoints 是两套尺度，§7.4 已声明不动叙事者——副本敌人装备暂时吃叙事者红利，属已知偏差。
 
-**副本内奖励装备池**（`DungeonGearGen`，奖励箱，与敌人装备无关）：武器走 `AllWeaponPairs`（科技等级 ≤ 玩家派系，按 commonality 加权）；防具全库 `IsApparel` 扫描（≤ 玩家科技，权重 = generateCommonality 下限 0.05）；品质按档位地板~天花板（T1 精良~极佳 / T2 极佳~大师 / T3 大师~传奇），再经 `LootRoll.Roll` 掷强化/附魔。
+**副本内奖励装备池**（`DungeonGearGen`，奖励箱，与敌人装备无关）：武器走 `AllWeaponPairs`（科技等级 ≤ 玩家派系，按 commonality 加权）；防具全库 `IsApparel` 扫描（≤ 玩家科技，权重 = generateCommonality 下限 0.05）；品质按档位地板~天花板（T1 精良~极佳 / T2 极佳~大师 / T3 大师~传奇），再经 `LootRoll.RollPlayerReward` 按玩家奖励 Band（扫描 1~5 档对应 Band 1~5）掷强化/多词条附魔。
 
 ## 5. Boss 系统改造
 
@@ -209,7 +212,7 @@ threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位
 
 | 段 | 血量 | 伤害 | 护甲(钝/利) | 移速 |
 |---|---|---|---|---|
-| F / E | ×1.0（白板档：纯标记+血条） | ×1.0 | — | ×1.0 |
+| F / E | ×1.0（属性白板档：纯标记+血条，仍享 Boss 装备掷点） | ×1.0 | — | ×1.0 |
 | D | ×1.1 | ×1.0 | +2% | ×1.0 |
 | C | ×1.1 | ×1.05 | +2% | ×1.0 |
 | B | ×1.2 | ×1.1 | +5% | ×1.0 |
@@ -227,12 +230,19 @@ bossRenderScale 四字段）与 30 技能池详见 `mmt-boss-tier-design.md` §4
 
 - **走 Hediff statFactors，不走 Isekai 的 StatWorker 全局 postfix**：MMT 已有 `RefreshLevelHediff` 先例（历练等级被动同款），侵入小、性能好、不碰全图 pawn、存档安全；
 - 缩放只挂 Boss 个体，不改共享 PawnKindDef（Isekai 世界 Boss 的教训：改 def 会污染同种怪）。
+- 实现细节（2026-12-24 修订）：`hediffClass` 为 `MyModeTest.Hediff_MMTBossRank`（`ShouldRemove=false`，防 F 档 severity=0 被健康 tick 移除导致 `BossRankOf` 回退 -1 与血条丢失）；`ApplyBossRank` 幂等（仅首次挂接掷词缀/技能池/阶段/装备掷点，重复调用只抬 severity 并补登记 HUD）。
+- 敌方伤害/减伤口径：Isekai `Thing_TakeDamage_Patch` 对近战位阶伤害的第二次乘算由 `Patch_IsekaiTakeDamageMeleeCancel` 预除抵消（近战位阶倍率只经 `MeleeDamageFactor` 乘一次，远程弹道仍只在 TakeDamage 乘一次）；`MeleeDamageFactor` 全员统一压 `isekaiMaxMeleeDamageFactor`（默认 10）；`IncomingDamageFactor` 裸乘链（BossRank × 词缀坚韧/不屈 × 减伤技能 × Isekai VIT）加合并下限 `isekaiMinIncomingDamageFactor`（默认 0.2 = 该链最多减伤 80%，护甲与装备词条减伤另算且装备减伤已有 0.35 上限）；F/E「白板」指属性/词缀/技能缩放白板，仍享 Boss 装备掷点（`eliteBands` F/E 档）。
+- 跨 Mod 兼容（上限/下限收口）：所有派生属性钳制统一收敛到幂等纯函数 `IsekaiStatCapBridge.ApplyStatCaps`，同时挂在 `StatWorker.FinalizeValue` 与 `StatWorker.GetValue(StatRequest, bool)` 并以 `-1000` 优先级（晚于其它 Mod 常用的 `Priority.Last = 0`）执行。`GetStatValue`/`GetValue` 全部汇入 `GetValue(StatRequest)`，因此其它 Mod 无论是用 hediff stage（如 Isekai、ERP 精英强化的 `statFactors`/`ArmorRating_*` 偏移）、`StatPart` 还是 `GetValue`/`FinalizeValue` Postfix 注入的属性，都会被同一套上限/下限收口且不会重复叠乘；人形 `HealthScale` 与部位生命帽、装备射程帽同样改为 `-1000` 收尾。自然护甲另设合并上限 `isekaiMaxNaturalArmor`（默认 1.0，滑条 0.3~2.0）：只钳人物自身的 `ArmorRating_Sharp`/`Blunt`（汇总种族基础与全部 Mod 偏移的自然护甲这一层），不削减防具单件护甲，保证穿甲仍有收益；护盾/吸收与防具减伤不走 `IncomingDamageFactor` 故不误伤护盾类 Mod。
 
 ### 5.2 精英词缀系统（详细设计）
 
 **适用范围**：两类个体——① 精英守卫：A 段以上据点生成时，守卫落位后按概率掷精英（只挂词缀，不挂 §5.1 的 Boss 缩放）；② 全部 Boss（巢位/委托/世界 Boss，词缀与缩放叠加）。
-（2026-12-17 更新：词缀梯度下放 D 段起——位阶表 `affixChance` D 0.15 / C 0.3 / B 0.5，
-词缀 def `minTierIndex` 下放至 2~6 分层，详表见 `mmt-boss-tier-design.md` §5.5；精英守卫掷点维持 A 段起步不动。）
+（2026-12-17 更新：词缀梯度下放 D 段起——词缀 def `minTierIndex` 下放至 2~6 分层，
+详表见 `mmt-boss-tier-design.md` §5.5；精英守卫掷点维持 A 段起步不动。
+曲线修平后 `affixChance`：F/E 0、D 0.15、C 0.3、B 0.5、A 0.6、S 0.7、SS 0.8、SSS 1.0。）
+实现口径（已修）：`Hediff_MMT_Affix.TryMergeWith` 恒 false 保证多条词缀各自独立 hediff 共存（同 def 防重复挂）；
+BossRank 重挂只抬 `max(现有, 新)` severity 不累加；人物 stage 近战倍率统一写 `MeleeDamageFactor`（非武器侧 `MeleeWeapon_DamageMultiplier`）；
+光环刷新同时调 `HediffComp_TimedExpire.ResetTimer()` 无缝续期；荆棘反弹设重入深度守卫防双荆棘互弹死循环。
 
 **Def 定义**：新 Def `MMT_EliteAffixDef`（`1.7/Defs/Misc/MMT_EliteAffixes.xml`），数值全走 XML、C# 只留机制：
 
@@ -243,7 +253,7 @@ bossRenderScale 四字段）与 30 技能池详见 `mmt-boss-tier-design.md` §4
   <weight>10</weight>                  <!-- 抽取权重 -->
   <minTierIndex>5</minTierIndex>       <!-- A 段起出现 -->
   <conflictGroup>trigger</conflictGroup>   <!-- 互斥组：同组一个体最多 1 条 -->
-  <rewardFactor>1.5</rewardFactor>     <!-- 击杀 XP/掉落倍率（多条乘算） -->
+  <rewardFactor>1.5</rewardFactor>     <!-- 击杀 XP 倍率（多条乘算）兼掉落期望权重 -->
   <hexColor>#FF5533</hexColor>         <!-- 血条词缀标签色 -->
   <!-- 效果块（按词缀类型择一，全部可选字段） -->
   <triggerHpPct>0.3</triggerHpPct>     <!-- 触发型：HP% 阈值 -->
@@ -255,11 +265,11 @@ bossRenderScale 四字段）与 30 技能池详见 `mmt-boss-tier-design.md` §4
 
 **挂词缀流程**（据点 worker / Boss 召唤器 / 委托共用 `EliteAffixUtil.Apply(pawn, tierIndex)`，生成时一次性结算）：
 
-1. 按段位掷条数：A 30%×1 / S 50%×1~2 / SS 75%×2 / SSS 100%×2~3 / 世界 Boss 固定 3；
+1. 按段位掷条数：`affixChance` D 0.15 / C 0.3 / B 0.5 / A 0.6 / S 0.7 / SS 0.8 / SSS 1.0；掷中条数 D~B/A 1 / S 1~2 / SS 2 / SSS 2~3 / 世界 Boss 固定 3；
 2. 从可用池（`minTierIndex ≤ tierIndex`）按 `weight` 抽，同 `conflictGroup` 去重；
-3. 每条词缀实例化一个 `Hediff_MMTEliteAffix`（hediff 的 DefModExtension 引用词缀 defName）挂到 pawn——
+3. 每条词缀实例化一个 `Hediff_MMT_Affix`（实例字段 `affixDefName` 记录词缀 defName，`TryMergeWith=false`）挂到 pawn——
    - **属性型**：直接走 hediff stage 的 statFactors/statOffsets，零补丁（§5.1 同款机制）；
-   - **技能型**：hediff 授予 ability（§5.3 世界 Boss 已确立的机制），AI 施法走现成 ThinkTree `JobGiver_AIAbilityFight` 链路；
+   - **技能型**：授予 `grantAbilityDefName` ability；唤雷连锁闪电带 `DefModExtension_MMTEliteSkillAI` 非池标记，Boss 由 `MMT_BossRank` 的 `HediffComp_BossSkillAI`、非 Boss 由 `MMT_EliteAffix` 的 `HediffComp_EliteSkillAI`（每 pawn 首个词缀 hediff 驱动一次）按 `EffectiveRange` + `CanHitTarget` 索敌施放（不走 `JobGiver_AIAbilityFight`，不进 30 技能池）；
    - **光环型**：`CompEliteAura` 每 60 tick 对半径内同派系友军施加/刷新短时 hediff（复用 SkillAura 的参数结构，敌对版）；
    - **触发型**（狂暴/不屈）：`CompEliteTrigger` 每 30 tick 检查 HP% 切换 hediff stage（stage0 休眠 / stage1 激活），轻量无事件订阅；
    - **吸血/荆棘/再生**：少量针对性补丁——吸血与荆棘走 `Pawn.PostApplyDamage` postfix 检查 instigator/受害者身上的词缀 comp（已有伤害 XP 补丁同挂点，成本可控），再生走 Comp 每 120 tick 愈合最重伤势。
@@ -278,12 +288,12 @@ bossRenderScale 四字段）与 30 技能池详见 `mmt-boss-tier-design.md` §4
 | 荆棘 | 荆棘的 | sustain | 反弹所受近战伤害 20% 给攻击者 |
 | 战吼光环 | 督战的 | aura | 半径 8 内友军伤害 ×1.1 |
 | 硬皮光环 | 庇佑的 | aura | 半径 8 内友军钝/利护甲 +8% |
-| 唤雷者 | 唤雷的 | skill | 授予 SkillFX 连锁闪电 AbilityDef |
+| 唤雷者 | 唤雷的 | skill | 授予连锁闪电 AbilityDef（射程 25、4 次弹跳，伤害按 BossRank ×(1+0.25×tier)，CD 30s） |
 
 **显示与奖励**：
 
 - 词缀前缀合成称号：写入 Boss 血条（§5.4）与 inspect 面板；类人精英/Boss 直接前缀其姓名（如「狂暴的熔火元素领主」）；
-- 击杀奖励：XP ×（各词缀 rewardFactor 乘积），击杀 XP 钩子读词缀 comp 乘算；每带 1 条词缀额外掉落 1 件 LootRoll 强化装备（tier = 段位 lootTier）——精英成为"看得见的奖励"；
+- 击杀奖励：XP ×（各词缀 rewardFactor 乘积），`Patch_ProgressKillXp` 结算（Boss 判定 `BossRankOf ≥ 0` 或 kind 名含 Boss 给 200，人类/普通动物 10、虫 8、机械 15）；词缀额外装备掉落由独立的 `Patch_AffixKillLoot`（`Pawn.Kill` Postfix）结算，不再要求击杀者带 `CompPawnProgress`（炮塔/机械/宠物击杀同样结算）。掉落改为期望预算制：期望件数 `Σ max(0, rewardFactor−1)×0.5` 随机取整、单次击杀最多 2 件，奖励 Band `rank≥7→3 / rank≥4→2 / 其它→1`、品质 `Good~Masterwork`（rank≥5 地板 Excellent），不再每条词缀必掉 1 件高 Band 大师/传奇装备。迷宫内仍由 `Patch_Maze_NoAffixLoot` 按 `allowAffixLoot`（默认 false）拦截；
 - 校验：`tools/validate/elite_affixes.py`——词缀 XML 字段完备性、互斥组合法性、技能型引用的 AbilityDef 存在、minTierIndex 与位阶表衔接。
 
 ### 5.3 世界 Boss 事件（SSS 解锁）

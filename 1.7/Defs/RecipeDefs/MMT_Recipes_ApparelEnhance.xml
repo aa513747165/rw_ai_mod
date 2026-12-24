@@ -444,4 +444,22 @@
     <skillRequirements><Crafting>10</Crafting></skillRequirements>
     <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
   </RecipeDef>
+
+  <RecipeDef>
+    <defName>MMT_MakeApparelModDurability</defName>
+    <label>制作坚韧模块</label>
+    <description>中级符文合并附魔模块：基础效果见物品说明，安装后随稀有度与阶级放大。</description>
+    <jobString>正在制作坚韧模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_ApparelModDurability>1</MMT_ApparelModDurability></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_ApparelEnchantment</li></researchPrerequisites>
+  </RecipeDef>
 </Defs>

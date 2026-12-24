@@ -62,6 +62,7 @@ EXTRA_ZH = {
     "LongBlades": "长刃", "Greatbow": "巨弓", "Smithing": "锻造", "ChargedShot": "充能射击",
     "Fabrication": "制造", "RecurveBow": "反曲弓", "GunTurrets": "机枪塔",
     "Electricity": "电力", "Microelectronics": "微电子", "FabricationBench": "制造台",
+    "Neutroamine": "中性胺", "Isekai_BigManaCore": "大型魔力核心",
 }
 
 

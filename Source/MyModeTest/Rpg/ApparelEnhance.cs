@@ -16,8 +16,18 @@ namespace MyModeTest
         /// <summary>强化等级上限（默认 15）。</summary>
         public int maxLevel = 15;
 
-        /// <summary>每级护甲加成（复利，0.03 = 每级 ×1.03，满级 ≈×1.56）。</summary>
-        public float armorBonusPerLevel = 0.03f;
+        /// <summary>已废弃的旧每级护甲绝对加值（保留字段兼容旧补丁 XML，新公式使用 armorRelativePerLevel）。</summary>
+        public float armorAddPerLevel = 0f;
+        /// <summary>每件防具自身护甲相对每级倍率（0.04 = 每级该件护甲 +4%，三防同乘，不再叠加到 pawn 属性）。</summary>
+        public float armorRelativePerLevel = 0.04f;
+        /// <summary>每件穿戴防具给穿戴者的移速加成系数（0.008 = 每级 +0.8%，全身取单件最大而非累加）。</summary>
+        public float moveSpeedBonusPerLevel = 0.008f;
+        /// <summary>防具每级质量减免（线性，0.02 = 每级 -2%，质量因子下限 0.70）。</summary>
+        public float massReductionPerLevel = 0.02f;
+        /// <summary>装备最大耐久每级线性加成（0.06 = +6%×L）。</summary>
+        public float maxHitPointsLinearPerLevel = 0.06f;
+        /// <summary>装备最大耐久每级二次加成（默认 0，纯线性成长）。</summary>
+        public float maxHitPointsQuadPerLevel = 0f;
 
         /// <summary>满级额外护甲加成（乘法，0.10 = 三防再 ×1.10）。</summary>
         public float finalLevelArmorBonus = 0.10f;
@@ -38,7 +48,7 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 防具强化 Comp：强化等级（赌博线，护甲复利）+ 附魔词条列表（确定线，模块物品安装）。
+    /// 防具强化 Comp：强化等级（赌博线，本件护甲相对倍率成长）+ 附魔词条列表（确定线，模块物品安装）。
     /// 消费端：护甲/隔温/pawn 属性走 StatWorker 补丁；减伤/EMP 防护走 IWornDamageAbsorber；
     /// 受击回血/反击特效走 IWornPostDamageHandler。附魔槽位：基础 1，+7 解锁第 2 槽，+13 解锁第 3 槽。
     /// </summary>
@@ -61,8 +71,14 @@ namespace MyModeTest
         /// <summary>已安装附魔词条（模块物品 def，存档持久化；效果从 def 的 ModuleExtension 读取）。</summary>
         private List<ThingDef> enchants = new List<ThingDef>();
 
-        /// <summary>各词条的品质掷点乘数（与 enchants 同序，存档持久化；旧档词条补 1.0）。</summary>
+        /// <summary>旧档兼容品质乘数（仅 Scribe 兼容保留，不再参与计算）。</summary>
         private List<float> enchantRolls = new List<float>();
+
+        /// <summary>各词条稀有度索引（0~8 = F~SSS，与 enchants 同序；null 用于旧档识别）。</summary>
+        private List<int> enchantRarities;
+
+        /// <summary>各词条阶级（1~5 = I~V，与 enchants 同序；null 用于旧档识别）。</summary>
+        private List<int> enchantTiers;
 
         /// <summary>词条效果聚合缓存（按 key 一次性汇总，AddEnchant / 读档时置空重建）。</summary>
         private Dictionary<string, float> effectSumCache;
@@ -81,6 +97,15 @@ namespace MyModeTest
 
         /// <summary>危险受击特效开关（荆棘/放电/毒雾；默认开，存档持久化，旧档缺省回退 true）。</summary>
         private bool triggerEffectsEnabled = true;
+
+        /// <summary>敌人掉落装备的价值折扣标记（手工强化/附魔/升阶一次后清除）。</summary>
+        private bool valueDiscounted;
+
+        public bool ValueDiscounted
+        {
+            get { return valueDiscounted; }
+            set { valueDiscounted = value; }
+        }
 
         private CompProperties_ApparelEnhancement Props
         {
@@ -117,10 +142,22 @@ namespace MyModeTest
             get { return enchants; }
         }
 
-        /// <summary>各词条的品质掷点乘数（与 enchants 同序，只读）。</summary>
+        /// <summary>IEnchantable：旧档兼容乘数表（恒 1）。</summary>
         public IReadOnlyList<float> EnchantRolls
         {
             get { return enchantRolls; }
+        }
+
+        /// <summary>IEnchantable：各词条稀有度索引（0~8）。</summary>
+        public IReadOnlyList<int> EnchantRarities
+        {
+            get { return enchantRarities; }
+        }
+
+        /// <summary>IEnchantable：各词条阶级（1~5）。</summary>
+        public IReadOnlyList<int> EnchantTiers
+        {
+            get { return enchantTiers; }
         }
 
         /// <summary>附魔槽位数：基础 1，+7 第 2 槽，+13 第 3 槽。</summary>
@@ -147,60 +184,127 @@ namespace MyModeTest
             return moduleDef != null && !enchants.Contains(moduleDef);
         }
 
-        /// <summary>安装词条（模块物品在作业侧已消耗）；槽满时覆盖最早装的词条并返回被覆盖 def（无覆盖返回 null）。新词条按装备当前品质掷一次乘数。</summary>
+        /// <summary>安装词条（默认 F 稀有度 I 阶）；槽满覆盖最早装的并返回被覆盖 def。</summary>
         public ThingDef AddEnchant(ThingDef moduleDef)
+        {
+            return AddEnchant(moduleDef, 0, 1);
+        }
+
+        /// <summary>安装指定稀有度/阶级词条；四并行列表同步增删。</summary>
+        public ThingDef AddEnchant(ThingDef moduleDef, int rarityIndex, int tier)
         {
             if (!CanAddEnchant(moduleDef))
                 return null;
+            EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
             ThingDef overwritten = null;
             if (enchants.Count >= EnchantSlots && enchants.Count > 0)
             {
                 overwritten = enchants[0];
                 enchants.RemoveAt(0);
-                if (enchantRolls.Count > 0)
-                    enchantRolls.RemoveAt(0);
+                enchantRarities.RemoveAt(0);
+                enchantTiers.RemoveAt(0);
+                enchantRolls.RemoveAt(0);
             }
             enchants.Add(moduleDef);
-            enchantRolls.Add(EnchantQualityRoll.RollMultiplier(parent));
+            enchantRarities.Add(EnchantConfig.ClampRarity(rarityIndex));
+            enchantTiers.Add(EnchantConfig.ClampTier(tier));
+            enchantRolls.Add(1f);
             effectSumCache = null;
+            valueDiscounted = false;
             return overwritten;
         }
 
-        /// <summary>词条效果合计（key 见 ModuleEffectKeys.Apparel*）；一次性汇总全部 key 后走字典查询。</summary>
+        /// <summary>安全写入：仅在有剩余槽位且不重复时追加，绝不覆盖已有词条。</summary>
+        public bool TryAddEnchantDirect(ThingDef moduleDef, int rarityIndex, int tier)
+        {
+            if (!CanAddEnchant(moduleDef) || enchants.Count >= EnchantSlots)
+                return false;
+            EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
+            enchants.Add(moduleDef);
+            enchantRarities.Add(EnchantConfig.ClampRarity(rarityIndex));
+            enchantTiers.Add(EnchantConfig.ClampTier(tier));
+            enchantRolls.Add(1f);
+            effectSumCache = null;
+            return true;
+        }
+
+        /// <summary>旧档符文迁移：直接追加不触发槽满覆盖；同模块已存在则取较大稀有度与阶级合并。</summary>
+        public void AddMigratedEnchant(ThingDef moduleDef, int rarityIndex, int tier)
+        {
+            if (moduleDef == null)
+                return;
+            EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
+            int existing = enchants.IndexOf(moduleDef);
+            int r = EnchantConfig.ClampRarity(rarityIndex);
+            int t = EnchantConfig.ClampTier(tier);
+            if (existing >= 0)
+            {
+                if (r > enchantRarities[existing]) enchantRarities[existing] = r;
+                if (t > enchantTiers[existing]) enchantTiers[existing] = t;
+            }
+            else
+            {
+                enchants.Add(moduleDef);
+                enchantRarities.Add(r);
+                enchantTiers.Add(t);
+                enchantRolls.Add(1f);
+            }
+            effectSumCache = null;
+        }
+
+        public bool CanUpgradeEnchantTier(int index)
+        {
+            return index >= 0 && index < enchants.Count && enchantTiers != null
+                && index < enchantTiers.Count && enchantTiers[index] < 5;
+        }
+
+        public void UpgradeEnchantTier(int index)
+        {
+            if (!CanUpgradeEnchantTier(index))
+                return;
+            enchantTiers[index]++;
+            effectSumCache = null;
+            valueDiscounted = false;
+        }
+
+        /// <summary>词条效果合计（按 稀有度倍率 × 阶级倍率 缩放；纯开关型 key 不缩放）；按 key 缓存。</summary>
         public float GetEffectSum(string key)
         {
             if (effectSumCache == null)
-            {
-                Dictionary<string, float> cache = new Dictionary<string, float>();
-                for (int i = 0; i < enchants.Count; i++)
-                {
-                    ModuleExtension ext = enchants[i].GetModExtension<ModuleExtension>();
-                    if (ext?.effects == null)
-                        continue;
-                    float roll = i < enchantRolls.Count ? enchantRolls[i] : 1f;
-                    for (int j = 0; j < ext.effects.Count; j++)
-                    {
-                        string k = ext.effects[j].key;
-                        if (k == null)
-                            continue;
-                        cache.TryGetValue(k, out float prev);
-                        cache[k] = prev + ext.effects[j].valuePerItem * roll;
-                    }
-                }
-                effectSumCache = cache;
-            }
+                effectSumCache = EnchantConfig.BuildEffectSumCache(enchants, enchantRarities, enchantTiers);
             return effectSumCache.TryGetValue(key, out float sum) ? sum : 0f;
         }
 
         // ---- 聚合属性（StatWorker 补丁消费；均先过设置门控） ----
 
-        /// <summary>护甲总倍率：强化复利 × (1 + 词条护甲加成) × 满级奖励。</summary>
+        /// <summary>每件防具自身的等级护甲相对倍率（1 + 4%×L，乘在本件基础护甲上，不再加给 pawn 三防）。</summary>
+        public float LevelArmorFactor
+        {
+            get { return 1f + Props.armorRelativePerLevel * level; }
+        }
+
+        /// <summary>每件穿戴防具贡献给穿戴者的等级移速加值（0.8%×L，全身取单件最大）。</summary>
+        public float LevelMoveSpeedBonus
+        {
+            get { return Props.moveSpeedBonusPerLevel * level; }
+        }
+
+        public float LevelMassFactor
+        {
+            get { return Mathf.Max(0.7f, 1f - Props.massReductionPerLevel * level); }
+        }
+
+        public float LevelMaxHitPointsFactor
+        {
+            get { return Mathf.Min(2.5f, 1f + Props.maxHitPointsLinearPerLevel * level + Props.maxHitPointsQuadPerLevel * level * level); }
+        }
+
+        /// <summary>护甲词条倍率：(1 + 词条护甲加成) × 满级奖励（与等级相对倍率 LevelArmorFactor 一起乘在本件基础护甲上）。</summary>
         public float ArmorFactor
         {
             get
             {
-                return Mathf.Pow(1f + Props.armorBonusPerLevel, level)
-                    * (1f + GetEffectSum(ModuleEffectKeys.ApparelArmorFactor))
+                return (1f + GetEffectSum(ModuleEffectKeys.ApparelArmorFactor))
                     * (IsMaxLevel ? 1f + Props.finalLevelArmorBonus : 1f);
             }
         }
@@ -283,16 +387,18 @@ namespace MyModeTest
                 return false;
             if (Rand.Chance(NextLevelSuccessRate))
             {
-                level++;
+                EnhanceCondition.Preserve(parent, delegate { level++; });
+                valueDiscounted = false;
                 return true;
             }
             return false;
         }
 
-        /// <summary>掉落掷点直接写入强化等级（仅 LootRoll 调用：不耗材料、不走成功率）。</summary>
+        /// <summary>掉落掷点/迁移直接写入强化等级（不耗材料、不走成功率，保持耐久百分比）。</summary>
         public void SetLevelForLoot(int newLevel)
         {
-            level = Mathf.Clamp(newLevel, 0, Props.maxLevel);
+            int target = Mathf.Clamp(newLevel, 0, Props.maxLevel);
+            EnhanceCondition.Preserve(parent, delegate { level = target; });
         }
 
         /// <summary>物品标签：首个带前缀的附魔词条加"前缀·"，再追加强化等级后缀。</summary>
@@ -318,7 +424,8 @@ namespace MyModeTest
                 return null;
             string text = null;
             if (level > 0)
-                text = "强化等级: +" + level + "（护甲 ×" + ArmorFactor.ToString("F2") + "）";
+                text = "强化等级: +" + level + "（本件护甲 +" + ((LevelArmorFactor - 1f) * 100f).ToString("F0")
+                    + "%，全身移速最多 +" + (LevelMoveSpeedBonus * 100f).ToString("F1") + "%）";
             if (enchants.Count > 0)
             {
                 string names = "";
@@ -326,9 +433,10 @@ namespace MyModeTest
                 {
                     if (i > 0)
                         names += "、";
-                    names += enchants[i].label;
-                    if (i < enchantRolls.Count)
-                        names += "(×" + enchantRolls[i].ToString("F2") + ")";
+                    int r = enchantRarities != null && i < enchantRarities.Count ? enchantRarities[i] : 0;
+                    int t = enchantTiers != null && i < enchantTiers.Count ? enchantTiers[i] : 1;
+                    names += enchants[i].label + " [" + EnchantConfig.RarityLabel(r) + "·" + EnchantConfig.TierLabel(t) + "]";
+                    names += CompWeaponEnhancement.ModuleScaleTag(enchants[i].GetModExtension<ModuleExtension>(), r, t);
                 }
                 text = (text == null ? "" : text + "\n") + "附魔（" + enchants.Count + "/" + EnchantSlots + "）: " + names;
             }
@@ -339,22 +447,19 @@ namespace MyModeTest
         {
             base.PostExposeData();
             effectSumCache = null;
+            Scribe_Values.Look(ref valueDiscounted, "valueDiscounted", false);
             Scribe_Values.Look(ref level, "apparelEnhanceLevel", 0);
             Scribe_Collections.Look(ref enchants, "apparelEnchants", LookMode.Def);
             Scribe_Collections.Look(ref enchantRolls, "apparelEnchantRolls", LookMode.Value);
+            Scribe_Collections.Look(ref enchantRarities, "apparelEnchantRarities", LookMode.Value);
+            Scribe_Collections.Look(ref enchantTiers, "apparelEnchantTiers", LookMode.Value);
             // 默认值必须写 true：旧存档缺节点时保持"危险特效开启"，与字段初值一致
             Scribe_Values.Look(ref triggerEffectsEnabled, "apparelTriggerFx", true);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (enchants == null)
                     enchants = new List<ThingDef>();
-                // 掷点乘数表与词条表对齐：旧档缺节点/长度不足时补 1.0（效果不变，平滑迁移）
-                if (enchantRolls == null)
-                    enchantRolls = new List<float>();
-                while (enchantRolls.Count < enchants.Count)
-                    enchantRolls.Add(1f);
-                if (enchantRolls.Count > enchants.Count)
-                    enchantRolls.RemoveRange(enchants.Count, enchantRolls.Count - enchants.Count);
+                EnchantConfig.AlignEnchantLists(enchants, ref enchantRolls, ref enchantRarities, ref enchantTiers);
             }
         }
 
@@ -381,13 +486,9 @@ namespace MyModeTest
         {
             if (!Eligible)
                 return false;
-            // 法拉第词条：全额吸收 EMP（含眩晕来源伤害归零）
+            // 法拉第词条：全额吸收 EMP（含眩晕来源伤害归零）；承伤减免已由 MMT_WornDamageAbsorbPatch 全身汇总一次结算
             if (dinfo.Def == DamageDefOf.EMP && GetEffectSum(ModuleEffectKeys.ApparelEmpProtection) > 0f)
                 return true;
-            // 承伤减免词条（合计上限 50%）
-            float reduce = Mathf.Min(0.5f, -GetEffectSum(ModuleEffectKeys.ApparelDamageTakenFactor));
-            if (reduce > 0f)
-                dinfo.SetAmount(dinfo.Amount * (1f - reduce));
             return false;
         }
 
@@ -433,7 +534,7 @@ namespace MyModeTest
             float shock = GetEffectSum(ModuleEffectKeys.ApparelShockBurst);
             if (shock > 0f && hazardOn && MMTSettings.EnableApparelDischarge && map != null
                 && attacker is Pawn attackerPawn && !attackerPawn.Dead && attackerPawn.stances?.stunner != null
-                && Rand.Chance(shock))
+                && Rand.Chance(Mathf.Min(0.4f, shock)))
             {
                 attackerPawn.stances.stunner.StunFor(90, pawn, false);
                 MoteMaker.ThrowText(attackerPawn.DrawPos, map, "放电", new Color(0.6f, 0.8f, 1f), 1f);
@@ -500,11 +601,11 @@ namespace MyModeTest
                 if (comp == null || !comp.HasEnhancementOrEnchants)
                     return;
                 if (sharp)
-                    __result *= comp.ArmorSharpFactor;
+                    __result = __result * comp.LevelArmorFactor * comp.ArmorSharpFactor;
                 else if (blunt)
-                    __result *= comp.ArmorBluntFactor;
+                    __result = __result * comp.LevelArmorFactor * comp.ArmorBluntFactor;
                 else if (heat)
-                    __result *= comp.ArmorHeatFactor;
+                    __result = __result * comp.LevelArmorFactor * comp.ArmorHeatFactor;
                 else if (insCold)
                     __result *= comp.InsulationColdFactor;
                 else
@@ -512,9 +613,15 @@ namespace MyModeTest
                 return;
             }
             // ---- 穿戴者维度：循环外一次解析 key 与加/乘类型，单遍扫防具；MO 属性额外计入主手武器 ----
+            // 注意：不再向 pawn 三防写等级护甲（原生 ArmorUtility 最后会把 pawn 三防再当一层身体甲结算，写入会双加甲）。
             Pawn pawn = req.Pawn;
             if (pawn == null)
                 return;
+            bool pawnArmor = stat == StatDefOf.ArmorRating_Sharp
+                || stat == StatDefOf.ArmorRating_Blunt || stat == StatDefOf.ArmorRating_Heat;
+            if (pawnArmor)
+                return;
+            bool isMoveSpeed = stat == StatDefOf.MoveSpeed;
             string key = null;
             bool additive = false;
             bool isMo = false;
@@ -562,15 +669,38 @@ namespace MyModeTest
             }
 
             float sum = 0f;
+            float maxLevelMove = 0f;
             if (pawn.apparel != null)
             {
                 foreach (Apparel ap in pawn.apparel.WornApparel)
                 {
                     CompApparelEnhancement comp = ap.TryGetComp<CompApparelEnhancement>();
-                    if (comp == null || !comp.HasEnchants || !EnhanceLadder.ApparelEquipEligible(ap.def))
+                    if (comp == null || !EnhanceLadder.ApparelEquipEligible(ap.def))
                         continue;
-                    sum += comp.GetEffectSum(key);
+                    if (isMoveSpeed)
+                    {
+                        // 等级移速取单件最大值（避免穿 5 件叠出数倍移速），词条移速仍可加和但受总倍率上限约束
+                        if (comp.Level > 0)
+                            maxLevelMove = Mathf.Max(maxLevelMove, comp.LevelMoveSpeedBonus);
+                        if (comp.HasEnchants)
+                            sum += comp.GetEffectSum(key);
+                    }
+                    else if (comp.HasEnchants)
+                    {
+                        sum += comp.GetEffectSum(key);
+                    }
                 }
+            }
+            if (isMoveSpeed)
+            {
+                __result *= Mathf.Clamp(1f + maxLevelMove + sum, 0.5f, 1.3f);
+                return;
+            }
+            if (key == ModuleEffectKeys.ApparelPainShockThreshold)
+            {
+                // 痛阈词条全身加和上限 +8%（防 SSS 堆叠把痛阈顶满永不倒地）
+                __result += Mathf.Clamp(sum, -0.2f, 0.08f);
+                return;
             }
             if (isMo)
             {

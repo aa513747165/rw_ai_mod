@@ -22,11 +22,14 @@ namespace MyModeTest
     {
         public string key;
         public float valuePerItem;
+        /// <summary>是否乘 稀有度倍率×阶级倍率（默认 true）；代价、概率开关与固定机制写 false。</summary>
+        public bool scaleWithRarity = true;
     }
 
     /// <summary>
     /// 增效模块配置（继承槽位识别扩展）：模块的效果列表全部 XML 化。
     /// 新增同组模块变体（如"高级超频"）= 纯 XML；新增效果语义 = 常量 1 行 + 消费端读取 1 行。
+    /// 附魔模块（slotKey=WeaponEnchant/ApparelEnchant）另用 category/lootGrade 等字段声明掷点池归属。
     /// </summary>
     public class ModuleExtension : InstallableSlotItemExtension
     {
@@ -34,6 +37,40 @@ namespace MyModeTest
 
         /// <summary>安装后武器名前缀（如"爆裂"，TransformLabel 取首个非空词条，2~4 字中文；可空）。</summary>
         public string labelPrefix;
+
+        // ---- 附魔模块掷点与分类元数据（替代 C# 硬编码池数组与限定清单） ----
+        /// <summary>流派分类：Offense / Tempo / Elemental / Control / Sustain / Utility / Tradeoff。</summary>
+        public string category = "Offense";
+        /// <summary>池子档位 0~3（0 基础 / 1 进阶 / 2 机制 / 3 稀有机制），用于模块物品掉落权重。</summary>
+        public int lootGrade = 0;
+        /// <summary>池内基础权重（默认 10）。</summary>
+        public float weight = 10f;
+        /// <summary>同组互斥键（如 cooldown / leech / weaponMitigation / magazine；空=不互斥）。</summary>
+        public string conflictGroup;
+        /// <summary>武器类型限定：Any / MeleeOnly / RangedOnly（仅 WeaponEnchant 生效）。</summary>
+        public string weaponTypeLimit = "Any";
+        /// <summary>敌人掷点策略：Normal（普通敌人可抽）/ EliteOnly（仅精英与 Boss）/ BossOnly / Never（不进敌人随机池）。</summary>
+        public string enemyPolicy = "Normal";
+        /// <summary>是否进入玩家奖励装备的随机附魔池（制造不受此限制）。</summary>
+        public bool inPlayerGearLoot = true;
+        /// <summary>危险特效词条（爆炸/引雷/毒气/烟幕/尸爆/荆棘/放电/毒雾）：权重减半并受 gizmo/设置门控。</summary>
+        public bool hazard;
+
+        /// <summary>该模块是否所有数值效果均为固定不缩放（纯开关 key 也视为固定）。</summary>
+        public bool HasOnlyFixedEffects()
+        {
+            if (effects == null || effects.Count == 0)
+                return true;
+            for (int i = 0; i < effects.Count; i++)
+            {
+                ModuleEffect ef = effects[i];
+                if (ef == null || ef.key == null)
+                    continue;
+                if (ef.scaleWithRarity && !EnchantConfig.NonScalingFlagKeys.Contains(ef.key))
+                    return false;
+            }
+            return true;
+        }
     }
 
     /// <summary>内置效果键常量（消费端与 XML 约定用；新键无需登记，约定即可）。</summary>
@@ -100,7 +137,7 @@ namespace MyModeTest
         public const string WeaponInsectBane = "WeaponInsectBane";
         /// <summary>急救：命中同派系友军时按伤害 × 值 治疗其伤口（净治疗为正）。</summary>
         public const string WeaponMending = "WeaponMending";
-        /// <summary>守护：持械者承伤减免（值=减免比例，上限 0.5；PreApplyDamage 补丁消费）。</summary>
+        /// <summary>守护：持械者承伤减免（值=减免比例，单件上限 0.15，与防具减伤合并总上限 0.35；MMT_WornDamageAbsorbPatch 消费）。</summary>
         public const string WeaponGuardian = "WeaponGuardian";
         /// <summary>悟战：每次有效命中攻击者获得武器技能经验（值>0 启用）。</summary>
         public const string WeaponSkillExp = "WeaponSkillExp";
@@ -142,7 +179,7 @@ namespace MyModeTest
         public const string ApparelArmorBluntFactor = "ApparelArmorBluntFactor";
         /// <summary>热能护甲加成（乘法）。御热。</summary>
         public const string ApparelArmorHeatFactor = "ApparelArmorHeatFactor";
-        /// <summary>承伤减免（负值，-0.08 = 承伤 -8%，合计上限 -50%）。吸收/神佑。</summary>
+        /// <summary>承伤减免（负值，-0.06 = 承伤 -6%，全身防具汇总上限 -25%，与守护合计上限 -35%）。吸收/神佑。</summary>
         public const string ApparelDamageTakenFactor = "ApparelDamageTakenFactor";
         /// <summary>闪避加成（加法，0.05 = +5%）。灵巧/轻羽。</summary>
         public const string ApparelDodgeChance = "ApparelDodgeChance";
@@ -168,7 +205,7 @@ namespace MyModeTest
         public const string ApparelToxicCloud = "ApparelToxicCloud";
 
         // ---- 防具附魔扩展词条（附魔3 扩展批次；StatWorker 补丁 pawn 维度消费，见 ApparelEnhance.cs） ----
-        /// <summary>疼痛休克阈值加成（加法，0.10 = +10%）。镇痛。</summary>
+        /// <summary>疼痛休克阈值加成（加法，0.06 = +6%，全身词条合计上限 +8%）。镇痛。</summary>
         public const string ApparelPainShockThreshold = "ApparelPainShockThreshold";
         /// <summary>射击精度加成（乘法，0.05 = ×1.05）。稳手。</summary>
         public const string ApparelShootingAccuracy = "ApparelShootingAccuracy";
@@ -180,6 +217,16 @@ namespace MyModeTest
         public const string ApparelHealingFactor = "ApparelHealingFactor";
         /// <summary>免疫速度加成（乘法，0.15 = ×1.15）。免疫。</summary>
         public const string ApparelImmunitySpeed = "ApparelImmunitySpeed";
+
+        // ---- Isekai 符文合并新模块词条键（4 个，基础数值按 F·I 阶计，吃稀有度/阶级倍率） ----
+        /// <summary>雷暴：命中概率眩晕 60 tick（值=概率，上限 0.15，与压制共享 180 tick 同目标控制抗性）。雷暴模块。</summary>
+        public const string WeaponStunChance = "WeaponStunChance";
+        /// <summary>烈焰：命中追加基础伤害 × 值 的火焰伤害（连续伤害，不受危险点燃开关门控）。烈焰模块。</summary>
+        public const string WeaponFireDamage = "WeaponFireDamage";
+        /// <summary>横扫：近战命中对相邻格敌对目标追加基础伤害 × 值 的溅射（近战限定）。横扫模块。</summary>
+        public const string WeaponSplash = "WeaponSplash";
+        /// <summary>坚韧：防具装备自身最大耐久加成（乘法加值，0.25 = +25%，作用于装备 MaxHitPoints）。坚韧模块。</summary>
+        public const string ApparelMaxHitPoints = "ApparelMaxHitPoints";
 
         // ---- MO 魔法属性词条键（Mana Odyssey 软兼容；武器/防具附魔共用，pawn 维度合计，
         //      消费端 Patch_ApparelEnhanceStats 的 MO 分支，StatDef 按 defName 惰性解析、MO 缺席静默失效） ----

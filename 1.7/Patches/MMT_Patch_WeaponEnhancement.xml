@@ -4,7 +4,7 @@
        目标：全体带 weaponTags 的 ThingDef（含原版与其它 mod 武器，不按 MMT_ 前缀过滤）。
        "仅限 MMT/原版" 设置开关在运行时效验（EnhanceLadder.EquipEligible），挂载始终进行。
        成功率表 15 档：1-3 必成 / 4-6 80% / 7-9 60% / 10-12 40% / 13-14 20% / 15 级 5%。
-       材料阶梯：+1~+6 常规自产，+7 起需探索/任务的远古材料。 -->
+       材料阶梯（合并 Isekai 魔核系）：+1~3 小型魔核×3，+4~6 魔核×3+钨/钛×2，+7~9 大型魔核×5+远古合金×3，+10~12 加巨型魔核×L，+13~15 加强化核心×L。 -->
 
   <!-- 第一步：没有 comps 节点的武器先补空节点 -->
   <Operation Class="PatchOperationConditional">
@@ -21,7 +21,14 @@
     <value>
       <li Class="MyModeTest.CompProperties_WeaponEnhancement">
         <maxLevel>15</maxLevel>
-        <damageBonusPerLevel>0.05</damageBonusPerLevel>
+        <meleeDamageBonusPerLevel>0.05</meleeDamageBonusPerLevel>
+        <rangedDamageBonusPerLevel>0.035</rangedDamageBonusPerLevel>
+        <meleeCooldownReductionPerLevel>0.012</meleeCooldownReductionPerLevel>
+        <rangedCooldownReductionPerLevel>0.015</rangedCooldownReductionPerLevel>
+        <rangedAccuracyPerLevel>0.015</rangedAccuracyPerLevel>
+        <massReductionPerLevel>0.02</massReductionPerLevel>
+        <maxHitPointsLinearPerLevel>0.06</maxHitPointsLinearPerLevel>
+        <maxHitPointsQuadPerLevel>0</maxHitPointsQuadPerLevel>
         <finalLevelArmorPen>0.10</finalLevelArmorPen>
         <successRates>
           <li>1</li><li>1</li><li>1</li>
@@ -35,20 +42,20 @@
           <li>
             <maxLevel>3</maxLevel>
             <options>
-              <li><defs><li>MMT_EnergyCrystal</li></defs><countPerLevel>1</countPerLevel></li>
+              <li><defs><li>Isekai_SmallManaCore</li></defs><count>3</count></li>
             </options>
           </li>
           <li>
             <maxLevel>6</maxLevel>
             <options>
-              <li><defs><li>MMT_EnergyCrystal</li></defs><countPerLevel>1</countPerLevel></li>
+              <li><defs><li>Isekai_ManaCore</li></defs><count>3</count></li>
               <li><defs><li>MMT_Tungsten</li><li>MMT_Titanium</li></defs><count>2</count></li>
             </options>
           </li>
           <li>
             <maxLevel>9</maxLevel>
             <options>
-              <li><defs><li>MMT_EnergyCrystal</li></defs><count>5</count></li>
+              <li><defs><li>Isekai_BigManaCore</li></defs><count>5</count></li>
               <li><defs><li>MMT_AncientAlloy</li></defs><count>3</count></li>
             </options>
           </li>
@@ -57,6 +64,7 @@
             <options>
               <li><defs><li>MMT_EnergyCrystal</li></defs><count>8</count></li>
               <li><defs><li>MMT_ArchotechShard</li></defs><count>2</count></li>
+              <li><defs><li>Isekai_HugeManaCore</li></defs><countPerLevel>1</countPerLevel></li>
             </options>
           </li>
           <li>
@@ -65,6 +73,7 @@
               <li><defs><li>MMT_EnergyCrystal</li></defs><count>10</count></li>
               <li><defs><li>MMT_ArchotechShard</li></defs><count>3</count></li>
               <li><defs><li>MMT_AncientDatacore</li></defs><count>1</count></li>
+              <li><defs><li>Isekai_ReinforcementCore</li></defs><countPerLevel>1</countPerLevel></li>
             </options>
           </li>
         </materialTiers>
@@ -88,20 +97,20 @@
           <li>
             <maxLevel>3</maxLevel>
             <options>
-              <li><defs><li>MMT_EnergyCrystal</li></defs><countPerLevel>1</countPerLevel></li>
+              <li><defs><li>Isekai_SmallManaCore</li></defs><count>3</count></li>
             </options>
           </li>
           <li>
             <maxLevel>6</maxLevel>
             <options>
-              <li><defs><li>MMT_EnergyCrystal</li></defs><countPerLevel>1</countPerLevel></li>
+              <li><defs><li>Isekai_ManaCore</li></defs><count>3</count></li>
               <li><defs><li>MMT_Tungsten</li><li>MMT_Titanium</li></defs><count>2</count></li>
             </options>
           </li>
           <li>
             <maxLevel>9</maxLevel>
             <options>
-              <li><defs><li>MMT_EnergyCrystal</li></defs><count>5</count></li>
+              <li><defs><li>Isekai_BigManaCore</li></defs><count>5</count></li>
               <li><defs><li>MMT_AncientAlloy</li></defs><count>3</count></li>
             </options>
           </li>
@@ -110,6 +119,7 @@
             <options>
               <li><defs><li>MMT_EnergyCrystal</li></defs><count>8</count></li>
               <li><defs><li>MMT_ArchotechShard</li></defs><count>2</count></li>
+              <li><defs><li>Isekai_HugeManaCore</li></defs><countPerLevel>1</countPerLevel></li>
             </options>
           </li>
           <li>
@@ -118,6 +128,7 @@
               <li><defs><li>MMT_EnergyCrystal</li></defs><count>10</count></li>
               <li><defs><li>MMT_ArchotechShard</li></defs><count>3</count></li>
               <li><defs><li>MMT_AncientDatacore</li></defs><count>1</count></li>
+              <li><defs><li>Isekai_ReinforcementCore</li></defs><countPerLevel>1</countPerLevel></li>
             </options>
           </li>
         </materialTiers>

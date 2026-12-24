@@ -9,10 +9,10 @@ namespace MyModeTest
     /// <summary>
     /// MMT 迷宫专属 spine（挂在 MMT_IsekaiMazePlan.spineWorkerClass，设计 docs/mmt-maze-loot-design.md）：
     /// 1. WithholdsFloorLoot 全层拦截原 mod 默认清层战利品堆与默认清层宝箱（避免与预算版重复发）；
-    /// 2. OnFloorCleared 统一发放预算版原版散装堆与原版转盘宝箱（预算 = 袭击点×EDL快照位阶×层数曲线，无上限足额落地），
-    ///    普通层/BOSS 层是否发与系数由 lootScopeMode、normalFloorLootFactor、lootBossLayerFactor 控制；
-    /// 3. BOSS 层（每 10 层）在上述原版式奖励之外叠加 MMT BOSS 副本（MMT_SitePart_BossLair）同款巢穴奖励包，
-    ///    档位地板 III、随层数抬升至 IV/V，附魔模块加成走快照段位。
+    /// 2. BOSS 层（每 10 层）投放 MMT BOSS 副本（MMT_SitePart_BossLair）同款巢穴奖励包，档位地板 III、随层数抬升至 IV/V；
+    ///    默认 bossLairCountsInLootBudget=true：巢穴包实际落地市价计入本层清层总预算 V(N)，扣除巢穴包后的剩余预算再配散装战利品，
+    ///    科技门禁滤掉的巢穴包条目不再预算外回补（其价值自动留在剩余预算内重配合规实物）；
+    /// 3. OnFloorCleared 统一发放预算版原版转盘宝箱，散装预算足额配货（无上限曲线）。
     /// OnFloorCleared 由 DungeonMapComponent.HandleCleared 单次锁存触发，不会重复发奖；
     /// 已通层重访由原 mod suppressPopulation 机制保持空层，不会重刷 Boss 或重刷奖励。
     /// </summary>
@@ -37,45 +37,61 @@ namespace MyModeTest
             Map map = ctx.map;
             DungeonMapComponent comp = map.GetComponent<DungeonMapComponent>();
 
-            // 预算版原版清层散装战利品 + 原版转盘宝箱（原 mod 默认堆/箱已被 WithholdsFloorLoot 扣掉）
-            MazeBudgetLootGen.SpawnClearLootAndChests(map, ctx.floor, comp);
-
             if (!MazeTier.IsBossLayer(ctx.floor))
+            {
+                // 普通层：预算版原版清层散装战利品 + 原版转盘宝箱（原 mod 默认堆/箱已被 WithholdsFloorLoot 扣掉）
+                MazeBudgetLootGen.SpawnClearLootAndChests(map, ctx.floor, comp);
                 return;
+            }
 
-            // BOSS 层叠加 MMT 巢穴奖励包（保留原逻辑，落点优先 Boss 尸体/巢位附近）
+            // BOSS 层：先投 MMT 巢穴奖励包并统计实际落地市价，再从本层总预算扣除（落点优先 Boss 尸体/巢位附近）
             IntVec3 center = DropCenter(comp, map);
-
+            MMT_MazeTierDef cfg = MazeTier.Cfg;
             SitePartDef lair = DefDatabase<SitePartDef>.GetNamedSilentFail(DungeonSiteGen.BossLairPartDefName);
             StockpileRewardExtension ext = lair?.GetModExtension<StockpileRewardExtension>();
-            if (ext != null)
+            if (ext == null)
             {
-                int tier = MazeTier.RewardTier(ctx.floor);
-                int snapshotTier = GameComponent_MazeProgress.Current?.snapshotEdlTier ?? 0;
-                MMT_MazeTierDef cfg = MazeTier.Cfg;
-                int extraStep = cfg.bossLairExtraCopyStepLayers;
-                int maxExtra = cfg.bossLairMaxExtraCopies > 0 ? cfg.bossLairMaxExtraCopies : 20;
-                int copies = extraStep > 0 ? Mathf.Clamp(ctx.floor / extraStep, 0, maxExtra) : 0;
-                float filteredValue = 0f;
-                System.Func<ThingDef, bool> itemFilter = cfg.lootRespectTechLevel
-                    ? d => MazeLootTechGate.IsAllowed(d)
-                    : null;
-                for (int c = 0; c <= copies; c++)
+                Log.Warning("[MMT] 迷宫 BOSS 层未找到 MMT_SitePart_BossLair 奖励扩展，MMT 巢穴包跳过，仅发预算清层奖励");
+                MazeBudgetLootGen.SpawnClearLootAndChests(map, ctx.floor, comp);
+                return;
+            }
+
+            int tier = MazeTier.RewardTier(ctx.floor);
+            int snapshotTier = GameComponent_MazeProgress.Current?.snapshotEdlTier ?? 0;
+            int extraStep = cfg.bossLairExtraCopyStepLayers;
+            int maxExtra = cfg.bossLairMaxExtraCopies > 0 ? cfg.bossLairMaxExtraCopies : 20;
+            int copies = extraStep > 0 ? Mathf.Clamp(ctx.floor / extraStep, 0, maxExtra) : 0;
+            float filteredValue = 0f;
+            float lairValue = 0f;
+            System.Func<ThingDef, bool> itemFilter = cfg.lootRespectTechLevel
+                ? d => MazeLootTechGate.IsAllowed(d)
+                : null;
+            for (int c = 0; c <= copies; c++)
+            {
+                lairValue += DungeonRewardGen.SpawnTiered(map, ext, tier, cell =>
                 {
-                    DungeonRewardGen.SpawnTiered(map, ext, tier, cell =>
-                    {
-                        IntVec3 r;
-                        return CellFinder.TryFindRandomSpawnCellForPawnNear(cell, map, out r, 6) ? r : IntVec3.Invalid;
-                    }, center, Mathf.Max(0, snapshotTier), itemFilter, v => filteredValue += v);
-                }
-                if (filteredValue > 0.5f)
-                    MazeBudgetLootGen.SpawnFilteredCompensation(map, filteredValue, center);
-                Messages.Message($"迷宫第 {ctx.floor} 层 BOSS 已击败：巢穴战利品已投放（III~V 档，共 {1 + copies} 份）",
+                    IntVec3 r;
+                    return CellFinder.TryFindRandomSpawnCellForPawnNear(cell, map, out r, 6) ? r : IntVec3.Invalid;
+                }, center, Mathf.Max(0, snapshotTier), itemFilter, v => filteredValue += v);
+            }
+
+            if (cfg.bossLairCountsInLootBudget)
+            {
+                DungeonKindDef kind = comp?.Kind ?? MazeTier.ResolveKindForFloor(ctx.floor);
+                float totalBudget = MazeTier.ClearLootBudget(map, ctx.floor, kind);
+                float remainingBudget = Mathf.Max(0f, totalBudget - lairValue);
+                MazeBudgetLootGen.SpawnClearLootAndChests(map, ctx.floor, comp, remainingBudget);
+                Messages.Message($"迷宫第 {ctx.floor} 层 BOSS 已击败：巢穴战利品已投放（III~V 档，共 {1 + copies} 份，市价约 {lairValue:F0} 银，计入本层总预算 {totalBudget:F0} 银，剩余散装预算 {remainingBudget:F0} 银）",
                     new LookTargets(center, map), MessageTypeDefOf.PositiveEvent, false);
+                Log.Message($"[MMT] 迷宫第 {ctx.floor} 层 BOSS 预算结算：总预算 {totalBudget:F0} - 巢穴包落地市价 {lairValue:F0}（另科技过滤 {filteredValue:F0} 已留在余额）= 散装预算 {remainingBudget:F0}");
             }
             else
             {
-                Log.Warning("[MMT] 迷宫 BOSS 层未找到 MMT_SitePart_BossLair 奖励扩展，MMT 巢穴包跳过");
+                if (filteredValue > 0.5f)
+                    MazeBudgetLootGen.SpawnFilteredCompensation(map, filteredValue, center);
+                MazeBudgetLootGen.SpawnClearLootAndChests(map, ctx.floor, comp);
+                Messages.Message($"迷宫第 {ctx.floor} 层 BOSS 已击败：巢穴战利品已额外投放（III~V 档，共 {1 + copies} 份）",
+                    new LookTargets(center, map), MessageTypeDefOf.PositiveEvent, false);
             }
         }
 

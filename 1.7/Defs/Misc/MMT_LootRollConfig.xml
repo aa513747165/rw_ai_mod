@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 装备强化/附魔三套掷点配置（读取类 LootRoll；词条池归属由模块 ModuleExtension 的
+       category / lootGrade / weight / conflictGroup / weaponTypeLimit / enemyPolicy / inPlayerGearLoot / hazard 决定）：
+       稀有度索引：0=F 1=E 2=D 3=C 4=B 5=A 6=S 7=SS 8=SSS。
+       1. raiderBands：普通敌人（F~SSS 共 9 档），受 lootRollEnabled 与 lootRollChanceFactor（只乘附魔率）控制；
+       2. eliteBands：精英与 Boss（D~SSS 主体，F/E 保底），等级只升不降、只填空槽绝不覆盖，含额外 Control 分支；
+       3. rewardBands：玩家战利品奖励 Band1~5，受 playerLootRollEnabled 控制，自动抬强化等级开槽。 -->
+  <MyModeTest.MMT_LootRollConfigDef>
+    <defName>MMT_LootRollConfig</defName>
+
+    <raiderBands>
+      <li><label>F</label><weaponLevelMin>0</weaponLevelMin><weaponLevelMax>1</weaponLevelMax><armorLevelMin>0</armorLevelMin><armorLevelMax>1</armorLevelMax><enchantChance>0</enchantChance><rarityMin>0</rarityMin><rarityMax>0</rarityMax><maxGrade>0</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>E</label><weaponLevelMin>0</weaponLevelMin><weaponLevelMax>2</weaponLevelMax><armorLevelMin>0</armorLevelMin><armorLevelMax>1</armorLevelMax><enchantChance>0</enchantChance><rarityMin>0</rarityMin><rarityMax>0</rarityMax><maxGrade>0</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>D</label><weaponLevelMin>0</weaponLevelMin><weaponLevelMax>3</weaponLevelMax><armorLevelMin>0</armorLevelMin><armorLevelMax>2</armorLevelMax><enchantChance>0.03</enchantChance><rarityMin>0</rarityMin><rarityMax>3</rarityMax><maxGrade>0</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>C</label><weaponLevelMin>1</weaponLevelMin><weaponLevelMax>4</weaponLevelMax><armorLevelMin>0</armorLevelMin><armorLevelMax>3</armorLevelMax><enchantChance>0.05</enchantChance><rarityMin>2</rarityMin><rarityMax>3</rarityMax><maxGrade>0</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>B</label><weaponLevelMin>1</weaponLevelMin><weaponLevelMax>5</weaponLevelMax><armorLevelMin>1</armorLevelMin><armorLevelMax>4</armorLevelMax><enchantChance>0.08</enchantChance><rarityMin>2</rarityMin><rarityMax>4</rarityMax><maxGrade>1</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>A</label><weaponLevelMin>2</weaponLevelMin><weaponLevelMax>6</weaponLevelMax><armorLevelMin>1</armorLevelMin><armorLevelMax>5</armorLevelMax><enchantChance>0.12</enchantChance><rarityMin>3</rarityMin><rarityMax>4</rarityMax><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li></allowedCategories></li>
+      <li><label>S</label><weaponLevelMin>3</weaponLevelMin><weaponLevelMax>8</weaponLevelMax><armorLevelMin>2</armorLevelMin><armorLevelMax>6</armorLevelMax><enchantChance>0.15</enchantChance><rarityMin>3</rarityMin><rarityMax>5</rarityMax><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li></allowedCategories></li>
+      <li><label>SS</label><weaponLevelMin>4</weaponLevelMin><weaponLevelMax>9</weaponLevelMax><armorLevelMin>2</armorLevelMin><armorLevelMax>7</armorLevelMax><enchantChance>0.18</enchantChance><rarityMin>3</rarityMin><rarityMax>5</rarityMax><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li></allowedCategories></li>
+      <li><label>SSS</label><weaponLevelMin>5</weaponLevelMin><weaponLevelMax>11</weaponLevelMax><armorLevelMin>3</armorLevelMin><armorLevelMax>8</armorLevelMax><enchantChance>0.20</enchantChance><rarityMin>4</rarityMin><rarityMax>5</rarityMax><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li></allowedCategories></li>
+    </raiderBands>
+
+    <eliteBands>
+      <li><label>F</label><weaponLevelMin>2</weaponLevelMin><weaponLevelMax>3</weaponLevelMax><armorLevelMin>1</armorLevelMin><armorLevelMax>2</armorLevelMax><enchantChance>0.5</enchantChance><secondEnchantChance>0</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>2</rarityMin><rarityMax>3</rarityMax><controlExtraChance>0</controlExtraChance><maxGrade>1</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li></allowedCategories></li>
+      <li><label>E</label><weaponLevelMin>2</weaponLevelMin><weaponLevelMax>4</weaponLevelMax><armorLevelMin>1</armorLevelMin><armorLevelMax>3</armorLevelMax><enchantChance>0.7</enchantChance><secondEnchantChance>0</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>2</rarityMin><rarityMax>3</rarityMax><controlExtraChance>0</controlExtraChance><maxGrade>1</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li></allowedCategories></li>
+      <li><label>D</label><weaponLevelMin>2</weaponLevelMin><weaponLevelMax>4</weaponLevelMax><armorLevelMin>1</armorLevelMin><armorLevelMax>3</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>3</rarityMin><rarityMax>4</rarityMax><controlExtraChance>0</controlExtraChance><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>C</label><weaponLevelMin>2</weaponLevelMin><weaponLevelMax>5</weaponLevelMax><armorLevelMin>1</armorLevelMin><armorLevelMax>4</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>4</rarityMin><rarityMax>4</rarityMax><controlExtraChance>0</controlExtraChance><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li></allowedCategories></li>
+      <li><label>B</label><weaponLevelMin>3</weaponLevelMin><weaponLevelMax>6</weaponLevelMax><armorLevelMin>2</armorLevelMin><armorLevelMax>4</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0.2</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>4</rarityMin><rarityMax>4</rarityMax><controlExtraChance>0.10</controlExtraChance><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>A</label><weaponLevelMin>4</weaponLevelMin><weaponLevelMax>8</weaponLevelMax><armorLevelMin>2</armorLevelMin><armorLevelMax>6</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0.35</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>3</rarityMin><rarityMax>5</rarityMax><controlExtraChance>0.15</controlExtraChance><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>S</label><weaponLevelMin>5</weaponLevelMin><weaponLevelMax>10</weaponLevelMax><armorLevelMin>3</armorLevelMin><armorLevelMax>7</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0.3</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>4</rarityMin><rarityMax>6</rarityMax><controlExtraChance>0.15</controlExtraChance><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>SS</label><weaponLevelMin>7</weaponLevelMin><weaponLevelMax>12</weaponLevelMax><armorLevelMin>4</armorLevelMin><armorLevelMax>9</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0.5</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><bossGuaranteedEnchants>1</bossGuaranteedEnchants><rarityMin>5</rarityMin><rarityMax>6</rarityMax><controlExtraChance>0.15</controlExtraChance><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>SSS</label><weaponLevelMin>9</weaponLevelMin><weaponLevelMax>13</weaponLevelMax><armorLevelMin>5</armorLevelMin><armorLevelMax>10</armorLevelMax><enchantChance>1</enchantChance><secondEnchantChance>0.6</secondEnchantChance><thirdEnchantChance>0.25</thirdEnchantChance><bossGuaranteedEnchants>2</bossGuaranteedEnchants><rarityMin>5</rarityMin><rarityMax>7</rarityMax><bossThirdRarityMin>6</bossThirdRarityMin><bossThirdRarityMax>8</bossThirdRarityMax><controlExtraChance>0.15</controlExtraChance><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+    </eliteBands>
+
+    <rewardBands>
+      <li><label>Band1</label><levelMin>1</levelMin><levelMax>4</levelMax><firstEnchantChance>1</firstEnchantChance><secondEnchantChance>0</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><rarityMin>3</rarityMin><rarityMax>4</rarityMax><sRarityWeightFactor>1</sRarityWeightFactor><tradeoffChance>0</tradeoffChance><grade0WeightFactor>1</grade0WeightFactor><maxGrade>1</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>Band2</label><levelMin>4</levelMin><levelMax>8</levelMax><firstEnchantChance>1</firstEnchantChance><secondEnchantChance>0.35</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><rarityMin>3</rarityMin><rarityMax>5</rarityMax><sRarityWeightFactor>1</sRarityWeightFactor><tradeoffChance>0.04</tradeoffChance><grade0WeightFactor>0.8</grade0WeightFactor><maxGrade>2</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>Band3</label><levelMin>7</levelMin><levelMax>11</levelMax><firstEnchantChance>1</firstEnchantChance><secondEnchantChance>0.6</secondEnchantChance><thirdEnchantChance>0</thirdEnchantChance><rarityMin>4</rarityMin><rarityMax>6</rarityMax><sRarityWeightFactor>0.5</sRarityWeightFactor><tradeoffChance>0.06</tradeoffChance><grade0WeightFactor>0.5</grade0WeightFactor><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Control</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>Band4</label><levelMin>9</levelMin><levelMax>13</levelMax><firstEnchantChance>1</firstEnchantChance><secondEnchantChance>1</secondEnchantChance><thirdEnchantChance>0.25</thirdEnchantChance><rarityMin>4</rarityMin><rarityMax>7</rarityMax><sRarityWeightFactor>1</sRarityWeightFactor><tradeoffChance>0.08</tradeoffChance><grade0WeightFactor>0.35</grade0WeightFactor><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Control</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+      <li><label>Band5</label><levelMin>11</levelMin><levelMax>15</levelMax><firstEnchantChance>1</firstEnchantChance><secondEnchantChance>1</secondEnchantChance><thirdEnchantChance>0.5</thirdEnchantChance><rarityMin>5</rarityMin><rarityMax>8</rarityMax><sRarityWeightFactor>1</sRarityWeightFactor><tradeoffChance>0.08</tradeoffChance><grade0WeightFactor>0.25</grade0WeightFactor><maxGrade>3</maxGrade><allowedCategories><li>Offense</li><li>Tempo</li><li>Elemental</li><li>Control</li><li>Sustain</li><li>Utility</li></allowedCategories></li>
+    </rewardBands>
+
+    <!-- 普通模块物品掉落 scanTier 1~5 的 lootGrade 0~3 权重（每 4 个为一档） -->
+    <moduleDropGradeWeights>
+      <li>70</li><li>30</li><li>0</li><li>0</li>
+      <li>40</li><li>45</li><li>15</li><li>0</li>
+      <li>20</li><li>45</li><li>30</li><li>5</li>
+      <li>0</li><li>25</li><li>55</li><li>20</li>
+      <li>0</li><li>10</li><li>50</li><li>40</li>
+    </moduleDropGradeWeights>
+    <!-- Boss 模块掉落按 Boss 位阶 F~SSS（0~8）的 lootGrade 0~3 权重（每 4 个为一档） -->
+    <bossModuleGradeWeights>
+      <li>70</li><li>30</li><li>0</li><li>0</li>
+      <li>65</li><li>30</li><li>5</li><li>0</li>
+      <li>60</li><li>30</li><li>10</li><li>0</li>
+      <li>40</li><li>45</li><li>15</li><li>0</li>
+      <li>40</li><li>45</li><li>15</li><li>0</li>
+      <li>20</li><li>45</li><li>30</li><li>5</li>
+      <li>0</li><li>25</li><li>55</li><li>20</li>
+      <li>0</li><li>25</li><li>55</li><li>20</li>
+      <li>0</li><li>10</li><li>50</li><li>40</li>
+    </bossModuleGradeWeights>
+  </MyModeTest.MMT_LootRollConfigDef>
+</Defs>

@@ -67,4 +67,22 @@
       </li>
     </stages>
   </HediffDef>
+  <!-- 雷暴/压制内置冷却标记：180 tick 内同一目标不再被这两类词条眩晕（防高频锁死） -->
+  <HediffDef>
+    <defName>MMT_EnchantStunCooldown</defName>
+    <label>震荡抗性（短暂）</label>
+    <description>刚受到震荡冲击，短时间内对雷暴与压制眩晕效果免疫。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li><minSeverity>0</minSeverity></li>
+    </stages>
+    <comps>
+      <li Class="MyModeTest.HediffCompProperties_TimedExpire">
+        <expireTicks>180</expireTicks>
+      </li>
+    </comps>
+  </HediffDef>
 </Defs>

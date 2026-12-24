@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace MyModeTest
@@ -84,8 +85,9 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 统一伤害吸收补丁：按穿戴顺序询问所有 IWornDamageAbsorber，
-    /// 第一个全额吸收者置 absorbed=true 并跳过原方法；部分吸收者削减伤害量后放行。
+    /// 统一伤害吸收补丁：先把防具承伤减免（全身汇总一次、上限 25%）与主手守护词条（上限 15%）
+    /// 合并计算并一次作用于伤害（合计承伤减免封顶 35%），再按穿戴顺序询问所有 IWornDamageAbsorber
+    /// 处理全额吸收（法拉第 EMP 免疫、护盾腰带等）；第一个全额吸收者置 absorbed=true 并跳过原方法。
     /// </summary>
     [HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
     public static class MMT_WornDamageAbsorbPatch
@@ -93,6 +95,7 @@ namespace MyModeTest
         public static bool Prefix(Pawn __instance, ref DamageInfo dinfo, out bool absorbed)
         {
             absorbed = false;
+            ApplyCombinedDamageMitigation(__instance, ref dinfo);
             if (__instance.apparel == null)
                 return true;
             List<Apparel> worn = __instance.apparel.WornApparel;
@@ -109,6 +112,40 @@ namespace MyModeTest
                 }
             }
             return true;
+        }
+
+        private static void ApplyCombinedDamageMitigation(Pawn pawn, ref DamageInfo dinfo)
+        {
+            if (pawn == null || dinfo.Amount <= 0f)
+                return;
+            float apparelReduce = 0f;
+            if (pawn.apparel != null)
+            {
+                List<Apparel> worn = pawn.apparel.WornApparel;
+                for (int i = 0; i < worn.Count; i++)
+                {
+                    Apparel ap = worn[i];
+                    if (ap == null || !EnhanceLadder.ApparelEquipEligible(ap.def))
+                        continue;
+                    CompApparelEnhancement comp = ap.TryGetComp<CompApparelEnhancement>();
+                    if (comp != null && comp.HasEnchants)
+                        apparelReduce += Mathf.Max(0f, -comp.GetEffectSum(ModuleEffectKeys.ApparelDamageTakenFactor));
+                }
+            }
+            apparelReduce = Mathf.Min(0.25f, apparelReduce);
+
+            float guardianReduce = 0f;
+            ThingWithComps primary = pawn.equipment?.Primary;
+            if (primary != null && EnhanceLadder.EquipEligible(primary.def))
+            {
+                CompWeaponEnhancement wc = primary.TryGetComp<CompWeaponEnhancement>();
+                if (wc != null && wc.HasEnchants)
+                    guardianReduce = wc.GuardianReduce;
+            }
+
+            float totalReduce = Mathf.Min(0.35f, apparelReduce + guardianReduce);
+            if (totalReduce > 0f)
+                dinfo.SetAmount(dinfo.Amount * (1f - totalReduce));
         }
     }
 

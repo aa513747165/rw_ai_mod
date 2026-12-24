@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""防具强化静态验证：24 词条模块/配方/comp 挂载补丁/研究/贴图（由 tools/validate_new.py 自动发现）。"""
+"""防具强化静态验证：25 词条模块/配方/comp 挂载补丁/研究/贴图（由 tools/validate_new.py 自动发现）。"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -49,6 +49,8 @@ MODULE_KEYS = {
     # 附魔3 扩展批次（高级）
     "MMT_ApparelModMindWard": ["ApparelPsychicSensitivity"],
     "MMT_ApparelModRegen": ["ApparelHealingFactor"],
+    # 符文合并新增（中级）
+    "MMT_ApparelModDurability": ["ApparelMaxHitPoints"],
 }
 
 # 档位材料抽查基准（低/极品两档）
@@ -62,8 +64,8 @@ def validate_apparelenhance() -> None:
 
     # ---- 24 词条模块：slotKey + labelPrefix + 效果键一一对应 + 贴图 ----
     modules = def_map(parse_xml(MODULES_XML))
-    if len(modules) != 24:
-        fail(f"防具附魔模块应为 24 个，实际 {len(modules)}")
+    if len(modules) != 25:
+        fail(f"防具附魔模块应为 25 个，实际 {len(modules)}")
     for name, want_keys in MODULE_KEYS.items():
         if name not in modules:
             fail(f"缺少防具附魔模块 {name}")

@@ -93,6 +93,9 @@ namespace MyModeTest
                 int existing = elite.inventory.innerContainer.Count(t => t.def == BreachChargeUtil.BombDef);
                 for (int b = existing; b < EliteBreacherUtil.BombCount; b++)
                     elite.inventory.innerContainer.TryAdd(ThingMaker.MakeThing(BreachChargeUtil.BombDef));
+                Map homeMap = Find.AnyPlayerHomeMap;
+                if (homeMap != null)
+                    LootRoll.RollEliteGearForPawn(elite, ProgressionProfile.TierOf(homeMap).tierIndex, false);
                 elites.Add(elite);
             }
             if (elites.Count == 0) return;

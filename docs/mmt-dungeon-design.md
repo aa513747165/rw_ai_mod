@@ -290,3 +290,23 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   BossSummoner.cs）列出目标全部技能（含剩余冷却）→ 原版瞄准 → `QueueCastingJob` 排入施法 job，
   无目标技能直接激活，Boss/召唤物/任意带技能单位通用；
   白名单默认预留 `MMT_BossAncientGuardian`（与巢穴白名单同名，自建 Boss 一处定义两处生效）。
+
+## 城市废墟（Ancient urban ruins 可选软联动）
+
+- **软依赖边界**：`Ancient urban ruins`（packageId `XMB.AncientUrbanrUins.MO`，程序集/命名空间 `AncientMarket_Libraray`）只在 `About.xml` 声明 `loadAfter`，不进 `modDependencies`，不编译期引用其 DLL，不打任何 AUR Harmony 补丁、不改 AUR 文件。AUR 自身的 Site、任务、`PocketMap` 跨层、市场/装备链与 `AM_ModSetting` 全部原样保留。
+- **桥与图纸转换**：`Quests/DungeonUrbanRuinsBridge.cs` 运行时通过反射取 `DefDatabase<CustomMapDataDef>` 全部 42 张静态布局，转换为内存扩展蓝图 `DungeonBlueprint`（`layoutSource = "aur"`，`terrainGroups`/`roofGroups`/`entries` 带材质/耐久/数量/生长度/储电/品质/颜色 def），进程内惰性缓存一次、不批量写进 `MMTSettings`。
+- **只使用地图（增强盖章 `StampUrbanRuinsBlueprint`）**：
+  - 在铺地形与生成建筑前清理布局矩形内的旧屋顶、污垢、植物、可采矿体与无派系岩体建筑（带 Faction 的建筑如机械集群回退不误伤）；
+  - 铺设 AUR 地形组与屋顶组（`RoofRockThick` 映射为 `RoofConstructed` 防坍塌），不铺全图 `fogged` 迷雾；
+  - 剥离跨层入口/出口（`MapPortal`/`PocketMapExit` 子类）与物料电梯（`urbanRuinsExcludedClassNames`），`MapPortal` 原位可放 AUR 纯装饰封死楼梯 `AM_BlockedStairs`；
+  - **不生成 AUR 原生箱子**（`AncientMarket_Libraray.Lootbox` 继承链全部识别，含纸箱/贩卖机/打捞箱），其格位记入 `rewardDropCells` 优先投 MMT 分档奖励与装备箱（奖励抽取后从池中移除防叠格）；
+  - 忽略 AUR `ThingData.faction` 与 `pawns`：仅炮塔挂 MMT 宿主派系，其余建筑中立；守卫按据点威胁预算抽宿主派系 `PawnGroupMaker` 小队，Boss 走 `bossBudgetFraction` + MMT Boss 池（城市废墟 0.25 / 1~2 只），lord/词缀/清剿判定/30 天过期全部沿用 `SitePartWorker_MMT_Dungeon` 原链路。仅炮塔用电触发 `GenStep_Power`，避免给城市灯具乱铺电缆。
+- **副本类型与地图替换**：
+  - 新增 `MMT_SitePart_UrbanRuins`（城市废墟，`minMapSize (200,1,200)`，复用现有 `MMT_SiteOrbitalRuin` 世界图标）；
+  - `MMT_SitePart_TrainingGround` / `MMT_SitePart_ClassShrine` / `MMT_SitePart_BossLair` 与新类型默认开启 `useUrbanRuinsMap`，AUR 布局与玩家勾选启用的普通蓝图同池抽取；抽到普通玩家蓝图走原 `StampBlueprint`，池空回退原程序化布局；
+  - 世界 Boss 场地、公会狩猎场、三类 Stockpile 资源堆、多层迷宫不改地图；固定任务链「远古军械库」直建的试炼场/巢穴因地图替换开启默认使用城市图，任务阶段/奖励逻辑不变。
+- **任务系统刷出**：`MMT_Buildings_Exploration.xml` `sitePool` 新增 `MMT_SitePart_UrbanRuins`（weight 20、threatFactor 1.3、`factionGuards=true`、`requiredModPackageId=XMB.AncientUrbanrUins.MO`）。`ScanSiteEntry.requiredModPackageId` 非空时，`EntryAvailable` 要求该 Mod 激活、`MMTSettings.urbanRuinsBridgeEnabled=true` 且 `DungeonUrbanRuinsBridge.IsAurActive`。深空扫描与公会委托直建新副本（`GenerateRandomSite` → `PickRandomSiteEntry`）共用同一池自动刷出；公会委托挂载既有未清剿据点（`MMT_SitePart_` 前缀过滤）与清剿完成判定自动兼容。
+- **设置与蓝图互操作**（`MMTSettings` 均入 `ExposeData`）：
+  - `urbanRuinsBridgeEnabled`（总开关，默认开）、`urbanRuinsReplaceExistingDungeons`（替换其它三类副本地图，默认开）、`urbanRuinsDisabledLayouts`（单图禁用 defName 列表）、`dungeonBlueprintMaxEdge`（手动框选蓝图边长上限，默认 40、范围 20~200，可调大以保存带 MMT 锚点的整片街区）；
+  - 设置面板【城市废墟布局库】分页（每页 10 张）提供单图开关与「导出为可编辑蓝图」（`DungeonBlueprintStore.ExportFromLayout` 深拷贝地形/屋顶/属性条目，落盘进玩家蓝图列表并默认勾选城市废墟类型）；`PickFor(sitePart, tier, mapSize)` 现场合并候选不走缓存，开关立即生效；大图缩略图自动降像素倍率并铺地形底色。
+- **校验**：`tools/validate/urban_ruins_bridge.py`（并同步 `dungeon_blueprint.py` PickFor 三参 token 与 `rpg_quests.py` 的 `DUNGEON_PARTS`）。

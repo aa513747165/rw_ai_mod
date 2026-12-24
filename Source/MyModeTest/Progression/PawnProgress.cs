@@ -447,7 +447,8 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>击杀 XP（五源制之一）：人类 10 / 虫 8 / 机械 15 / Boss 200（instigator 判定）。</summary>
+    /// <summary>击杀 XP（五源制之一）：人类 10 / 虫 8 / 机械 15 / Boss（BossRank 或 kind 名含 Boss）200 / 其它动物 10。
+    /// 词缀装备掉落独立走 Patch_AffixKillLoot（不再要求击杀者带 CompPawnProgress）。</summary>
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.Kill))]
     public static class Patch_ProgressKillXp
     {
@@ -464,7 +465,8 @@ namespace MyModeTest
                 return;
             }
             float xp;
-            if (__instance.kindDef != null && __instance.kindDef.defName.IndexOf("Boss", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (EliteAffixUtil.BossRankOf(__instance) >= 0
+                || (__instance.kindDef != null && __instance.kindDef.defName.IndexOf("Boss", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 xp = 200f;
             }
@@ -472,25 +474,19 @@ namespace MyModeTest
             {
                 xp = 15f;
             }
-            else if (__instance.RaceProps.Humanlike)
-            {
-                xp = 10f;
-            }
             else if (__instance.RaceProps.Insect)
             {
                 xp = 8f;
             }
             else
             {
-                return;
+                xp = 10f;
             }
             // 精英词缀奖励倍率（§5.2：各词缀 rewardFactor 乘积）
             xp *= EliteAffixUtil.KillRewardFactor(__instance);
             // 迷宫层级经验倍率（非迷宫图返回 1；原 mod Isekai 经验已在迷宫内拦截，不重复计算）
             xp *= MMTMazeBridge.MazeXpFactor(__instance?.Corpse?.MapHeld ?? __instance?.MapHeld);
             comp.AddXp(xp, showMote: true);
-            // 词缀额外掉落（§5.2：每带 1 条词缀额外掉 1 件强化装备）
-            EliteAffixUtil.DropAffixLoot(__instance);
         }
     }
 

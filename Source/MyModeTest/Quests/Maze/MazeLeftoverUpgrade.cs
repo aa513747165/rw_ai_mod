@@ -14,7 +14,7 @@ namespace MyModeTest
     /// <summary>
     /// 迷宫普通战斗房「剩余预算转化与压缩」：普通房按原版只数上限（默认 30）刷怪，因满上限或余额买不起下一只提前退出时，
     /// 把没用完的溢出预算压进已生成怪的个体强度而非整笔丢弃（参考 ERP 压缩模型，详见 docs/mmt-maze-design.md §2.4）：
-    /// 1. 小额添头循环：装备强化/附魔补掷（LootRoll.RollForTier 只升不降）→ MMT 精英词缀（EliteAffixUtil.RollAffixes）→
+    /// 1. 小额添头循环：装备强化等级补掷（LootRoll.UpgradeGearLevelOnly 只升等级不随机附魔）→ MMT 精英词缀（EliteAffixUtil.RollAffixes）→
     ///    Isekai 怪物精英化（MobRankComponent.SetEliteOverride(true)），各项均有次数上限；
     /// 2. 等级压缩分配：剩余点数经 MazeCompression.SolveLevels（复刻 ERP LevelBudgetSolver 增量分布算法）分配 L0~Lmax 等级，
     ///    装了 Elite Raid Plus（3598139446）时优先用 EliteEnhancementService.Apply 挂官方等级压缩精英 hediff；
@@ -335,13 +335,35 @@ namespace MyModeTest
             return $"消耗 {budgetLeft - left:F0} 点（{body}），余 {left:F0} 点未用";
         }
 
-        /// <summary>Boss 房随从未花选怪配额压缩（design §2.3）：随从未花选怪配额 Σ max(0, minionCap − 本体CP) 按人头均摊压进随从 MMT 压缩 hediff，
-        /// 使随从个体强度随 B_boss 与 LayerFactor(N) 同步无限增长而不改变原版随从只数。</summary>
-        public static string SpendForBossMinions(DungeonRoom bossRoom, Pawn boss, float bossBudget)
+        /// <summary>Boss 房非玩家随从本体 CP 合计（计入 Boss 房总预算 B_boss 支出，防随从选怪与压缩双重账外叠加）。</summary>
+        public static float MinionBodyCost(DungeonRoom bossRoom, Pawn boss)
         {
+            if (bossRoom?.creatures == null)
+                return 0f;
+            float sum = 0f;
+            for (int i = 0; i < bossRoom.creatures.Count; i++)
+            {
+                Pawn p = bossRoom.creatures[i];
+                if (p == null || p.Dead || p == boss || p.kindDef == null)
+                    continue;
+                if (p.Faction != null && p.Faction.IsPlayer)
+                    continue;
+                sum += DungeonSpawnResolver.CombatPowerOf(p.kindDef);
+            }
+            return sum;
+        }
+
+        /// <summary>Boss 房随从未花选怪配额压缩（design §2.3）：随从未花选怪配额 Σ max(0, minionCap − 本体CP) 按人头均摊压进随从 MMT 压缩 hediff。
+        /// 投入池同时受房间剩余预算 maxPool（B_boss − 本体CP − 随从本体CP）封顶并从 B_boss 扣除（appliedPoints 返回实际投入），
+        /// 不再在 Boss 预算之外额外叠加最多 1×B_boss 的账外压缩池；不改变随从只数与选怪规则。</summary>
+        public static string SpendForBossMinions(DungeonRoom bossRoom, Pawn boss, float bossBudget, float maxPool, out float appliedPoints)
+        {
+            appliedPoints = 0f;
             MMT_MazeTierDef cfg = MazeTier.Cfg;
             if (bossRoom?.creatures == null)
                 return "Boss 房无随从列表";
+            if (maxPool <= 0.01f)
+                return "Boss 房本体与随从选怪已占满 B_boss，无剩余预算可压随从";
 
             List<Pawn> minions = new List<Pawn>();
             for (int i = 0; i < bossRoom.creatures.Count; i++)
@@ -362,7 +384,7 @@ namespace MyModeTest
             for (int i = 0; i < minions.Count; i++)
                 unspentSum += Mathf.Max(0f, minionCap - DungeonSpawnResolver.CombatPowerOf(minions[i].kindDef));
 
-            float pool = unspentSum * Mathf.Max(0f, cfg.bossMinionCompressionBudgetFactor);
+            float pool = Mathf.Min(unspentSum * Mathf.Max(0f, cfg.bossMinionCompressionBudgetFactor), maxPool);
             if (pool <= 0.01f)
                 return $"随从选怪配额（每只上限 {minionCap:F0} 点）已占满，无溢出配额可压缩";
 
@@ -383,9 +405,9 @@ namespace MyModeTest
                 remainingPool = Mathf.Max(0f, remainingPool - addedSum);
             }
 
-            float applied = pool - remainingPool;
-            float avgLevel = MazeCompression.ToLevel(applied / minions.Count);
-            return $"随从压缩 {minions.Count} 只投入 {applied:F0} 点（人均压缩 L+{avgLevel:F1}，残余 {remainingPool:F0} 点）";
+            appliedPoints = pool - remainingPool;
+            float avgLevel = MazeCompression.ToLevel(appliedPoints / minions.Count);
+            return $"随从压缩 {minions.Count} 只投入 {appliedPoints:F0} 点（人均压缩 L+{avgLevel:F1}，残余 {remainingPool:F0} 点，均计入 B_boss）";
         }
 
         private static void Shuffle(List<Pawn> list)
@@ -418,11 +440,12 @@ namespace MyModeTest
             bool any = false;
             try
             {
+                int levelCap = Mathf.Clamp(2 + tierIndex * 2, 2, 15);
                 ThingWithComps w = p.equipment?.Primary;
                 if (w != null && w.TryGetComp<CompWeaponEnhancement>() != null)
                 {
-                    LootRoll.RollForTier(w, tierIndex, true);
-                    any = true;
+                    if (LootRoll.UpgradeGearLevelOnly(w, levelCap))
+                        any = true;
                 }
                 List<Apparel> worn = p.apparel?.WornApparel;
                 if (worn != null)
@@ -431,8 +454,8 @@ namespace MyModeTest
                     {
                         if (worn[i] != null && worn[i].TryGetComp<CompApparelEnhancement>() != null)
                         {
-                            LootRoll.RollForTier(worn[i], tierIndex, true);
-                            any = true;
+                            if (LootRoll.UpgradeGearLevelOnly(worn[i], levelCap))
+                                any = true;
                         }
                     }
                 }

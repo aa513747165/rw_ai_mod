@@ -188,14 +188,14 @@ namespace MyModeTest
         /// <summary>压缩 hediff 每级 L 冷却缩短基数（默认 0.04 → 冷却 ×1/(1+0.04L)）。</summary>
         public float compressionCooldownPerLevel = 0.04f;
 
-        /// <summary>压缩冷却倍率软底（默认 0.05 = 最高 20 倍攻速，XML 可调；替代旧硬编码 0.2）。</summary>
-        public float compressionCooldownFloor = 0.05f;
+        /// <summary>压缩冷却倍率软底（默认 0.2 = 最高 5 倍攻速，避免高压缩下攻速无限放大）。</summary>
+        public float compressionCooldownFloor = 0.2f;
 
-        /// <summary>压缩 hediff 每级 L 利/钝护甲加值（默认 0.015）。</summary>
-        public float compressionArmorPerLevel = 0.015f;
+        /// <summary>压缩 hediff 每级 L 利/钝护甲加值（默认 0.01）。</summary>
+        public float compressionArmorPerLevel = 0.01f;
 
-        /// <summary>压缩护甲加值上限（默认 0.95，XML 可调；替代旧硬编码 0.85）。</summary>
-        public float compressionMaxArmor = 0.95f;
+        /// <summary>压缩自然护甲加值上限（默认 0.4；叠加位阶与 BossRank 护甲偏移后仍保留穿甲收益，避免近免伤）。</summary>
+        public float compressionMaxArmor = 0.4f;
 
         /// <summary>Boss 房随从单只选怪预算占本层 Boss 预算 B_boss 的比例（默认 0.25，替代原 mod 的 float.MaxValue 无限预算；
         /// 设 ≤0 恢复原版不限预算随从）。</summary>
@@ -237,7 +237,7 @@ namespace MyModeTest
         /// <summary>普通层清层原版式预算系数（乘在层预算上，默认 0.6）。</summary>
         public float normalFloorLootFactor = 0.6f;
 
-        /// <summary>BOSS 层清层原版式预算系数（MMT 巢穴包另算叠加，默认 1.0）。</summary>
+        /// <summary>BOSS 层清层总预算系数（默认 1.0；bossLairCountsInLootBudget=true 时 MMT 巢穴包市价从中扣除）。</summary>
         public float lootBossLayerFactor = 1f;
 
         /// <summary>true = 迷宫藏宝房生成地面小堆（走预算公式 × TreasureLootFraction）；false = 藏宝房不生成物资。</summary>
@@ -360,6 +360,9 @@ namespace MyModeTest
 
         /// <summary>BOSS 层 MMT 巢穴包额外加投份数上限（默认 10，即最多合计 11 份；设 ≤0 时按 20 保护上限）。</summary>
         public int bossLairMaxExtraCopies = 10;
+
+        /// <summary>true（默认）= BOSS 层仍投 MMT 巢穴包，但其实际落地市价计入本层清层总预算 V(N)，只把扣除后的余额配给散装战利品；false = 巢穴包在预算外额外叠加。</summary>
+        public bool bossLairCountsInLootBudget = true;
     }
 
     /// <summary>迷宫难度查表与 MMT 曲线映射入口：XML 优先、内置默认兜底。</summary>
@@ -754,6 +757,13 @@ namespace MyModeTest
                 int extraCopies = cfg.bossLairExtraCopyStepLayers > 0
                     ? Mathf.Clamp(layer / cfg.bossLairExtraCopyStepLayers, 0, maxExtra) : 0;
                 string lairPart = extraCopies > 0 ? $"MMT 巢穴战利品（{roman} 档，共 {1 + extraCopies} 份）" : $"MMT 巢穴战利品（{roman} 档）";
+                if (cfg.bossLairCountsInLootBudget)
+                {
+                    string remainPart = GrantsClearLoot(layer)
+                        ? "扣除巢穴包实际市价后的预算余额配散装战利品（余额为 0 则只放原版宝箱），另有原版转盘宝箱"
+                        : "本层散装预算系数为 0，仅掉巢穴包与原版转盘宝箱";
+                    return $"本层为 BOSS 层：掉落{lairPart}（计入本层清层总预算，预算系数 {cfg.lootBossLayerFactor:F2}），{remainPart}{techNote}。{extra}清层预算与怪物同曲线随层数无上限增长。";
+                }
                 return $"本层为 BOSS 层：掉落{clearPart}，并额外叠加{lairPart}{techNote}。{extra}清层预算与怪物同曲线随层数无上限增长。";
             }
             return $"本层为普通层：{clearPart}{techNote}。{extra}清层预算与怪物同曲线随层数无上限增长。";

@@ -128,4 +128,18 @@
     <driverClass>MyModeTest.JobDriver_MMTChannel</driverClass>
     <reportString>正在引导技能（TargetA）。</reportString>
   </JobDef>
+
+  <!-- 词条升阶作业：收集魔力精华+任意模块狗粮+能量结晶/数据核心，将指定附魔槽位升 1 阶（job.count=槽位索引） -->
+  <JobDef>
+    <defName>MMT_UpgradeEnchantTier</defName>
+    <driverClass>MyModeTest.JobDriver_UpgradeEnchantTier</driverClass>
+    <reportString>正在升阶附魔词条。</reportString>
+  </JobDef>
+
+  <!-- 模块升稀作业：收集魔力精华/结晶/远古碎晶，将指定模块物品原地提升 1 档稀有度（F~B → E~A；targetB=代表模块，job.count=目标稀有度 1~5） -->
+  <JobDef>
+    <defName>MMT_UpgradeModuleRarity</defName>
+    <driverClass>MyModeTest.JobDriver_UpgradeModuleRarity</driverClass>
+    <reportString>正在升稀附魔模块（TargetB）。</reportString>
+  </JobDef>
 </Defs>

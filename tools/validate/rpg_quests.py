@@ -31,7 +31,8 @@ MOD_CS = "Source/MyModeTest/Core/MyModeTestMod.cs"
 QUEST_XML = "1.7/Defs/QuestScriptDefs/MMT_Quests_RpgChain.xml"
 QUESTCHAIN_CS = "Source/MyModeTest/Quests/RpgQuestChain.cs"
 
-DUNGEON_PARTS = ("MMT_SitePart_TrainingGround", "MMT_SitePart_ClassShrine", "MMT_SitePart_BossLair")
+DUNGEON_PARTS = ("MMT_SitePart_TrainingGround", "MMT_SitePart_ClassShrine", "MMT_SitePart_BossLair",
+                 "MMT_SitePart_UrbanRuins")
 
 # 布局扩展默认清单只允许原版 + MMT def（§4.2：不预置第三方 mod 引用）
 VANILLA_LAYOUT_WHITELIST = {"Wall", "Door", "Sandbags", "TorchLamp"}
@@ -77,7 +78,7 @@ def validate_rpg_quests() -> None:
     tiers = comp.findall("scanTiers/li")
     if len(tiers) != 5:
         fail(f"扫描档位必须恰好 5 档，实际 {len(tiers)}")
-    expected_loot = ["1", "2", "3", "3", "3"]
+    expected_loot = ["1", "2", "3", "4", "5"]
     prev_days, prev_gate = 0.0, -1
     for i, t in enumerate(tiers, start=1):
         assert_equal(child_text(t, "tier"), str(i), f"档位 {i} 编号")

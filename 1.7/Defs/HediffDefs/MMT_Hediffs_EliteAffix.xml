@@ -23,6 +23,7 @@
       <li Class="MyModeTest.HediffCompProperties_EliteTrigger" />
       <li Class="MyModeTest.HediffCompProperties_EliteAura" />
       <li Class="MyModeTest.HediffCompProperties_EliteRegen" />
+      <li Class="MyModeTest.HediffCompProperties_EliteSkillAI" />
     </comps>
   </HediffDef>
 
@@ -40,7 +41,7 @@
       <li>
         <minSeverity>0</minSeverity>
         <statFactors>
-          <MeleeWeapon_DamageMultiplier>1.1</MeleeWeapon_DamageMultiplier>
+          <MeleeDamageFactor>1.1</MeleeDamageFactor>
           <AimingDelayFactor>0.95</AimingDelayFactor>
         </statFactors>
       </li>

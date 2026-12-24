@@ -24,6 +24,8 @@ namespace MyModeTest
         Heal,
         /// <summary>减益：对射程内敌对目标施放（不追击，走位交给原战斗 AI）。</summary>
         Debuff,
+        /// <summary>敌方减益光环（以自身为中心、光环目标为敌对）：范围内敌人数达标时对自身施放。</summary>
+        EnemyDebuffAura,
     }
 
     /// <summary>Boss 技能池条目（挂 AbilityDef.modExtensions；数值唯一权威为 XML）。</summary>
@@ -124,11 +126,56 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>非池精英技能 AI 标记（如唤雷词缀的连锁闪电）：挂此扩展的技能由 HediffComp_BossSkillAI /
+    /// HediffComp_EliteSkillAI 按单体索敌逻辑施放，但不进入 Boss 随机技能池（不影响 30 池名单）。</summary>
+    public class DefModExtension_MMTEliteSkillAI : DefModExtension
+    {
+    }
+
     public class HediffCompProperties_BossSkillAI : HediffCompProperties
     {
         public HediffCompProperties_BossSkillAI()
         {
             compClass = typeof(HediffComp_BossSkillAI);
+        }
+    }
+
+    public class HediffCompProperties_EliteSkillAI : HediffCompProperties
+    {
+        public HediffCompProperties_EliteSkillAI()
+        {
+            compClass = typeof(HediffComp_EliteSkillAI);
+        }
+    }
+
+    /// <summary>非 Boss 词缀携带者的精英技能施放 AI（挂 MMT_EliteAffix 宿主 hediff）：
+    /// 每只怪只由首个词缀 hediff 驱动一次（防多词缀重复扫描），带 BossRank 的由 BossSkillAI 统一驱动故跳过。</summary>
+    public class HediffComp_EliteSkillAI : HediffComp
+    {
+        private const int Interval = 45;
+
+        public override void CompPostTick(ref float severityAdjustment)
+        {
+            base.CompPostTick(ref severityAdjustment);
+            Pawn pawn = parent.pawn;
+            if (pawn == null || !pawn.IsHashIntervalTick(Interval))
+            {
+                return;
+            }
+            if (pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Map == null
+                || pawn.InMentalState || pawn.abilities == null || pawn.CurJobDef == JobDefOf.CastAbilityOnThing)
+            {
+                return;
+            }
+            if (pawn.health?.hediffSet == null || pawn.health.hediffSet.GetFirstHediffOfDef(parent.def) != parent)
+            {
+                return;
+            }
+            if (EliteAffixUtil.BossRankDef != null && pawn.health.hediffSet.HasHediff(EliteAffixUtil.BossRankDef))
+            {
+                return;
+            }
+            HediffComp_BossSkillAI.TryCastMarkedEliteSkills(pawn);
         }
     }
 
@@ -162,16 +209,38 @@ namespace MyModeTest
             for (int i = 0; i < abilities.Count; i++)
             {
                 Ability ab = abilities[i];
-                DefModExtension_MMTBossSkill ext = ab?.def?.GetModExtension<DefModExtension_MMTBossSkill>();
-                if (ext == null || ab.OnCooldown || !ab.verb.Available())
+                if (ab == null || ab.OnCooldown || !ab.verb.Available())
                 {
                     continue;
                 }
-                if (TryCast(pawn, ab, ext))
+                DefModExtension_MMTBossSkill ext = ab.def?.GetModExtension<DefModExtension_MMTBossSkill>();
+                if (ext != null && TryCast(pawn, ab, ext))
                 {
                     return;
                 }
             }
+            TryCastMarkedEliteSkills(pawn);
+        }
+
+        /// <summary>尝试施放带非池精英技能标记（DefModExtension_MMTEliteSkillAI）的已学技能；成功施放返回 true。</summary>
+        public static bool TryCastMarkedEliteSkills(Pawn pawn)
+        {
+            if (pawn?.abilities == null)
+                return false;
+            List<Ability> abilities = pawn.abilities.abilities;
+            for (int i = 0; i < abilities.Count; i++)
+            {
+                Ability ab = abilities[i];
+                if (ab?.def == null || ab.OnCooldown || !ab.verb.Available()
+                    || !ab.def.HasModExtension<DefModExtension_MMTEliteSkillAI>())
+                {
+                    continue;
+                }
+                Pawn enemy = FindEnemyTarget(pawn, ab.verb.EffectiveRange, ab);
+                if (enemy != null && CastAt(pawn, ab, enemy))
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>按模式评估并施放（成功返回 true）。</summary>
@@ -199,31 +268,45 @@ namespace MyModeTest
                     }
                     return allies >= ext.minAllies && CastAt(pawn, ab, pawn);
                 }
+                case MMTBossSkillAI.EnemyDebuffAura:
+                {
+                    float radius = AoERadius(ab);
+                    int enemies = 0;
+                    foreach (Pawn p in pawn.Map.mapPawns.AllPawnsSpawned)
+                    {
+                        if (p == pawn || p.Dead || !p.Spawned)
+                            continue;
+                        if (!p.HostileTo(pawn) && !pawn.HostileTo(p))
+                            continue;
+                        if (p.Position.DistanceTo(pawn.Position) <= radius)
+                            enemies++;
+                    }
+                    return enemies >= Mathf.Max(1, ext.minAllies) && CastAt(pawn, ab, pawn);
+                }
                 case MMTBossSkillAI.Heal:
                 {
+                    // 扫描圈与技能射程取小，且只选 CanHitTarget 可达目标，避免选中超射程盟友导致施放失败后不退选自身
+                    float castRange = Mathf.Min(ext.scanRadius, ab.verb.EffectiveRange);
                     Pawn worst = null;
-                    float worstSeverity = ext.minInjurySeverity;
-                    foreach (Pawn ally in AlliesInRange(pawn, ext.scanRadius))
+                    float worstSeverity = 0f;
+                    foreach (Pawn ally in AlliesInRange(pawn, castRange))
                     {
                         float severity = TreatableSeverity(ally);
+                        float threshold = Mathf.Max(ext.minInjurySeverity, MMTHealUtil.TotalMaxHealth(ally) * 0.05f);
+                        if (severity < threshold || !ab.verb.CanHitTarget(ally))
+                            continue;
                         if (severity > worstSeverity)
                         {
                             worstSeverity = severity;
                             worst = ally;
                         }
                     }
-                    // 自身也参与评选（自我愈合类技能的唯一目标）
-                    float selfSeverity = TreatableSeverity(pawn);
-                    if (selfSeverity > worstSeverity || (worst == null && selfSeverity >= ext.minInjurySeverity))
-                    {
-                        worst = pawn;
-                    }
                     return worst != null && CastAt(pawn, ab, worst);
                 }
                 case MMTBossSkillAI.Debuff:
                 {
-                    // 只对射程内目标施放（不追击，走位交给原战斗 AI）
-                    Pawn enemy = FindEnemyTarget(pawn, ab.verb.EffectiveRange);
+                    // 只对射程内可命中目标施放（不追击，走位交给原战斗 AI）
+                    Pawn enemy = FindEnemyTarget(pawn, ab.verb.EffectiveRange, ab);
                     return enemy != null && CastAt(pawn, ab, enemy);
                 }
                 default:
@@ -247,12 +330,13 @@ namespace MyModeTest
         }
 
         /// <summary>敌对目标：优先当前攻击目标，其次扫描圈内最近敌对 pawn（双向 HostileTo 判，
-        /// 兼容无派系永久狂暴 Boss）。射程内判定时 radius 传技能射程。</summary>
-        private static Pawn FindEnemyTarget(Pawn boss, float radius)
+        /// 兼容无派系永久狂暴 Boss）。传 ab 时额外要求 ab.verb.CanHitTarget（避免隔墙当前目标挡掉其它可命中敌人）。</summary>
+        private static Pawn FindEnemyTarget(Pawn boss, float radius, Ability ab = null)
         {
             Thing current = boss.mindState?.enemyTarget;
             if (current is Pawn curPawn && !curPawn.Dead && !curPawn.Downed && curPawn.Spawned
-                && curPawn.Position.DistanceTo(boss.Position) <= radius)
+                && curPawn.Position.DistanceTo(boss.Position) <= radius
+                && (ab == null || ab.verb.CanHitTarget(curPawn)))
             {
                 return curPawn;
             }
@@ -268,6 +352,10 @@ namespace MyModeTest
                 {
                     continue;
                 }
+                if (ab != null && !ab.verb.CanHitTarget(p))
+                {
+                    continue;
+                }
                 float d = p.Position.DistanceTo(boss.Position);
                 if (d < bestDist)
                 {
@@ -278,16 +366,13 @@ namespace MyModeTest
             return best;
         }
 
-        /// <summary>扫描圈内同派系存活友军（含自己）。</summary>
+        /// <summary>扫描圈内同派系存活友军（含自己；无派系 Boss 至少包含自身）。</summary>
         private static IEnumerable<Pawn> AlliesInRange(Pawn pawn, float radius)
         {
-            if (pawn.Faction == null)
-            {
-                yield break;
-            }
             foreach (Pawn p in pawn.Map.mapPawns.AllPawnsSpawned)
             {
-                if (!p.Dead && !p.Downed && p.Faction == pawn.Faction
+                if (!p.Dead && !p.Downed && p.Spawned
+                    && (p == pawn || (pawn.Faction != null && p.Faction == pawn.Faction))
                     && p.Position.DistanceTo(pawn.Position) <= radius)
                 {
                     yield return p;

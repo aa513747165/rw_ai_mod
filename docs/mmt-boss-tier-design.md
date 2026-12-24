@@ -41,15 +41,15 @@
 
 | 段 | tierIndex | 定位 | 缩放档（血量/伤害/护甲/移速） | 词缀 | 技能数 | 阶段化 | 渲染放大 | 血条色 |
 |---|---|---|---|---|---|---|---|---|
-| F | 0 | 教学·头领怪 | 白板档（×1.0，纯标记+血条） | 无 | 0 | 无 | ×1.0 | 灰 |
-| E | 1 | 教学·头领怪 | 白板档 | 无 | 0 | 无 | ×1.0 | 灰 |
+| F | 0 | 教学·头领怪 | 属性白板档（×1.0，纯标记+血条，仍享 Boss 装备掷点） | 无 | 0 | 无 | ×1.0 | 灰 |
+| E | 1 | 教学·头领怪 | 属性白板档（仍享 Boss 装备掷点） | 无 | 0 | 无 | ×1.0 | 灰 |
 | D | 2 | 入门·精英头目 | 轻缩放 ×1.1 / ×1.0 / +2% / ×1.0 | 15%×1 | 0 | 无 | ×1.0 | 绿 |
 | C | 3 | 入门·精英头目 | 轻缩放 ×1.1 / ×1.05 / +2% / ×1.0 | 30%×1 | 1 | 无 | ×1.05 | 绿 |
 | B | 4 | 中坚·精英 Boss | ×1.2 / ×1.1 / +5% / ×1.0 | 50%×1 | 1 | 无 | ×1.1 | 蓝 |
-| A | 5 | 中坚·精英 Boss | ×1.2 / ×1.1 / +5% / ×1.0（现状） | 30%×1（现状） | 1 | 无 | ×1.15 | 金 |
-| S | 6 | 高阶·霸主 | ×1.5 / ×1.2 / +10% / ×1.05（现状） | 50%×1~2（现状） | 2 | HP<30% 狂暴 | ×1.2 | 橙 |
-| SS | 7 | 高阶·霸主 | ×2.0 / ×1.35 / +15% / ×1.1（现状） | 75%×2（现状） | 2 | HP<60% 召唤波 + HP<30% 狂暴 | ×1.35 | 红 |
-| SSS | 8 | 巅峰·灾厄 | ×2.8 / ×1.5 / +20% / ×1.15（现状） | 100%×2~3（现状） | 3 | 完整 P1/P2/P3 | ×1.5 | 紫 |
+| A | 5 | 中坚·精英 Boss | ×1.2 / ×1.1 / +5% / ×1.0 | 60%×1 | 1 | 无 | ×1.15 | 金 |
+| S | 6 | 高阶·霸主 | ×1.5 / ×1.2 / +10% / ×1.05 | 70%×1~2 | 2 | HP<30% 狂暴 | ×1.2 | 橙 |
+| SS | 7 | 高阶·霸主 | ×2.0 / ×1.35 / +15% / ×1.1 | 80%×2 | 2 | HP<60% 召唤波 + HP<30% 狂暴 | ×1.35 | 红 |
+| SSS | 8 | 巅峰·灾厄 | ×2.8 / ×1.5 / +20% / ×1.15 | 100%×2~3 | 3 | 完整 P1/P2/P3 | ×1.5 | 紫 |
 | 世界Boss | 9 | 终局 | ×5.0 / ×1.8 / +25% / ×1.2（现状，不动） | 固定 3 条 | 阶段技能组 | P1/P2/P3 + 召唤波（现状） | ×1.5（现状） | 彩虹 |
 
 梯度读法：F~E 段 Boss 是"有血条的大怪"（教学仪式感），D~C 开始有词缀与技能，B~A 进入完整的
@@ -74,7 +74,7 @@
 | `bossRenderScale` | float | 渲染放大系数（drawSize 倍率） | 1.0 | 1.0 | 1.0 | 1.05 | 1.1 | 1.15 | 1.2 | 1.35 | 1.5 |
 
 同时按 §5.5 词缀下放调整既有字段：`affixChance` 改 D 0.15 / C 0.3 / B 0.5，
-`affixCountRange` D~B 为 1~1（A~SSS 现值不动）；F/E 维持 0。
+`affixCountRange` D~B 为 1~1；F/E 维持 0。（后续曲线修平：D 0.15 / C 0.3 / B 0.5 / A 0.6 / S 0.7 / SS 0.8 / SSS 1.0，消除 B→A 倒挂。）
 
 ## 5. 五项机制详细设计
 
@@ -85,8 +85,8 @@
 
 | severity | 段 | 承伤 | 伤害 | 护甲(钝/利) | 移速 | 备注 |
 |---|---|---|---|---|---|---|
-| 0 | F | 1.0 | 1.0 | — | 1.0 | 白板档：纯标记，触发血条 HUD 与词缀掉落口径 |
-| 1 | E | 1.0 | 1.0 | — | 1.0 | 白板档 |
+| 0 | F | 1.0 | 1.0 | — | 1.0 | 属性白板档：纯标记，触发血条 HUD 与词缀掉落/经验口径（仍享 Boss 装备掷点） |
+| 1 | E | 1.0 | 1.0 | — | 1.0 | 属性白板档（仍享 Boss 装备掷点） |
 | 2 | D | 0.91 | 1.0 | +2% | 1.0 | 轻缩放 |
 | 3 | C | 0.91 | 1.05 | +2% | 1.0 | 轻缩放 |
 | 4 | B | 0.83 | 1.1 | +5% | 1.0 | 与现 A 档同值（B~A 数值同档，差异在机制层） |
@@ -94,6 +94,9 @@
 
 低段档的意义不只是数值：挂上 hediff 即被血条 HUD 追踪（现追踪键不变）、
 `BossRankOf` 返回 ≥0 参与词缀掉落 tier 判定、击杀 XP 走 Boss 口径——低段"头领怪"获得完整 Boss 待遇。
+
+防回归（2026-12-24）：`MMT_BossRank` 的 `hediffClass` 改为 `MyModeTest.Hediff_MMTBossRank`（继承 `HediffWithComps`，重写 `ShouldRemove => false`），否则 F 档 severity=0 会在健康 tick 被 `Hediff.ShouldRemove`（`Severity <= 0`）移除，导致 `BossRankOf` 变 -1、血条追踪丢失；`ApplyBossRank` 仅首次挂接（原本无 BossRank hediff）时掷词缀/技能池/阶段与装备掷点，重复调用只升 severity 不重复叠加词缀与技能。
+注：「属性白板」指 F/E stage 无属性系数、词缀概率 0、技能名额 0；Boss 装备仍走 `RollEliteGearForPawn(isBoss: true)`（`eliteBands` F/E 档武器保底 1 附魔），属装备层口径。
 
 ### 5.2 阶段化 Comp 通用化（S/SS/SSS 段）
 
@@ -136,7 +139,7 @@
 
 ### 5.5 词缀梯度下放（D 段起）
 
-位阶表 `affixChance`：D 0.15 / C 0.3 / B 0.5（A~SSS 现值 0.3/0.5/0.75/1.0 不动），
+位阶表 `affixChance`（已修平单调曲线）：D 0.15 / C 0.3 / B 0.5 / A 0.6 / S 0.7 / SS 0.8 / SSS 1.0（F/E 为 0），
 `affixCountRange` D~B = 1~1。
 
 词缀 def `minTierIndex` 分层（`MMT_EliteAffixes.xml`）：
@@ -202,9 +205,9 @@ minInjurySeverity）的 AbilityDef（`1.7/Defs/AbilityDefs/MMT_Abilities_BossPoo
 C# 扫 `DefDatabase<AbilityDef>` 缓存——新增技能加 XML 即入池，零注册代码。
 效果桶全部走 SkillFX 既有 comp（BuffFX 挂 hediff / SkillHeal 治疗池 / Aura 光环+力场盾），
 hediff 全部在 `1.7/Defs/HediffDefs/MMT_Hediffs_BossSkills.xml`（24 个，带原版 Disappears 时限）。
-施放 AI 四模式：SelfBuff（敌情出现对自身）/ AllyBuffAura（以自己为中心，光环敌我筛选走
-targetFriendly）/ Heal（扫描圈最重伤友军，自身参与评选，伤势门槛防浪费）/ Debuff（射程内敌对目标，
-不追击）。校验套件 `tools/validate/bossskillpool.py`。
+施放 AI 五模式：SelfBuff（敌情出现对自身）/ AllyBuffAura（以自己为中心，光环敌我筛选走
+targetFriendly；7 个友方光环 `minAllies` 统一为 2，至少 2 名附近友军才放群体增益）/ EnemyDebuffAura（敌方减益光环专用，
+光环半径内敌人数 ≥ `minAllies`（1）时对 Boss 自身施放——光环实体本就跟随 Boss，避免旧口径把敌方光环当友方光环检查而卡死）/ Heal（在 `min(scanRadius, EffectiveRange)` 内筛 `CanHitTarget` 可达的最重伤友军/自身，伤势须 ≥ max(`minInjurySeverity`, 总最大生命×5%) 防擦伤浪费 CD；治疗池按目标总最大生命 `maxHpFraction` 计算，消除按 HealthScale 时人形一口上千、大血池非人形只回几十的脱节）/ Debuff（射程内 `CanHitTarget` 可达敌对目标，不追击）。校验套件 `tools/validate/bossskillpool.py`。
 
 | # | 技能 | 段 | 类型 | 效果（时长/CD） |
 |---|---|---|---|---|
@@ -224,10 +227,10 @@ targetFriendly）/ Heal（扫描圈最重伤友军，自身参与评选，伤势
 | 14 | 目盲迷雾 BlindFog | A | 范围减益 | 半径6敌命中×0.8/瞄准×1.2，25s，CD60s |
 | 15 | 绝望领域 DespairRealm | S | 范围减益 | 半径8敌意识/移速/命中三压，25s，CD75s |
 | 16 | 灵魂碾压 SoulCrush | SSS | 范围减益 | 半径10敌意识-18%/命中×0.75/移速×0.8，20s，CD90s |
-| 17 | 自我愈合 SelfMend | D | 治疗 | 自身治疗池 25×HealthScale，CD30s |
-| 18 | 治愈之环 HealRing | C | 治疗 | 半径5治疗池 20/人，射程13，CD40s |
-| 19 | 群体圣愈 MassHeal | A | 治疗 | 半径8治疗池 30/人，射程16，CD60s |
-| 20 | 生命潮汐 LifeTide | SS | 治疗 | 半径10治疗池 40×HealthScale/人，CD75s |
+| 17 | 自我愈合 SelfMend | D | 治疗 | 治疗池目标最大生命×10%（maxHpFraction=0.10），CD30s |
+| 18 | 治愈之环 HealRing | C | 治疗 | 半径5治疗池目标最大生命×6%/人（maxHpFraction=0.06），射程13，CD40s |
+| 19 | 群体圣愈 MassHeal | A | 治疗 | 半径8治疗池目标最大生命×8%/人（maxHpFraction=0.08），射程16，CD60s |
+| 20 | 生命潮汐 LifeTide | SS | 治疗 | 半径10治疗池目标最大生命×12%/人（maxHpFraction=0.12），CD75s |
 | 21 | 硬化甲壳 HardCarapace | D | 减伤 | 自身承伤×0.85/护甲+0.08，30s，CD40s |
 | 22 | 屏障护体 BarrierShield | A | 护盾 | 自身 300 点力场护盾（原版拦截泡），20s，CD60s |
 | 23 | 不灭壁垒 UnbreakableWall | S | 减伤 | 自身承伤×0.75/护甲+0.15，30s，CD60s |

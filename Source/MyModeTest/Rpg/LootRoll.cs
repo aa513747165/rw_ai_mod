@@ -7,218 +7,454 @@ using Verse;
 
 namespace MyModeTest
 {
+    /// <summary>普通敌人装备掷点档位（F~SSS 索引即 tierIndex 0~8）。</summary>
+    public class RaiderLootBand
+    {
+        public string label;
+        public int weaponLevelMin;
+        public int weaponLevelMax;
+        public int armorLevelMin;
+        public int armorLevelMax;
+        public float enchantChance;
+        public int rarityMin;
+        public int rarityMax;
+        public int maxGrade = 1;
+        public List<string> allowedCategories;
+    }
+
+    /// <summary>精英 / Boss 装备掷点档位（单件只升等级不覆盖已有词条，只填空槽）。</summary>
+    public class EliteLootBand
+    {
+        public string label;
+        public int weaponLevelMin;
+        public int weaponLevelMax;
+        public int armorLevelMin;
+        public int armorLevelMax;
+        public float enchantChance = 1f;
+        public float secondEnchantChance;
+        public float thirdEnchantChance;
+        public int bossGuaranteedEnchants = 1;
+        public int minLevelForSecond = 7;
+        public int minLevelForThird = 13;
+        public int rarityMin;
+        public int rarityMax;
+        /// <summary>Boss 第 3 条词条的稀有度下限（-1 表示沿用 rarityMin）；用于 SSS Boss 第 3 条 S~SSS 小惊喜。</summary>
+        public int bossThirdRarityMin = -1;
+        public int bossThirdRarityMax;
+        public float controlExtraChance;
+        public int maxGrade = 2;
+        public List<string> allowedCategories;
+    }
+
+    /// <summary>玩家战利品奖励档位（Band1~5，索引 0~4 对应 Band 1~5）。</summary>
+    public class PlayerRewardBand
+    {
+        public string label;
+        public int levelMin;
+        public int levelMax;
+        public float firstEnchantChance = 1f;
+        public float secondEnchantChance;
+        public float thirdEnchantChance;
+        public int minLevelForSecond = 7;
+        public int minLevelForThird = 13;
+        public int rarityMin;
+        public int rarityMax;
+        public float sRarityWeightFactor = 1f;
+        public float tradeoffChance;
+        public float grade0WeightFactor = 1f;
+        public int maxGrade = 3;
+        public List<string> allowedCategories;
+    }
+
     /// <summary>
-    /// 装备随机强化/附魔掷点（设计方案 mmt-rpg-design.md §1：RPG 支柱一，只做随机强化等级 + 随机附魔）。
-    /// 装备生成瞬间按 EDL 位阶一次掷好，直接写入既有强化 comp 的 level/enchants 字段：
-    /// 不新增 comp/存档字段，数值结算/label/inspect 全部复用强化系统。
-    /// 掷点参数唯一权威 = 位阶表 MMT_ProgressionTiers.xml（lootEnhanceChance/lootMaxLevel/lootEnchantChance）：
-    /// 强化出现概率 F 0.1 → SSS 0.5（每档 +0.05）；掷中后等级 1~位阶上限均匀取（F~B=3 / A=6 / S=9 / SS=9 / SSS=12）；
-    /// 附魔仅位阶 ≥ A 出现（A 0.35 → SSS 0.5），每件装备至多 1 条。
-    /// 袭击者取当前殖民地段位（ProgressionProfile.TierOf）；副本奖励装备按战利品档映射 tierIndex；
-    /// 安装 Elite Raid Plus 时，其压缩转化的精英 pawn 由 EliteRaidPlusCompat 桥按精英等级抬位阶
-    /// 走 RollForTier(upgradeOnly: true) 只升不降补掷。
-    /// 词条池照抄模块 XML 档位注释分组（tools/validate/loot_roll.py 校验防漏），新增零个效果键。
+    /// 三套掷点全局配置 Def（XML 1.7/Defs/Misc/MMT_LootRollConfig.xml）：
+    /// 普通敌人（raiderBands）、精英/Boss（eliteBands）、玩家战利品（rewardBands）分离；
+    /// 附魔模块物品掉落的 grade 权重（普通扫描档 moduleDropGradeWeights、Boss bossModuleGradeWeights）。
+    /// </summary>
+    public class MMT_LootRollConfigDef : Def
+    {
+        public List<RaiderLootBand> raiderBands;
+        public List<EliteLootBand> eliteBands;
+        public List<PlayerRewardBand> rewardBands;
+        public List<float> moduleDropGradeWeights;
+        public List<float> bossModuleGradeWeights;
+    }
+
+    /// <summary>
+    /// 装备随机强化/附魔掷点（设计方案 mmt-rpg-design.md §1 重制版）：
+    /// 核心原则：① 同枪同属性（同一装备实例数值与携带者无关，缴获前后一致，敌我差距只来自生成时的档位/池子）；
+    /// ② 三套掷点分离（普通敌人 RollRaiderGear / 精英与 Boss RollEliteGear / 玩家奖励 RollPlayerReward）；
+    /// ③ 随机写入一律走 IEnchantable.TryAddEnchantDirect 只填空槽、绝不覆盖已有词条；
+    /// ④ 词条池 100% 由模块 XML ModuleExtension 元数据驱动，C# 不再维护 defName 数组。
     /// </summary>
     public static class LootRoll
     {
-        // ==================== 词条池（照抄 XML 档位注释分组，校验套件同步核对） ====================
+        public const string ConfigDefName = "MMT_LootRollConfig";
 
-        /// <summary>武器池·低级（基础属性）。</summary>
-        private static readonly string[] WeaponLow =
+        private static List<ThingDef> cachedWeaponModules;
+        private static List<ThingDef> cachedApparelModules;
+
+        public static MMT_LootRollConfigDef Config
         {
-            "MMT_WeaponModSharp", "MMT_WeaponModAccurate", "MMT_WeaponModSwift", "MMT_WeaponModPierce",
-        };
+            get { return DefDatabase<MMT_LootRollConfigDef>.GetNamedSilentFail(ConfigDefName); }
+        }
 
-        /// <summary>武器池·中级（复合属性）。</summary>
-        private static readonly string[] WeaponMid =
+        public static void InvalidateModuleCache()
         {
-            "MMT_WeaponModDeadly", "MMT_WeaponModGale", "MMT_WeaponModHeavy", "MMT_WeaponModRapid",
-            "MMT_WeaponModBlitz",
-        };
+            cachedWeaponModules = null;
+            cachedApparelModules = null;
+        }
 
-        /// <summary>武器池·高级（命中特效）。</summary>
-        private static readonly string[] WeaponHigh =
+        [HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
+        private static class Patch_LootRollCacheReset
         {
-            "MMT_WeaponModEmp", "MMT_WeaponModIncendiary", "MMT_WeaponModLifeLeech",
-            "MMT_WeaponModShieldBreaker", "MMT_WeaponModFrost", "MMT_WeaponModExplode",
-            "MMT_WeaponModGas", "MMT_WeaponModSuppress", "MMT_WeaponModDisarm",
-            "MMT_WeaponModToxic", "MMT_WeaponModInsectBane", "MMT_WeaponModMending",
-            "MMT_WeaponModGuardian", "MMT_WeaponModInsight", "MMT_WeaponModLongRange",
-            "MMT_WeaponModDeadeye", "MMT_WeaponModMagazine", "MMT_WeaponModBlinding",
-            "MMT_WeaponModCorrode", "MMT_WeaponModBleed", "MMT_WeaponModSmoke",
-            "MMT_WeaponModSlaughter", "MMT_WeaponModDemolition",
-        };
+            public static void Postfix()
+            {
+                InvalidateModuleCache();
+            }
+        }
 
-        /// <summary>武器池·极品（独特机制；仅最高档开放，权重减半）。</summary>
-        private static readonly string[] WeaponExtreme =
-        {
-            "MMT_WeaponModExecute", "MMT_WeaponModChainLightning", "MMT_WeaponModTimeFold",
-            "MMT_WeaponModOverload", "MMT_WeaponModGambler", "MMT_WeaponModRiot",
-            "MMT_WeaponModStormCall", "MMT_WeaponModSureHit", "MMT_WeaponModVampire",
-            "MMT_WeaponModDisruptor", "MMT_WeaponModBrutal", "MMT_WeaponModTerror",
-            "MMT_WeaponModRangedLeech", "MMT_WeaponModCorpseBurst",
-        };
-
-        /// <summary>防具池·低级（防御强化/功能辅助）。</summary>
-        private static readonly string[] ApparelLow =
-        {
-            "MMT_ApparelModFortify", "MMT_ApparelModBladeWard", "MMT_ApparelModBulwark",
-            "MMT_ApparelModWarmth", "MMT_ApparelModCooling",
-        };
-
-        /// <summary>防具池·中级（专项防御/功能辅助）。</summary>
-        private static readonly string[] ApparelMid =
-        {
-            "MMT_ApparelModHeatWard", "MMT_ApparelModAbsorb", "MMT_ApparelModEvasion",
-            "MMT_ApparelModSwift", "MMT_ApparelModPorter", "MMT_ApparelModNumbing",
-            "MMT_ApparelModSteady", "MMT_ApparelModGrit", "MMT_ApparelModImmunity",
-        };
-
-        /// <summary>防具池·高级（生存机制/反击特效）。</summary>
-        private static readonly string[] ApparelHigh =
-        {
-            "MMT_ApparelModRecovery", "MMT_ApparelModEmpShield", "MMT_ApparelModDiligent",
-            "MMT_ApparelModThorns", "MMT_ApparelModDischarge", "MMT_ApparelModMindWard",
-            "MMT_ApparelModRegen",
-        };
-
-        /// <summary>防具池·极品（复合/危险特效；仅最高档开放，权重减半）。</summary>
-        private static readonly string[] ApparelExtreme =
-        {
-            "MMT_ApparelModAegis", "MMT_ApparelModFeather", "MMT_ApparelModToxicCloud",
-        };
-
-        // ==================== 限定与危险清单 ====================
-
-        /// <summary>近战限定词条（不对远程武器入池）：吸血/嗜血的治疗效果只在近战命中结算。</summary>
-        private static readonly HashSet<string> MeleeOnlyWeaponMods = new HashSet<string>
-        {
-            "MMT_WeaponModLifeLeech", "MMT_WeaponModVampire",
-        };
-
-        /// <summary>远程限定词条（不对近战武器入池）：汲取/扩容/长程只对远程 verb 有意义。</summary>
-        private static readonly HashSet<string> RangedOnlyWeaponMods = new HashSet<string>
-        {
-            "MMT_WeaponModRangedLeech", "MMT_WeaponModMagazine", "MMT_WeaponModLongRange",
-        };
-
-        /// <summary>危险特效词条（池内权重减半；仍受既有 gizmo/设置门控）。</summary>
-        private static readonly HashSet<string> HazardMods = new HashSet<string>
-        {
-            "MMT_WeaponModExplode", "MMT_WeaponModStormCall", "MMT_WeaponModGas",
-            "MMT_WeaponModSmoke", "MMT_WeaponModCorpseBurst",
-            "MMT_ApparelModThorns", "MMT_ApparelModDischarge", "MMT_ApparelModToxicCloud",
-        };
-
-        // ---- def 缓存（惰性解析；校验套件保证 defName 存在） ----
-        private static bool poolsResolved;
-        private static readonly Dictionary<string, ThingDef> moduleDefs = new Dictionary<string, ThingDef>();
+        // ==================== 三套入口 ====================
 
         /// <summary>
-        /// 统一掷点入口（袭击者/副本奖励/ERP 桥共用）：按 EDL 位阶（tierIndex 0-8，F~SSS）掷强化等级与附魔。
-        /// 直接写既有强化 comp（武器或防具），无 comp（如护盾腰带）静默跳过。
-        /// upgradeOnly = 只升不降（ERP 桥用）：等级取 max(现有, 新掷)，附魔池剔除已有词条。
+        /// 普通袭击者装备掷点：等级直接按档位区间掷（区间含 0 自带出现概率），附魔按概率至多 1 条；
+        /// 普通池只抽 enemyPolicy=Normal、非 hazard、category 匹配且 lootGrade ≤ maxGrade 的词条；
+        /// 受 lootRollEnabled 与 lootRollChanceFactor（只乘附魔率）控制；由生成钩子调用（已过滤迷宫/派系）。
         /// </summary>
-        public static void RollForTier(ThingWithComps gear, int tierIndex, bool upgradeOnly = false)
+        public static void RollRaiderGear(ThingWithComps gear, int tierIndex)
         {
             if (gear == null || !MMTSettings.LootRollEnabled)
                 return;
-            IEnchantable enh = gear.TryGetComp<CompWeaponEnhancement>();
-            bool isWeapon = enh != null;
-            if (!isWeapon)
-                enh = gear.TryGetComp<CompApparelEnhancement>();
+            IEnchantable enh = GetEnhanceable(gear, out bool isWeapon);
             if (enh == null)
                 return;
-            MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(tierIndex);
-            float factor = MMTSettings.LootRollChanceFactor;
+            MMT_LootRollConfigDef cfg = Config;
+            RaiderLootBand band = cfg?.raiderBands != null
+                && cfg.raiderBands.Count > Mathf.Clamp(tierIndex, 0, 8) ? cfg.raiderBands[Mathf.Clamp(tierIndex, 0, 8)] : null;
+            int lvMin = band != null ? (isWeapon ? band.weaponLevelMin : band.armorLevelMin) : 0;
+            int lvMax = band != null ? (isWeapon ? band.weaponLevelMax : band.armorLevelMax) : Mathf.Clamp(tierIndex + 1, 1, 8);
+            SetLevelIfHigher(enh, Rand.RangeInclusive(Mathf.Max(0, lvMin), Mathf.Max(lvMin, lvMax)));
 
-            // ---- 强化等级：位阶概率掷中 → 1~位阶上限均匀取级，直接写入（不耗材料、不走成功率） ----
-            if (Rand.Chance(Mathf.Clamp01(tier.lootEnhanceChance * factor)))
-            {
-                int level = Rand.RangeInclusive(1, Mathf.Max(1, tier.lootMaxLevel));
-                if (upgradeOnly && level < enh.Level)
-                    level = enh.Level;
-                if (isWeapon)
-                    ((CompWeaponEnhancement)enh).SetLevelForLoot(level);
-                else
-                    ((CompApparelEnhancement)enh).SetLevelForLoot(level);
-            }
-
-            // ---- 附魔：位阶概率（位阶 < A 表内恒 0）× 倍率，封顶 1；每件至多补 1 条 ----
-            if (enh.EnchantSlots <= 0)
+            if (enh.EnchantSlots <= 0 || enh.Enchants.Count >= enh.EnchantSlots)
                 return;
-            if (!Rand.Chance(Mathf.Clamp01(tier.lootEnchantChance * factor)))
+            float chance = (band != null ? band.enchantChance : 0.05f) * MMTSettings.LootRollChanceFactor;
+            if (!Rand.Chance(Mathf.Clamp01(chance)))
                 return;
-            // 附魔池档位开放沿用旧四档模型：tierIndex 0-8 映射 0-3（/2 钳顶，S 档起开放极品池）
-            List<ThingDef> pool = BuildPool(Mathf.Clamp(tier.tierIndex / 2, 0, 3), isWeapon, gear.def);
-            if (upgradeOnly)
-            {
-                // 只升不降补掷：剔除已有词条，避免重复
-                for (int i = pool.Count - 1; i >= 0; i--)
-                {
-                    if (enh.Enchants.Contains(pool[i]))
-                        pool.RemoveAt(i);
-                }
-            }
-            ThingDef pick = WeightedPick(pool, isWeapon);
+            HashSet<string> conflicts = BuildConflictSet(enh);
+            List<ThingDef> pool = BuildPool(enh, gear.def, isWeapon, e =>
+                PolicyOf(e) == "Normal"
+                && !e.hazard
+                && e.category != "Tradeoff"
+                && e.lootGrade <= (band != null ? band.maxGrade : 1)
+                && CategoryAllowed(e.category, band?.allowedCategories ?? DefaultOffenseCats));
+            ThingDef pick = WeightedPick(pool, enh, conflicts, false, 1f);
             if (pick != null)
-                enh.AddEnchant(pick);
+            {
+                int rarity = RollRarity(band != null ? band.rarityMin : 0, band != null ? band.rarityMax : 3, 1f);
+                if (enh.TryAddEnchantDirect(pick, rarity, 1))
+                    enh.ValueDiscounted = true;
+            }
         }
 
         /// <summary>
-        /// 附魔模块物品掉落（副本/据点奖励池，mmt-dungeon-design.md §3.2 五档扩展）：
-        /// 武器/防具模块各半随机，档位池随扫描档位收窄上移
-        /// （I 低级 / II 低+中 / III 低+中+高 / IV 中+高+极品 / V 高+极品）；
-        /// 掉的是模块物品本身（玩家自行安装），近战/远程限定不过滤；极品/危险词条沿用 WeightedPick 减半权重。
+        /// 精英 / Boss 单件装备掷点：等级取 max(现有, 新掷, 多词条所需开槽下限)，绝不降级；
+        /// 只向空槽追加词条（TryAddEnchantDirect），保留普通池或历史已装的好词条不覆盖。
         /// </summary>
-        public static ThingDef RollModuleDrop(int scanTier)
+        public static void RollEliteGear(ThingWithComps gear, int tierIndex, bool isBoss)
         {
-            ResolvePools();
-            bool isWeapon = Rand.Bool;
-            int lo, hi;
-            switch (Mathf.Clamp(scanTier, 1, 5))
+            if (gear == null)
+                return;
+            IEnchantable enh = GetEnhanceable(gear, out bool isWeapon);
+            if (enh == null)
+                return;
+            tierIndex = Mathf.Clamp(tierIndex, 0, 8);
+            MMT_LootRollConfigDef cfg = Config;
+            EliteLootBand band = cfg?.eliteBands != null && cfg.eliteBands.Count > tierIndex ? cfg.eliteBands[tierIndex] : null;
+
+            int targetCount = 0;
+            if (isBoss)
+                targetCount = band != null ? Mathf.Max(1, band.bossGuaranteedEnchants) : 1;
+            if (targetCount < 1 && Rand.Chance(band != null ? band.enchantChance : 1f))
+                targetCount = 1;
+            if (targetCount >= 1 && targetCount < 2 && Rand.Chance(band != null ? band.secondEnchantChance : 0.3f))
+                targetCount = 2;
+            if (targetCount >= 2 && Rand.Chance(band != null ? band.thirdEnchantChance : 0f))
+                targetCount = 3;
+            if (isBoss && band != null)
+                targetCount = Mathf.Max(targetCount, Mathf.Clamp(band.bossGuaranteedEnchants, 1, 3));
+            targetCount = Mathf.Clamp(targetCount, 0, 3);
+
+            int lvMin = band != null ? (isWeapon ? band.weaponLevelMin : band.armorLevelMin) : tierIndex + 2;
+            int lvMax = band != null ? (isWeapon ? band.weaponLevelMax : band.armorLevelMax) : tierIndex + 4;
+            int reqLevel = targetCount >= 3 ? (band != null ? band.minLevelForThird : 13)
+                : targetCount >= 2 ? (band != null ? band.minLevelForSecond : 7) : 0;
+            int newLevel = Mathf.Max(Rand.RangeInclusive(Mathf.Max(0, lvMin), Mathf.Max(lvMin, lvMax)), reqLevel);
+            SetLevelIfHigher(enh, newLevel);
+
+            if (enh.EnchantSlots <= 0)
+                return;
+
+            // ---- 主词条：填到 targetCount 条为止（受已有词条与剩余槽位约束） ----
+            int attempts = 0;
+            while (enh.Enchants.Count < targetCount && enh.Enchants.Count < enh.EnchantSlots && attempts < 12)
             {
-                case 1: lo = 0; hi = 0; break;
-                case 2: lo = 0; hi = 1; break;
-                case 3: lo = 0; hi = 2; break;
-                case 4: lo = 1; hi = 3; break;
-                default: lo = 2; hi = 3; break;
-            }
-            List<ThingDef> pool = new List<ThingDef>();
-            for (int grade = lo; grade <= hi; grade++)
-            {
-                string[] names = GradePool(isWeapon, grade);
-                for (int i = 0; i < names.Length; i++)
+                attempts++;
+                HashSet<string> conflicts = BuildConflictSet(enh);
+                List<ThingDef> pool = BuildPool(enh, gear.def, isWeapon, e =>
+                    (PolicyOf(e) == "Normal" || PolicyOf(e) == "EliteOnly" || (isBoss && PolicyOf(e) == "BossOnly"))
+                    && e.category != "Tradeoff"
+                    && e.lootGrade <= (band != null ? band.maxGrade : 2)
+                    && CategoryAllowed(e.category, band?.allowedCategories ?? DefaultOffenseCats));
+                ThingDef pick = WeightedPick(pool, enh, conflicts, false, 1f);
+                if (pick == null)
+                    break;
+                int rMin = band != null ? band.rarityMin : 3;
+                int rMax = band != null ? band.rarityMax : 4;
+                if (isBoss && enh.Enchants.Count >= 2 && band != null && band.bossThirdRarityMin >= 0)
                 {
-                    ThingDef def;
-                    if (moduleDefs.TryGetValue(names[i], out def) && def != null)
-                        pool.Add(def);
+                    rMin = band.bossThirdRarityMin;
+                    rMax = Mathf.Max(rMin, band.bossThirdRarityMax);
+                }
+                int rarity = RollRarity(rMin, rMax, 1f);
+                if (!enh.TryAddEnchantDirect(pick, rarity, 1))
+                    break;
+                enh.ValueDiscounted = true;
+            }
+
+            // ---- 额外 Control 分支：最多补 1 条控制词条（概率见 XML，冲突组与同 def 去重） ----
+            if (band != null && band.controlExtraChance > 0f && enh.Enchants.Count < enh.EnchantSlots
+                && Rand.Chance(band.controlExtraChance))
+            {
+                HashSet<string> conflicts = BuildConflictSet(enh);
+                List<ThingDef> controlPool = BuildPool(enh, gear.def, isWeapon, e =>
+                    e.category == "Control" && (PolicyOf(e) == "Normal" || PolicyOf(e) == "EliteOnly"));
+                ThingDef pick = WeightedPick(controlPool, enh, conflicts, false, 1f);
+                if (pick != null)
+                {
+                    enh.TryAddEnchantDirect(pick, RollRarity(band.rarityMin, band.rarityMax, 1f), 1);
+                    enh.ValueDiscounted = true;
                 }
             }
-            return pool.Count > 0 ? WeightedPick(pool, isWeapon) : null;
         }
 
-        /// <summary>按档位（0 低/1 中/2 高/3 极品）取对应词条池数组。</summary>
-        private static string[] GradePool(bool isWeapon, int grade)
+        /// <summary>为精英 / Boss  pawn 全身装备做精英掷点；迷宫内与玩家/中立单位跳过（迷宫由房间预算主导）。</summary>
+        public static void RollEliteGearForPawn(Pawn pawn, int tierIndex, bool isBoss)
         {
-            switch (grade)
+            if (pawn == null || !MMTSettings.LootRollEnabled || MMTMazeBridge.SuppressEnemyBuffs(pawn))
+                return;
+            ThingWithComps weapon = pawn.equipment?.Primary;
+            if (weapon != null)
+                RollEliteGear(weapon, tierIndex, isBoss);
+            if (pawn.apparel?.WornApparel != null)
             {
-                case 0: return isWeapon ? WeaponLow : ApparelLow;
-                case 1: return isWeapon ? WeaponMid : ApparelMid;
-                case 2: return isWeapon ? WeaponHigh : ApparelHigh;
-                default: return isWeapon ? WeaponExtreme : ApparelExtreme;
+                List<Apparel> worn = pawn.apparel.WornApparel;
+                for (int i = 0; i < worn.Count; i++)
+                    if (worn[i] != null)
+                        RollEliteGear(worn[i], tierIndex, false);
             }
         }
 
-        /// <summary>袭击者位阶获取（武器/防具两条生成钩子与 ERP 桥共用）：仅敌对派系，无图跳过；
-        /// 迷宫内屏蔽装备掷点（避免绕开 MMT 房间预算额外放大怪物强度，难度统一由预算与位阶决定）。</summary>
+        /// <summary>玩家战利品奖励掷点（Band 1~5）：受 playerLootRollEnabled 独立开关控制，不受敌人开关与迷宫屏蔽影响。</summary>
+        public static void RollPlayerReward(ThingWithComps gear, int rewardBand)
+        {
+            if (gear == null || !MMTSettings.PlayerLootRollEnabled)
+                return;
+            RollPlayerRewardInternal(gear, rewardBand, true);
+        }
+
+        /// <summary>
+        /// 只向空槽补玩家池词条并抬等级到开槽下限（迷宫战利品预算集中价值用；不开新覆盖、不受开关重复抽等级影响）。
+        /// </summary>
+        public static void FillEmptySlotsPlayer(ThingWithComps gear, int rewardBand)
+        {
+            if (gear == null)
+                return;
+            RollPlayerRewardInternal(gear, rewardBand, false);
+        }
+
+        private static void RollPlayerRewardInternal(ThingWithComps gear, int rewardBand, bool rollLevels)
+        {
+            IEnchantable enh = GetEnhanceable(gear, out bool isWeapon);
+            if (enh == null || enh.EnchantSlots <= 0)
+                return;
+            PlayerRewardBand band = GetRewardBand(rewardBand);
+            if (band == null)
+                return;
+
+            int targetCount = 0;
+            if (Rand.Chance(Mathf.Clamp01(band.firstEnchantChance)))
+                targetCount = 1;
+            if (targetCount >= 1 && Rand.Chance(Mathf.Clamp01(band.secondEnchantChance)))
+                targetCount = 2;
+            if (targetCount >= 2 && Rand.Chance(Mathf.Clamp01(band.thirdEnchantChance)))
+                targetCount = 3;
+
+            if (rollLevels)
+            {
+                int reqLevel = targetCount >= 3 ? band.minLevelForThird : targetCount >= 2 ? band.minLevelForSecond : 0;
+                int rolled = Rand.RangeInclusive(band.levelMin, Mathf.Max(band.levelMin, band.levelMax));
+                SetLevelIfHigher(enh, Mathf.Max(rolled, reqLevel));
+            }
+
+            int want = Mathf.Min(targetCount, enh.EnchantSlots - enh.Enchants.Count);
+            for (int n = 0; n < want; n++)
+            {
+                HashSet<string> conflicts = BuildConflictSet(enh);
+                bool tradeoffBranch = band.tradeoffChance > 0f && Rand.Chance(band.tradeoffChance);
+                List<ThingDef> pool = BuildPool(enh, gear.def, isWeapon, e =>
+                    e.inPlayerGearLoot
+                    && (tradeoffBranch
+                        ? e.category == "Tradeoff"
+                        : e.category != "Tradeoff" && e.lootGrade <= band.maxGrade
+                            && CategoryAllowed(e.category, band.allowedCategories)));
+                if (pool.Count == 0 && tradeoffBranch)
+                {
+                    tradeoffBranch = false;
+                    pool = BuildPool(enh, gear.def, isWeapon, e =>
+                        e.inPlayerGearLoot && e.category != "Tradeoff" && e.lootGrade <= band.maxGrade
+                        && CategoryAllowed(e.category, band.allowedCategories));
+                }
+                ThingDef pick = WeightedPick(pool, enh, conflicts, true, band.grade0WeightFactor);
+                if (pick == null)
+                    break;
+                int rarity = RollRarity(band.rarityMin, band.rarityMax, band.sRarityWeightFactor);
+                if (!enh.TryAddEnchantDirect(pick, rarity, 1))
+                    break;
+            }
+        }
+
+        /// <summary>ERP 精英补掷等只升不降入口：等级取 max(现有, 档位区间)，只填空槽绝不覆盖。</summary>
+        public static void UpgradeGearOnly(ThingWithComps gear, int tierIndex)
+        {
+            if (gear == null || !MMTSettings.LootRollEnabled)
+                return;
+            RollEliteGear(gear, Mathf.Clamp(tierIndex, 0, 8), false);
+        }
+
+        /// <summary>只提升强化等级（每次 1~2 级，封顶 maxCap，不低于现有等级），完全不随机附魔（迷宫剩余预算用）。
+        /// 返回是否实际提升了等级（满级/无 comp 返回 false，防调用方按未生效升级扣预算）。</summary>
+        public static bool UpgradeGearLevelOnly(ThingWithComps gear, int maxCap)
+        {
+            if (gear == null)
+                return false;
+            IEnchantable enh = GetEnhanceable(gear, out bool _);
+            if (enh == null)
+                return false;
+            int cap = Mathf.Clamp(maxCap, 0, 15);
+            int before = enh.Level;
+            if (before >= cap)
+                return false;
+            int target = Mathf.Min(cap, before + Rand.RangeInclusive(1, 2));
+            SetLevelIfHigher(enh, target);
+            return enh.Level > before;
+        }
+
+        // ==================== 模块物品掉落 ====================
+
+        /// <summary>普通副本/探索模块物品掉落：按 scanTier（1~5）查 moduleDropGradeWeights 的 grade 权重抽档，排除 Tradeoff。</summary>
+        public static ThingDef RollModuleDrop(int scanTier)
+        {
+            List<ThingDef> all = GetAllEnchantModules(null, true);
+            if (all.Count == 0)
+                return null;
+            float[] weights = GradeWeights(Config?.moduleDropGradeWeights, Mathf.Clamp(scanTier, 1, 5) - 1,
+                new[] { 40f, 40f, 20f, 0f });
+            int grade = RollWeightedIndex(weights);
+            List<ThingDef> pool = FilterModuleItemGrade(all, grade);
+            if (pool.Count == 0)
+                pool = FilterModuleItemGrade(all, -1);
+            return PickModuleItemByWeight(pool);
+        }
+
+        /// <summary>Boss 模块物品掉落：按 Boss EDL 位阶 rank（0~8）查 bossModuleGradeWeights 的 grade 权重抽模块。</summary>
+        public static ThingDef RollModuleDropForBoss(int rank)
+        {
+            List<ThingDef> all = GetAllEnchantModules(null, true);
+            if (all.Count == 0)
+                return null;
+            float[] weights = GradeWeights(Config?.bossModuleGradeWeights, EnchantConfig.ClampRarity(rank),
+                new[] { 40f, 40f, 20f, 0f });
+            int grade = RollWeightedIndex(weights);
+            List<ThingDef> pool = FilterModuleItemGrade(all, grade);
+            if (pool.Count == 0)
+                pool = FilterModuleItemGrade(all, -1);
+            return PickModuleItemByWeight(pool);
+        }
+
+        private static float[] GradeWeights(List<float> flat, int row, float[] fallback)
+        {
+            int idx = Mathf.Max(0, row) * 4;
+            if (flat != null && flat.Count >= idx + 4)
+                return new[] { flat[idx], flat[idx + 1], flat[idx + 2], flat[idx + 3] };
+            return fallback;
+        }
+
+        private static int RollWeightedIndex(float[] weights)
+        {
+            float total = 0f;
+            for (int i = 0; i < weights.Length; i++)
+                if (weights[i] > 0f) total += weights[i];
+            if (total <= 0f)
+                return 0;
+            float roll = Rand.Value * total;
+            for (int i = 0; i < weights.Length; i++)
+            {
+                if (weights[i] <= 0f) continue;
+                roll -= weights[i];
+                if (roll <= 0f) return i;
+            }
+            return weights.Length - 1;
+        }
+
+        private static List<ThingDef> FilterModuleItemGrade(List<ThingDef> all, int grade)
+        {
+            List<ThingDef> pool = new List<ThingDef>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                ModuleExtension ext = all[i].GetModExtension<ModuleExtension>();
+                if (ext == null || ext.category == "Tradeoff")
+                    continue;
+                if (grade >= 0 && Mathf.Clamp(ext.lootGrade, 0, 3) != grade)
+                    continue;
+                pool.Add(all[i]);
+            }
+            return pool;
+        }
+
+        private static ThingDef PickModuleItemByWeight(List<ThingDef> pool)
+        {
+            if (pool.Count == 0)
+                return null;
+            float total = 0f;
+            for (int i = 0; i < pool.Count; i++)
+                total += ModuleWeight(pool[i]);
+            float roll = Rand.Value * Mathf.Max(0.01f, total);
+            for (int i = 0; i < pool.Count; i++)
+            {
+                roll -= ModuleWeight(pool[i]);
+                if (roll <= 0f)
+                    return pool[i];
+            }
+            return pool[pool.Count - 1];
+        }
+
+        private static float ModuleWeight(ThingDef def)
+        {
+            return Mathf.Max(0.1f, def.GetModExtension<ModuleExtension>()?.weight ?? 10f);
+        }
+
+        // ==================== 位阶与派系辅助 ====================
+
+        /// <summary>
+        /// 袭击者位阶获取（武器/防具生成钩子与 ERP 桥共用）：仅敌对派系，无图跳过；
+        /// 迷宫内屏蔽装备掷点（难度统一由房间预算与位阶决定）；已是精英/Boss 的单位由精英掷点负责，普通钩子跳过。
+        /// </summary>
         public static bool TryRaiderTier(Pawn pawn, out int tierIndex)
         {
             tierIndex = 0;
             if (MMTMazeBridge.SuppressEnemyBuffs(pawn))
                 return false;
             Faction faction = pawn?.Faction;
-            // 世界生成阶段（派系领袖生成）玩家派系尚不存在，必须用 SilentFail 版避免红字
             Faction player = Faction.OfPlayerSilentFail;
             if (faction == null || player == null || !faction.HostileTo(player))
                 return false;
@@ -229,140 +465,261 @@ namespace MyModeTest
             return true;
         }
 
-        /// <summary>
-        /// 组建抽取池：按档位开放池子（tier0 低级 / tier1 +中级 / tier2 +高级 / tier3 +极品），
-        /// 武器按近战/远程过滤限定词条。每次掷点新建小列表（生成瞬间一次，非热点）。
-        /// </summary>
-        private static List<ThingDef> BuildPool(int tier, bool isWeapon, ThingDef gearDef)
+        /// <summary>是否为专属精英单位（精英爆破手 / 精英支援四类）：由专属生成点走精英装备掷点。</summary>
+        public static bool IsSpecialEliteUnit(Pawn pawn)
         {
-            ResolvePools();
+            if (pawn == null)
+                return false;
+            return EliteBreacherUtil.IsElite(pawn) || EliteSupportUtil.IsEliteSupport(pawn);
+        }
+
+        // ==================== 池子与抽取内部实现 ====================
+
+        private static readonly List<string> DefaultOffenseCats = new List<string> { "Offense" };
+
+        private static IEnchantable GetEnhanceable(ThingWithComps gear, out bool isWeapon)
+        {
+            CompWeaponEnhancement wc = gear.TryGetComp<CompWeaponEnhancement>();
+            if (wc != null)
+            {
+                isWeapon = true;
+                return wc;
+            }
+            isWeapon = false;
+            return gear.TryGetComp<CompApparelEnhancement>();
+        }
+
+        private static void SetLevelIfHigher(IEnchantable enh, int targetLevel)
+        {
+            int target = Mathf.Clamp(targetLevel, 0, 15);
+            if (target <= enh.Level)
+                return;
+            if (enh is CompWeaponEnhancement wc)
+                wc.SetLevelForLoot(target);
+            else if (enh is CompApparelEnhancement ac)
+                ac.SetLevelForLoot(target);
+        }
+
+        private static PlayerRewardBand GetRewardBand(int rewardBand)
+        {
+            List<PlayerRewardBand> list = Config?.rewardBands;
+            if (list == null || list.Count == 0)
+                return null;
+            return list[Mathf.Clamp(rewardBand - 1, 0, list.Count - 1)];
+        }
+
+        private static string PolicyOf(ModuleExtension ext)
+        {
+            return string.IsNullOrEmpty(ext.enemyPolicy) ? "Normal" : ext.enemyPolicy;
+        }
+
+        private static bool CategoryAllowed(string category, List<string> allowed)
+        {
+            if (allowed == null || allowed.Count == 0)
+                return category == "Offense";
+            return allowed.Contains(category);
+        }
+
+        private static HashSet<string> BuildConflictSet(IEnchantable enh)
+        {
+            HashSet<string> set = new HashSet<string>();
+            if (enh?.Enchants == null)
+                return set;
+            for (int i = 0; i < enh.Enchants.Count; i++)
+            {
+                string group = enh.Enchants[i]?.GetModExtension<ModuleExtension>()?.conflictGroup;
+                if (!string.IsNullOrEmpty(group))
+                    set.Add(group);
+            }
+            return set;
+        }
+
+        private static List<ThingDef> BuildPool(IEnchantable enh, ThingDef gearDef, bool isWeapon,
+            System.Func<ModuleExtension, bool> predicate)
+        {
+            List<ThingDef> source = GetAllEnchantModules(isWeapon ? "WeaponEnchant" : "ApparelEnchant", false);
             List<ThingDef> pool = new List<ThingDef>();
-            bool ranged = isWeapon && gearDef != null && gearDef.IsRangedWeapon;
-            AddPool(pool, isWeapon ? WeaponLow : ApparelLow, isWeapon, ranged);
-            if (tier >= 1)
-                AddPool(pool, isWeapon ? WeaponMid : ApparelMid, isWeapon, ranged);
-            if (tier >= 2)
-                AddPool(pool, isWeapon ? WeaponHigh : ApparelHigh, isWeapon, ranged);
-            if (tier >= 3)
-                AddPool(pool, isWeapon ? WeaponExtreme : ApparelExtreme, isWeapon, ranged);
+            HashSet<string> conflicts = BuildConflictSet(enh);
+            for (int i = 0; i < source.Count; i++)
+            {
+                ThingDef def = source[i];
+                ModuleExtension ext = def.GetModExtension<ModuleExtension>();
+                if (ext == null || !predicate(ext))
+                    continue;
+                if (enh.Enchants != null && enh.Enchants.Contains(def))
+                    continue;
+                if (!string.IsNullOrEmpty(ext.conflictGroup) && conflicts.Contains(ext.conflictGroup))
+                    continue;
+                if (!WeaponTypeMatches(ext, gearDef, isWeapon))
+                    continue;
+                pool.Add(def);
+            }
             return pool;
         }
 
-        /// <summary>把一组模块 defName 解析入池（按近战/远程限定过滤）。</summary>
-        private static void AddPool(List<ThingDef> pool, string[] names, bool isWeapon, bool ranged)
+        private static bool WeaponTypeMatches(ModuleExtension ext, ThingDef gearDef, bool isWeapon)
         {
-            for (int i = 0; i < names.Length; i++)
-            {
-                ThingDef def;
-                if (!moduleDefs.TryGetValue(names[i], out def) || def == null)
-                    continue;
-                if (isWeapon)
-                {
-                    if (ranged && MeleeOnlyWeaponMods.Contains(names[i]))
-                        continue;
-                    if (!ranged && RangedOnlyWeaponMods.Contains(names[i]))
-                        continue;
-                }
-                pool.Add(def);
-            }
+            if (!isWeapon || gearDef == null)
+                return true;
+            string limit = string.IsNullOrEmpty(ext.weaponTypeLimit) ? "Any" : ext.weaponTypeLimit;
+            if (limit == "MeleeOnly" && gearDef.IsRangedWeapon)
+                return false;
+            if (limit == "RangedOnly" && !gearDef.IsRangedWeapon)
+                return false;
+            // 扩容（连发加成）只进原生多连发武器的池，避免单发武器被自动掷成三连发
+            if (HasEffectKey(ext, ModuleEffectKeys.WeaponBurstShots) && !GearHasNativeBurst(gearDef))
+                return false;
+            return true;
         }
 
-        /// <summary>加权抽取：极品与危险特效权重减半（可叠加到 1/4）。</summary>
-        private static ThingDef WeightedPick(List<ThingDef> pool, bool isWeapon)
+        private static bool HasEffectKey(ModuleExtension ext, string key)
         {
+            if (ext.effects == null)
+                return false;
+            for (int i = 0; i < ext.effects.Count; i++)
+                if (ext.effects[i]?.key == key)
+                    return true;
+            return false;
+        }
+
+        private static bool GearHasNativeBurst(ThingDef gearDef)
+        {
+            List<VerbProperties> verbs = gearDef.Verbs;
+            if (verbs != null)
+            {
+                for (int i = 0; i < verbs.Count; i++)
+                    if (verbs[i] != null && verbs[i].burstShotCount > 1)
+                        return true;
+            }
+            return false;
+        }
+
+        private static ThingDef WeightedPick(List<ThingDef> pool, IEnchantable enh, HashSet<string> conflicts,
+            bool isPlayer, float grade0Factor)
+        {
+            if (pool == null || pool.Count == 0)
+                return null;
             float total = 0f;
             for (int i = 0; i < pool.Count; i++)
-                total += PickWeight(pool[i], isWeapon);
+                total += PickWeight(pool[i], isPlayer, grade0Factor);
             if (total <= 0f)
-                return null;
+                return pool[0];
             float roll = Rand.Value * total;
             for (int i = 0; i < pool.Count; i++)
             {
-                roll -= PickWeight(pool[i], isWeapon);
+                roll -= PickWeight(pool[i], isPlayer, grade0Factor);
                 if (roll <= 0f)
                     return pool[i];
             }
             return pool[pool.Count - 1];
         }
 
-        /// <summary>单词条权重：极品 ×0.5，危险特效 ×0.5。</summary>
-        private static float PickWeight(ThingDef def, bool isWeapon)
+        private static float PickWeight(ThingDef def, bool isPlayer, float grade0Factor)
         {
-            float w = 1f;
-            string[] extreme = isWeapon ? WeaponExtreme : ApparelExtreme;
-            for (int i = 0; i < extreme.Length; i++)
-            {
-                if (extreme[i] == def.defName)
-                {
-                    w *= 0.5f;
-                    break;
-                }
-            }
-            if (HazardMods.Contains(def.defName))
+            ModuleExtension ext = def.GetModExtension<ModuleExtension>();
+            if (ext == null)
+                return 1f;
+            float w = Mathf.Max(0.1f, ext.weight);
+            if (ext.hazard)
                 w *= 0.5f;
+            if (isPlayer)
+            {
+                if (ext.lootGrade <= 0)
+                    w *= grade0Factor;
+                else if (ext.lootGrade >= 3)
+                    w *= 0.6f;
+            }
             return w;
         }
 
-        /// <summary>惰性解析全部模块 defName → ThingDef（缺失静默跳过，校验套件防漏）。</summary>
-        private static void ResolvePools()
+        private static int RollRarity(int rarityMin, int rarityMax, float sWeightFactor)
         {
-            if (poolsResolved)
-                return;
-            poolsResolved = true;
-            ResolveNames(WeaponLow);
-            ResolveNames(WeaponMid);
-            ResolveNames(WeaponHigh);
-            ResolveNames(WeaponExtreme);
-            ResolveNames(ApparelLow);
-            ResolveNames(ApparelMid);
-            ResolveNames(ApparelHigh);
-            ResolveNames(ApparelExtreme);
+            int min = Mathf.Clamp(Mathf.Min(rarityMin, rarityMax), 0, 8);
+            int max = Mathf.Clamp(Mathf.Max(rarityMin, rarityMax), 0, 8);
+            if (min == max)
+                return min;
+            float total = 0f;
+            for (int r = min; r <= max; r++)
+                total += r == 6 ? Mathf.Max(0.01f, sWeightFactor) : 1f;
+            float roll = Rand.Value * total;
+            for (int r = min; r <= max; r++)
+            {
+                roll -= r == 6 ? Mathf.Max(0.01f, sWeightFactor) : 1f;
+                if (roll <= 0f)
+                    return r;
+            }
+            return max;
         }
 
-        private static void ResolveNames(string[] names)
+        private static List<ThingDef> GetAllEnchantModules(string slotKey, bool mergeBoth)
         {
-            for (int i = 0; i < names.Length; i++)
-                moduleDefs[names[i]] = DefDatabase<ThingDef>.GetNamedSilentFail(names[i]);
+            EnsureModuleLists();
+            List<ThingDef> result = new List<ThingDef>();
+            if (mergeBoth || slotKey == "WeaponEnchant")
+                result.AddRange(cachedWeaponModules);
+            if (mergeBoth || slotKey == "ApparelEnchant")
+                result.AddRange(cachedApparelModules);
+            return result;
         }
-    }
 
-    /// <summary>袭击者武器掷点：武器生成后按当前 EDL 位阶掷强化等级与附魔（紧跟 BudgetPatch，互不影响）。</summary>
-    [HarmonyPatch(typeof(PawnWeaponGenerator), nameof(PawnWeaponGenerator.TryGenerateWeaponFor))]
-    public static class Patch_LootRollRaiderWeapon
-    {
-        public static void Postfix(Pawn pawn)
+        private static void EnsureModuleLists()
         {
-            if (!MMTSettings.LootRollEnabled)
+            if (cachedWeaponModules != null && cachedApparelModules != null)
                 return;
-            ThingWithComps weapon = pawn?.equipment?.Primary;
-            if (weapon == null)
-                return;
-            int tierIndex;
-            if (!LootRoll.TryRaiderTier(pawn, out tierIndex))
-                return;
-            LootRoll.RollForTier(weapon, tierIndex);
+            cachedWeaponModules = new List<ThingDef>();
+            cachedApparelModules = new List<ThingDef>();
+            List<ThingDef> allDefs = DefDatabase<ThingDef>.AllDefsListForReading;
+            for (int i = 0; i < allDefs.Count; i++)
+            {
+                ThingDef def = allDefs[i];
+                ModuleExtension ext = def.GetModExtension<ModuleExtension>();
+                if (ext == null || def.GetCompProperties<CompProperties_EnchantModule>() == null)
+                    continue;
+                if (ext.slotKey == "WeaponEnchant")
+                    cachedWeaponModules.Add(def);
+                else if (ext.slotKey == "ApparelEnchant")
+                    cachedApparelModules.Add(def);
+            }
         }
-    }
 
-    /// <summary>
-    /// 袭击者防具掷点：着装生成出口（1.7 签名经反编译核实 GenerateStartingApparelFor(Pawn, PawnGenerationRequest)）
-    /// 对每件已穿防具掷强化等级与附魔；护盾腰带无附魔 comp 自动跳过。
-    /// </summary>
-    [HarmonyPatch(typeof(PawnApparelGenerator), nameof(PawnApparelGenerator.GenerateStartingApparelFor))]
-    public static class Patch_LootRollRaiderApparel
-    {
-        public static void Postfix(Pawn pawn)
+        // ==================== 袭击者生成钩子（普通敌人池） ====================
+
+        [HarmonyPatch(typeof(PawnWeaponGenerator), nameof(PawnWeaponGenerator.TryGenerateWeaponFor))]
+        public static class Patch_LootRollRaiderWeapon
         {
-            if (!MMTSettings.LootRollEnabled)
-                return;
-            if (pawn?.apparel == null)
-                return;
-            int tierIndex;
-            if (!LootRoll.TryRaiderTier(pawn, out tierIndex))
-                return;
-            List<Apparel> worn = pawn.apparel.WornApparel;
-            for (int i = 0; i < worn.Count; i++)
-                LootRoll.RollForTier(worn[i], tierIndex);
+            public static void Postfix(Pawn pawn)
+            {
+                if (!MMTSettings.LootRollEnabled)
+                    return;
+                ThingWithComps weapon = pawn?.equipment?.Primary;
+                if (weapon == null)
+                    return;
+                if (IsSpecialEliteUnit(pawn) || EliteAffixUtil.BossRankOf(pawn) >= 0)
+                    return;
+                int tierIndex;
+                if (!TryRaiderTier(pawn, out tierIndex))
+                    return;
+                RollRaiderGear(weapon, tierIndex);
+            }
+        }
+
+        [HarmonyPatch(typeof(PawnApparelGenerator), nameof(PawnApparelGenerator.GenerateStartingApparelFor))]
+        public static class Patch_LootRollRaiderApparel
+        {
+            public static void Postfix(Pawn pawn)
+            {
+                if (!MMTSettings.LootRollEnabled || pawn?.apparel == null)
+                    return;
+                if (IsSpecialEliteUnit(pawn) || EliteAffixUtil.BossRankOf(pawn) >= 0)
+                    return;
+                int tierIndex;
+                if (!TryRaiderTier(pawn, out tierIndex))
+                    return;
+                List<Apparel> worn = pawn.apparel.WornApparel;
+                for (int i = 0; i < worn.Count; i++)
+                    if (worn[i] != null)
+                        RollRaiderGear(worn[i], tierIndex);
+            }
         }
     }
 }

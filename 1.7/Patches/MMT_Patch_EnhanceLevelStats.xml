@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 合并强化等级属性 StatPart：
+       远程精度 +1.5%/级（仅 pawn 持枪路径一次）→ ShootingAccuracyPawn；
+       武器/防具质量 -2%/级（下限 ×0.70）→ Mass；
+       装备最大耐久线性 6%L（含模块总上限 ×2.5，防具另乘坚韧词条）→ MaxHitPoints。 -->
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="ShootingAccuracyPawn" and not(parts)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="ShootingAccuracyPawn" and not(parts)]</xpath>
+      <value><parts /></value>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="ShootingAccuracyPawn" and not(parts/li[@Class="MyModeTest.StatPart_MMTWeaponLevelRangedAccuracy"])]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="ShootingAccuracyPawn" and not(parts/li[@Class="MyModeTest.StatPart_MMTWeaponLevelRangedAccuracy"])]/parts</xpath>
+      <value><li Class="MyModeTest.StatPart_MMTWeaponLevelRangedAccuracy" /></value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="Mass" and not(parts)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="Mass" and not(parts)]</xpath>
+      <value><parts /></value>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="Mass" and not(parts/li[@Class="MyModeTest.StatPart_MMTEnhanceMass"])]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="Mass" and not(parts/li[@Class="MyModeTest.StatPart_MMTEnhanceMass"])]/parts</xpath>
+      <value><li Class="MyModeTest.StatPart_MMTEnhanceMass" /></value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="MaxHitPoints" and not(parts)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="MaxHitPoints" and not(parts)]</xpath>
+      <value><parts /></value>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="MaxHitPoints" and not(parts/li[@Class="MyModeTest.StatPart_MMTEnhanceMaxHitPoints"])]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="MaxHitPoints" and not(parts/li[@Class="MyModeTest.StatPart_MMTEnhanceMaxHitPoints"])]/parts</xpath>
+      <value><li Class="MyModeTest.StatPart_MMTEnhanceMaxHitPoints" /></value>
+    </match>
+  </Operation>
+</Patch>

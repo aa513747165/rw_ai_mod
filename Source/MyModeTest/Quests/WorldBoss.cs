@@ -521,7 +521,7 @@ namespace MyModeTest
                 int gearCount = Rand.Range(1, 3);
                 for (int i = 0; i < gearCount; i++)
                 {
-                    ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 3,
+                    ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, 5,
                         QualityCategory.Masterwork, QualityCategory.Legendary);
                     if (gear != null)
                     {
@@ -551,6 +551,9 @@ namespace MyModeTest
                     DropPodUtility.DropThingsNear(cell, dropMap, drops, 5, false, false, false);
                 }
             }
+            // 合并开启时兜底 Boss 附魔模块掉落（Pawn.Kill 已触发过会按 thingIDNumber 防重跳过）
+            if (boss != null)
+                IsekaiForgeMerge.DropBossEnchantModule(boss, 8, dropMap, cell);
             Find.LetterStack.ReceiveLetter("世界 Boss 讨伐成功",
                 "熔火元素领主被讨伐了！元素位面的躁动暂时平息。战利品已空投至战场——这是公会授予的顶格段位奖励。",
                 LetterDefOf.PositiveEvent);

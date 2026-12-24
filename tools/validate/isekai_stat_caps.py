@@ -10,6 +10,8 @@
 """
 from __future__ import annotations
 
+import re
+
 from validate_mod import fail, parse_xml, require_files
 
 BRIDGE_CS = "Source/MyModeTest/Progression/IsekaiStatCapBridge.cs"
@@ -30,6 +32,8 @@ FIELDS = [
     ("isekaiMaxPawnMarketValue", "IsekaiMaxPawnMarketValue"),
     ("isekaiMaxRangedRange", "IsekaiMaxRangedRange"),
     ("isekaiMaxMeleeDamageFactor", "IsekaiMaxMeleeDamageFactor"),
+    ("isekaiMinIncomingDamageFactor", "IsekaiMinIncomingDamageFactor"),
+    ("isekaiMaxNaturalArmor", "IsekaiMaxNaturalArmor"),
 ]
 
 RANKS = ["F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "Nation"]
@@ -44,15 +48,22 @@ def validate_isekai_stat_caps() -> None:
     require_files([BRIDGE_CS, LEVEL_BRIDGE_CS, STAT_BRIDGE_CS, SETTINGS_CS, MOD_CS, PATCH_XML])
 
     b = _read(BRIDGE_CS)
-    for token in ("MaxStatCap", "ClampSixStats", "nameof(StatWorker.FinalizeValue)", "ref float val", "Priority.Last",
+    for token in ("MaxStatCap", "ClampSixStats", "nameof(StatWorker.FinalizeValue)", "ref float val", "VeryLastPriority",
+                  "nameof(StatWorker.GetValue)", "Patch_IsekaiCap_GetValueFinal", "ApplyStatCaps",
                   "StatDefOf.MoveSpeed", "StatDefOf.WorkSpeedGlobal", "StatDefOf.MiningSpeed",
                   "StatDefOf.MarketValue", "StatDefOf.MeleeDamageFactor", "HealthScale", "GetMaxHealth",
                   "AdjustedRange", "MechScalingSystem", "GetMechHealthMultiplier", "GetMechDamageMultiplier",
                   "GetMechArmorOffset", "GetMechRangedMult", "GetCreatureRangedMult",
                   "MobRankComponent", "IsekaiComponent.CompTickRare", "Game.FinalizeInit",
-                  "MazeCompression.GetLevel(pawn)", "IsekaiStatCapEnabled"):
+                  "MazeCompression.GetLevel(pawn)", "IsekaiStatCapEnabled",
+                  "StatDefOf.IncomingDamageFactor", "StatDefOf.ArmorRating_Sharp", "StatDefOf.ArmorRating_Blunt",
+                  "Thing_TakeDamage_Patch", "Patch_IsekaiTakeDamageMeleeCancel", "IsMeleeDamageInfo",
+                  "MobRankUtility.GetRankDamageMultiplier"):
         if token not in b:
             fail(f"IsekaiStatCapBridge.cs 缺少要素: {token}")
+    m_prio = re.search(r"VeryLastPriority\s*=\s*(-\d+)", b)
+    if not m_prio or int(m_prio.group(1)) >= 0:
+        fail("VeryLastPriority 应为负整数（晚于其它 Mod 的 Priority.Last=0 执行）")
     if "IsPlayerPoolPawn" in b:
         fail("IsekaiStatCapBridge.cs 不应按 IsPlayerPoolPawn 过滤钳制对象：敌人 NPC 也必须受六维上限约束")
 
@@ -74,7 +85,7 @@ def validate_isekai_stat_caps() -> None:
 
     mc = _read(MOD_CS)
     for token in ("【Isekai 属性上限", "IsekaiStatCapBridge.ApplySettings()", "public override void WriteSettings()",
-                  "isekaiMaxStat", "isekaiMaxMeleeDamageFactor"):
+                  "isekaiMaxStat", "isekaiMaxMeleeDamageFactor", "isekaiMinIncomingDamageFactor", "isekaiMaxNaturalArmor"):
         if token not in mc:
             fail(f"MyModeTestMod.cs 缺少设置 UI/应用接线: {token}")
 

@@ -162,6 +162,9 @@ namespace MyModeTest
                     parms.tile, mustBeCapableOfViolence: true));
                 if (elite == null) continue;
                 EliteSupportUtil.SetupElite(elite);
+                Map homeMap = Find.AnyPlayerHomeMap;
+                if (homeMap != null)
+                    LootRoll.RollEliteGearForPawn(elite, ProgressionProfile.TierOf(homeMap).tierIndex, false);
                 labels.Add(kinds[i].label);
                 elites.Add(elite);
             }

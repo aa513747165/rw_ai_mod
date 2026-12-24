@@ -50,17 +50,18 @@
          超出等级上限或舍入残差全部压进无上限 MMT_MazeCompression hediff，溢出预算 100% 落地零丢弃。 -->
     <roomCreatureCap>0</roomCreatureCap>
     <!-- 压缩 hediff（maxSeverity=1e30 + C# ULP 步进保护）：生命走 BodyPartDef.GetMaxHealth 真实部位生命上限放大（不再用 IncomingDamageFactor 夹 0.01 封顶 100 倍）；
-         远程单发伤害走 Projectile.DamageAmount × (1 + L × compressionRangedDamagePerLevel)，与近战伤害同斜率；
-         冷却夹软底 compressionCooldownFloor（默认 0.05 = 20 倍攻速），护甲上限 compressionMaxArmor（默认 0.95）均 XML 可调。 -->
+         近战单发伤害走 Thing.TakeDamage 末端 × (1 + L × compressionDamagePerLevel)（不占 MeleeDamageFactor，避免顶破 10 倍属性帽），
+         远程单发伤害走 Projectile.DamageAmount × (1 + L × compressionRangedDamagePerLevel)，近战/远程同斜率同只乘一次；
+         冷却夹软底 compressionCooldownFloor（默认 0.2 = 最高 5 倍攻速），自然护甲加值上限 compressionMaxArmor（默认 0.4，防叠位阶护甲后近免伤）均 XML 可调。 -->
     <levelBaseCp>150</levelBaseCp>
     <compressionPointsPerUnit>150</compressionPointsPerUnit>
     <compressionHpPerLevel>1.0</compressionHpPerLevel>
     <compressionDamagePerLevel>0.12</compressionDamagePerLevel>
     <compressionRangedDamagePerLevel>0.12</compressionRangedDamagePerLevel>
     <compressionCooldownPerLevel>0.04</compressionCooldownPerLevel>
-    <compressionCooldownFloor>0.05</compressionCooldownFloor>
-    <compressionArmorPerLevel>0.015</compressionArmorPerLevel>
-    <compressionMaxArmor>0.95</compressionMaxArmor>
+    <compressionCooldownFloor>0.2</compressionCooldownFloor>
+    <compressionArmorPerLevel>0.01</compressionArmorPerLevel>
+    <compressionMaxArmor>0.4</compressionMaxArmor>
     <!-- 剩余预算转化：普通房刷完预算后有剩余（满30只上限或余额买不起下一只）时，转为本房已生成怪的强化，默认全开。
          顺序轮流分配：装备 LootRoll 强化/附魔补掷(只升不降) → MMT 精英词缀 → ERP 压缩精英强化(装了 Elite Raid Plus 才启用) → Isekai 精英化。 -->
     <spendLeftoverBudgetOnUpgrades>true</spendLeftoverBudgetOnUpgrades>
@@ -85,8 +86,9 @@
     <bossKindMaxBudget>0</bossKindMaxBudget>
     <!-- Boss 随从单只选怪预算 = B_boss × 本比例（默认 0.25，替代原 mod 的 float.MaxValue 无限预算）；设 ≤0 恢复原版不限预算随从。 -->
     <bossMinionBudgetShare>0.25</bossMinionBudgetShare>
-    <!-- Boss 随从未花选怪配额压缩（默认开）：保持原版随从只数，把每只随从未花完的选怪预算配额均摊压进随从 MMT_MazeCompression hediff，
-         随 B_boss 与 LayerFactor(N) 无限增长；仅作用于预算 BOSS 正常生成（原 mod 回退生成保持纯原生）。 -->
+    <!-- Boss 随从未花选怪配额压缩（默认开）：保持原版随从只数与选怪规则，把随从未花完的选怪预算配额压进随从 MMT_MazeCompression hediff；
+         随从本体 CP 与随从压缩投入均从 B_boss 扣除（压缩池上限 = B_boss − Boss 本体 CP − 随从本体 CP，扣完随从压缩后的余额才转 Boss 本体剩余预算），
+         不再在 B_boss 之外账外叠加额外压缩池；仅作用于预算 BOSS 正常生成（原 mod 回退生成保持纯原生）。 -->
     <bossMinionCompressionEnabled>true</bossMinionCompressionEnabled>
     <bossMinionCompressionBudgetFactor>1.0</bossMinionCompressionBudgetFactor>
     <bossLeftoverUpgradeEnabled>true</bossLeftoverUpgradeEnabled>
@@ -118,7 +120,7 @@
     <!-- 掉落预算与渠道开关（完整设计与原版数值对照见 docs/mmt-maze-loot-design.md）：
          清层总预算 V(N) = C(edl快照位阶) × raidScale × Lval(N) × 层型系数，无上限且足额落地；
          原 mod 默认清层堆/默认箱由 spine WithholdsFloorLoot 扣掉，改由 spine 发预算版原版散装堆+原版转盘宝箱；
-         BOSS 层（每 10 层）额外叠加 MMT_SitePart_BossLair 巢穴包。 -->
+         BOSS 层（每 10 层）仍投 MMT_SitePart_BossLair 巢穴包，bossLairCountsInLootBudget=true 时巢穴包市价计入本层清层总预算。 -->
     <lootScopeMode>AllFloors</lootScopeMode>
     <normalFloorLootFactor>0.6</normalFloorLootFactor>
     <lootBossLayerFactor>1.0</lootBossLayerFactor>
@@ -148,7 +150,7 @@
     <!-- 科技水平门禁与跨 Mod/MMT 池（docs/mmt-maze-loot-design.md §4.0）：
          科技上限自动取 max(玩家派系基础科技[Undefined/Animal 按 Industrial], 已完成普通非异常研究的最高 techLevel)；物品要求 techLevel ≤ 上限（Undefined 视为基础）、
          直接 researchPrerequisites 完成、且若存在产出配方则至少一条配方的 researchPrerequisites 完成。
-         基础包被滤价值回补剩余预算；迷宫转盘宝箱中奖项（strip[42]）与 BOSS 巢穴包同样过门禁（被滤价值回补为等价合规实物）。
+         基础包被滤价值回补剩余预算；迷宫转盘宝箱中奖项（strip[42]）与 BOSS 巢穴包同样过门禁（巢穴包计入预算时其被滤价值留在剩余预算内重配，预算外模式单独回补等价实物）。
          跨 Mod/MMT 池不受原 Mod lootFromOtherMods 限制。 -->
     <lootRespectTechLevel>true</lootRespectTechLevel>
     <lootTechCapOverride></lootTechCapOverride>
@@ -174,9 +176,12 @@
     <lootMaxLooseStackValue>20000</lootMaxLooseStackValue>
     <lootExtraChestRollsPerValue>0</lootExtraChestRollsPerValue>
     <!-- BOSS 层 MMT 巢穴包：档位 III→IV→V（50 层封顶 V）；总份数 = 1 + min(maxExtra, floor(N/25))（默认第 10 层 1 份、30 层 2 份、50 层 3 份、100 层 5 份、250 层起 11 份封顶）；
-         设 bossLairExtraCopyStepLayers=0 恢复每 BOSS 层严格 1 份。 -->
+         设 bossLairExtraCopyStepLayers=0 恢复每 BOSS 层严格 1 份。
+         bossLairCountsInLootBudget=true（默认）：巢穴包仍必掉，但按实际落地市价占用本层清层总预算 V(N)，剩余预算 max(0, V-巢穴包市价) 用于散装配货（原版宝箱照发）；
+         若低层巢穴包市价高于 V(N)，本层只发巢穴包+原版宝箱不再另发散装，总收益约为 max(V, 巢穴包市价) 而非 V+巢穴包；设 false 恢复预算外叠加。 -->
     <bossLairExtraCopyStepLayers>25</bossLairExtraCopyStepLayers>
     <bossLairMaxExtraCopies>10</bossLairMaxExtraCopies>
+    <bossLairCountsInLootBudget>true</bossLairCountsInLootBudget>
   </MyModeTest.MMT_MazeTierDef>
 
   <!-- 迷宫多层下行计划（IsekaiDungeons.MultiFloorDungeonDef）：

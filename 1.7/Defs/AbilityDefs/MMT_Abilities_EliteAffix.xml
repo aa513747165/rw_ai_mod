@@ -12,7 +12,12 @@
     <showPsycastEffects>false</showPsycastEffects>
     <ai_IsOffensive>true</ai_IsOffensive>
     <aiCanUse>true</aiCanUse>
-    <cooldownTicksRange>4200</cooldownTicksRange>
+    <!-- 非池精英技能标记：Boss 由 MMT_BossRank 的 BossSkillAI 施放，非 Boss 由 MMT_EliteAffix 的 EliteSkillAI comp 施放；
+         伤害按 BossRank 段位缩放（1 + 0.25×tierIndex），CD 30 秒 -->
+    <modExtensions>
+      <li Class="MyModeTest.DefModExtension_MMTEliteSkillAI" />
+    </modExtensions>
+    <cooldownTicksRange>1800</cooldownTicksRange>
     <verbProperties>
       <verbClass>Verb_CastAbility</verbClass>
       <warmupTime>1.0</warmupTime>

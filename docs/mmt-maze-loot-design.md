@@ -19,7 +19,7 @@
 | 兽栏物资 / 精英词缀额外装备 | 有（兽栏房 / 词缀怪） | 无（拦截） | 默认仍关，分别留 `allowBeastVault` / `allowAffixLoot` 独立开关，防穿透主预算 |
 | 人形怪自身穿戴装备 | 死亡尸体正常掉落 | 正常掉落（但迷宫内屏蔽了 MMT LootRoll 强化，故为原 mod 普通锻造装备） | 不变 |
 | 清层经验 | Isekai XP（`kind.LootWorker.ClearXpPerColonist`） | MMT 历练 XP（`EDL基础经验 × (1 + N×0.1)`，Isekai `GainXP` 全拦） | 不变（继续发同一 MMT 线性历练 XP、拦 Isekai XP；详见 `mmt-maze-design.md` §3） |
-| BOSS 层（每 10 层）MMT 巢穴包 | 无此概念（多层计划最后一层才有额外收尾） | `DungeonRewardGen.SpawnTiered` 投 `MMT_SitePart_BossLair` 池，档位 III→IV→V | **保留并按层加份 + 过科技门禁**：默认 `bossLairExtraCopyStepLayers=25`、`bossLairMaxExtraCopies=10`（总份数 = 1 + min(10, floor(N/25))：第 10 层 1 份、第 30 层 2 份、第 50 层 3 份、第 100 层 5 份、第 250 层起 11 份封顶）；被科技门禁滤掉的条目价值回补为等价合规实物（落点 Boss 尸体附近） |
+| BOSS 层（每 10 层）MMT 巢穴包 | 无此概念（多层计划最后一层才有额外收尾） | `DungeonRewardGen.SpawnTiered` 投 `MMT_SitePart_BossLair` 池，档位 III→IV→V | **保留并按层加份 + 过科技门禁 + 计入清层预算**：默认 `bossLairExtraCopyStepLayers=25`、`bossLairMaxExtraCopies=10`（总份数 = 1 + min(10, floor(N/25))：第 10 层 1 份、第 30 层 2 份、第 50 层 3 份、第 100 层 5 份、第 250 层起 11 份封顶）；`bossLairCountsInLootBudget=true`（默认）时先投巢穴包并按 `SpawnTiered` 返回值统计实际落地市价 `L`，从本层清层总预算 `V(N)` 扣除，只把 `max(0, V-L)` 配给散装战利品（原版宝箱照发；若 `L ≥ V` 则本层只发巢穴包+原版宝箱，总收益约 `max(V, L)` 而非 `V+L`）；巢穴包被科技门禁滤掉的条目价值不另做预算外回补，自动留在剩余预算内重配合规实物（设 `bossLairCountsInLootBudget=false` 恢复旧预算外叠加+单独回补） |
 | 层数与预算上限 | 多层计划固定 `floorCount`；曲线在 Nation(9) 封顶 138,240 银 | 层数无上限；BOSS 层 MMT 档位 50 层封顶 V 后固定 | **层数无上限，清层物品总预算 V(N) 无上限且足额落地**；默认 `lootLayerCurveMode=SameAsThreat` 与怪物 `LayerFactor(N)` 完全同曲线（含每 10 层 ×1.5 阶跃），预算主要压缩为「贴合预算的高强化/高附魔/高品质装备 + 高值材料 + 有软上限的魔核 + 零头金银」，不再用上千堆白银和数万颗魔核铺地 |
 
 ### 1.1 原 Mod 掉落范围三方案对比（代码全部支持，XML 一键切换）
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | XML 切法 | `lootScopeMode=AllFloors`，`normalFloorLootFactor=0.6`，`allowTreasureRoomLoot=false`，`allowKillManaCoreDrops=false` | `lootScopeMode=BossFloorsOnly`（其余同 A） | `lootScopeMode=AllFloors`，`normalFloorLootFactor=1.0`，`allowTreasureRoomLoot=true`，`allowKillManaCoreDrops=true` |
 | 普通层清层 | 预算版散装堆（×0.6）+ 原版宝箱 | 只发 MMT 历练经验 | 预算版散装堆（×1.0）+ 原版宝箱 |
-| BOSS 层清层 | 预算版散装堆（×1.0）+ 原版宝箱 + MMT 巢穴包 | 同左 | 同左 |
+| BOSS 层清层 | MMT 巢穴包（计入预算 V）+ 剩余预算散装堆（`max(0, V-L)`）+ 原版宝箱 | 同左 | 同左 |
 | 藏宝房 / 击杀魔核 | 默认关（可单独开） | 默认关（可单独开） | 开（藏宝房走预算公式；击杀魔核走原 Mod 概率） |
 | 特点 | 每层开箱有正反馈，同时突出每 10 层 BOSS 的大奖地位 | 节奏最干净，物品最集中于 BOSS 层 | 最接近原 Mod 完整刷本生态，但掉落总频次与通胀最高 |
 
@@ -118,7 +118,12 @@ raidScale    = (EffectivePts / max(1, lootRefRaidPoints)) ^ lootRaidScalePower
 //   SameAsThreat        ：Lval(N) = LayerFactor(N)（与怪物预算完全同一条曲线，含每 10 层 ×1.5 阶跃）
 
 floorFactor  = IsBossLayer(N) ? lootBossLayerFactor : (lootScopeMode == "BossFloorsOnly" ? 0 : normalFloorLootFactor)
-V(N)         = max(lootMinValue, C(edlTier) × raidScale × Lval(N) × floorFactor)   // 仅当 floorFactor > 0 时发放
+V(N)         = max(lootMinValue, C(edlTier) × raidScale × Lval(N) × floorFactor)   // 仅当 floorFactor > 0 时发放散装
+
+BOSS 层总预算口径（bossLairCountsInLootBudget=true，默认）：
+  先投 MMT 巢穴包并结算实际落地市价 L（SpawnTiered 返回值），
+  散装剩余预算 V_loose = max(0, V(N) - L)，再按 V_loose 走 §4.1 配货（原版宝箱照发）；
+  巢穴包被科技门禁滤掉的条目不做预算外 SpawnFilteredCompensation，其价值自然包含在 V_loose 内重配。
 ```
 
 默认参数（全部在 `MMT_MazeTier_Default` XML 可改）：
@@ -249,10 +254,11 @@ V(N)         = max(lootMinValue, C(edlTier) × raidScale × Lval(N) × floorFact
 
 - 档位 `MazeTier.RewardTier` 仍为 III（10/20 层）→ IV（30/40 层）→ V（50 层起封顶；`CompDeepSpaceScanner.GetTierConfig` 只定义 I~V 五档，因此保持 V 封顶不越界）。
 - **随层加份**：`bossLairExtraCopyStepLayers` 默认 **25**，`bossLairMaxExtraCopies` 默认 **10**。额外加投份数 `copies = extraStep > 0 ? clamp(floor(N / extraStep), 0, bossLairMaxExtraCopies > 0 ? bossLairMaxExtraCopies : 20) : 0`，总投放份数 `1 + copies`（循环 `c = 0 .. copies`）：第 10 层 1 份（floor(10/25)=0），第 30 层 2 份，第 50 层 3 份，第 75 层 4 份，第 100 层 5 份，第 250 层起封顶 11 份。设 `bossLairExtraCopyStepLayers = 0` 恢复严格每 BOSS 层只投 1 份。
-- **科技门禁与价值回补**：每次调 `DungeonRewardGen.SpawnTiered(map, ext, tier, cellPicker, center, snapshotTier, itemFilter, onFilteredValue)`：
+- **科技门禁与预算占用**：每次调 `DungeonRewardGen.SpawnTiered(map, ext, tier, cellPicker, center, snapshotTier, itemFilter, onFilteredValue)`（返回 `float` = 本批次实际落地物品总市价，其它既有调用忽略返回值零行为变化）：
   - `itemFilter` = `MazeLootTechGate` 当前科技门禁判定；
   - 被过滤跳过的固定条目按 `BaseMarketValue × count`、被过滤装备按生成实例 `MarketValue` 计入 `filteredValue` 累计；
-  - 循环结束后若 `filteredValue > 60`，调用 `MazeBudgetLootGen.SpawnFilteredCompensation(map, filteredValue, center)` 用**科技合规**的跨 Mod 装备/高值材料配货到同等价值并在附近落地，保证巢穴包价值不丢且不掉超科技物品。
+  - 默认 `bossLairCountsInLootBudget=true`：累计各份 `SpawnTiered` 返回的 `lairValue`（被滤条目未落地故不计入），散装剩余预算取 `max(0, ClearLootBudget - lairValue)` 传给 `SpawnClearLootAndChests(..., budgetOverride)` 配货并照常放原版宝箱；被滤价值不单独回补，自动留在该剩余预算里配成科技合规物品。若 `lairValue ≥ ClearLootBudget`，散装配货跳过、只放原版宝箱。
+  - 仅当显式设 `bossLairCountsInLootBudget=false` 时恢复旧行为：预算外额外叠加巢穴包，且 `filteredValue > 0.5` 调 `SpawnFilteredCompensation` 回补。
 - 装备强化档位仍走 `SpawnTiered` 内部 `snapshotTier`（MMT 既有逻辑不改），高层额外份数随层增长。
 
 ### 4.5 落点汇总
@@ -290,7 +296,7 @@ V(N)         = max(lootMinValue, C(edlTier) × raidScale × Lval(N) × floorFact
 |---|---|---|---|
 | `lootScopeMode` | string | `AllFloors` | `AllFloors` 普通层+BOSS层发清层原版奖励；`BossFloorsOnly` 仅 BOSS 层发，普通层纯历练经验 |
 | `normalFloorLootFactor` | float | 0.6 | 普通层清层预算系数（乘在 V 上） |
-| `lootBossLayerFactor` | float | 1.0 | BOSS 层清层预算系数（MMT 巢穴包另算叠加） |
+| `lootBossLayerFactor` | float | 1.0 | BOSS 层清层总预算系数（默认含 MMT 巢穴包，从中扣除后配散装） |
 | `allowTreasureRoomLoot` | bool | false | 开启藏宝房地面小堆（走预算公式 × TreasureLootFraction） |
 | `allowBeastVault` | bool | false | 开启兽栏物资（放行原 Mod） |
 | `allowKillManaCoreDrops` | bool | false | 开启击杀魔核掉落（放行原 Mod `SpawnManaCoreDrops`） |
@@ -330,6 +336,7 @@ V(N)         = max(lootMinValue, C(edlTier) × raidScale × Lval(N) × floorFact
 | `lootExtraChestRollsPerValue` | float | 0 | 每多少预算额外多跑一轮原版额外宝箱概率表（0 = 严格原版箱数期望） |
 | `bossLairExtraCopyStepLayers` | int | 25 | >0 时每满该层数额外加投 1 整份 MMT 巢穴包（copies = floor(N/K)；设 0 = 严格 1 份） |
 | `bossLairMaxExtraCopies` | int | 10 | BOSS 巢穴包额外加投份数上限（默认最多额外 10 份即合计 11 份；设 ≤0 时按 20 保护上限） |
+| `bossLairCountsInLootBudget` | bool | true | true = BOSS 层巢穴包市价计入本层清层总预算（只把剩余余额配散装）；false = 预算外额外叠加 |
 
 ---
 

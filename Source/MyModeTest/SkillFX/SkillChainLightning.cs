@@ -286,11 +286,13 @@ namespace MyModeTest
                 return;
             }
             Pawn caster = parent.pawn;
+            int bossRank = EliteAffixUtil.BossRankOf(caster);
+            float rankDamageScale = bossRank >= 0 ? 1f + 0.25f * bossRank : 1f;
             MMTChainLightningUtil.Fire(caster, target.Thing, new MMTChainParams
             {
                 bounceCount = Props.bounceCount,
                 bounceRange = Props.bounceRange,
-                damage = Props.damage,
+                damage = Props.damage * rankDamageScale,
                 damageFalloff = Props.damageFalloff,
                 armorPenetration = Props.armorPenetration,
                 damageDef = Props.damageDefName.NullOrEmpty() ? null : DefDatabase<DamageDef>.GetNamedSilentFail(Props.damageDefName),

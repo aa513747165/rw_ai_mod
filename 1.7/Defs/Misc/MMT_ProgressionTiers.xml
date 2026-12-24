@@ -151,7 +151,7 @@
     <silverReward>945</silverReward>
     <crystalCount>3</crystalCount>
     <tokenCount>0</tokenCount>
-    <affixChance>0.3</affixChance>
+    <affixChance>0.6</affixChance>
     <affixCountRange>1~1</affixCountRange>
     <eliteGuardChance>0.1</eliteGuardChance>
     <lootEnhanceChance>0.35</lootEnhanceChance>
@@ -177,7 +177,7 @@
     <silverReward>1701</silverReward>
     <crystalCount>4</crystalCount>
     <tokenCount>0</tokenCount>
-    <affixChance>0.5</affixChance>
+    <affixChance>0.7</affixChance>
     <affixCountRange>1~2</affixCountRange>
     <eliteGuardChance>0.2</eliteGuardChance>
     <lootEnhanceChance>0.4</lootEnhanceChance>
@@ -203,7 +203,7 @@
     <silverReward>3062</silverReward>
     <crystalCount>5</crystalCount>
     <tokenCount>0</tokenCount>
-    <affixChance>0.75</affixChance>
+    <affixChance>0.8</affixChance>
     <affixCountRange>2~2</affixCountRange>
     <eliteGuardChance>0.3</eliteGuardChance>
     <lootEnhanceChance>0.45</lootEnhanceChance>

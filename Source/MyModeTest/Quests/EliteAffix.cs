@@ -11,7 +11,7 @@ namespace MyModeTest
     // 词缀 Def 数值全走 XML（MMT_EliteAffixes.xml），C# 只留机制；
     // 属性/触发型走 Hediff_MMT_Affix.CurStage 注入（零补丁），光环/再生走 HediffComp 定时器，
     // 吸血/荆棘走 Pawn.PostApplyDamage postfix，技能型挂词缀时授予 SkillFX AbilityDef；
-    // 击杀 XP 倍率与额外掉落读词缀 rewardFactor（多条乘算，Patch_ProgressKillXp 挂点）。
+    // 击杀 XP 倍率（Patch_ProgressKillXp）与额外装备掉落（Patch_AffixKillLoot 独立结算）读词缀 rewardFactor。
 
     /// <summary>词缀效果类型。</summary>
     public enum MMTAffixKind
@@ -37,7 +37,7 @@ namespace MyModeTest
         public int minTierIndex = 5;
         /// <summary>互斥组：同组一个体最多 1 条（空串 = 不互斥）。</summary>
         public string conflictGroup = "";
-        /// <summary>击杀 XP/掉落倍率（多条乘算）。</summary>
+        /// <summary>击杀 XP 倍率（多条乘算）兼词缀掉落期望权重（每条期望贡献 (rewardFactor-1)×0.5 件掉落）。</summary>
         public float rewardFactor = 1.5f;
         /// <summary>血条词缀标签色（#RRGGBB）。</summary>
         public string hexColor = "#FFFFFF";
@@ -88,6 +88,16 @@ namespace MyModeTest
         }
     }
 
+    /// <summary>Boss 分级缩放承载 hediff：severity = tierIndex（F=0），重写 ShouldRemove=false 防止 F 档 severity 0
+    /// 被 Pawn_HealthTracker 健康 tick 移除（否则 BossRankOf 回退 -1、血条 HUD 丢失）。</summary>
+    public class Hediff_MMTBossRank : HediffWithComps
+    {
+        public override bool ShouldRemove
+        {
+            get { return false; }
+        }
+    }
+
     /// <summary>词缀承载 hediff：一个 HediffDef 承载全部词缀，实例字段 affixDefName 记录词缀。
     /// 触发型用 triggerActive 布尔切换（不用 severity，避免 severity 0 触发原版移除逻辑）。</summary>
     public class Hediff_MMT_Affix : HediffWithComps
@@ -122,6 +132,12 @@ namespace MyModeTest
         public override bool ShouldRemove
         {
             get { return false; }
+        }
+
+        /// <summary>禁止原生同 def 合并：否则多条词缀会并成第一条、仅累加 severity 导致后续词缀失效。</summary>
+        public override bool TryMergeWith(Hediff other)
+        {
+            return false;
         }
 
         /// <summary>词缀属性注入：属性型常驻生效；触发型仅激活时生效（休眠返回空 stage）。</summary>
@@ -168,7 +184,7 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>触发型词缀：每 30 tick 按 HP%（核心血池优先，无池回退 summaryHealth）切换 triggerActive。</summary>
+    /// <summary>触发型词缀：每 30 tick 按整体健康度 summaryHealth.SummaryHealthPercent 切换 triggerActive。</summary>
     public class HediffComp_EliteTrigger : HediffComp
     {
         private const int Interval = 30;
@@ -246,6 +262,10 @@ namespace MyModeTest
                     ally.health.AddHediff(buff);
                 }
                 buff.Severity = 1f;
+                if (buff is HediffWithComps withComps)
+                {
+                    withComps.GetComp<HediffComp_TimedExpire>()?.ResetTimer();
+                }
             }
         }
     }
@@ -308,13 +328,15 @@ namespace MyModeTest
             ticksLeft = Props.expireTicks;
         }
 
+        /// <summary>光环刷新等外部续期调用：重置剩余存活 tick。</summary>
+        public void ResetTimer()
+        {
+            ticksLeft = Props.expireTicks;
+        }
+
         public override void CompPostTick(ref float severityAdjustment)
         {
             base.CompPostTick(ref severityAdjustment);
-            if (ticksLeft <= 0)
-            {
-                ticksLeft = Props.expireTicks;
-            }
             if (--ticksLeft <= 0 && parent.pawn != null)
             {
                 parent.pawn.health.RemoveHediff(parent);
@@ -334,6 +356,8 @@ namespace MyModeTest
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
     public static class Patch_EliteAffixSustain
     {
+        private static int thornReflectDepth;
+
         public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
         {
             if (totalDamageDealt <= 0f || __instance == null || dinfo.Instigator == null)
@@ -342,11 +366,19 @@ namespace MyModeTest
             }
             // 荆棘：受害者词缀 → 反弹给近战攻击者
             float thorns = EliteAffixUtil.SustainFactor(__instance, MMTAffixKind.Sustain, a => a.thornsFactor);
-            if (thorns > 0f && IsMelee(dinfo))
+            if (thornReflectDepth == 0 && thorns > 0f && IsMelee(dinfo))
             {
                 Thing attacker = dinfo.Instigator;
                 DamageInfo reflect = new DamageInfo(dinfo.Def, totalDamageDealt * thorns, 0f, -1f, __instance);
-                attacker.TakeDamage(reflect);
+                thornReflectDepth++;
+                try
+                {
+                    attacker.TakeDamage(reflect);
+                }
+                finally
+                {
+                    thornReflectDepth--;
+                }
             }
             // 吸血：攻击者词缀 → 按实际伤害转治疗
             Pawn instigator = dinfo.Instigator as Pawn;
@@ -400,37 +432,53 @@ namespace MyModeTest
         /// （mmt-boss-tier-design §5.1：2026-12-17 起去掉 tierIndex≥5 门槛，低段头领怪获得完整 Boss 待遇。）</summary>
         public static void ApplyBossRank(Pawn pawn, int tierIndex)
         {
-            if (pawn == null)
+            if (pawn?.health?.hediffSet == null)
             {
                 return;
             }
             tierIndex = Mathf.Clamp(tierIndex, 0, WorldBossSeverity);
+            bool isNewApplication = true;
             if (BossRankDef != null)
             {
-                Hediff rank = HediffMaker.MakeHediff(BossRankDef, pawn);
-                rank.Severity = tierIndex;
-                pawn.health.AddHediff(rank);
-            }
-            MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(Mathf.Min(tierIndex, 8));
-            if (Rand.Chance(tier.affixChance))
-            {
-                RollAffixes(pawn, tierIndex, Mathf.Max(1, tier.affixCountRange.RandomInRange));
-            }
-            // 技能池授予（§9：C 段起 bossSkillCount>0；池空/无 abilities 静默跳过）
-            BossSkillPool.GrantBossSkills(pawn, tierIndex, tier.bossSkillCount);
-            // 通用阶段化（§5.2：S/SS/SSS 段；世界 Boss 走自己的 MMT_WorldBoss hediff，不经此口）
-            if (tier.bossPhaseEnabled && pawn.health?.hediffSet != null)
-            {
-                HediffDef phaseDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_BossPhase");
-                if (phaseDef != null && !pawn.health.hediffSet.HasHediff(phaseDef))
+                Hediff existingRank = pawn.health.hediffSet.GetFirstHediffOfDef(BossRankDef);
+                if (existingRank != null)
                 {
-                    pawn.health.AddHediff(HediffMaker.MakeHediff(phaseDef, pawn));
+                    isNewApplication = false;
+                    if (existingRank.Severity < tierIndex)
+                        existingRank.Severity = tierIndex;
                 }
+                else
+                {
+                    Hediff rank = HediffMaker.MakeHediff(BossRankDef, pawn);
+                    rank.Severity = tierIndex;
+                    pawn.health.AddHediff(rank);
+                }
+            }
+            if (isNewApplication)
+            {
+                MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(Mathf.Min(tierIndex, 8));
+                if (Rand.Chance(tier.affixChance))
+                {
+                    RollAffixes(pawn, tierIndex, Mathf.Max(1, tier.affixCountRange.RandomInRange));
+                }
+                // 技能池授予（§9：C 段起 bossSkillCount>0；池空/无 abilities 静默跳过）
+                BossSkillPool.GrantBossSkills(pawn, tierIndex, tier.bossSkillCount);
+                // 通用阶段化（§5.2：S/SS/SSS 段；世界 Boss 走自己的 MMT_WorldBoss hediff，不经此口）
+                if (tier.bossPhaseEnabled)
+                {
+                    HediffDef phaseDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_BossPhase");
+                    if (phaseDef != null && !pawn.health.hediffSet.HasHediff(phaseDef))
+                    {
+                        pawn.health.AddHediff(HediffMaker.MakeHediff(phaseDef, pawn));
+                    }
+                }
+                // Boss 装备走精英/Boss 掷点（只升等级不覆盖词条；迷宫内自动跳过）；仅首次挂接掷一次，重复调用幂等
+                LootRoll.RollEliteGearForPawn(pawn, Mathf.Min(tierIndex, 8), true);
             }
             pawn.Map?.GetComponent<MMT_MapComponent_BossHud>()?.Register(pawn);
         }
 
-        /// <summary>精英守卫掷点（§5.2：仅类人守卫，A 段 10% 起步每段 +10%，掷中挂 1 条词缀）。</summary>
+        /// <summary>精英守卫掷点（§5.2：仅类人守卫，A 段 10% 起步每段 +10%，掷中挂 1 条词缀 + 精英装备强化附魔）。</summary>
         public static void ApplyEliteGuard(Pawn pawn, int tierIndex)
         {
             if (pawn?.RaceProps == null || !pawn.RaceProps.Humanlike || tierIndex < 5)
@@ -441,6 +489,7 @@ namespace MyModeTest
             if (Rand.Chance(tier.eliteGuardChance))
             {
                 RollAffixes(pawn, tierIndex, 1);
+                LootRoll.RollEliteGearForPawn(pawn, tierIndex, false);
             }
         }
 
@@ -497,9 +546,21 @@ namespace MyModeTest
             {
                 return;
             }
-            Hediff_MMT_Affix hediff = (Hediff_MMT_Affix)HediffMaker.MakeHediff(def, pawn);
-            hediff.affixDefName = affixDef.defName;
-            pawn.health.AddHediff(hediff);
+            bool alreadyHas = false;
+            foreach (Hediff h in pawn.health.hediffSet.hediffs)
+            {
+                if (h is Hediff_MMT_Affix ah && ah.affixDefName == affixDef.defName)
+                {
+                    alreadyHas = true;
+                    break;
+                }
+            }
+            if (!alreadyHas)
+            {
+                Hediff_MMT_Affix hediff = (Hediff_MMT_Affix)HediffMaker.MakeHediff(def, pawn);
+                hediff.affixDefName = affixDef.defName;
+                pawn.health.AddHediff(hediff);
+            }
             if (affixDef.effectKind == MMTAffixKind.Skill && !affixDef.grantAbilityDefName.NullOrEmpty()
                 && pawn.abilities != null)
             {
@@ -593,22 +654,37 @@ namespace MyModeTest
             return factor;
         }
 
-        /// <summary>词缀额外掉落（§5.2：每带 1 条词缀额外掉落 1 件强化装备，tier 按 Boss 段位）。</summary>
+        /// <summary>词缀额外掉落（§5.2）：按各词缀 rewardFactor 折算期望件数（(rewardFactor-1)×0.5）随机取整，
+        /// 单次击杀最多掉 2 件（概率制防多条词缀必掉多件滚雪球）；奖励 Band 与品质随 Boss 段位收敛在 1~3 / Good~Masterwork。
+        /// 迷宫内默认由 Patch_Maze_NoAffixLoot 拦截。</summary>
         public static void DropAffixLoot(Pawn victim)
         {
             List<MMT_EliteAffixDef> affixes = AffixesOf(victim);
-            Map map = victim?.Map;
+            Map map = victim?.MapHeld ?? victim?.Map;
             if (affixes.Count == 0 || map == null || !victim.PositionHeld.IsValid)
             {
                 return;
             }
+            float expected = 0f;
+            foreach (MMT_EliteAffixDef a in affixes)
+            {
+                if (a != null)
+                    expected += Mathf.Max(0f, a.rewardFactor - 1f) * 0.5f;
+            }
+            int drops = Mathf.FloorToInt(expected);
+            if (Rand.Chance(expected - drops))
+                drops++;
+            drops = Mathf.Clamp(drops, 0, 2);
+            if (drops <= 0)
+                return;
+
             int rank = BossRankOf(victim);
-            int lootTier = rank >= 5 ? Mathf.Clamp(rank - 4, 1, 3) : 2;
-            QualityCategory qMin = rank >= 5 ? QualityCategory.Masterwork : QualityCategory.Excellent;
-            foreach (MMT_EliteAffixDef _ in affixes)
+            int lootTier = rank >= 7 ? 3 : (rank >= 4 ? 2 : 1);
+            QualityCategory qMin = rank >= 5 ? QualityCategory.Excellent : QualityCategory.Good;
+            for (int i = 0; i < drops; i++)
             {
                 ThingWithComps gear = DungeonGearGen.Generate(DungeonGearKind.Any, lootTier,
-                    qMin, QualityCategory.Legendary);
+                    qMin, QualityCategory.Masterwork);
                 if (gear != null)
                 {
                     GenPlace.TryPlaceThing(gear, victim.PositionHeld, map, ThingPlaceMode.Near);
@@ -662,6 +738,20 @@ namespace MyModeTest
             if (worst.Severity <= 0.01f)
             {
                 pawn.health.RemoveHediff(worst);
+            }
+        }
+    }
+
+    /// <summary>词缀额外装备掉落独立击杀结算（Pawn.Kill Postfix）：不依赖 dinfo 非空或击杀者挂 CompPawnProgress，
+    /// 炮塔/机械/宠物击杀与无 Boss 字样普通怪词缀携带者均可正常掉落；迷宫内仍由 Patch_Maze_NoAffixLoot 拦截。</summary>
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.Kill))]
+    public static class Patch_AffixKillLoot
+    {
+        public static void Postfix(Pawn __instance)
+        {
+            if (__instance != null)
+            {
+                EliteAffixUtil.DropAffixLoot(__instance);
             }
         }
     }

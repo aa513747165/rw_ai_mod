@@ -110,16 +110,16 @@
 **高级药物合成台（`MMT_AdvDrugLab`） 的配方：**
 
 - `MMT_MakeSynchroCrystal`：硫酸盐(2) + 表面活性剂(1) + PsychoidLeaves(4) -> 灵能结晶×2 ｜ 工作量=1200 ｜ 研究:毒品 VII ｜ 技能:Medicine≥8,制作≥4
-- `MMT_MakeSynchronisity`：灵能结晶(4) + Neutroamine(2) -> 灵能粉×2 ｜ 工作量=700 ｜ 研究:毒品 VII ｜ 技能:Medicine≥8
+- `MMT_MakeSynchronisity`：灵能结晶(4) + 中性胺(2) -> 灵能粉×2 ｜ 工作量=700 ｜ 研究:毒品 VII ｜ 技能:Medicine≥8
 - `MMT_BrewPsyfocusTea`：灵能结晶(1) + 金丝桃(2) -> 灵能茶×2 ｜ 工作量=400 ｜ 研究:毒品 VII ｜ 技能:Medicine≥5
 - `MMT_BrewAdvPsyfocusTea`：灵能茶(2) + 灵能结晶(1) + 金丝桃(2) -> 高级灵能茶×2 ｜ 工作量=800 ｜ 研究:毒品 VIII ｜ 技能:Medicine≥7
 - `MMT_BrewSuperPsyfocusTea`：高级灵能茶(2) + 灵能结晶(2) + 金丝桃(4) -> 超级灵能茶×2 ｜ 工作量=1600 ｜ 研究:毒品 X ｜ 技能:Medicine≥9
-- `MMT_MakeBattleCocktail`：狂暴草(2) + Neutroamine(1) + 化合燃料(2) -> 战斗鸡尾酒×1 ｜ 工作量=800 ｜ 研究:毒品 VII ｜ 技能:Medicine≥7
-- `MMT_MakeNanoRepairSerum`：MedicineUltratech(1) + 微芯片集成电路(1) + Neutroamine(2) + 生物合成材料(1) -> 纳米修复针×1 ｜ 工作量=2000 ｜ 研究:毒品 IX ｜ 技能:Medicine≥10
-- `MMT_MakeGeneBooster`：生物合成材料(2) + Neutroamine(2) + 超级零部件(1) -> 基因强化剂×1 ｜ 工作量=2400 ｜ 研究:毒品 X ｜ 技能:Medicine≥12
-- `MMT_MakeNanoPurgeSerum`：MedicineUltratech(1) + 微芯片集成电路(1) + 超级零部件(1) + Neutroamine(3) -> 纳米净化血清×1 ｜ 工作量=2400 ｜ 研究:毒品 X ｜ 技能:Medicine≥12
-- `MMT_MakePsychicAmplifier`：灵能结晶(4) + 微芯片集成电路(1) + 超级零部件(1) + Neutroamine(2) -> PsychicAmplifier×1 ｜ 工作量=4000 ｜ 研究:毒品 X ｜ 技能:Medicine≥12
-- `MMT_MakeMechSerumResurrector`：MedicineUltratech(2) + 微芯片集成电路(2) + 超级零部件(2) + Neutroamine(4) -> MechSerumResurrector×1 ｜ 工作量=6000 ｜ 研究:毒品 X ｜ 技能:Medicine≥15
+- `MMT_MakeBattleCocktail`：狂暴草(2) + 中性胺(1) + 化合燃料(2) -> 战斗鸡尾酒×1 ｜ 工作量=800 ｜ 研究:毒品 VII ｜ 技能:Medicine≥7
+- `MMT_MakeNanoRepairSerum`：MedicineUltratech(1) + 微芯片集成电路(1) + 中性胺(2) + 生物合成材料(1) -> 纳米修复针×1 ｜ 工作量=2000 ｜ 研究:毒品 IX ｜ 技能:Medicine≥10
+- `MMT_MakeGeneBooster`：生物合成材料(2) + 中性胺(2) + 超级零部件(1) -> 基因强化剂×1 ｜ 工作量=2400 ｜ 研究:毒品 X ｜ 技能:Medicine≥12
+- `MMT_MakeNanoPurgeSerum`：MedicineUltratech(1) + 微芯片集成电路(1) + 超级零部件(1) + 中性胺(3) -> 纳米净化血清×1 ｜ 工作量=2400 ｜ 研究:毒品 X ｜ 技能:Medicine≥12
+- `MMT_MakePsychicAmplifier`：灵能结晶(4) + 微芯片集成电路(1) + 超级零部件(1) + 中性胺(2) -> PsychicAmplifier×1 ｜ 工作量=4000 ｜ 研究:毒品 X ｜ 技能:Medicine≥12
+- `MMT_MakeMechSerumResurrector`：MedicineUltratech(2) + 微芯片集成电路(2) + 超级零部件(2) + 中性胺(4) -> MechSerumResurrector×1 ｜ 工作量=6000 ｜ 研究:毒品 X ｜ 技能:Medicine≥15
 
 ### Dungeon（Dungeon）
 
@@ -209,7 +209,7 @@
 - `MMT_MakeOxidizedChemfuel`：化合燃料(100) + 硝石(15) + 硫酸盐(15) + 聚合物(5) -> 氧化化合燃料×75 ｜ 工作量=10000 ｜ 研究:氧化燃料 ｜ 技能:制作≥12
 - `MMT_ExtractBiomatterCorpse`：[Corpses](1) -> 生物质×20 ｜ 工作量=6000 ｜ 研究:物质转换 I ｜ 技能:制作≥8
 - `MMT_ExtractBiomatterMeat`：[MeatRaw](40) -> 生物质×20 ｜ 工作量=4000 ｜ 研究:物质转换 I ｜ 技能:制作≥8
-- `MMT_RefineCrystalEssence`：辉晶球茎(8) + Neutroamine(1) -> 晶能精粹×2 ｜ 工作量=4000 ｜ 研究:能量结晶培育 ｜ 技能:制作≥8
+- `MMT_RefineCrystalEssence`：辉晶球茎(24) + 中性胺(3) + 大型魔力核心(12) -> 晶能精粹×2 ｜ 工作量=4000 ｜ 研究:能量结晶培育 ｜ 技能:制作≥8
 - `MMT_MakeQuenchOil`：兽脂(5) + 氧化化合燃料(2) -> 淬火油×3 ｜ 工作量=2400 ｜ 技能:制作≥6
 
 ### 电动木材（ElectricWood）
@@ -409,17 +409,17 @@
 - `MMT_MakeBasicMedicineKit`：芦荟叶(5) + 绷带包(1) -> 基础医药包×1 ｜ 工作量=500 ｜ 研究:医疗物资 IV ｜ 技能:Medicine≥4,制作≥2
 - `MMT_MakeBasicMedicineKitMix`：野玫瑰(1) + 金丝桃(1) + 薄荷叶/芦荟叶(1) + 绷带包(1) -> 基础医药包×1 ｜ 工作量=500 ｜ 研究:医疗物资 IV ｜ 技能:Medicine≥4,制作≥2
 - `MMT_BrewMedicalDrink`：MedicineHerbal(1) + RawHops(10) -> 抗生素×1 ｜ 工作量=1000 ｜ 研究:PenoxycylineProduction ｜ 技能:Medicine≥10
-- `MMT_MakeMedicineIndustrial`：Neutroamine(2) + MedicineHerbal(6) + 石蜡(10) + 人造纤维(2) + 塑料(10) -> MedicineIndustrial×1 ｜ 工作量=800 ｜ 研究:MedicineProduction ｜ 技能:Medicine≥10
-- `MMT_MakeMedicineUltratech`：微芯片集成电路(1) + 抗生素(2) + 生物合成材料(2) + 石蜡(3) + Neutroamine(2) + Synthread(5) + 塑料(20) -> MedicineUltratech×1 ｜ 工作量=1400 ｜ 研究:医疗物资 VI ｜ 技能:Medicine≥15
+- `MMT_MakeMedicineIndustrial`：中性胺(2) + MedicineHerbal(6) + 石蜡(10) + 人造纤维(2) + 塑料(10) -> MedicineIndustrial×1 ｜ 工作量=800 ｜ 研究:MedicineProduction ｜ 技能:Medicine≥10
+- `MMT_MakeMedicineUltratech`：微芯片集成电路(1) + 抗生素(2) + 生物合成材料(2) + 石蜡(3) + 中性胺(2) + Synthread(5) + 塑料(20) -> MedicineUltratech×1 ｜ 工作量=1400 ｜ 研究:医疗物资 VI ｜ 技能:Medicine≥15
 - `MMT_MakeAdrenaline`：基础医药包(1) + 中性花瓣(3) -> 肾上腺素×1 ｜ 工作量=300 ｜ 研究:医疗物资 IV ｜ 技能:Medicine≥4,制作≥2
 - `MMT_MakeSynchroCrystal`：硫酸盐(2) + 表面活性剂(1) + PsychoidLeaves(4) -> 灵能结晶×2 ｜ 工作量=1200 ｜ 研究:毒品 VII ｜ 技能:Medicine≥8,制作≥4
-- `MMT_MakeSynchronisity`：灵能结晶(4) + Neutroamine(2) -> 灵能粉×2 ｜ 工作量=700 ｜ 研究:毒品 VII ｜ 技能:Medicine≥8
+- `MMT_MakeSynchronisity`：灵能结晶(4) + 中性胺(2) -> 灵能粉×2 ｜ 工作量=700 ｜ 研究:毒品 VII ｜ 技能:Medicine≥8
 - `MMT_BrewPsyfocusTea`：灵能结晶(1) + 金丝桃(2) -> 灵能茶×2 ｜ 工作量=400 ｜ 研究:毒品 VII ｜ 技能:Medicine≥5
 - `MMT_BrewAdvPsyfocusTea`：灵能茶(2) + 灵能结晶(1) + 金丝桃(2) -> 高级灵能茶×2 ｜ 工作量=800 ｜ 研究:毒品 VIII ｜ 技能:Medicine≥7
 - `MMT_BrewSuperPsyfocusTea`：高级灵能茶(2) + 灵能结晶(2) + 金丝桃(4) -> 超级灵能茶×2 ｜ 工作量=1600 ｜ 研究:毒品 X ｜ 技能:Medicine≥9
 - `MMT_MakeCigar`：干烟草叶(4) -> 雪茄×1 ｜ 工作量=300 ｜ 研究:毒株种植 III ｜ 技能:制作≥4
 - `MMT_BrewCoffee`：烘焙咖啡豆(2) -> 咖啡×2 ｜ 工作量=300 ｜ 研究:毒株种植 III
-- `MMT_MakeBattleCocktail`：狂暴草(2) + Neutroamine(1) + 化合燃料(2) -> 战斗鸡尾酒×1 ｜ 工作量=800 ｜ 研究:毒品 VII ｜ 技能:Medicine≥7
+- `MMT_MakeBattleCocktail`：狂暴草(2) + 中性胺(1) + 化合燃料(2) -> 战斗鸡尾酒×1 ｜ 工作量=800 ｜ 研究:毒品 VII ｜ 技能:Medicine≥7
 
 **晾晒架（`MMT_DryingRack`） 的配方：**
 
@@ -437,7 +437,7 @@
 
 **中性胺精炼厂（`MMT_NeutroamineRefiner`） 的配方：**
 
-- `MMT_RefineNeutroamine`：化合燃料(15) -> Neutroamine×1 ｜ 工作量=1200 ｜ 研究:毒品 V ｜ 技能:Medicine≥6
+- `MMT_RefineNeutroamine`：化合燃料(15) -> 中性胺×1 ｜ 工作量=1200 ｜ 研究:毒品 V ｜ 技能:Medicine≥6
 
 ### 金属（Metal）
 

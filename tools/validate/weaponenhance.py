@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""武器强化静态验证：强化台/46 词条模块/材料阶梯/comp 挂载补丁/淬火油/贴图。"""
+"""武器强化静态验证：强化台/49 词条模块/材料阶梯/comp 挂载补丁/淬火油/贴图。"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -59,6 +59,8 @@ MODULE_DEFS = [
     "MMT_WeaponModSmoke", "MMT_WeaponModSlaughter", "MMT_WeaponModDemolition",
     "MMT_WeaponModVampire", "MMT_WeaponModDisruptor", "MMT_WeaponModBrutal",
     "MMT_WeaponModTerror", "MMT_WeaponModRangedLeech", "MMT_WeaponModCorpseBurst",
+    # 符文合并新增（3 个）
+    "MMT_WeaponModSplash", "MMT_WeaponModFlame", "MMT_WeaponModThunder",
 ]
 
 # 词条 → 效果键（与 ModuleEffectKeys 常量一一对应）
@@ -110,6 +112,10 @@ MODULE_KEYS = {
     "MMT_WeaponModTerror": ["WeaponTerror"],
     "MMT_WeaponModRangedLeech": ["WeaponRangedLeech"],
     "MMT_WeaponModCorpseBurst": ["WeaponCorpseBurst"],
+    # 符文合并新增
+    "MMT_WeaponModSplash": ["WeaponSplash"],
+    "MMT_WeaponModFlame": ["WeaponFireDamage"],
+    "MMT_WeaponModThunder": ["WeaponStunChance"],
 }
 
 
@@ -127,8 +133,8 @@ def validate_weaponenhance() -> None:
     assert_equal(child_text(bench, "size"), "(2,2)", "强化台尺寸")
     recipes = [li.text for li in bench.findall("recipes/li")]
     module_recipes = [r for r in recipes if r and r.startswith("MMT_MakeWeaponMod") or r and r.startswith("MMT_MakeApparelMod")]
-    if len(module_recipes) != 70:
-        fail(f"强化台应挂 70 个附魔模块配方（46 武器 + 24 防具），实际 {len(module_recipes)}")
+    if len(module_recipes) != 74:
+        fail(f"强化台应挂 74 个附魔模块配方（49 武器 + 25 防具），实际 {len(module_recipes)}")
     # 副本链配方（凭证碎片 3 合 1，mmt-dungeon-design.md §3.2）也挂在强化台
     if "MMT_CraftClassToken" not in recipes:
         fail("强化台缺少副本链配方 MMT_CraftClassToken")

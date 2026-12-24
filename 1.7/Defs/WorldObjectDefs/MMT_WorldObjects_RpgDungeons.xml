@@ -23,6 +23,17 @@
     </tags>
     <modExtensions>
       <li Class="MyModeTest.DungeonLayoutExtension">
+        <useUrbanRuinsMap>true</useUrbanRuinsMap>
+        <urbanRuinsMargin>8</urbanRuinsMargin>
+        <urbanRuinsExcludedClassNames>
+          <li>AncientMarket_Libraray.Building_Transmit</li>
+          <li>AncientMarket_Libraray.Building_Receive</li>
+        </urbanRuinsExcludedClassNames>
+        <urbanRuinsSkipThingPrefixes>
+          <li>Filth_</li>
+          <li>AM_Filth</li>
+        </urbanRuinsSkipThingPrefixes>
+        <urbanRuinsPortalReplacementDefName>AM_BlockedStairs</urbanRuinsPortalReplacementDefName>
         <wallRadiusRange>13~16</wallRadiusRange>
         <vaultRadiusRange>1~2</vaultRadiusRange>
         <postCountRange>2~3</postCountRange>
@@ -78,6 +89,17 @@
     </tags>
     <modExtensions>
       <li Class="MyModeTest.DungeonLayoutExtension">
+        <useUrbanRuinsMap>true</useUrbanRuinsMap>
+        <urbanRuinsMargin>8</urbanRuinsMargin>
+        <urbanRuinsExcludedClassNames>
+          <li>AncientMarket_Libraray.Building_Transmit</li>
+          <li>AncientMarket_Libraray.Building_Receive</li>
+        </urbanRuinsExcludedClassNames>
+        <urbanRuinsSkipThingPrefixes>
+          <li>Filth_</li>
+          <li>AM_Filth</li>
+        </urbanRuinsSkipThingPrefixes>
+        <urbanRuinsPortalReplacementDefName>AM_BlockedStairs</urbanRuinsPortalReplacementDefName>
         <wallRadiusRange>14~17</wallRadiusRange>
         <vaultRadiusRange>2~2</vaultRadiusRange>
         <postCountRange>3~4</postCountRange>
@@ -137,6 +159,17 @@
     </tags>
     <modExtensions>
       <li Class="MyModeTest.DungeonLayoutExtension">
+        <useUrbanRuinsMap>true</useUrbanRuinsMap>
+        <urbanRuinsMargin>8</urbanRuinsMargin>
+        <urbanRuinsExcludedClassNames>
+          <li>AncientMarket_Libraray.Building_Transmit</li>
+          <li>AncientMarket_Libraray.Building_Receive</li>
+        </urbanRuinsExcludedClassNames>
+        <urbanRuinsSkipThingPrefixes>
+          <li>Filth_</li>
+          <li>AM_Filth</li>
+        </urbanRuinsSkipThingPrefixes>
+        <urbanRuinsPortalReplacementDefName>AM_BlockedStairs</urbanRuinsPortalReplacementDefName>
         <wallRadiusRange>18~22</wallRadiusRange>
         <vaultRadiusRange>2~3</vaultRadiusRange>
         <postCountRange>4~6</postCountRange>
@@ -176,6 +209,79 @@
       </li>
     </modExtensions>
   </SitePartDef>
+  <!-- 城市废墟：Ancient urban ruins（XMB.AncientUrbanrUins.MO）可选软依赖专属副本类型。
+       只取 AUR 静态地图图纸（地形/屋顶/建筑/装饰），剥离跨层传送门与物料电梯、原生 Lootbox 原位改投 MMT 分档奖励；
+       守卫/Boss/词缀/奖励与清剿判定全部走 SitePartWorker_MMT_Dungeon 原有链路。AUR 缺席或桥开关关闭时不入扫描/公会池。 -->
+  <SitePartDef>
+    <defName>MMT_SitePart_UrbanRuins</defName>
+    <label>城市废墟</label>
+    <description>一片被时间遗忘的古代城市街区，残破的高楼与地堡在荒野中交错。如今这里有武装势力盘踞，街巷深处仍埋藏着未被发掘的物资。</description>
+    <workerClass>MyModeTest.SitePartWorker_MMT_Dungeon</workerClass>
+    <siteTexture>World/WorldObjects/Sites/MMT_SiteOrbitalRuin</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Sites/MMT_SiteOrbitalRuin</expandingIconTexture>
+    <wantsThreatPoints>true</wantsThreatPoints>
+    <minMapSize>(200, 1, 200)</minMapSize>
+    <tags>
+      <li>MMT_ExplorationSite</li>
+    </tags>
+    <modExtensions>
+      <li Class="MyModeTest.DungeonLayoutExtension">
+        <wallDefName>Wall</wallDefName>
+        <doorDefName>Door</doorDefName>
+        <useUrbanRuinsMap>true</useUrbanRuinsMap>
+        <urbanRuinsMargin>8</urbanRuinsMargin>
+        <urbanRuinsExcludedClassNames>
+          <li>AncientMarket_Libraray.Building_Transmit</li>
+          <li>AncientMarket_Libraray.Building_Receive</li>
+        </urbanRuinsExcludedClassNames>
+        <urbanRuinsSkipThingPrefixes>
+          <li>Filth_</li>
+          <li>AM_Filth</li>
+        </urbanRuinsSkipThingPrefixes>
+        <urbanRuinsPortalReplacementDefName>AM_BlockedStairs</urbanRuinsPortalReplacementDefName>
+        <!-- 以下为 AUR 缺席/所有布局禁用时的程序化兜底布局参数 -->
+        <wallRadiusRange>18~22</wallRadiusRange>
+        <vaultRadiusRange>2~2</vaultRadiusRange>
+        <postCountRange>3~5</postCountRange>
+        <entranceCountRange>2~2</entranceCountRange>
+        <bossBudgetFraction>0.25</bossBudgetFraction>
+        <bossCountRange>1~2</bossCountRange>
+        <coverDefs>
+          <li><defName>Sandbags</defName><weight>1</weight></li>
+        </coverDefs>
+        <lightDefs>
+          <li><defName>TorchLamp</defName><weight>1</weight></li>
+        </lightDefs>
+      </li>
+      <li Class="MyModeTest.StockpileRewardExtension">
+        <tieredRewards>
+          <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>12~18</countRange><minTier>1</minTier></li>
+          <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>10~14</countRange><minTier>2</minTier></li>
+          <li><thingDefName>MMT_AncientAlloy</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~6</countRange><minTier>2</minTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>4~8</countRange><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><thingDefName>MMT_ArchotechShard</thingDefName><countRange>6~10</countRange><minTier>5</minTier></li>
+          <li><thingDefName>MMT_AncientDatacore</thingDefName><countRange>1~1</countRange><minTier>5</minTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~2</countRange><minTier>1</minTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>1~1</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
+          <li><thingDefName>MMT_XpBook</thingDefName><countRange>2~2</countRange><minTier>3</minTier></li>
+          <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>1~2</countRange><minTier>2</minTier><maxTier>2</maxTier></li>
+          <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>2~3</countRange><minTier>3</minTier><maxTier>3</maxTier></li>
+          <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>2~3</countRange><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><thingDefName>MMT_ClassTokenFragment</thingDefName><countRange>3~4</countRange><minTier>5</minTier></li>
+        </tieredRewards>
+        <gearRewards>
+          <li><count>1~2</count><minTier>1</minTier></li>
+          <li><count>1~1</count><minTier>2</minTier><maxTier>2</maxTier></li>
+          <li><count>1~1</count><minTier>3</minTier></li>
+          <li><count>1~1</count><minTier>4</minTier><maxTier>4</maxTier></li>
+          <li><count>1~1</count><minTier>5</minTier></li>
+        </gearRewards>
+      </li>
+    </modExtensions>
+  </SitePartDef>
+
   <!-- 世界 Boss 巢穴（mmt-progression-difficulty-design.md §5.3）：SSS 段位解锁，
        委托池低权重 + 每年 1 次兜底事件触发；Boss = 魔物派系熔火元素领主，
        挂世界 Boss 行缩放（severity 9）+ 固定 3 条词缀 + 阶段化 hediff（P1/P2/P3）。

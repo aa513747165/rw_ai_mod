@@ -16,6 +16,14 @@ namespace MyModeTest
         /// <summary>锚点配置（仅锚点建筑条目）：Boss 锚点 = PawnKindDef defName，守卫锚点 = FactionDef defName；普通建筑为 null。</summary>
         public string anchorConfig;
 
+        /// <summary>以下扩展字段仅用于城市废墟（AUR）布局或导出的扩展蓝图（默认值表示不覆盖物品默认属性）：</summary>
+        public int count;
+        public int hitPoints;
+        public int quality = -1;
+        public float growth = -1f;
+        public float storedEnergy;
+        public string colorDefName;
+
         public void ExposeData()
         {
             Scribe_Values.Look(ref defName, "defName");
@@ -23,6 +31,27 @@ namespace MyModeTest
             Scribe_Values.Look(ref offset, "offset");
             Scribe_Values.Look(ref rot, "rot", 0);
             Scribe_Values.Look(ref anchorConfig, "anchorConfig");
+            Scribe_Values.Look(ref count, "count", 0);
+            Scribe_Values.Look(ref hitPoints, "hitPoints", 0);
+            Scribe_Values.Look(ref quality, "quality", -1);
+            Scribe_Values.Look(ref growth, "growth", -1f);
+            Scribe_Values.Look(ref storedEnergy, "storedEnergy", 0f);
+            Scribe_Values.Look(ref colorDefName, "colorDefName");
+        }
+    }
+
+    /// <summary>一组同类格坐标集合（城市废墟扩展蓝图的地形或屋顶组，坐标相对布局左下角）。</summary>
+    public class DungeonBlueprintCellGroup : IExposable
+    {
+        public string defName;
+        public List<IntVec3> cells = new List<IntVec3>();
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref defName, "defName");
+            Scribe_Collections.Look(ref cells, "cells", LookMode.Value);
+            if (cells == null)
+                cells = new List<IntVec3>();
         }
     }
 
@@ -49,6 +78,24 @@ namespace MyModeTest
         /// <summary>档位开关：启用本蓝图的扫描档位（1-5；默认全档）。</summary>
         public List<int> enabledTiers = new List<int> { 1, 2, 3, 4, 5 };
 
+        /// <summary>扩展蓝图地形/屋顶组与来源（layoutSource="aur" 或含地形/屋顶组时走增强盖章，含地形铺设与跨层剥离）。</summary>
+        public List<DungeonBlueprintCellGroup> terrainGroups;
+        public List<DungeonBlueprintCellGroup> roofGroups;
+        public string layoutSource = "player";
+        public string sourceLayoutName;
+        public string label;
+
+        /// <summary>是否走增强盖章（铺设地形/屋顶并剥离 AUR 跨层结构与原生箱子）。</summary>
+        public bool UsesExtendedStamp
+        {
+            get
+            {
+                return layoutSource == "aur"
+                    || (terrainGroups != null && terrainGroups.Count > 0)
+                    || (roofGroups != null && roofGroups.Count > 0);
+            }
+        }
+
         // —— 运行时缓存（不存档） ——
         private Texture2D thumbnail;
 
@@ -60,6 +107,11 @@ namespace MyModeTest
             Scribe_Collections.Look(ref entries, "entries", LookMode.Deep);
             Scribe_Collections.Look(ref enabledSiteParts, "enabledSiteParts", LookMode.Value);
             Scribe_Collections.Look(ref enabledTiers, "enabledTiers", LookMode.Value);
+            Scribe_Collections.Look(ref terrainGroups, "terrainGroups", LookMode.Deep);
+            Scribe_Collections.Look(ref roofGroups, "roofGroups", LookMode.Deep);
+            Scribe_Values.Look(ref layoutSource, "layoutSource", "player");
+            Scribe_Values.Look(ref sourceLayoutName, "sourceLayoutName");
+            Scribe_Values.Look(ref label, "label");
             if (entries == null)
                 entries = new List<DungeonBlueprintEntry>();
             if (enabledSiteParts == null)
@@ -112,12 +164,41 @@ namespace MyModeTest
                 return thumbnail;
             int w = Mathf.Max(1, width);
             int h = Mathf.Max(1, height);
-            int px = Mathf.Max(4, 160 / Mathf.Max(w, h));
+            int px = Mathf.Clamp(160 / Mathf.Max(w, h), 1, 4);
             Texture2D tex = new Texture2D(w * px, h * px, TextureFormat.RGBA32, false);
             tex.filterMode = FilterMode.Bilinear;
             Color32[] pixels = new Color32[tex.width * tex.height];
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = new Color32(20, 24, 32, 160);
+            // 扩展蓝图（城市废墟）：先按地形组填底色，避免大图全黑底看不清
+            if (terrainGroups != null)
+            {
+                for (int g = 0; g < terrainGroups.Count; g++)
+                {
+                    DungeonBlueprintCellGroup group = terrainGroups[g];
+                    if (group == null || group.cells == null)
+                        continue;
+                    TerrainDef td = DefDatabase<TerrainDef>.GetNamedSilentFail(group.defName);
+                    Color32 bg = td != null
+                        ? new Color32((byte)(Mathf.Clamp01(td.color.r) * 255f), (byte)(Mathf.Clamp01(td.color.g) * 255f),
+                            (byte)(Mathf.Clamp01(td.color.b) * 255f), 255)
+                        : new Color32(52, 56, 60, 255);
+                    for (int c = 0; c < group.cells.Count; c++)
+                    {
+                        IntVec3 off = group.cells[c];
+                        for (int dx = 0; dx < px; dx++)
+                        {
+                            for (int dz = 0; dz < px; dz++)
+                            {
+                                int x = off.x * px + dx;
+                                int y = off.z * px + dz;
+                                if (x >= 0 && x < tex.width && y >= 0 && y < tex.height)
+                                    pixels[y * tex.width + x] = bg;
+                            }
+                        }
+                    }
+                }
+            }
             // 先画满格墙/地板类垫底，再画门/炮塔/设备，避免压盖
             for (int pass = 0; pass < 2; pass++)
             {
@@ -336,31 +417,127 @@ namespace MyModeTest
         /// <summary>为据点类型 + 档位随机抽一张已启用的蓝图（无可用返回 null，调用方走程序化布局兜底）。</summary>
         public static DungeonBlueprint PickFor(SitePartDef sitePart, int tier)
         {
+            return PickFor(sitePart, tier, new IntVec3(0, 0, 0));
+        }
+
+        /// <summary>
+        /// 为据点类型 + 档位 + 地图尺寸随机抽一张蓝图：现场合并玩家蓝图与 AUR 城市废墟内存布局（不走缓存，开关立即生效）。
+        /// AUR 布局仅在软桥激活、据点开启 useUrbanRuinsMap、总开关开启（非城市废墟还需开启替换其它副本开关）时并入。
+        /// </summary>
+        public static DungeonBlueprint PickFor(SitePartDef sitePart, int tier, IntVec3 mapSize)
+        {
             if (sitePart == null)
                 return null;
+            DungeonLayoutExtension layout = sitePart.GetModExtension<DungeonLayoutExtension>();
+            int margin = layout != null ? Mathf.Max(0, layout.urbanRuinsMargin) : 8;
+            List<DungeonBlueprint> candidates = new List<DungeonBlueprint>();
             List<DungeonBlueprint> all = All;
-            if (all.Count == 0)
-                return null;
-            // 蓝图总数变化时重建按 类型+档位 的候选缓存
-            if (pickCacheCount != all.Count)
+            for (int i = 0; i < all.Count; i++)
             {
-                pickCacheCount = all.Count;
-                pickCache.Clear();
+                DungeonBlueprint bp = all[i];
+                if (bp != null && (bp.entries.Count > 0 || bp.UsesExtendedStamp)
+                    && bp.EnabledFor(sitePart.defName) && bp.EnabledAtTier(tier)
+                    && FitsMap(bp, mapSize, margin))
+                    candidates.Add(bp);
             }
-            string key = sitePart.defName + "#" + tier;
-            List<DungeonBlueprint> candidates;
-            if (!pickCache.TryGetValue(key, out candidates))
+            MMTSettings s = MMTSettings.Instance;
+            bool bridgeOn = s == null || s.urbanRuinsBridgeEnabled;
+            bool allowAur = bridgeOn && layout != null && layout.useUrbanRuinsMap;
+            if (allowAur && sitePart.defName != "MMT_SitePart_UrbanRuins")
+                allowAur = s == null || s.urbanRuinsReplaceExistingDungeons;
+            if (allowAur && DungeonUrbanRuinsBridge.IsAurActive)
             {
-                candidates = new List<DungeonBlueprint>();
-                for (int i = 0; i < all.Count; i++)
+                List<DungeonBlueprint> aur = DungeonUrbanRuinsBridge.GetEnabledLayouts();
+                for (int i = 0; i < aur.Count; i++)
                 {
-                    if (all[i] != null && all[i].entries.Count > 0
-                        && all[i].EnabledFor(sitePart.defName) && all[i].EnabledAtTier(tier))
-                        candidates.Add(all[i]);
+                    DungeonBlueprint bp = aur[i];
+                    if (bp != null && bp.EnabledAtTier(tier) && FitsMap(bp, mapSize, margin))
+                        candidates.Add(bp);
                 }
-                pickCache[key] = candidates;
             }
             return candidates.Count > 0 ? candidates.RandomElement() : null;
+        }
+
+        /// <summary>蓝图是否装得下地图（四边留 margin 边距；mapSize.x ≤ 0 表示不限尺寸）。</summary>
+        private static bool FitsMap(DungeonBlueprint bp, IntVec3 mapSize, int margin)
+        {
+            if (mapSize.x <= 0 || mapSize.z <= 0)
+                return true;
+            return bp.width <= mapSize.x - 2 * margin && bp.height <= mapSize.z - 2 * margin;
+        }
+
+        /// <summary>把 AUR 内存布局导出为玩家可勾选/可改类型的蓝图（深拷贝并落盘，重名自动加序号）。</summary>
+        public static DungeonBlueprint ExportFromLayout(DungeonBlueprint memoryBp, string displayName, string defaultSitePartDefName)
+        {
+            if (memoryBp == null || MMTSettings.Instance == null)
+                return null;
+            string baseName = "城市废墟-" + (memoryBp.sourceLayoutName.NullOrEmpty() ? "Layout" : memoryBp.sourceLayoutName);
+            string name = baseName;
+            for (int i = 2; Find(name) != null; i++)
+                name = baseName + "-" + i;
+
+            DungeonBlueprint copy = new DungeonBlueprint
+            {
+                name = name,
+                label = displayName,
+                width = memoryBp.width,
+                height = memoryBp.height,
+                layoutSource = memoryBp.layoutSource ?? "aur",
+                sourceLayoutName = memoryBp.sourceLayoutName,
+                enabledSiteParts = new List<string> { defaultSitePartDefName.NullOrEmpty() ? "MMT_SitePart_UrbanRuins" : defaultSitePartDefName },
+                enabledTiers = new List<int> { 1, 2, 3, 4, 5 },
+                entries = new List<DungeonBlueprintEntry>(),
+            };
+            for (int i = 0; i < memoryBp.entries.Count; i++)
+            {
+                DungeonBlueprintEntry e = memoryBp.entries[i];
+                if (e == null)
+                    continue;
+                copy.entries.Add(new DungeonBlueprintEntry
+                {
+                    defName = e.defName,
+                    stuffDefName = e.stuffDefName,
+                    offset = e.offset,
+                    rot = e.rot,
+                    anchorConfig = e.anchorConfig,
+                    count = e.count,
+                    hitPoints = e.hitPoints,
+                    quality = e.quality,
+                    growth = e.growth,
+                    storedEnergy = e.storedEnergy,
+                    colorDefName = e.colorDefName,
+                });
+            }
+            if (memoryBp.terrainGroups != null)
+            {
+                copy.terrainGroups = new List<DungeonBlueprintCellGroup>();
+                for (int i = 0; i < memoryBp.terrainGroups.Count; i++)
+                {
+                    DungeonBlueprintCellGroup g = memoryBp.terrainGroups[i];
+                    if (g != null)
+                        copy.terrainGroups.Add(new DungeonBlueprintCellGroup
+                        {
+                            defName = g.defName,
+                            cells = new List<IntVec3>(g.cells ?? new List<IntVec3>()),
+                        });
+                }
+            }
+            if (memoryBp.roofGroups != null)
+            {
+                copy.roofGroups = new List<DungeonBlueprintCellGroup>();
+                for (int i = 0; i < memoryBp.roofGroups.Count; i++)
+                {
+                    DungeonBlueprintCellGroup g = memoryBp.roofGroups[i];
+                    if (g != null)
+                        copy.roofGroups.Add(new DungeonBlueprintCellGroup
+                        {
+                            defName = g.defName,
+                            cells = new List<IntVec3>(g.cells ?? new List<IntVec3>()),
+                        });
+                }
+            }
+            AddOrReplace(copy);
+            return copy;
         }
     }
 
@@ -420,9 +597,10 @@ namespace MyModeTest
                 return;
             int w = max.x - min.x + 1;
             int h = max.z - min.z + 1;
-            if (w > MaxEdge || h > MaxEdge)
+            int maxEdge = Mathf.Clamp(MMTSettings.Instance != null ? MMTSettings.Instance.dungeonBlueprintMaxEdge : MaxEdge, 20, 250);
+            if (w > maxEdge || h > maxEdge)
             {
-                Messages.Message("蓝图选区过大（单边最多 " + MaxEdge + " 格）", MessageTypeDefOf.RejectInput, false);
+                Messages.Message("蓝图选区过大（单边最多 " + maxEdge + " 格，可在 MMT 设置【城市废墟布局库】调整）", MessageTypeDefOf.RejectInput, false);
                 return;
             }
             // 捕捉已建成建筑（多格建筑只记其 Position 一次）

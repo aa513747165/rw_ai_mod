@@ -888,4 +888,59 @@
     <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
   </RecipeDef>
 
+
+  <RecipeDef>
+    <defName>MMT_MakeWeaponModSplash</defName>
+    <label>制作横扫模块</label>
+    <description>中级符文合并附魔模块：基础效果见物品说明，安装后随稀有度与阶级放大。</description>
+    <jobString>正在制作横扫模块。</jobString>
+    <workAmount>4000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>MMT_Titanium</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_Titanium</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModSplash>1</MMT_WeaponModSplash></products>
+    <skillRequirements><Crafting>8</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MMT_MakeWeaponModFlame</defName>
+    <label>制作烈焰模块</label>
+    <description>高级符文合并附魔模块：基础效果见物品说明，安装后随稀有度与阶级放大。</description>
+    <jobString>正在制作烈焰模块。</jobString>
+    <workAmount>6000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>MMT_AncientAlloy</li></thingDefs></filter><count>10</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_AncientAlloy</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModFlame>1</MMT_WeaponModFlame></products>
+    <skillRequirements><Crafting>10</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>MMT_MakeWeaponModThunder</defName>
+    <label>制作雷暴模块</label>
+    <description>极品符文合并附魔模块：基础效果见物品说明，安装后随稀有度与阶级放大。</description>
+    <jobString>正在制作雷暴模块。</jobString>
+    <workAmount>9000</workAmount>
+    <workSkill>Crafting</workSkill>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <ingredients>
+      <li><filter><thingDefs><li>MMT_QuenchOil</li></thingDefs></filter><count>5</count></li>
+      <li><filter><thingDefs><li>MMT_ArchotechShard</li></thingDefs></filter><count>5</count></li>
+      <li><filter><thingDefs><li>MMT_AncientDatacore</li></thingDefs></filter><count>1</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MMT_QuenchOil</li><li>MMT_ArchotechShard</li><li>MMT_AncientDatacore</li></thingDefs></fixedIngredientFilter>
+    <products><MMT_WeaponModThunder>1</MMT_WeaponModThunder></products>
+    <skillRequirements><Crafting>12</Crafting></skillRequirements>
+    <researchPrerequisites><li>MMT_WeaponEnchantment</li></researchPrerequisites>
+  </RecipeDef>
 </Defs>
