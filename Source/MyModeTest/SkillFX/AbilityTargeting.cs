@@ -15,6 +15,7 @@ namespace MyModeTest
     //   后续技能特效统一基于本文件扩展。
 
     /// <summary>敌我配色：绿=友方/治疗，红=敌方/输出。</summary>
+    [StaticConstructorOnStartup]
     public static class MMTAoETargetPreview
     {
         // 单通道亮度压到 0.6 档：满亮度（1.0）纯色细环会触发 RimIris 泛光（bloom ×3 + mip 金字塔 ×12），

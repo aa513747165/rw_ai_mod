@@ -62,9 +62,9 @@ threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × 据点类�
 
 ### 2.1 派系选取（守卫宿主）
 
-1. 从 `Find.FactionManager` 枚举满足以下条件的派系：对玩家敌对 + 拥有可用 `PawnGroupMaker`（存在 Commonality > 0 的战斗组）；
+1. 从 `Find.FactionManager` 枚举满足以下条件的派系：对玩家敌对 + 拥有可用 `PawnGroupMaker`（options 非空即可，覆盖人类/机械/虫族/魔物及 mod 自定义怪物派系，不按原版袭击曲线筛权重）；
 2. 经设置项 `dungeonFactionBlacklist`（defName 逗号列表，默认空）过滤；
-3. 按派系出现权重随机选定据点宿主派系。
+3. 随机选定据点宿主派系（60% 概率沿用上次的宿主派系，其余重抽，不设强制换派系规则）。
 
 其它 mod 注册的敌对派系天然进入枚举，mod 单位经其自带 PawnGroupMaker 自动出现，MMT 不做任何 mod 感知代码。
 
@@ -219,7 +219,7 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
 - **候选池**（`BossPool.cs`）：XML 白名单（各 SitePartDef `DungeonLayoutExtension.bossPawnKindDefNames`，惰性解析、缺失静默跳过，其它 mod 可 XPath 追加）∪ 全库自动扫描（`isFighter` 且 combatPower ≥ 150，原版/Mod Boss 通吃，零 mod 感知代码，缓存只扫一次）。Boss 召唤器（§7）与本池共用候选源。
 - **预算**：Boss 预算 = 据点威胁点 × `bossBudgetFraction`（巢穴定稿 0.5；威胁点已由财富公式 §1.2 推导，即"根据财富选 Boss"）。`bossBudgetFraction > 0` 即视为有 Boss 巢位（库房偏移、中央留开阔巢区）。
 - **选取**（`BossPool.PickBosses`）：逐只抽选，单只 combatPower ≤ 剩余预算；数量上限 `bossCountRange`（巢穴定稿 1~3，实际只数受预算约束）；权重偏向战力贴近剩余预算者（财富越高越容易出强 Boss），已选种类不重复。低财富兜底：池内最弱 Boss 不超预算 ×1.5 仍出 1 只；再抽不出则静默退化为大型守卫据点。
-- **派系**（`BossPool.ResolveBossFaction`，按优先级）：挂 `DefModExtension_MMTMonsterFaction` 的 PawnKindDef → **MMT_Monster 魔物派系**（MMT 自产 Boss 统一入口，隐藏派系，只对玩家永久敌对、与其它 NPC 派系天然中立，Boss 在巢位不与守卫互殴；见 `mmt-boss-framework.md`）；类人 → 据点宿主派系（入守卫 lord，装备稀有度掷点由 LootRoll 生成钩子自动结算）；机械族/虫族/异常实体 → 各自原版派系（原生敌对）；动物等 → 无派系 + 强制永久狂暴。全程不自写判敌逻辑。
+- **派系**（副本内 `SitePartWorker_MMT_Dungeon.ResolveDungeonBossFaction` + `BossPool.ResolveBossFaction`）：**尽量与宿主同派系**（类人 Boss 仅在宿主为 `humanlikeFaction` 且背景类别非空时挂宿主；非人类 Boss 优先直接挂宿主派系入守卫 lord）；**不同派系时必须保证互不敌对**——候选（BossPool 自然派系→同 def 世界其它派系实例→MMT_Monster 魔物派系→全库兼容派系）逐一过滤：对玩家敌对、无背景/非人类派系红字风险、与宿主派系及本据点已入场派系（守卫锚点/其它 Boss）全部互不敌对（判敌走 `RelationWith(other, true)` 安全双向检查，避免缺关系条目触发原版 `Log.Error`）。Boss 与宿主同派系入守卫 lord，不同但互不敌对挂共享守巢 lord（`LordJob_SitePawns`）；类人 Boss 抽中无兼容派系时最多重抽 3 次其它 Boss 种类补位。非副本调用方 `BossPool.ResolveBossFaction` 同样保证类人只进兼容 `humanlikeFaction`（背景类别非空），魔物派系标记仅对非人类生效（避免人类进非 humanlike 派系报红字）。
 - **后继新增 Boss**（含 MMT 自建的远古守卫者 `MMT_BossAncientGuardian`）：定义 PawnKindDef 后把 defName 登记进巢穴白名单即入池按预算参选，代码零改动——新 Boss 一律走本池化设计，不再单写挂载逻辑。
 
 
@@ -299,8 +299,8 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   - 在铺地形与生成建筑前清理布局矩形内的旧屋顶、污垢、植物、可采矿体与无派系岩体建筑（带 Faction 的建筑如机械集群回退不误伤）；
   - 铺设 AUR 地形组与屋顶组（`RoofRockThick` 映射为 `RoofConstructed` 防坍塌），不铺全图 `fogged` 迷雾；
   - 剥离跨层入口/出口（`MapPortal`/`PocketMapExit` 子类）与物料电梯（`urbanRuinsExcludedClassNames`），`MapPortal` 原位可放 AUR 纯装饰封死楼梯 `AM_BlockedStairs`；
-  - **不生成 AUR 原生箱子**（`AncientMarket_Libraray.Lootbox` 继承链全部识别，含纸箱/贩卖机/打捞箱），其格位记入 `rewardDropCells` 优先投 MMT 分档奖励与装备箱（奖励抽取后从池中移除防叠格）；
-  - 忽略 AUR `ThingData.faction` 与 `pawns`：仅炮塔挂 MMT 宿主派系，其余建筑中立；守卫按据点威胁预算抽宿主派系 `PawnGroupMaker` 小队，Boss 走 `bossBudgetFraction` + MMT Boss 池（城市废墟 0.25 / 1~2 只），lord/词缀/清剿判定/30 天过期全部沿用 `SitePartWorker_MMT_Dungeon` 原链路。仅炮塔用电触发 `GenStep_Power`，避免给城市灯具乱铺电缆。
+  - **不生成 AUR 原生箱子**（`AncientMarket_Libraray.Lootbox` 继承链全部识别，含纸箱/贩卖机/打捞箱），其格位收拢到**室内（有屋顶、可站立、无建筑）**落点并用室内格池补足去重后投 MMT 分档奖励与装备箱（奖励抽取后从池中移除防叠格）；
+  - 忽略 AUR `ThingData.faction` 与 `pawns`：仅炮塔挂 MMT 宿主派系，其余建筑中立；**守卫/Boss 只落室内**（哨位取间距 ≥4 格的室内格池、Lord 驻守中心校正到最近室内格，`SpawnGuards`/`SpawnOneBoss` 在有室内格池时只投有屋顶格）；**不再触发原版 `GenStep_Power`**（防止在废墟外泥地另盖独立发电小屋且接不到房内炮塔）；AUR 不生成 Boss 时 `bossBudgetFraction` 逻辑不变。守卫派系 `DungeonSiteGen.PickHostFaction` 改为**全敌对敌人派系随机 Roll**（含人类/机械/虫族/魔物/其它 mod 怪物派系，不按原版袭击曲线偏向，60% 概率沿用上次的同派系，支持黑名单），`GenerateGuards` 优先 Combat 组、预算下限 500，PawnGroupMaker 产空时回退按 `options` 直接生成对应 `PawnKindDef`（过滤 `FactionSupportsKind` 防类人进非类人派系）以兼容 mod 自定义敌人；守卫锚点/随机 Boss/Boss 锚点共享 `usedFactions` 列表，任何额外派系加入前必须验证与宿主及已入场派系互不敌对且对玩家敌对（锚点显式指定派系若与宿主敌对则回退宿主同派系）。lord/词缀/清剿判定/30 天过期沿用 `SitePartWorker_MMT_Dungeon` 原链路。另：`MMT_Monster` 派系在 `MMTMonsterFaction.Get` 中幂等校正为对玩家 Hostile、对其它 NPC 派系 Neutral（原版 `permanentEnemy` 实为对所有派系 -100 好感，XML 注释的旧描述不准确，现已以代码关系修正保证不与守卫互殴）。
 - **副本类型与地图替换**：
   - 新增 `MMT_SitePart_UrbanRuins`（城市废墟，`minMapSize (200,1,200)`，复用现有 `MMT_SiteOrbitalRuin` 世界图标）；
   - `MMT_SitePart_TrainingGround` / `MMT_SitePart_ClassShrine` / `MMT_SitePart_BossLair` 与新类型默认开启 `useUrbanRuinsMap`，AUR 布局与玩家勾选启用的普通蓝图同池抽取；抽到普通玩家蓝图走原 `StampBlueprint`，池空回退原程序化布局；

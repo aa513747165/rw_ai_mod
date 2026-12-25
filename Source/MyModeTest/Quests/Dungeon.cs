@@ -238,19 +238,37 @@ namespace MyModeTest
             return StorytellerUtility.DefaultThreatPointsNow(homeMap);
         }
 
+        private static Faction lastHostFaction;
+
         /// <summary>
-        /// 选取据点宿主派系（§2.1）：原版 TryGetRandomFactionForCombatPawnGroup 已满足
-        /// "敌对 + 拥有可用战斗 PawnGroupMaker + 按派系出现权重随机"，mod 派系天然在列；
-        /// 仅叠加 dungeonFactionBlacklist 过滤。枚举为空返回 null（调用方走机械集群回退）。
+        /// 选取据点宿主派系：面向全部敌对敌人派系随机 Roll（人类、机械、虫族、魔物及 mod 自定义怪物派系均可），
+        /// 不限定 humanlikeFaction；不按原版袭击点数曲线筛权重（防低预算时权重全挤到机械族/单一方派系）。
+        /// 要求对玩家敌对、带可用 PawnGroupMaker 选项，支持 dungeonFactionBlacklist 过滤；尽量沿用上次的同派系（60% 沿用，否则另抽）。
+        /// 枚举为空返回 null（调用方回退机械集群守卫）。
         /// </summary>
         public static Faction PickHostFaction(float guardPoints)
         {
-            Faction faction;
-            if (PawnGroupMakerUtility.TryGetRandomFactionForCombatPawnGroup(guardPoints, out faction,
-                f => f != null && f.def != null && !MMTSettings.DungeonFactionBlacklisted(f.def.defName),
-                false, false, false, true))
-                return faction;
-            return null;
+            List<Faction> pool = new List<Faction>();
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (f == null || f.def == null || f == Faction.OfPlayer || f.temporary || f.defeated)
+                    continue;
+                if (MMTSettings.DungeonFactionBlacklisted(f.def.defName))
+                    continue;
+                if (!f.HostileTo(Faction.OfPlayer))
+                    continue;
+                if (f.def.pawnGroupMakers == null
+                    || !f.def.pawnGroupMakers.Any(m => m != null && m.options != null && m.options.Count > 0))
+                    continue;
+                pool.Add(f);
+            }
+            if (pool.Count == 0)
+                return null;
+            if (lastHostFaction != null && pool.Contains(lastHostFaction) && Rand.Chance(0.6f))
+                return lastHostFaction;
+            Faction pick = pool.RandomElement();
+            lastHostFaction = pick;
+            return pick;
         }
 
         /// <summary>找非水非占领的据点世界格（距家 6-30 格）。</summary>
@@ -652,6 +670,7 @@ namespace MyModeTest
 
             List<IntVec3> postCells;
             bool poweredTurret;
+            List<IntVec3> indoorCells = null;
             // 蓝图锚点（Boss/守卫）：盖章时记录落点，生成阶段按锚点生成指定生物
             List<DungeonAnchorPoint> bossAnchors = new List<DungeonAnchorPoint>();
             List<DungeonAnchorPoint> guardAnchors = new List<DungeonAnchorPoint>();
@@ -659,7 +678,7 @@ namespace MyModeTest
             {
                 // 城市废墟/导出扩展蓝图：清场铺地形 + 剥离跨层结构与 AUR 原生箱，只取地图，守卫/Boss/奖励仍走下方 MMT 原链路
                 poweredTurret = StampUrbanRuinsBlueprint(map, blueprint, layout, faction, rewardExt, tier,
-                    out postCells, out center, out half, bossAnchors, guardAnchors);
+                    out postCells, out center, out half, out indoorCells, bossAnchors, guardAnchors);
             }
             else if (blueprint != null)
             {
@@ -699,19 +718,24 @@ namespace MyModeTest
             {
                 lord = LordMaker.MakeNewLord(faction,
                     new LordJob_SitePawns(faction, center, Rand.RangeInclusive(2500, 5000)), map);
-                SpawnGuards(map, guards, postCells, center, half, lord, snapshotTier);
+                SpawnGuards(map, guards, postCells, center, half, lord, snapshotTier, indoorCells);
             }
-            // 守卫锚点增援：按锚点指定派系生成一小队守卫（未指定回退宿主派系；宿主派系守卫并入据点 lord，
-            // 其它派系各挂守巢 lord）
+            // 本据点已入场派系表：守卫锚点/额外派系/Boss 若要引入不同派系，必须对玩家敌对且与本表全部派系互不敌对
+            List<Faction> usedFactions = new List<Faction>();
+            if (faction != null)
+                usedFactions.Add(faction);
+
+            // 守卫锚点增援：按锚点指定派系生成一小队守卫（未指定或与宿主派系敌对时回退宿主派系；宿主派系守卫并入据点 lord，
+            // 其它互不敌对的派系各挂守巢 lord）
             if (guardAnchors.Count > 0)
-                SpawnAnchorGuards(map, guardAnchors, faction, ref lord, center, snapshotTier);
+                SpawnAnchorGuards(map, guardAnchors, faction, ref lord, center, snapshotTier, usedFactions);
 
             // 9. Boss（Boss 池按快照段位预算系数从「XML 白名单 ∪ 原版/Mod 全库扫描」选取，可多只；
             // 生成后挂 Boss 缩放 Hediff 与精英词缀，见 §5.1/§5.2；抽不出静默退化为大型据点）
-            TrySpawnBoss(map, layout, faction, center, lord, threatPoints, snapshotTier);
+            TrySpawnBoss(map, layout, faction, center, lord, threatPoints, snapshotTier, indoorCells, usedFactions);
             // Boss 锚点：与随机 Boss 池并存，在锚点位生成指定 Boss（未指定种类的锚点静默跳过）
             if (bossAnchors.Count > 0)
-                SpawnAnchorBosses(map, bossAnchors, faction, lord, center, snapshotTier);
+                SpawnAnchorBosses(map, bossAnchors, faction, lord, center, snapshotTier, usedFactions);
 
             // 10. 炮塔供电：原版 GenStep_Power（与任务据点同机制，自动接发电机+电池+电缆）
             if (poweredTurret)
@@ -720,45 +744,146 @@ namespace MyModeTest
 
         // ==================== 守卫 ====================
 
-        /// <summary>经宿主派系 PawnGroupMaker 抽组守卫（mod 单位自动在列；失败静默返回空表）。</summary>
+        /// <summary>经宿主派系 PawnGroupMaker 抽组守卫（人类/机械/魔物/mod 怪物通用；失败回退按 options 直接生成，兼容其它 mod 敌人）。</summary>
         private static List<Pawn> GenerateGuards(Faction faction, float points, Map map)
         {
-            PawnGroupKindDef groupKind = PawnGroupKindDefOf.Combat;
-            if (!faction.def.pawnGroupMakers.Any(m => m.kindDef == groupKind))
-                groupKind = PawnGroupKindDefOf.Settlement;
+            List<Pawn> pawns = new List<Pawn>();
+            if (faction?.def?.pawnGroupMakers == null)
+                return pawns;
+
+            List<PawnGroupMaker> withOptions = faction.def.pawnGroupMakers
+                .FindAll(m => m != null && m.options != null && m.options.Count > 0);
+            if (withOptions.Count == 0)
+                return pawns;
+            List<PawnGroupMaker> makers = withOptions.FindAll(m => m.kindDef == PawnGroupKindDefOf.Combat);
+            if (makers.Count == 0)
+                makers = withOptions.FindAll(m => m.kindDef == PawnGroupKindDefOf.Settlement);
+            if (makers.Count == 0)
+                makers = withOptions;
+
+            PawnGroupMaker pgm = makers.RandomElementByWeight(m => Mathf.Max(0.01f, m.commonality));
             PawnGroupMakerParms parms = new PawnGroupMakerParms
             {
-                groupKind = groupKind,
+                groupKind = pgm.kindDef,
                 tile = map.Tile,
                 faction = faction,
                 inhabitants = true,
                 generateFightersOnly = true,
                 seed = Rand.Int,
             };
-            parms.points = Mathf.Max(points, faction.def.MinPointsToGeneratePawnGroup(groupKind, parms));
-            List<Pawn> pawns = new List<Pawn>();
-            foreach (Pawn p in PawnGroupMakerUtility.GeneratePawns(parms, false))
+            float minPts;
+            try { minPts = pgm.MinPointsToGenerateAnything(faction.def, parms); }
+            catch { minPts = 0f; }
+            float budget = Mathf.Max(points, Mathf.Max(500f, minPts));
+            if (pgm.maxTotalPoints > 0f)
+                budget = Mathf.Min(budget, pgm.maxTotalPoints);
+            parms.points = budget;
+
+            try
             {
-                if (p != null)
-                    pawns.Add(p);
+                foreach (Pawn p in pgm.GeneratePawns(parms, false))
+                {
+                    if (p != null)
+                        pawns.Add(p);
+                }
+            }
+            catch (System.Exception e)
+            {
+                Log.Warning("[MMT] 副本守卫组生成异常（派系 " + faction.def.defName + "，改用 PawnKind 直接生成）：" + e.Message);
+            }
+
+            // 兼容兜底：PawnGroupMaker 因自定义组类型/过滤条件产不出人时，按该组 options 直接掷 PawnKind 生成
+            if (pawns.Count == 0)
+            {
+                List<PawnGenOption> opts = pgm.options.FindAll(o => o != null && o.kind != null
+                    && BossPool.FactionSupportsKind(faction, o.kind));
+                if (opts.Count > 0)
+                {
+                    float spent = 0f;
+                    int count = 0;
+                    int guard = 0;
+                    while (guard++ < 64 && spent < budget && count < 32)
+                    {
+                        PawnGenOption opt = opts.RandomElementByWeight(o => Mathf.Max(0.01f, o.selectionWeight));
+                        PawnKindDef kind = opt.kind;
+                        float cost = Mathf.Max(30f, kind.combatPower);
+                        if (count >= 5 && spent + cost > budget * 1.15f)
+                            break;
+                        try
+                        {
+                            Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
+                                PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
+                            if (p != null)
+                            {
+                                pawns.Add(p);
+                                spent += cost;
+                                count++;
+                            }
+                            else break;
+                        }
+                        catch (System.Exception e)
+                        {
+                            Log.Warning("[MMT] 副本守卫 PawnKind 生成跳过（" + kind.defName + "）：" + e.Message);
+                            break;
+                        }
+                    }
+                }
             }
             return pawns;
         }
 
+        private static void ShuffleInPlace(List<IntVec3> list)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = Rand.Range(0, i + 1);
+                IntVec3 tmp = list[i];
+                list[i] = list[j];
+                list[j] = tmp;
+            }
+        }
+
         /// <summary>守卫落位：优先哨位旁，其次据点内部空位；全部加入 lord；
+        /// 传入 indoorCells（城市废墟室内格池）时只落在有屋顶室内格，不散到街道/泥地；
         /// 类人个体按快照段位掷精英词缀（§5.2：A 段 10% 起步每段 +10%）。</summary>
         private static void SpawnGuards(Map map, List<Pawn> guards, List<IntVec3> postCells,
-            IntVec3 center, int half, Lord lord, int snapshotTier)
+            IntVec3 center, int half, Lord lord, int snapshotTier, List<IntVec3> indoorCells = null)
         {
+            bool indoorOnly = indoorCells != null && indoorCells.Count > 0;
+            List<IntVec3> fallbackPool = indoorOnly ? new List<IntVec3>(indoorCells) : null;
+            if (fallbackPool != null)
+                ShuffleInPlace(fallbackPool);
+            int fallbackIdx = 0;
             for (int i = 0; i < guards.Count; i++)
             {
                 IntVec3 near = (postCells.Count > 0)
                     ? postCells[i % postCells.Count]
                     : center;
                 IntVec3 cell;
-                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(near, map, out cell, 6)
-                    && !CellFinder.TryFindRandomSpawnCellForPawnNear(center, map, out cell, half))
-                    cell = center;
+                bool found;
+                if (indoorOnly)
+                    found = CellFinder.TryFindRandomSpawnCellForPawnNear(near, map, out cell, 4,
+                        c => c.Roofed(map) && c.GetFirstBuilding(map) == null);
+                else
+                    found = CellFinder.TryFindRandomSpawnCellForPawnNear(near, map, out cell, 6);
+                if (!found)
+                {
+                    if (indoorOnly)
+                    {
+                        cell = center;
+                        while (fallbackIdx < fallbackPool.Count)
+                        {
+                            IntVec3 cand = fallbackPool[fallbackIdx++];
+                            if (cand.Standable(map) && cand.GetFirstPawn(map) == null)
+                            {
+                                cell = cand;
+                                break;
+                            }
+                        }
+                    }
+                    else if (!CellFinder.TryFindRandomSpawnCellForPawnNear(center, map, out cell, half))
+                        cell = center;
+                }
                 GenSpawn.Spawn(guards[i], cell, map);
                 lord?.AddPawn(guards[i]);
                 EliteAffixUtil.ApplyEliteGuard(guards[i], snapshotTier);
@@ -772,51 +897,76 @@ namespace MyModeTest
         /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction × 快照段位
         /// bossBudgetFactor（F 段起均 > 0，低段出低战力"头领怪"，mmt-boss-tier-design §5.4）；生成后按快照段位挂
         /// Boss 缩放 Hediff 与精英词缀。BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选，抽选战力下限按
-        /// 快照段位档位化（MinCombatPowerForTier：F~D 40 / B~A 110 / S+ 150）；类人 Boss 挂宿主派系入守卫 lord
-        /// （装备稀有度掷点由 LootRoll 生成钩子自动结算）；魔物/机械/虫/异常等独立派系 Boss 挂守巢 lord
-        /// （LordJob_SitePawns：驻守巢位，敌人进入据点索敌范围才进击，不主动进攻——主动进攻仅袭击场景
-        /// 走 BossSummoner 的 LordJob_AssaultColony）；动物等无派系强制永久狂暴。
-        /// 预算抽不出 Boss 时静默退化为大型守卫据点。</summary>
+        /// 快照段位档位化（MinCombatPowerForTier：F~D 40 / B~A 110 / S+ 150）；Boss 派系尽量与宿主派系相同，
+        /// 不同时保证对玩家敌对且与宿主/已入场派系互不敌对（兼容则并入守卫 lord，否则挂守巢 lord）。
+        /// 抽中的 Boss 无兼容派系时最多重抽 3 次补位；仍抽不出则静默退化为大型守卫据点。</summary>
         private static void TrySpawnBoss(Map map, DungeonLayoutExtension layout, Faction faction,
-            IntVec3 center, Lord lord, float threatPoints, int snapshotTier)
+            IntVec3 center, Lord lord, float threatPoints, int snapshotTier, List<IntVec3> indoorCells = null,
+            List<Faction> usedFactions = null)
         {
             if (!layout.HasBossNest)
                 return;
             float budgetFactor = ProgressionProfile.TierByIndex(snapshotTier).bossBudgetFactor;
             if (budgetFactor <= 0f)
                 return;
-            List<PawnKindDef> kinds = BossPool.PickBosses(threatPoints * layout.bossBudgetFraction * budgetFactor,
+            float totalBudget = threatPoints * layout.bossBudgetFraction * budgetFactor;
+            List<PawnKindDef> kinds = BossPool.PickBosses(totalBudget,
                 layout.bossCountRange, layout.bossPawnKindDefNames, BossPool.MinCombatPowerForTier(snapshotTier));
             Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
+            float perBossBudget = totalBudget / Mathf.Max(1, kinds.Count);
             for (int i = 0; i < kinds.Count; i++)
-                SpawnOneBoss(map, kinds[i], faction, lord, nestLords, center, center, snapshotTier);
+            {
+                Pawn boss = SpawnOneBoss(map, kinds[i], faction, lord, nestLords, center, center,
+                    snapshotTier, indoorCells, usedFactions);
+                // 例如类人 Boss 抽到虫巢/机械族宿主且无互不敌对的类人派系时，重抽能落进宿主派系的 Boss 种类补位
+                for (int retry = 0; boss == null && retry < 3; retry++)
+                {
+                    List<PawnKindDef> alt = BossPool.PickBosses(perBossBudget, new IntRange(1, 1),
+                        layout.bossPawnKindDefNames, BossPool.MinCombatPowerForTier(snapshotTier));
+                    for (int j = 0; j < alt.Count; j++)
+                    {
+                        if (alt[j] == null || alt[j] == kinds[i])
+                            continue;
+                        boss = SpawnOneBoss(map, alt[j], faction, lord, nestLords, center, center,
+                            snapshotTier, indoorCells, usedFactions);
+                        if (boss != null)
+                            break;
+                    }
+                }
+            }
         }
 
-        /// <summary>生成单只 Boss 并挂 lord/缩放（随机 Boss 池与 Boss 锚点共用）：派系解析、生成落位、
-        /// lord 归属（宿主派系→守卫 lord；独立派系→守巢 lord 按派系共享；无派系→永久狂暴）、Boss 分级缩放。
-        /// nestCenter 为守巢 lord 的驻守中心；spawnNear 为期望落点（附近 5 格内找可站立格）。失败返回 null。</summary>
+        /// <summary>生成单只 Boss 并挂 lord/缩放（随机 Boss 池与 Boss 锚点共用）：派系经 ResolveDungeonBossFaction
+        /// 解析（尽量宿主派系；不同派系保证与宿主/已入场派系互不敌对且对玩家敌对），生成落位、lord 归属
+        /// （宿主派系→守卫 lord；独立派系→守巢 lord 按派系共享）、Boss 分级缩放。失败/无兼容派系返回 null。</summary>
         private static Pawn SpawnOneBoss(Map map, PawnKindDef kind, Faction siteFaction, Lord guardLord,
-            Dictionary<Faction, Lord> nestLords, IntVec3 nestCenter, IntVec3 spawnNear, int snapshotTier)
+            Dictionary<Faction, Lord> nestLords, IntVec3 nestCenter, IntVec3 spawnNear, int snapshotTier,
+            List<IntVec3> indoorCells = null, List<Faction> usedFactions = null)
         {
-            Faction bossFaction = BossPool.ResolveBossFaction(kind, siteFaction);
-            if (kind.RaceProps != null && kind.RaceProps.Humanlike && bossFaction == null)
-                return null; // 类人 Boss 无宿主派系可挂时跳过（静默）
+            Faction bossFaction = ResolveDungeonBossFaction(kind, siteFaction, usedFactions);
+            if (bossFaction == null)
+                return null; // 类人绝不挂非 humanlikeFaction 或敌对派系；无兼容派系宁可跳过也不引红字/内讧
             Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, bossFaction,
                 PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
             if (boss == null)
                 return null;
+            bool indoorOnly = indoorCells != null && indoorCells.Count > 0;
             IntVec3 cell;
-            if (!CellFinder.TryFindRandomSpawnCellForPawnNear(spawnNear, map, out cell, 5))
-                cell = spawnNear;
+            bool foundCell;
+            if (indoorOnly)
+                foundCell = CellFinder.TryFindRandomSpawnCellForPawnNear(spawnNear, map, out cell, 8,
+                    c => c.Roofed(map) && c.GetFirstBuilding(map) == null);
+            else
+                foundCell = CellFinder.TryFindRandomSpawnCellForPawnNear(spawnNear, map, out cell, 5);
+            if (!foundCell)
+                cell = indoorOnly ? indoorCells[Rand.Range(0, indoorCells.Count)] : spawnNear;
             GenSpawn.Spawn(boss, cell, map);
-            if (bossFaction != null && bossFaction == siteFaction && guardLord != null)
+            if (bossFaction == siteFaction && guardLord != null)
                 guardLord.AddPawn(boss);
-            else if (bossFaction == null)
-                boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
             else
             {
-                // 独立派系 Boss（魔物/机械/虫/异常）：守巢 lord——驻守巢位、敌人进入索敌范围才进击；
-                // 同派系多只 Boss 共享一个 lord（无守卫 lord 的宿主派系 Boss 也走此分支兜底）
+                // 独立但互不敌对的派系 Boss：守巢 lord——驻守巢位、敌人进入索敌范围才进击；
+                // 同派系多只 Boss 共享一个 lord
                 Lord nestLord;
                 if (!nestLords.TryGetValue(bossFaction, out nestLord))
                 {
@@ -826,15 +976,83 @@ namespace MyModeTest
                 }
                 nestLord.AddPawn(boss);
             }
+            if (usedFactions != null && !usedFactions.Contains(bossFaction))
+                usedFactions.Add(bossFaction);
             // Boss 分级缩放 Hediff + 精英词缀（§5.1/§5.2，按快照段位结算）
             EliteAffixUtil.ApplyBossRank(boss, snapshotTier);
             return boss;
         }
 
-        /// <summary>Boss 锚点生成：按锚点指定的 PawnKindDef 在锚点位生成 Boss（未指定/解析失败静默跳过），
+        /// <summary>副本 Boss 派系选取：优先宿主派系（同派系最稳）；不行再按 BossPool 自然派系→魔物中立派系→
+        /// 其它兼容派系顺序找候选。所有候选必须对玩家敌对、无派系/背景红字风险，且与宿主及 usedFactions 全部互不敌对。</summary>
+        private static Faction ResolveDungeonBossFaction(PawnKindDef kind, Faction siteFaction, List<Faction> usedFactions)
+        {
+            if (kind?.RaceProps == null || Find.FactionManager == null)
+                return null;
+            List<Faction> candidates = new List<Faction>();
+            if (siteFaction != null)
+                candidates.Add(siteFaction);
+
+            Faction natural = BossPool.ResolveBossFaction(kind, siteFaction);
+            if (natural != null && !candidates.Contains(natural))
+                candidates.Add(natural);
+            if (natural?.def != null)
+            {
+                foreach (Faction f in Find.FactionManager.AllFactions)
+                {
+                    if (f != null && f.def == natural.def && !candidates.Contains(f))
+                        candidates.Add(f);
+                }
+            }
+
+            // 非人类 Boss 在宿主/原生派系与守卫敌对时，优先落进魔物派系（已对玩家敌对、对其它 NPC 中立）
+            if (!kind.RaceProps.Humanlike)
+            {
+                Faction monster = MMTMonsterFaction.Get;
+                if (monster != null && !candidates.Contains(monster))
+                    candidates.Add(monster);
+            }
+
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (f != null && !candidates.Contains(f))
+                    candidates.Add(f);
+            }
+
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Faction f = candidates[i];
+                if (!BossPool.FactionSupportsKind(f, kind) || !BossPool.IsHostileToPlayerSafe(f))
+                    continue;
+                if (MMTSettings.DungeonFactionBlacklisted(f.def.defName))
+                    continue;
+                if (siteFaction != null && f != siteFaction
+                    && BossPool.AreHostileToEachOther(f, siteFaction))
+                    continue;
+                if (usedFactions != null)
+                {
+                    bool conflict = false;
+                    for (int j = 0; j < usedFactions.Count; j++)
+                    {
+                        Faction u = usedFactions[j];
+                        if (u != null && f != u && BossPool.AreHostileToEachOther(f, u))
+                        {
+                            conflict = true;
+                            break;
+                        }
+                    }
+                    if (conflict)
+                        continue;
+                }
+                return f;
+            }
+            return null;
+        }
+
+        /// <summary>Boss 锚点生成：按锚点指定的 PawnKindDef 在锚点位生成 Boss（未指定/解析失败/无兼容派系静默跳过），
         /// 与随机 Boss 池并存；lord 归属与缩放同 SpawnOneBoss。</summary>
         private static void SpawnAnchorBosses(Map map, List<DungeonAnchorPoint> anchors, Faction siteFaction,
-            Lord guardLord, IntVec3 center, int snapshotTier)
+            Lord guardLord, IntVec3 center, int snapshotTier, List<Faction> usedFactions = null)
         {
             Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
             for (int i = 0; i < anchors.Count; i++)
@@ -844,24 +1062,33 @@ namespace MyModeTest
                 PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(anchors[i].Config);
                 if (kind == null)
                     continue;
-                SpawnOneBoss(map, kind, siteFaction, guardLord, nestLords, center, anchors[i].Cell, snapshotTier);
+                SpawnOneBoss(map, kind, siteFaction, guardLord, nestLords, center, anchors[i].Cell, snapshotTier,
+                    null, usedFactions);
             }
         }
 
-        /// <summary>守卫锚点生成：按锚点指定派系（未指定/世界上无该派系时回退宿主派系）生成一小队守卫
-        /// （固定预算 200~400 点），落在锚点旁；宿主派系守卫并入据点守卫 lord（无守卫时补建），
-        /// 其它派系各挂守巢 lord。全部按快照段位掷精英词缀。</summary>
+        /// <summary>守卫锚点生成：按锚点指定派系（未指定、世界上无可用实例、或与宿主/已入场派系敌对时回退宿主派系）
+        /// 生成一小队守卫（固定预算 200~400 点），落在锚点旁；宿主派系守卫并入据点守卫 lord（无守卫时补建），
+        /// 其它互不敌对的派系各挂守巢 lord。全部按快照段位掷精英词缀。</summary>
         private static void SpawnAnchorGuards(Map map, List<DungeonAnchorPoint> anchors, Faction siteFaction,
-            ref Lord lord, IntVec3 center, int snapshotTier)
+            ref Lord lord, IntVec3 center, int snapshotTier, List<Faction> usedFactions = null)
         {
             Dictionary<Faction, Lord> nestLords = null;
             for (int i = 0; i < anchors.Count; i++)
             {
-                Faction anchorFaction = ResolveAnchorFaction(anchors[i].Config) ?? siteFaction;
+                Faction anchorFaction = ResolveAnchorFaction(anchors[i].Config, siteFaction, usedFactions)
+                    ?? siteFaction;
                 if (anchorFaction == null)
+                    continue;
+                // 双保险：回退后仍确认与宿主/已入场派系不互殴
+                if (!IsFactionCompatibleWithSite(anchorFaction, siteFaction, usedFactions))
                     continue;
                 List<Pawn> squad = GenerateGuards(anchorFaction,
                     Rand.Range(GuardAnchorMinPoints, GuardAnchorMaxPoints), map);
+                if (squad.Count == 0)
+                    continue;
+                if (usedFactions != null && !usedFactions.Contains(anchorFaction))
+                    usedFactions.Add(anchorFaction);
                 for (int j = 0; j < squad.Count; j++)
                 {
                     IntVec3 cell;
@@ -897,13 +1124,45 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>按 FactionDef defName 解析世界派系（未指定/世界上不存在返回 null，调用方回退宿主派系）。</summary>
-        private static Faction ResolveAnchorFaction(string factionDefName)
+        private static bool IsFactionCompatibleWithSite(Faction f, Faction siteFaction, List<Faction> usedFactions)
+        {
+            if (f == null)
+                return false;
+            if (siteFaction != null && f != siteFaction && BossPool.AreHostileToEachOther(f, siteFaction))
+                return false;
+            if (usedFactions != null)
+            {
+                for (int i = 0; i < usedFactions.Count; i++)
+                {
+                    Faction u = usedFactions[i];
+                    if (u != null && f != u && BossPool.AreHostileToEachOther(f, u))
+                        return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>按 FactionDef defName 解析锚点守卫派系：未指定/世界上无可用实例返回 null（回退宿主派系）。
+        /// 显式指定派系仅在「对玩家敌对且与宿主/已入场派系互不敌对」时采用（优先选与宿主同派系的实例），否则返回 null 回退宿主派系。</summary>
+        private static Faction ResolveAnchorFaction(string factionDefName, Faction siteFaction = null,
+            List<Faction> usedFactions = null)
         {
             if (factionDefName.NullOrEmpty())
                 return null;
             FactionDef fd = DefDatabase<FactionDef>.GetNamedSilentFail(factionDefName);
-            return fd == null ? null : Find.FactionManager.FirstFactionOfDef(fd);
+            if (fd == null || Find.FactionManager == null)
+                return null;
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (f == null || f.def != fd || f.defeated || f.temporary)
+                    continue;
+                if (!BossPool.IsHostileToPlayerSafe(f) || MMTSettings.DungeonFactionBlacklisted(f.def.defName))
+                    continue;
+                if (IsFactionCompatibleWithSite(f, siteFaction, usedFactions))
+                    return f;
+            }
+            // 显式指定的派系全部与宿主/已入场守卫敌对时，宁可用宿主同派系也不放进混战区
+            return null;
         }
 
         // ==================== 材质采样（§4.4） ====================
@@ -1251,11 +1510,11 @@ namespace MyModeTest
         /// </summary>
         private bool StampUrbanRuinsBlueprint(Map map, DungeonBlueprint bp, DungeonLayoutExtension layout,
             Faction faction, StockpileRewardExtension rewardExt, int tier, out List<IntVec3> postCells,
-            out IntVec3 center, out int half, List<DungeonAnchorPoint> bossAnchors,
-            List<DungeonAnchorPoint> guardAnchors)
+            out IntVec3 center, out int half, out List<IntVec3> indoorCells,
+            List<DungeonAnchorPoint> bossAnchors, List<DungeonAnchorPoint> guardAnchors)
         {
             postCells = new List<IntVec3>();
-            bool needsPower = false;
+            indoorCells = new List<IntVec3>();
             int margin = Mathf.Max(2, layout.urbanRuinsMargin);
             IntVec3 origin = map.Center - new IntVec3(bp.width / 2, 0, bp.height / 2);
             int minOx = margin, maxOx = map.Size.x - margin - bp.width;
@@ -1413,11 +1672,8 @@ namespace MyModeTest
                         cc.SetColor(cd.color);
                 }
 
-                if (isTurret || placed is Building_Door)
+                if (placed is Building_Door)
                     postCells.Add(cell);
-                // 仅炮塔用电才触发原版 GenStep_Power，避免给城市大量灯具/设备乱铺电缆
-                if (isTurret && bd.HasComp(typeof(CompPowerTrader)))
-                    needsPower = true;
                 CompRefuelable fuel = placed.TryGetComp<CompRefuelable>();
                 if (fuel != null)
                     fuel.Refuel(fuel.Props.fuelCapacity);
@@ -1447,7 +1703,55 @@ namespace MyModeTest
                 }
             }
 
-            // 5. 守卫哨位回退（优先门/炮塔格，无则散布布局内可站立空格）
+            // 5. 室内可站立空格池（有屋顶、可站立、无建筑）：守卫/Boss/奖励只落在废墟房间内部，不散到街道泥地
+            indoorCells = new List<IntVec3>();
+            foreach (IntVec3 c in rect)
+            {
+                if (c.InBounds(map) && c.Roofed(map) && c.Standable(map) && c.GetFirstBuilding(map) == null)
+                    indoorCells.Add(c);
+            }
+
+            // 布局中心校正为最近可达的室内格（几何中心可能落在墙/家具上，导致 Lord/Boss 驻守点错位）
+            if (indoorCells.Count > 0)
+            {
+                IntVec3 geoCenter = origin + new IntVec3(bp.width / 2, 0, bp.height / 2);
+                IntVec3 indoorCenter;
+                if (CellFinder.TryFindRandomSpawnCellForPawnNear(geoCenter, map, out indoorCenter, 20,
+                    c => c.Roofed(map) && c.GetFirstBuilding(map) == null))
+                    center = indoorCenter;
+                else
+                    center = indoorCells[Rand.Range(0, indoorCells.Count)];
+            }
+
+            // 守卫哨位：优先室内格池（间距≥4格分散到各房间），室内池为空才回退门格
+            if (indoorCells.Count > 0)
+            {
+                List<IntVec3> shuffled = new List<IntVec3>(indoorCells);
+                ShuffleInPlace(shuffled);
+                List<IntVec3> picked = new List<IntVec3>();
+                for (int pass = 0; pass < 2 && picked.Count < 24; pass++)
+                {
+                    int minDistSq = pass == 0 ? 16 : 1;
+                    for (int i = 0; i < shuffled.Count && picked.Count < 24; i++)
+                    {
+                        IntVec3 c = shuffled[i];
+                        bool tooClose = false;
+                        for (int p = 0; p < picked.Count; p++)
+                        {
+                            int dx = picked[p].x - c.x, dz = picked[p].z - c.z;
+                            if (dx * dx + dz * dz < minDistSq)
+                            {
+                                tooClose = true;
+                                break;
+                            }
+                        }
+                        if (!tooClose)
+                            picked.Add(c);
+                    }
+                }
+                if (picked.Count > 0)
+                    postCells = picked;
+            }
             if (postCells.Count == 0)
             {
                 List<IntVec3> open = new List<IntVec3>();
@@ -1462,13 +1766,46 @@ namespace MyModeTest
                     postCells.Add(center);
             }
 
-            // 6. MMT 奖励（优先投在原 AUR 箱子原位，其次布局内空格）
+            // 6. MMT 奖励落点：原 AUR 箱子落点收拢进室内（露天箱位移到附近室内格），并用室内格池补足去重，
+            // 保证全部奖励只投在废墟室内，不再散落在野外泥地
+            List<IntVec3> indoorDrops = new List<IntVec3>();
+            HashSet<IntVec3> dropSet = new HashSet<IntVec3>();
+            for (int i = 0; i < rewardDropCells.Count; i++)
+            {
+                IntVec3 c = rewardDropCells[i];
+                if (!c.InBounds(map))
+                    continue;
+                IntVec3 target;
+                bool ok = c.Roofed(map) && c.Standable(map) && c.GetFirstBuilding(map) == null;
+                if (ok)
+                    target = c;
+                else
+                    ok = CellFinder.TryFindRandomSpawnCellForPawnNear(c, map, out target, 10,
+                        fc => fc.Roofed(map) && fc.GetFirstBuilding(map) == null);
+                if (ok && dropSet.Add(target))
+                    indoorDrops.Add(target);
+            }
+            if (indoorCells.Count > 0)
+            {
+                List<IntVec3> pad = new List<IntVec3>(indoorCells);
+                ShuffleInPlace(pad);
+                for (int i = 0; i < pad.Count; i++)
+                {
+                    if (dropSet.Add(pad[i]))
+                        indoorDrops.Add(pad[i]);
+                }
+            }
+            rewardDropCells = indoorDrops;
+
+            // 7. MMT 奖励（优先投在原 AUR 箱子原位的室内格，其次其余室内空格）
             int rewardHalf = Mathf.Max(2, Mathf.Min(half, 70));
             SpawnRewards(map, CellRect.CenteredOn(center, rewardHalf), rewardExt, tier, rewardDropCells);
 
             Log.Message("[MMT] 城市废墟布局「" + (bp.label ?? bp.name) + "」已生成：成功 " + spawned
-                + " 件，尺寸/重叠跳过 " + skipped + "，战利品落点 " + rewardDropCells.Count);
-            return needsPower;
+                + " 件，尺寸/重叠跳过 " + skipped + "，室内格池 " + indoorCells.Count
+                + "，战利品落点 " + rewardDropCells.Count);
+            // 不触发原版 GenStep_Power：它会在废墟外泥地上随机另盖一间独立发电小屋（且电缆接不到房内炮塔）
+            return false;
         }
 
         /// <summary>增强盖章落位判定：footprint 全格界内、无冲突建筑/岩体/植物且满足地形承载。</summary>

@@ -31,10 +31,12 @@
       </targetParams>
     </verbProperties>
     <comps>
-      <li Class="CompProperties_AbilityGiveInspiration">
+      <li Class="RimWorld.CompProperties_AbilityGiveInspiration">
+        <compClass>CompAbilityEffect_GiveInspiration</compClass>
         <canTargetBaby>false</canTargetBaby>
       </li>
-      <li Class="CompProperties_AbilityGiveHediff">
+      <li Class="RimWorld.CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>PsychicFocus</hediffDef>
         <psychic>false</psychic>
         <durationSecondsOverride>60~60</durationSecondsOverride>
@@ -122,7 +124,8 @@
       </targetParams>
     </verbProperties>
     <comps>
-      <li Class="CompProperties_AbilityGiveHediff">
+      <li Class="RimWorld.CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>PsychicInvisibility</hediffDef>
         <psychic>false</psychic>
         <onlyApplyToSelf>true</onlyApplyToSelf>
@@ -153,7 +156,8 @@
       </targetParams>
     </verbProperties>
     <comps>
-      <li Class="CompProperties_AbilityGiveHediff">
+      <li Class="RimWorld.CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>PsychicFocus</hediffDef>
         <psychic>false</psychic>
         <durationSecondsOverride>60~60</durationSecondsOverride>

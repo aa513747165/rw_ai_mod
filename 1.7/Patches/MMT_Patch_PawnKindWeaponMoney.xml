@@ -146,4 +146,24 @@
 		<xpath>Defs/PawnKindDef[defName="Empire_Fighter_Cataphract"]</xpath>
 		<value><weaponMoney>1800~2500</weaponMoney></value>
 	</Operation>
+	<!-- AUR（Ancient urban ruins）AM_Scavenger 只用 Autopistol 标签：MMT 把手枪 Gun_Autopistol 抬到 550 后，
+	     池底变成 235 价位的 AM 手枪，原下限 200 买不起会报 "could end up weaponless"，抬到 250（原上限 800 不变） -->
+	<Operation Class="PatchOperationReplace" MayRequire="XMB.AncientUrbanrUins.MO">
+		<xpath>Defs/PawnKindDef[defName="AM_Scavenger"]/weaponMoney</xpath>
+		<value><weaponMoney>250~800</weaponMoney></value>
+	</Operation>
+	<!-- OA（Oberonia Aurea）OA_RK_Colonist_B 用 Revolver/Autopistol 标签：MMT 改价后池底为 200 左轮，原下限 150 买不起 -->
+	<Operation Class="PatchOperationReplace" MayRequire="OARK.RatkinFaction.OberoniaAurea">
+		<xpath>Defs/PawnKindDef[defName="OA_RK_Colonist_B"]/weaponMoney</xpath>
+		<value><weaponMoney>210~500</weaponMoney></value>
+	</Operation>
+	<!-- 空洞骑士圣巢商人/贵族用 SpacerGun 标签：MMT 重定价后池底 2050，原下限 1200 买不起 -->
+	<Operation Class="PatchOperationReplace" MayRequire="XXK.HollowKnight.Core">
+		<xpath>Defs/PawnKindDef[defName="HollowNest_Town_Councilman"]/weaponMoney</xpath>
+		<value><weaponMoney>2100~9999</weaponMoney></value>
+	</Operation>
+	<Operation Class="PatchOperationReplace" MayRequire="XXK.HollowKnight.Core">
+		<xpath>Defs/PawnKindDef[defName="HollowNest_Town_Trader"]/weaponMoney</xpath>
+		<value><weaponMoney>2100~9999</weaponMoney></value>
+	</Operation>
 </Patch>

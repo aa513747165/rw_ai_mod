@@ -142,6 +142,7 @@ namespace MyModeTest
     /// 性能：火焰材质按贴图全局共享（火海 70 柱不再各自 new Material）；
     /// 逐碟染色走 MaterialPropertyBlock 传入，不改共享材质的 color（同帧互覆坑）。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Thing_MMTGroundFlame : Thing
     {
         private Thing caster;

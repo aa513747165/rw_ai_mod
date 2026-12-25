@@ -203,6 +203,8 @@ def validate_collectibles() -> None:
         if comps is not None:
             for li in comps.findall("li"):
                 cname = li.attrib.get("Class", "") or (li.findtext("compClass") or "")
+                if ("GiveHediff" in cname or "GiveInspiration" in cname) and not li.findtext("compClass"):
+                    fail(f"能力 {dn} 的 {cname} 必须显式指定 compClass（1.7 CompProperties_AbilityGiveHediff 默认 compClass 为空）")
                 if "HemogenCost" in cname:
                     fail(f"能力 {dn} 不得挂血源消耗 Comp")
                 hd = li.findtext("hediffDef")
@@ -433,6 +435,12 @@ def validate_collectibles() -> None:
     for dn, c in clues.items():
         if _t(c, "stackLimit") != "20":
             fail(f"线索 {dn} stackLimit 应为 20")
+        if _t(c, "drawGUIOverlay") != "true":
+            fail(f"线索 {dn} stackLimit>1 必须 drawGUIOverlay=true")
+        if c.findtext("graphicData/graphicClass") != "Graphic_Single":
+            fail(f"线索 {dn} 单张贴图必须使用 Graphic_Single（Graphic_StackCount 在 1.7 继承 Graphic_Collection 需目录贴图）")
+        if not _tex_exists(c.findtext("graphicData/texPath") or ""):
+            fail(f"线索 {dn} 贴图不存在或无效：{c.findtext('graphicData/texPath')}")
         uc = next((li for li in (c.find("comps") or []) if "UseEffectRelicClue" in li.attrib.get("Class", "")), None)
         if uc is None:
             fail(f"线索 {dn} 缺少 UseEffectRelicClue")
@@ -504,7 +512,7 @@ def validate_collectibles() -> None:
                         fail(f"配方 {_t(rd, 'defName')} 在 {fn} 中直接产出收藏物 {pdn}")
 
     # ---------- 全局配置与 About.xml ----------
-    cfg = parse_xml(CONFIG_XML).find("MMT_CollectibleConfigDef")
+    cfg = next((el for el in parse_xml(CONFIG_XML) if el.tag.split(".")[-1] == "MMT_CollectibleConfigDef"), None)
     if cfg is None:
         fail("缺少 MMT_CollectibleConfigDef 全局配置节点")
     if _t(cfg, "minDropTierIndex") != "6":
@@ -512,6 +520,10 @@ def validate_collectibles() -> None:
     boss_arr = li_values(cfg, "bossDropChancesByRank")
     if len(boss_arr) != 9 or any(float(x) != 0 for x in boss_arr[:6]) or any(float(x) <= 0 for x in boss_arr[6:]):
         fail("bossDropChancesByRank 必须为长度 9 且 0~5 位阶为 0、6~8 位阶大于 0 的数组")
+    with open(os.path.join(ROOT, CONFIG_CS), encoding="utf-8") as f:
+        cfg_cs_src = f.read()
+    if not re.search(r"public\s+List<float>\s+bossDropChancesByRank\b", cfg_cs_src):
+        fail("bossDropChancesByRank 必须声明为 List<float>（1.7 DirectXmlToObjectNew 不支持反序列化 T[] 数组字段）")
 
     about = parse_xml(ABOUT_XML)
     load_after = [li.text for li in about.findall("loadAfter/li")]

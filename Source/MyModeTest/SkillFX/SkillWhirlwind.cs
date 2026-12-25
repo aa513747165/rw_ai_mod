@@ -56,6 +56,7 @@ namespace MyModeTest
     /// 参数全为运行时传入不进存档；读档后参数丢失即自毁（特效最长约 1s，可接受）。
     /// 帧材质按 (贴图, 帧) 全局共享：每帧一个 Material，用 mainTextureOffset 切图集子矩形。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Thing_MMTSkillWhirlwind : Thing
     {
         private Thing caster;

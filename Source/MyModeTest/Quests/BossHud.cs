@@ -18,6 +18,7 @@ namespace MyModeTest
     /// MMT 自有贴图（段位徽章/词缀图标/阶段徽记）在 Textures/UI/BossHud/ 懒加载，缺图逐项回退。
     /// GCF 巨兽的血量百分比：GCF 自身补丁了 SummaryHealthPercent 为同步算法，直接读取即是同步值。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class MMT_MapComponent_BossHud : MapComponent
     {
         /// <summary>扫描间隔（tick）。</summary>

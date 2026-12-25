@@ -26,7 +26,7 @@ namespace MyModeTest
         public float normalEnemyClueChance = 0.0005f;
         public float eliteCollectibleChance = 0.01f;
         public float eliteClueChance = 0.0025f;
-        public float[] bossDropChancesByRank = new float[9] { 0f, 0f, 0f, 0f, 0f, 0f, 0.2f, 0.35f, 0.5f };
+        public List<float> bossDropChancesByRank = new List<float> { 0f, 0f, 0f, 0f, 0f, 0f, 0.2f, 0.35f, 0.5f };
         public float bossClueChance = 0.15f;
         public float worldBossCollectibleChance = 0.4f;
         public float worldBossClueChance = 0.4f;

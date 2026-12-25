@@ -8,7 +8,7 @@ namespace MyModeTest
     // 亲和槽/武术槽调谐（法阵仪式）：三档凭证分级消耗（ManaTokenTiers）——
     // MO 额外槽第 1/2/3 次扩槽（当前额外槽 0/1/2）分别消耗初级（MMT_ClassToken）/高级/传奇凭证；
     // 武术额外槽第 1/2/3 次扩槽同样分别消耗初级/高级/传奇（与 MO 槽分别计数）。
-    // 入口：①选中殖民者时指令栏「调谐亲和槽」「调谐武术槽」（Pawn.GetGizmos postfix，背包缺对应凭证时置灰提示）；
+    // 入口：①选中殖民者时指令栏「调谐亲和槽」「调谐武术槽」（Pawn.GetGizmos postfix，背包缺对应档位凭证时不显示图标）；
     // ②凭证在地上时选中殖民者右键。仪式结束走 DoTune/DoMartialTune，成功才扣对应凭证。
 
     /// <summary>亲和槽调谐 comp 参数（三档凭证共用同一 comp，按当前扩槽序号决定吃哪档凭证）。</summary>
@@ -174,7 +174,7 @@ namespace MyModeTest
 
     /// <summary>
     /// 调谐指令入口：选中玩家殖民者时按当前额外槽序号显示所需凭证（初级/高级/传奇），
-    /// 背包缺少对应档位凭证时置灰并写明所需凭证名。
+    /// 背包缺少对应档位凭证时不显示对应图标（其它不可仪式原因仍置灰提示）。
     /// </summary>
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.GetGizmos))]
     public static class ManaSlotTunePawnGizmoPatch
@@ -195,62 +195,60 @@ namespace MyModeTest
             {
                 int extra = ManaOdysseyBridge.ExtraSlots(__instance);
                 int grade = ManaTokenTiers.TuneGrade(extra);
-                ThingDef tokenDef = ManaTokenTiers.DefForGrade(grade);
-                string reqLabel = ManaTokenTiers.LabelForGrade(grade);
-                Command_Action cmd = new Command_Action
+                if (ManaTokenTiers.FindTokenInInventory(__instance, grade) != null)
                 {
-                    defaultLabel = "调谐亲和槽",
-                    defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + reqLabel + "×1，MO 亲和槽 +1（MO 默认 0 亲和槽；第 1/2/3 次扩槽分别用初级/高级/传奇凭证，只加 MO 槽；当前 MO 额外槽位 "
-                        + extra + "/" + ManaOdysseyBridge.MaxExtraSlots + "，与武术学派槽分别计数）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
-                    icon = tokenDef != null ? tokenDef.uiIcon : null,
-                    action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Tune); },
-                };
-                if (extra >= ManaOdysseyBridge.MaxExtraSlots)
-                {
-                    cmd.Disable("亲和槽调谐已达上限（+" + ManaOdysseyBridge.MaxExtraSlots + "）");
+                    ThingDef tokenDef = ManaTokenTiers.DefForGrade(grade);
+                    string reqLabel = ManaTokenTiers.LabelForGrade(grade);
+                    Command_Action cmd = new Command_Action
+                    {
+                        defaultLabel = "调谐亲和槽",
+                        defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + reqLabel + "×1，MO 亲和槽 +1（MO 默认 0 亲和槽；第 1/2/3 次扩槽分别用初级/高级/传奇凭证，只加 MO 槽；当前 MO 额外槽位 "
+                            + extra + "/" + ManaOdysseyBridge.MaxExtraSlots + "，与武术学派槽分别计数）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
+                        icon = tokenDef != null ? tokenDef.uiIcon : null,
+                        action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.Tune); },
+                    };
+                    if (extra >= ManaOdysseyBridge.MaxExtraSlots)
+                    {
+                        cmd.Disable("亲和槽调谐已达上限（+" + ManaOdysseyBridge.MaxExtraSlots + "）");
+                    }
+                    else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.Tune, out string circleReason))
+                    {
+                        cmd.Disable(circleReason);
+                    }
+                    yield return cmd;
                 }
-                else if (ManaTokenTiers.FindTokenInInventory(__instance, grade) == null)
-                {
-                    cmd.Disable("需要随身携带 " + reqLabel + "×1（第 " + (grade + 1) + " 次扩槽）");
-                }
-                else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.Tune, out string circleReason))
-                {
-                    cmd.Disable(circleReason);
-                }
-                yield return cmd;
             }
 
             if (MartialBridge.Available)
             {
                 int mExtra = MartialBridge.MartialExtraSlots(__instance);
                 int mGrade = ManaTokenTiers.TuneGrade(mExtra);
-                ThingDef mTokenDef = ManaTokenTiers.DefForGrade(mGrade);
-                string mReqLabel = ManaTokenTiers.LabelForGrade(mGrade);
-                Command_Action mCmd = new Command_Action
+                if (ManaTokenTiers.FindTokenInInventory(__instance, mGrade) != null)
                 {
-                    defaultLabel = "调谐武术槽",
-                    defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + mReqLabel + "×1，武术学派额外槽 +1（第 1/2/3 次扩槽分别用初级/高级/传奇凭证，只加武术学派槽，与 MO 亲和槽分别计数；当前武术额外槽 "
-                        + mExtra + "/" + ManaOdysseyBridge.MaxExtraSlots + "，需已觉醒武术）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
-                    icon = mTokenDef != null ? mTokenDef.uiIcon : null,
-                    action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.MartialTune); },
-                };
-                if (!MartialBridge.HasMartialAwakening(__instance))
-                {
-                    mCmd.Disable("需要先觉醒武术");
+                    ThingDef mTokenDef = ManaTokenTiers.DefForGrade(mGrade);
+                    string mReqLabel = ManaTokenTiers.LabelForGrade(mGrade);
+                    Command_Action mCmd = new Command_Action
+                    {
+                        defaultLabel = "调谐武术槽",
+                        defaultDesc = "前往魔法阵举行调谐仪式：消耗背包中的 " + mReqLabel + "×1，武术学派额外槽 +1（第 1/2/3 次扩槽分别用初级/高级/传奇凭证，只加武术学派槽，与 MO 亲和槽分别计数；当前武术额外槽 "
+                            + mExtra + "/" + ManaOdysseyBridge.MaxExtraSlots + "，需已觉醒武术）。高阶位魔核的仪式要求魔法阵周围的槽位上安放对应的仪式构件。",
+                        icon = mTokenDef != null ? mTokenDef.uiIcon : null,
+                        action = delegate { ManaRitualCircleUtil.TryStartRitual(__instance, ManaRitualKind.MartialTune); },
+                    };
+                    if (!MartialBridge.HasMartialAwakening(__instance))
+                    {
+                        mCmd.Disable("需要先觉醒武术");
+                    }
+                    else if (mExtra >= ManaOdysseyBridge.MaxExtraSlots)
+                    {
+                        mCmd.Disable("武术学派槽调谐已达上限（+" + ManaOdysseyBridge.MaxExtraSlots + "）");
+                    }
+                    else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.MartialTune, out string mCircleReason))
+                    {
+                        mCmd.Disable(mCircleReason);
+                    }
+                    yield return mCmd;
                 }
-                else if (mExtra >= ManaOdysseyBridge.MaxExtraSlots)
-                {
-                    mCmd.Disable("武术学派槽调谐已达上限（+" + ManaOdysseyBridge.MaxExtraSlots + "）");
-                }
-                else if (ManaTokenTiers.FindTokenInInventory(__instance, mGrade) == null)
-                {
-                    mCmd.Disable("需要随身携带 " + mReqLabel + "×1（第 " + (mGrade + 1) + " 次扩槽）");
-                }
-                else if (!ManaRitualCircleUtil.CanStartRitual(__instance, ManaRitualKind.MartialTune, out string mCircleReason))
-                {
-                    mCmd.Disable(mCircleReason);
-                }
-                yield return mCmd;
             }
         }
     }

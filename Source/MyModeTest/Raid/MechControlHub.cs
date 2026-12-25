@@ -35,6 +35,7 @@ namespace MyModeTest
     /// Harmony 补丁（本文件末尾）把假人的带宽/控制组/可控性/指挥范围挂到本建筑状态上。
     /// 假人 -> 建筑的反查走静态字典（读档后由 PostSpawnSetup 重建；开局/读档时清空，见 Patch_MechControlHub_ResetStatics）。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class CompMechControlHub : ThingComp
     {
         /// <summary>全部已 spawn 的集控核心（跨地图）。</summary>
@@ -699,6 +700,7 @@ namespace MyModeTest
 
     /// <summary>机械体"选择控制者"gizmo：控制者是核心假人时，改为选中核心建筑。</summary>
     [HarmonyPatch(typeof(MechanitorUtility), nameof(MechanitorUtility.GetMechGizmos))]
+    [StaticConstructorOnStartup]
     public static class Patch_MechControlHub_GetMechGizmos
     {
         private static Texture2D overseerIcon;
@@ -762,6 +764,7 @@ namespace MyModeTest
 
     /// <summary>频段节点调谐：把同地图的集控核心（其虚拟机械师）加入调谐选项，连线画到建筑上。</summary>
     [HarmonyPatch(typeof(CompBandNode), nameof(CompBandNode.CompGetGizmosExtra))]
+    [StaticConstructorOnStartup]
     public static class Patch_MechControlHub_BandNodeGizmos
     {
         private static Texture2D tuningIcon;

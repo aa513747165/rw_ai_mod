@@ -81,6 +81,7 @@ namespace MyModeTest
     /// 自绘波峰环 + 短拖尾，到达最大半径后淡出自毁。
     /// 参数运行时传入不进存档；读档后首个 tick 自毁。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Thing_MMTNovaRing : Thing
     {
         private Thing caster;

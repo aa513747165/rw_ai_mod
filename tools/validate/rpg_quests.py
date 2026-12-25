@@ -353,7 +353,7 @@ def validate_rpg_quests() -> None:
     dungeon = _read(DUNGEON_CS)
     for token in ("SitePartWorker_MMT_Dungeon", "DungeonLayoutExtension", "DungeonSiteGen",
                   "GenerateDungeonSite", "GenerateStockpileSite", "PickHostFaction",
-                  "TryGetRandomFactionForCombatPawnGroup", "TryPickTurret", "GenStep_Power",
+                  "HostileTo(Faction.OfPlayer)", "pawnGroupMakers", "TryPickTurret", "GenStep_Power",
                   "LordJob_SitePawns", "TrySpawnBoss", "bossPawnKindDefNames",
                   "bossBudgetFraction", "bossCountRange", "BossPool.PickBosses",
                   "SampleStuffFromGuards", "DungeonGearGen", "DungeonRewardGen",

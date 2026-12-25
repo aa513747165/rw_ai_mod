@@ -62,6 +62,7 @@ namespace MyModeTest
     /// 参数全为运行时传入不进存档；读档后参数丢失即自毁（特效最长数秒，可接受）。
     /// 带材质按 (贴图, 帧, 带) 全局共享：mainTextureScale/Offset 同时切图集列与横向条带。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Thing_MMTSkillSideRamp : Thing
     {
         private MMTSkillSideRampParams fx;

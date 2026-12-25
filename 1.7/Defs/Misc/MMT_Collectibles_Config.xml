@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <MMT_CollectibleConfigDef>
+  <MyModeTest.MMT_CollectibleConfigDef>
     <defName>MMT_CollectibleConfig</defName>
     <minDropTierIndex>6</minDropTierIndex>
     <genePoolWeight>1</genePoolWeight>
@@ -33,5 +33,5 @@
     <mazeFloorMaxChance>0.12</mazeFloorMaxChance>
     <mazeBossCollectibleChance>0.35</mazeBossCollectibleChance>
     <mazeBossClueChance>0.2</mazeBossClueChance>
-  </MMT_CollectibleConfigDef>
+  </MyModeTest.MMT_CollectibleConfigDef>
 </Defs>

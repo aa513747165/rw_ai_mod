@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- MMT 魔物派系：统一放置 MMT 自产 Boss 与敌对召唤物。
-       对照 Core Mechanoid / Anomaly Entities 写法：permanentEnemy=true 只对玩家永久敌对，
-       与其它 NPC 派系（副本守卫宿主、虫巢、机械族）天然中立——Boss 在巢位不与守卫互殴。
-       永不主动袭击（raidCommonalityFromPointsCurve 恒 0）、无 pawnGroupMakers、世界生成必有 1 个
-       （requiredCountAtGameStart=1，保证 BossPool.ResolveBossFaction 的 FirstFactionOfDef 可取到）。
-       单位归派系不靠 fleshType hack：PawnKindDef 挂 MyModeTest.DefModExtension_MMTMonsterFaction
-       即由 BossPool.ResolveBossFaction 路由进本派系（四型 Boss 通用：元素/类人/机械/建筑类）。 -->
+       permanentEnemy=true 保证对玩家永久敌对且跳过自然好感漂移（原版该字段初始好感对全派系 -100，
+       故由 MMTMonsterFaction.Get 在运行时幂等校正为：对玩家 Hostile、对其它非玩家 NPC 派系 Neutral），
+       Boss 在巢位不与副本守卫互殴。永不主动袭击（raidCommonalityFromPointsCurve 恒 0）、无 pawnGroupMakers、
+       世界生成必有 1 个（requiredCountAtGameStart=1，保证可取到派系实例）。
+       非人类单位归本派系走 PawnKindDef 挂 MyModeTest.DefModExtension_MMTMonsterFaction
+       由 BossPool.ResolveBossFaction 路由（humanlike 单位不会路由进本非人类派系）。 -->
 
   <FactionDef ParentName="FactionBase">
     <defName>MMT_Monster</defName>

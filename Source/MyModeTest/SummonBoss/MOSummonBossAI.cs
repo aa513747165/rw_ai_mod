@@ -189,6 +189,11 @@ namespace MyModeTest
             SpellDef summoner = null;
             SpellEffect_Summon effect = null;
             string suffix = null;
+            // MMT 移植召唤种族 MMT_MOBossRace_<名> 对应 MO 原版召唤种族/召唤 kind MO_Summon_<名>；
+            // se.kind.race 指向 MO 原版 ThingDef，仅按引用比 race 会漏掉全部 MMT 移植召唤 Boss
+            string expectedMoRaceName = race.defName.StartsWith("MMT_MOBossRace_")
+                ? "MO_Summon_" + race.defName.Substring("MMT_MOBossRace_".Length)
+                : race.defName;
             foreach (SpellDef s in DefDatabase<SpellDef>.AllDefsListForReading)
             {
                 if (s.cast?.effects == null)
@@ -197,7 +202,12 @@ namespace MyModeTest
                 }
                 foreach (SpellEffect eff in s.cast.effects)
                 {
-                    if (!(eff is SpellEffect_Summon se) || se.kind == null || se.kind.race != race)
+                    if (!(eff is SpellEffect_Summon se) || se.kind == null)
+                    {
+                        continue;
+                    }
+                    if (se.kind.race != race
+                        && (se.kind.race == null || se.kind.race.defName != expectedMoRaceName))
                     {
                         continue;
                     }

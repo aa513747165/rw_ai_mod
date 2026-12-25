@@ -95,6 +95,7 @@ namespace MyModeTest
     /// 魔法阵核心 Comp：固定槽位构件校验（250 tick 缓存）、双环旋转+呼吸发光自绘、
     /// 仪式活性心跳（job 每 tick 报到，衰减归零自动回落闲置，作业异常中断也能自愈，无需 scribe）。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class CompManaRitualCircle : ThingComp
     {
         private const string GlowTexPath = "Things/Building/Magic/MMT_ManaCircle_Glow";

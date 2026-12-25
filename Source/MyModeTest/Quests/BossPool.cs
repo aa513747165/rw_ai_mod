@@ -150,30 +150,86 @@ namespace MyModeTest
         }
 
         /// <summary>
-        /// Boss 派系解析（按优先级）：带 DefModExtension_MMTMonsterFaction 的 PawnKindDef →
-        /// MMT_Monster 魔物派系（MMT 自产 Boss 统一入口，对玩家永久敌对、与其它 NPC 派系中立）；
-        /// 类人 → 据点宿主派系（随守卫 lord 行动）；机械族/虫族/异常实体挂各自原版派系
-        /// （原生对玩家敌对）；动物等返回 null（调用方强制永久狂暴兜底）。全程不自写判敌逻辑。
+        /// Boss 派系解析（按优先级）：非人类且带 DefModExtension_MMTMonsterFaction 的 PawnKindDef →
+        /// MMT_Monster 魔物派系（对玩家永久敌对、对其它 NPC 派系中立）；类人 → 兼容的类人派系
+        /// （优先 siteFaction，其次对玩家敌对且带背景类别的类人派系，绝不挂进非 humanlikeFaction 防红字）；
+        /// 机械族/虫族/异常实体挂各自原版派系（原生对玩家敌对）；其余返回 null。
         /// </summary>
         public static Faction ResolveBossFaction(PawnKindDef kind, Faction siteFaction)
         {
             if (kind?.RaceProps == null)
                 return null;
+            if (kind.RaceProps.Humanlike)
+            {
+                // 类人必须挂 humanlikeFaction 且有背景类别（kind 或派系至少一方带 backstoryFilters），
+                // 否则原版 GetBackstoryCategoryFiltersFor / Notify_PawnJoined 连发红字
+                if (FactionSupportsKind(siteFaction, kind))
+                    return siteFaction;
+                Faction fallback = null;
+                if (Find.FactionManager != null)
+                {
+                    foreach (Faction f in Find.FactionManager.AllFactions)
+                    {
+                        if (!FactionSupportsKind(f, kind) || !IsHostileToPlayerSafe(f))
+                            continue;
+                        if (siteFaction == null || !AreHostileToEachOther(f, siteFaction))
+                            return f;
+                        if (fallback == null)
+                            fallback = f;
+                    }
+                }
+                return fallback;
+            }
             if (kind.HasModExtension<DefModExtension_MMTMonsterFaction>())
             {
                 Faction monster = MMTMonsterFaction.Get;
                 if (monster != null)
                     return monster;
             }
-            if (kind.RaceProps.Humanlike)
-                return siteFaction;
             if (kind.RaceProps.IsMechanoid)
                 return Faction.OfMechanoids;
             if (kind.RaceProps.Insect)
-                return Find.FactionManager.FirstFactionOfDef(FactionDefOf.Insect);
+                return Find.FactionManager?.FirstFactionOfDef(FactionDefOf.Insect);
             if (ModsConfig.AnomalyActive && kind.RaceProps.IsAnomalyEntity)
                 return Faction.OfEntities;
             return null;
+        }
+
+        /// <summary>派系能否无红字容纳该单位：人类单位必须进 humanlikeFaction 且背景类别非空；非人类单位无派系限制。</summary>
+        public static bool FactionSupportsKind(Faction f, PawnKindDef kind)
+        {
+            if (f?.def == null || kind?.RaceProps == null)
+                return false;
+            if (!kind.RaceProps.Humanlike)
+                return true;
+            if (!f.def.humanlikeFaction)
+                return false;
+            return HasBackstoryFilters(kind.backstoryFiltersOverride) || HasBackstoryFilters(kind.backstoryFilters)
+                || HasBackstoryFilters(f.def.backstoryFilters);
+        }
+
+        private static bool HasBackstoryFilters(List<BackstoryCategoryFilter> list) => list != null && list.Count > 0;
+
+        /// <summary>安全判敌（双向）：走 allowNull:true 的 RelationWith，不会像原版 HostileTo 那样在缺关系条目时打红字。
+        /// 缺关系条目时原版 HostileTo 返回默认 kind=Hostile，故这里同样按敌对处理以保证共存的守军/Boss 不互殴。</summary>
+        public static bool AreHostileToEachOther(Faction a, Faction b)
+        {
+            if (a == null || b == null || a == b)
+                return false;
+            FactionRelation r1 = a.RelationWith(b, true);
+            FactionRelation r2 = b.RelationWith(a, true);
+            return (r1 == null || r1.kind == FactionRelationKind.Hostile)
+                || (r2 == null || r2.kind == FactionRelationKind.Hostile);
+        }
+
+        /// <summary>安全判定对玩家敌对（不触发 Log.Error，不访问可能为 null 的 Faction.OfPlayer）。</summary>
+        public static bool IsHostileToPlayerSafe(Faction f)
+        {
+            Faction player = Faction.OfPlayerSilentFail;
+            if (f == null || player == null || f == player)
+                return false;
+            FactionRelation r = f.RelationWith(player, true);
+            return r != null && r.kind == FactionRelationKind.Hostile;
         }
     }
 }

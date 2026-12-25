@@ -13,6 +13,7 @@ namespace MyModeTest
     /// 燃料舱（CompRefuelable，燃料=肥料）有存货时额外 +100% 肥力（即 400%）。
     /// 绘制时在建筑泥土底图之上按生长度缩放画出每格植物图形。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Building_AutoFarm : Building
     {
         /// <summary>基础肥力系数（无肥料加成时）。</summary>

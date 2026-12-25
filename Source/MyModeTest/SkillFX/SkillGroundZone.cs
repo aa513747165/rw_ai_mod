@@ -99,6 +99,7 @@ namespace MyModeTest
     /// pawn 结算伤害/累积 Hediff；自绘三层反向旋转圆盘 + 节流雾滴 fleck。
     /// 参数运行时传入不进存档；读档后首个 tick 自毁。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Thing_MMTGroundZone : Thing
     {
         private Thing caster;
@@ -293,6 +294,7 @@ namespace MyModeTest
     /// （淡入 + 微呼吸，尾段淡出模拟融化）。存续由寒风领域每跳续期；目标离区/死亡或
     /// 存续耗尽即自毁。参数运行时传入不进存档，读档后首 tick 自毁。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Thing_MMTIceBlock : AttachableThing
     {
         public const string TexPath = "Things/Mote/MMT_IceBlock";

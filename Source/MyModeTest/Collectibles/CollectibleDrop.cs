@@ -47,8 +47,8 @@ namespace MyModeTest
                 if (bossRank >= 0)
                 {
                     int idx = Mathf.Clamp(bossRank, 0, 8);
-                    float[] table = cfg.bossDropChancesByRank;
-                    float chance = table != null && idx < table.Length ? table[idx] : 0f;
+                    List<float> table = cfg.bossDropChancesByRank;
+                    float chance = table != null && idx < table.Count ? table[idx] : 0f;
                     if (collectiblesOn && Rand.Chance(Mathf.Clamp01(chance * factor)))
                     {
                         Thing c = CollectibleLoot.RollCollectible(CollectibleSource.Boss, tier);

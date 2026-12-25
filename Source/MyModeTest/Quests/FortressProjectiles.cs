@@ -43,6 +43,7 @@ namespace MyModeTest
     /// def 需挂 seeThroughFog + drawOffscreen：1.7 动态绘制剔除按雾格/视口裁剪弹体，
     /// 不挂会导致弹体飞过迷雾或发射井出屏后整段消失（本弹 40 格射程必然踩中）。
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Projectile_FortressMissile : Projectile_Explosive
     {
         private DefModExtension_FortressMissile ext;

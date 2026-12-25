@@ -1293,6 +1293,7 @@
 
 门槛：需殖民地当前 EDL 位阶达到 S 级才能解读；低于 S、关闭寻宝开关、任务池为空或地图生成失败时均不消耗线索。线索本身稀有掉落自 Boss、精英、敌人、副本宝库、迷宫 BOSS 层、世界 Boss 与命运骰子。</description>
     <stackLimit>20</stackLimit>
+    <drawGUIOverlay>true</drawGUIOverlay>
     <tickerType>Never</tickerType>
     <tradeNeverStack>false</tradeNeverStack>
     <thingCategories>
@@ -1300,7 +1301,7 @@
     </thingCategories>
     <graphicData>
       <texPath>Things/Item/MMT/Collectibles/Relics/MMT_RelicClueCommon</texPath>
-      <graphicClass>Graphic_StackCount</graphicClass>
+      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.85</drawSize>
     </graphicData>
     <comps>
@@ -1331,6 +1332,7 @@
 
 门槛：需殖民地当前 EDL 位阶达到 S 级才能解读；若抽中 SS 级圣物需殖民地 EDL 达到 SS 才会进入抽取池。低于 S、关闭寻宝开关或生成失败均不消耗线索。线索稀有掉落自 SS/S Boss、远古军械库（保底 1 个）、迷宫 BOSS 层（30 层以上概率提升）、副本宝库与世界 Boss。</description>
     <stackLimit>20</stackLimit>
+    <drawGUIOverlay>true</drawGUIOverlay>
     <tickerType>Never</tickerType>
     <tradeNeverStack>false</tradeNeverStack>
     <thingCategories>
@@ -1338,7 +1340,7 @@
     </thingCategories>
     <graphicData>
       <texPath>Things/Item/MMT/Collectibles/Relics/MMT_RelicClueAncient</texPath>
-      <graphicClass>Graphic_StackCount</graphicClass>
+      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>0.85</drawSize>
     </graphicData>
     <comps>
