@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MMT_CollectibleConfigDef>
+    <defName>MMT_CollectibleConfig</defName>
+    <minDropTierIndex>6</minDropTierIndex>
+    <genePoolWeight>1</genePoolWeight>
+    <implantPoolWeight>1</implantPoolWeight>
+    <normalEnemyCollectibleChance>0.0015</normalEnemyCollectibleChance>
+    <normalEnemyClueChance>0.0005</normalEnemyClueChance>
+    <eliteCollectibleChance>0.01</eliteCollectibleChance>
+    <eliteClueChance>0.0025</eliteClueChance>
+    <bossDropChancesByRank>
+      <li>0</li>
+      <li>0</li>
+      <li>0</li>
+      <li>0</li>
+      <li>0</li>
+      <li>0</li>
+      <li>0.2</li>
+      <li>0.35</li>
+      <li>0.5</li>
+    </bossDropChancesByRank>
+    <bossClueChance>0.15</bossClueChance>
+    <worldBossCollectibleChance>0.4</worldBossCollectibleChance>
+    <worldBossClueChance>0.4</worldBossClueChance>
+    <armoryCollectibleChance>0.4</armoryCollectibleChance>
+    <minDungeonTier>2</minDungeonTier>
+    <dungeonCollectibleChance>0.2</dungeonCollectibleChance>
+    <dungeonClueChance>0.08</dungeonClueChance>
+    <mazeMinFloor>10</mazeMinFloor>
+    <mazeFloorBaseChance>0.04</mazeFloorBaseChance>
+    <mazeFloorStepPerTenFloors>0.01</mazeFloorStepPerTenFloors>
+    <mazeFloorMaxChance>0.12</mazeFloorMaxChance>
+    <mazeBossCollectibleChance>0.35</mazeBossCollectibleChance>
+    <mazeBossClueChance>0.2</mazeBossClueChance>
+  </MMT_CollectibleConfigDef>
+</Defs>

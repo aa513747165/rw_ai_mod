@@ -1,0 +1,771 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_HomeBeaconCore</defName>
+    <label>家园信标核心</label>
+    <labelNoun>家园信标核心</labelNoun>
+    <description>植入脑部的空间信标核心。被动免死：携带者遭遇致命伤害时取消死亡、恢复健康体征并立即跨地图传回己方主基地。初始 1 次充能，不自动回充；可在健康面板点击「材料充能」消耗 能量结晶×3 恢复 1 次，耗尽不摧毁核心。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_HomeBeaconCore</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <cheatDeathKind>2</cheatDeathKind>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <rechargeItemCount>3</rechargeItemCount>
+        <rechargeAmount>1</rechargeAmount>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_SoulLinkTeleporter</defName>
+    <label>羁绊跃迁器</label>
+    <labelNoun>羁绊跃迁器</labelNoun>
+    <description>脑部双向跃迁植入物：提供两个主动按钮「跃迁至队友」（我传送到指定队友）与「召唤队友」（把指定队友传到我身边）。两个按钮共用 2 次充能池，每 2.5 天自动回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_SoulLinkTeleporter</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>150000</rechargeTicks>
+        <actions>
+          <li>
+            <label>跃迁至队友</label>
+            <desc>打开队友列表，将自己跨地图传送到所选队友身边。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/SoulLinkTeleporter</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportToTeammate</kind>
+            </effect>
+          </li>
+          <li>
+            <label>召唤队友</label>
+            <desc>打开队友列表，将所选队友跨地图传送到自己身边（若自己在商队则拉入商队）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/SoulLinkTeleporter</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>SummonTeammate</kind>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_SomaSynthesizer</defName>
+    <label>维生合成仪</label>
+    <labelNoun>维生合成仪</labelNoun>
+    <description>躯干内维生营养合成装置。主动「一键饱食」将自身饱食拉满并清除营养不良与食物中毒；被动在饱食低于 30% 时每小时自动合成补充 6% 饱食度。共享池 3 次，每 1 天自动回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_SomaSynthesizer</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>60000</rechargeTicks>
+        <passiveFeedPerHour>0.06</passiveFeedPerHour>
+        <actions>
+          <li>
+            <label>一键饱食</label>
+            <desc>立即将自身饱食度拉满，治愈营养不良与食物中毒。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/SomaSynthesizer</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RefillNeeds</kind>
+              <radius>0</radius>
+              <mask>1</mask>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_StasisSleepNode</defName>
+    <label>静滞休眠节点</label>
+    <labelNoun>静滞休眠节点</labelNoun>
+    <description>脑干静滞调节芯片：被动睡意积累降低 50%。主动「一键深眠」立即补满清醒值并赋予 60 分钟（游戏内约 1 小时）的「深眠焕醒」增益（睡意增速 ×0.4、移速 +10%）。共享池 3 次，每 1.5 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_StasisSleepNode</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statFactors>
+          <RestFallRateFactor>0.5</RestFallRateFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>90000</rechargeTicks>
+        <actions>
+          <li>
+            <label>一键深眠清醒</label>
+            <desc>立即将清醒值拉满，并附加一段时间睡意积累大幅降低的焕醒增益。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/StasisSleepNode</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>RefillNeeds</kind>
+                  <radius>0</radius>
+                  <mask>2</mask>
+                </li>
+                <li>
+                  <kind>BuffAround</kind>
+                  <hediffDef>MMT_Buff_WakeRefresh</hediffDef>
+                  <intParam>2500</intParam>
+                  <radius>0</radius>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_JoyResonator</defName>
+    <label>欢愉共鸣器</label>
+    <labelNoun>欢愉共鸣器</labelNoun>
+    <description>脑部神经愉悦放大器：被动娱乐下降速度降低 50%。主动「一键娱乐」让自身与周围 5 格内队友娱乐值全部拉满，并获得「超凡欢愉」心情（+15，持续 1 天）。共享池 3 次，每 1.5 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_JoyResonator</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statFactors>
+          <JoyFallRateFactor>0.5</JoyFallRateFactor>
+        </statFactors>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>90000</rechargeTicks>
+        <actions>
+          <li>
+            <label>一键娱乐</label>
+            <desc>使自身与周围 5 格队友娱乐值全满，并获得 +15 超凡欢愉心情（1 天）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/JoyResonator</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RefillNeeds</kind>
+              <radius>5</radius>
+              <mask>4</mask>
+              <thoughtDef>MMT_Thought_Euphoria</thoughtDef>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_MindClarityChip</defName>
+    <label>清心冥想芯片</label>
+    <labelNoun>清心冥想芯片</labelNoun>
+    <description>脑部情绪净化芯片。主动「清心开悟」清除自身最多 5 条负面心情记忆，并随机激发一次灵感（若无可触发灵感则改为获得「超凡顿悟」+12 心情）。共享池 2 次，每 2 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_MindClarityChip</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>清心开悟</label>
+            <desc>移除自身最多 5 条负面心情记忆，并激发随机灵感（或顿悟心情）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/MindClarityChip</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>CleanseMood</kind>
+                  <radius>0</radius>
+                  <intParam>5</intParam>
+                </li>
+                <li>
+                  <kind>GrantInspiration</kind>
+                  <radius>0</radius>
+                  <thoughtDef>MMT_Thought_Epiphany</thoughtDef>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_PhaseBlinkSpine</defName>
+    <label>相位闪烁脊椎</label>
+    <labelNoun>相位闪烁脊椎</labelNoun>
+    <description>脊椎空间相位跳跃装置。被动：受击时有 25% 概率向周围 8 格随机安全点闪烁（内置 20 秒冷却，不耗次数）。主动「相位闪烁」立即向周围 12 格内随机安全方向瞬移脱离包围。主动共享池 4 次，每 1 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_PhaseBlinkSpine</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>60000</rechargeTicks>
+        <blinkOnHitRadius>8</blinkOnHitRadius>
+        <blinkOnHitCooldownTicks>1200</blinkOnHitCooldownTicks>
+        <blinkOnHitChance>0.25</blinkOnHitChance>
+        <actions>
+          <li>
+            <label>相位闪烁</label>
+            <desc>立即向周围 12 格内的随机安全落点瞬移（主动不携带队友）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/PhaseBlinkSpine</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>BlinkRandom</kind>
+              <radius>12</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_TitanAegisHeart</defName>
+    <label>泰坦守护炉心</label>
+    <labelNoun>泰坦守护炉心</labelNoun>
+    <description>以心脏为核心驱动的守护炉心。被动光环：持续给自身与周围 8 格队友维持「炉心微力场」（承伤降低 8%，离开范围后 10 秒内逐渐消失）。主动「炉心过载」赋予周围 12 格队友 25 秒「泰坦守护力场」（承伤降低 30%）。主动共享池 3 次，不自动回充，能量结晶×5 充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_TitanAegisHeart</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <rechargeItemCount>5</rechargeItemCount>
+        <rechargeAmount>1</rechargeAmount>
+        <auraBuffRadius>8</auraBuffRadius>
+        <auraBuffHediff>MMT_Buff_AuraMinor</auraBuffHediff>
+        <auraBuffDurationTicks>600</auraBuffDurationTicks>
+        <actions>
+          <li>
+            <label>炉心过载</label>
+            <desc>自身与周围 12 格队友获得 25 秒强减伤力场（承伤降低 30%）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/TitanAegisHeart</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>BuffAround</kind>
+              <radius>12</radius>
+              <hediffDef>MMT_Buff_TitanAegis</hediffDef>
+              <intParam>1500</intParam>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_ClimateDomeCore</defName>
+    <label>生态穹顶核心</label>
+    <labelNoun>生态穹顶核心</labelNoun>
+    <description>环境适应与局部天象控制核心：被动舒适温度下限 -15℃、上限 +15℃。主动双按钮共用 3 次池（每 2 天回充 1 次）：「驱散天灾」终止热浪/寒潮/日蚀/耀斑/毒气沉降/火山冬天/闪雷风暴并切换晴朗；「祈雨」立即切换本图天气为降雨。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_ClimateDomeCore</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statOffsets>
+          <ComfyTemperatureMin>-15</ComfyTemperatureMin>
+          <ComfyTemperatureMax>15</ComfyTemperatureMax>
+        </statOffsets>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>驱散天灾</label>
+            <desc>驱散本图常见恶性环境条件（热浪、寒潮、日蚀、耀斑、毒雨等）并将天气切换为晴朗。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/ClimateDomeCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>WeatherControl</kind>
+              <gameConditions>
+                <li>HeatWave</li>
+                <li>ColdSnap</li>
+                <li>Eclipse</li>
+                <li>SolarFlare</li>
+                <li>ToxicFallout</li>
+                <li>VolcanicWinter</li>
+                <li>Flashstorm</li>
+              </gameConditions>
+              <weatherDef>Clear</weatherDef>
+            </effect>
+          </li>
+          <li>
+            <label>祈雨唤云</label>
+            <desc>将本图天气切换为降雨（可用于灭火或配合喜雨作物）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/ClimateDomeCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>WeatherControl</kind>
+              <gameConditions />
+              <weatherDef>Rain</weatherDef>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_NanoforgeCore</defName>
+    <label>纳米重构核心</label>
+    <labelNoun>纳米重构核心</labelNoun>
+    <description>微观纳米制造群核心。主动「基地大保养」瞬间修满周围 25 格内所有己方受损建筑耐久，并将自身穿戴/装备的防具与武器耐久全部修满。共享池 3 次，每 3 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_NanoforgeCore</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>180000</rechargeTicks>
+        <actions>
+          <li>
+            <label>基地大保养</label>
+            <desc>瞬间修复周围 25 格己方受损建筑及自身装备耐久至满值。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/NanoforgeCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RepairBuildings</kind>
+              <radius>25</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_SanguinePump</defName>
+    <label>超压造血泵</label>
+    <labelNoun>超压造血泵</labelNoun>
+    <description>高压造血循环泵：被动持续促进造血与凝血（每 41 秒降低失血与伤口严重度），免疫获取速度 ×1.5。主动「应急输血」立即大幅降低自身失血并削减可愈伤严重度。共享池 3 次，每 2 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_SanguinePump</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statFactors>
+          <ImmunityGainSpeed>1.5</ImmunityGainSpeed>
+        </statFactors>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <bloodPumpTick>true</bloodPumpTick>
+        <actions>
+          <li>
+            <label>应急输血</label>
+            <desc>立即大幅削减自身失血程度（降低 85%）并快速恢复可愈伤。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/SanguinePump</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>HealPulse</kind>
+              <radius>0</radius>
+              <floatParam>0.85</floatParam>
+              <mask>0</mask>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_OverclockSpine</defName>
+    <label>超频运动脊椎</label>
+    <labelNoun>超频运动脊椎</labelNoun>
+    <description>超频神经传导脊椎。主动「机体超频」赋予自身与周围 6 格队友 60 秒「超凡超频」增益（移速/工作速度 ×1.35，近战命中提升，愈合加快）。共享池 3 次，每 2 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_OverclockSpine</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>机体超频</label>
+            <desc>自身及周围 6 格队友获得 60 秒移速/工作/近战命中提升的超频增益。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/OverclockSpine</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>BuffAround</kind>
+              <radius>6</radius>
+              <hediffDef>MMT_Buff_ArchiteSurge</hediffDef>
+              <intParam>3600</intParam>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_DominationPulseCore</defName>
+    <label>支配脉冲核心</label>
+    <labelNoun>支配脉冲核心</labelNoun>
+    <description>精神支配脉冲发生器。主动「混乱风暴」影响周围 10 格敌人：非 Boss 敌人有 50% 概率陷入狂暴互殴、其余强制眩晕 4 秒；Boss 抵抗狂暴改为短眩晕 1.5 秒。共享池 3 次，每 3 天回充 1 次（周围无敌方目标时不消耗次数）。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_DominationPulseCore</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>180000</rechargeTicks>
+        <actions>
+          <li>
+            <label>混乱风暴</label>
+            <desc>周围 10 格普通敌人 50% 狂暴互殴或眩晕 4 秒，Boss 改为短眩晕 1.5 秒。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/DominationPulseCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>CrowdControl</kind>
+              <radius>10</radius>
+              <floatParam>0.5</floatParam>
+              <intParam>240</intParam>
+              <intParam2>90</intParam2>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_StasisFieldEmitter</defName>
+    <label>时滞力场发生器</label>
+    <labelNoun>时滞力场发生器</labelNoun>
+    <description>局部时间迟滞力场发生器。主动「局部时停」强制周围 10 格敌人眩晕 5 秒（Boss 抗性强仅眩晕 2.5 秒），纯定身不引发狂暴。共享池 2 次，每 4 天回充 1 次（周围无敌方目标时不消耗次数）。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_StasisFieldEmitter</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>240000</rechargeTicks>
+        <actions>
+          <li>
+            <label>局部时停</label>
+            <desc>使周围 10 格敌人定身眩晕 5 秒（Boss 为 2.5 秒），纯控制不狂暴。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/StasisFieldEmitter</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>CrowdControl</kind>
+              <radius>10</radius>
+              <floatParam>0</floatParam>
+              <intParam>300</intParam>
+              <intParam2>150</intParam2>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_EMPDisruptorCore</defName>
+    <label>电磁震荡核心</label>
+    <labelNoun>电磁震荡核心</labelNoun>
+    <description>高能电磁脉冲发生核心。主动「电磁脉冲爆发」以自身为中心释放半径 12 格 EMP 冲击（对机械体与电子设备毁灭性，对生物安全无火焰伤害），并使范围内敌方机械体额外瘫痪眩晕 5 秒。共享池 3 次，每 3 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_EMPDisruptorCore</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>180000</rechargeTicks>
+        <actions>
+          <li>
+            <label>电磁脉冲爆发</label>
+            <desc>释放半径 12 格 EMP 冲击波并额外瘫痪范围内敌方机械体 5 秒（不伤血肉之躯）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/EMPDisruptorCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>EmpPulse</kind>
+              <radius>12</radius>
+              <intParam>1500</intParam>
+              <intParam2>300</intParam2>
+              <damageDef>EMP</damageDef>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_MagneticRetrieverCore</defName>
+    <label>磁力收纳核心</label>
+    <labelNoun>磁力收纳核心</labelNoun>
+    <description>强磁场牵引收纳核心。主动「磁力牵引」将周围 20 格内地面所有散落物品瞬间聚拢到使用者脚下（战场舔包与打扫仓库神器）。共享池 4 次，每 1 天回充 1 次（无物品可拉时不扣次数）。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_MagneticRetrieverCore</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>60000</rechargeTicks>
+        <actions>
+          <li>
+            <label>磁力牵引</label>
+            <desc>将周围 20 格地面散落物品全部聚拢到自身所在格附近。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/MagneticRetrieverCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>MagnetPull</kind>
+              <radius>20</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_NeuralSkillInjector</defName>
+    <label>神经灌注芯片</label>
+    <labelNoun>神经灌注芯片</labelNoun>
+    <description>超凡知识灌注脑机芯片。主动「知识灌注」直接向植入者意识中灌注 8000 点历练经验（用于 MMT 历练升级与历练点体系）。共享池 2 次，每 7 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_NeuralSkillInjector</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>420000</rechargeTicks>
+        <actions>
+          <li>
+            <label>知识灌注</label>
+            <desc>立即向植入者注入 8000 点历练经验（受 MMT 历练体系规则管理）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/NeuralSkillInjector</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>GrantProgressXp</kind>
+              <radius>0</radius>
+              <intParam>8000</intParam>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_AutoMedRegenerator</defName>
+    <label>纳米医疗核心</label>
+    <labelNoun>纳米医疗核心</labelNoun>
+    <description>心脏级医疗纳米母巢。主动「纳米群疗」深度治疗自身与周围 6 格内队友（削减 60% 失血与可愈伤严重度），并附加 2 小时愈合加速增益（伤口愈合 ×3、免疫 ×2）。共享池 2 次，每 4 天回充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_AutoMedRegenerator</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>240000</rechargeTicks>
+        <actions>
+          <li>
+            <label>纳米群疗</label>
+            <desc>自身与周围 6 格队友恢复 60% 失血/可愈伤严重度，并获得 2 小时愈合加速增益。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/AutoMedRegenerator</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>HealPulse</kind>
+              <radius>6</radius>
+              <floatParam>0.6</floatParam>
+              <hediffDef>MMT_Buff_NanoHeal</hediffDef>
+              <intParam2>5000</intParam2>
+              <mask>0</mask>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_ThornReflectorShell</defName>
+    <label>棱镜反伤甲</label>
+    <labelNoun>棱镜反伤甲</labelNoun>
+    <description>纯被动植入反射甲壳：自然利刃与钝器护甲各 +0.06；植入者受到攻击造成实际伤害时，将其中 35%（单次上限 120 点）以原伤害类型反弹给攻击者（带防互弹保护，不会与敌方反伤陷入死循环）。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_ThornReflectorShell</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+        <statOffsets>
+          <ArmorRating_Sharp>0.06</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.06</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <reflectFraction>0.35</reflectFraction>
+      </li>
+    </modExtensions>
+  </HediffDef>
+  <HediffDef>
+    <defName>MMT_Hediff_Implant_OrbitalStrikeUplink</defName>
+    <label>天基打击信标</label>
+    <labelNoun>天基打击信标</labelNoun>
+    <description>SS 级天基轨道武器上行链路。主动「轨道裁决」自动锁定当前地图距离自身至少 8 格以外的敌人位置降下 4 处轨道能量轰炸（每处半径 5 格、高爆伤害，自动避让自己周围近身区，不误伤自己）。共享池 3 次，不自动回充，能量结晶×6 充 1 次。</description>
+    <hediffClass>MyModeTest.Hediff_ArchiteImplant</hediffClass>
+    <defaultLabelColor>(0.45, 0.85, 1)</defaultLabelColor>
+    <isBad>false</isBad>
+    <spawnThingOnRemoved>MMT_Implant_OrbitalStrikeUplink</spawnThingOnRemoved>
+    <priceImpact>true</priceImpact>
+    <stages>
+      <li>
+        <minSeverity>0</minSeverity>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteImplantExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <rechargeItemCount>6</rechargeItemCount>
+        <rechargeAmount>1</rechargeAmount>
+        <actions>
+          <li>
+            <label>轨道裁决</label>
+            <desc>自动选择 4 个距离自己 8 格以外的敌方目标位置降下天基轰炸（自动避开自身近身安全区）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Implants/OrbitalStrikeUplink</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>OrbitalStrike</kind>
+              <intParam>4</intParam>
+              <radius>5</radius>
+              <intParam2>55</intParam2>
+              <floatParam>8</floatParam>
+              <damageDef>Bomb</damageDef>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </HediffDef>
+</Defs>

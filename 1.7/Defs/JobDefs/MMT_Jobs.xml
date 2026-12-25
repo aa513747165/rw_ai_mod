@@ -142,4 +142,11 @@
     <driverClass>MyModeTest.JobDriver_UpgradeModuleRarity</driverClass>
     <reportString>正在升稀附魔模块（TargetB）。</reportString>
   </JobDef>
+
+  <!-- 魔力精华修复作业：收集魔力精华到背包后到强化台修满台内装备耐久（targetA=强化台，成本按缺失比例实时计算） -->
+  <JobDef>
+    <defName>MMT_RepairGear</defName>
+    <driverClass>MyModeTest.JobDriver_RepairGear</driverClass>
+    <reportString>正在用魔力精华修复装备耐久。</reportString>
+  </JobDef>
 </Defs>

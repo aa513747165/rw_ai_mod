@@ -1,0 +1,1363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="MMT_RelicBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <drawerType>MapMeshOnly</drawerType>
+    <useHitPoints>true</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <tickerType>Rare</tickerType>
+    <alwaysHaulable>true</alwaysHaulable>
+    <stackLimit>1</stackLimit>
+    <tradeability>None</tradeability>
+    <tradeNeverStack>true</tradeNeverStack>
+    <statBases>
+      <MarketValue>3800</MarketValue>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>1.2</Mass>
+      <Flammability>0.2</Flammability>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>MMT_CollectibleRelics</li>
+    </thingCategories>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_FeastChalice</defName>
+    <label>丰饶圣杯</label>
+    <description>镌刻着丰收女神铭文的紫金圣杯，杯中琼浆永不干涸。放在殖民者背包中即可使用主动按钮「全队盛宴」：本图所有己方殖民者饱食、清醒、娱乐三项需求一键全满，清除营养不良与食物中毒，并获得「圣杯盛宴」心情（+16，持续 2 天）。共 4 次，每 3 天自动回充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/FeastChalice</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>180000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>180000</rechargeTicks>
+        <actions>
+          <li>
+            <label>全队盛宴</label>
+            <desc>本图所有己方殖民者饱食/清醒/娱乐全满，清除营养不良与食物中毒，并获得 +16 心情（2 天）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/FeastChalice</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RefillNeeds</kind>
+              <radius>-1</radius>
+              <mask>7</mask>
+              <thoughtDef>MMT_Thought_Feast</thoughtDef>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_OneiroPillow</defName>
+    <label>梦神星枕</label>
+    <description>枕中织入了梦神的一缕星辉。主动「安梦疗愈」让周围 20 格内队友清醒值（休息）全部拉满，每人移除最多 3 条负面心情记忆，并获得「星枕安梦」心情（+10，持续 1 天）。共 4 次，每 2 天自动回充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/OneiroPillow</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>安梦疗愈</label>
+            <desc>周围 20 格队友休息值拉满、各清除最多 3 条负面心情记忆，并获得 +10 美梦心情（1 天）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/OneiroPillow</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>RefillNeeds</kind>
+                  <radius>20</radius>
+                  <mask>2</mask>
+                </li>
+                <li>
+                  <kind>CleanseMood</kind>
+                  <radius>20</radius>
+                  <intParam>3</intParam>
+                  <thoughtDef>MMT_Thought_Dream</thoughtDef>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_HomecomingStone</defName>
+    <label>归乡圣石</label>
+    <description>温热的青金色界域之石，与主基地空间永久锚定。①被动免死（放在背包即生效）：携带者遭遇致命一击时共享圣石充能，免除本次死亡、原地半恢复并立即传送回主基地；②主动「归乡庇护」：把自身与周围 10 格内队友一并传回主基地。主动与免死共用 1 次充能，每 10 天自动回充，圣石不碎。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/HomecomingStone</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>600000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>600000</rechargeTicks>
+        <cheatDeathKind>2</cheatDeathKind>
+        <actions>
+          <li>
+            <label>归乡庇护</label>
+            <desc>将自身及周围 10 格内队友跨地图传回己方主基地（与携带者免死共用圣石次数）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/HomecomingStone</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportHome</kind>
+              <radius>10</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_FellowshipHorn</defName>
+    <label>聚友号角</label>
+    <description>吹响时能跨越空间回应同伴的白银号角。提供两个主动按钮共用 3 次充能（每 5 天回充 1 次）：「前往队友身边」选择一名队友传送到其身边；「召唤队友前来」把一名队友召唤到自己身边。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/FellowshipHorn</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>300000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>300000</rechargeTicks>
+        <actions>
+          <li>
+            <label>前往队友身边</label>
+            <desc>选择一名存活队友，立即跨地图传送至其身边。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/FellowshipHorn</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportToTeammate</kind>
+            </effect>
+          </li>
+          <li>
+            <label>召唤队友前来</label>
+            <desc>选择一名存活队友，立即将其跨地图传送到自己身边。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/FellowshipHorn</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>SummonTeammate</kind>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_AegisIdol</defName>
+    <label>不灭神像</label>
+    <description>巴掌大的古代守护神石像，眉心镶嵌不灭神火。被动免死（放在背包即生效）：携带者受到致死一击时取消死亡并原地恢复约一半伤势，随后神像耗损碎裂（一次性消耗品，不可回充）。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/AegisIdol</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <destroyOnEmpty>true</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <cheatDeathKind>1</cheatDeathKind>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_FateDice</defName>
+    <label>命运骰子</label>
+    <description>六面刻满未知符文的晶质骰子，掷出时现实会向随机方向倾斜。主动「命运一掷」从 6 种赐福权重池中随机抽取 1 种（需求全满增益/高阶装备空投/普通圣物线索/结晶碎片礼包/强运超频/稀有矿材空投）。共 6 次，不可回充，6 次掷完后骰子碎裂。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/FateDice</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>6</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <destroyOnEmpty>true</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>6</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <actions>
+          <li>
+            <label>命运一掷</label>
+            <desc>随机掷出命运赐福之一（需求全满、高阶装备、圣物线索、资源礼包、强运超频或稀有矿材）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/FateDice</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RandomPool</kind>
+              <intParam>1</intParam>
+              <children>
+                <li>
+                  <kind>Combo</kind>
+                  <children>
+                    <li>
+                      <kind>RefillNeeds</kind>
+                      <radius>0</radius>
+                      <mask>7</mask>
+                      <thoughtDef>MMT_Thought_Euphoria</thoughtDef>
+                    </li>
+                    <li>
+                      <kind>BuffAround</kind>
+                      <radius>0</radius>
+                      <hediffDef>MMT_Buff_ArchiteSurge</hediffDef>
+                      <intParam>7200</intParam>
+                    </li>
+                  </children>
+                  <weight>20</weight>
+                </li>
+                <li>
+                  <kind>DropLoot</kind>
+                  <intParam>2</intParam>
+                  <intParam2>4</intParam2>
+                  <itemEntries>
+                    <li>
+                      <thingDef>MMT_EnergyCrystal</thingDef>
+                      <min>15</min>
+                      <max>25</max>
+                      <chance>1</chance>
+                    </li>
+                  </itemEntries>
+                  <weight>20</weight>
+                </li>
+                <li>
+                  <kind>DropLoot</kind>
+                  <itemEntries>
+                    <li>
+                      <thingDef>MMT_RelicClueCommon</thingDef>
+                      <min>1</min>
+                      <max>1</max>
+                      <chance>1</chance>
+                    </li>
+                  </itemEntries>
+                  <weight>8</weight>
+                </li>
+                <li>
+                  <kind>DropLoot</kind>
+                  <itemEntries>
+                    <li>
+                      <thingDef>MMT_EnergyCrystal</thingDef>
+                      <min>20</min>
+                      <max>35</max>
+                      <chance>1</chance>
+                    </li>
+                    <li>
+                      <thingDef>MMT_ArchotechShard</thingDef>
+                      <min>6</min>
+                      <max>10</max>
+                      <chance>1</chance>
+                    </li>
+                  </itemEntries>
+                  <weight>18</weight>
+                </li>
+                <li>
+                  <kind>BuffAround</kind>
+                  <radius>0</radius>
+                  <hediffDef>MMT_Buff_ArchiteSurge</hediffDef>
+                  <intParam>18000</intParam>
+                  <weight>12</weight>
+                </li>
+                <li>
+                  <kind>DropLoot</kind>
+                  <itemEntries>
+                    <li>
+                      <thingDef>Plasteel</thingDef>
+                      <min>40</min>
+                      <max>60</max>
+                      <chance>1</chance>
+                    </li>
+                    <li>
+                      <thingDef>Uranium</thingDef>
+                      <min>20</min>
+                      <max>30</max>
+                      <chance>1</chance>
+                    </li>
+                    <li>
+                      <thingDef>Gold</thingDef>
+                      <min>30</min>
+                      <max>50</max>
+                      <chance>1</chance>
+                    </li>
+                  </itemEntries>
+                  <weight>14</weight>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_SunForgeCore</defName>
+    <label>日冕核心</label>
+    <description>微缩恒星表层凝聚的炽热日冕核心。主动「日冕风暴」自动锁定距离自身至少 8 格以外的敌人位置降下 3 处耀斑爆炸（自动避开近身安全区，不误伤自己）。共 5 次，不自动回充，消耗 能量结晶×4 充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/SunForgeCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>5</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <rechargeItemCount>4</rechargeItemCount>
+        <rechargeAmount>1</rechargeAmount>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>5</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <actions>
+          <li>
+            <label>日冕风暴</label>
+            <desc>在距离自己 8 格以外的敌人处降下 3 处耀斑轰炸（自动避开自身周围安全区）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/SunForgeCore</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>OrbitalStrike</kind>
+              <intParam>3</intParam>
+              <radius>5</radius>
+              <intParam2>50</intParam2>
+              <floatParam>8</floatParam>
+              <damageDef>Bomb</damageDef>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_VerdantCornucopia</defName>
+    <label>翠神丰穰角</label>
+    <description>山羊角形的翡翠丰收号角，盛满自然生命力。主动「万物生长」将本图所有种植区作物瞬间催熟至可收获状态（成长度拉满）。共 4 次，每 4 天自动回充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/VerdantCornucopia</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>240000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>240000</rechargeTicks>
+        <actions>
+          <li>
+            <label>万物生长</label>
+            <desc>将当前地图种植区内所有作物催熟至 100% 可收获状态。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/VerdantCornucopia</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>GrowCrops</kind>
+              <radius>0</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_BottledAurora</defName>
+    <label>极光瓶</label>
+    <description>瓶中封存着极地天空最绚丽的一段极光。主动「极光祝福」驱散热浪/寒潮/日蚀/火山冬天/毒雨并切换晴朗天气，同时让本图所有殖民者清除最多 2 条负面记忆、获得「极光祝福」心情（+12，2 天）与焕醒增益。共 3 次，每 4 天回充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/BottledAurora</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>240000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>240000</rechargeTicks>
+        <actions>
+          <li>
+            <label>极光祝福</label>
+            <desc>驱散常见恶性天气切为晴朗，本图全体殖民者清除最多 2 条负心情、获得 +12 极光心情与焕醒增益。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/BottledAurora</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>WeatherControl</kind>
+                  <gameConditions>
+                    <li>HeatWave</li>
+                    <li>ColdSnap</li>
+                    <li>Eclipse</li>
+                    <li>SolarFlare</li>
+                    <li>ToxicFallout</li>
+                    <li>VolcanicWinter</li>
+                    <li>Flashstorm</li>
+                  </gameConditions>
+                  <weatherDef>Clear</weatherDef>
+                </li>
+                <li>
+                  <kind>CleanseMood</kind>
+                  <radius>-1</radius>
+                  <intParam>2</intParam>
+                  <thoughtDef>MMT_Thought_Aurora</thoughtDef>
+                </li>
+                <li>
+                  <kind>BuffAround</kind>
+                  <radius>-1</radius>
+                  <hediffDef>MMT_Buff_WakeRefresh</hediffDef>
+                  <intParam>18000</intParam>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_PhilosopherStoneShard</defName>
+    <label>贤者之石碎片</label>
+    <description>贤者之石崩落的一角，足以点铁成金。主动「点石成金」将背包与周围 8 格地面的钢铁堆转化（每 150 钢铁炼成一次，单次最多转化 16 次），随机炼成玻璃钢、黄金、铀或生化铁。共 3 次，每 2 天自动回充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/PhilosopherStoneShard</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>点石成金</label>
+            <desc>把背包与周围 8 格的钢铁按 150:1 转化为玻璃钢/黄金/铀/生化铁（单次上限 16 次炼化）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/PhilosopherStoneShard</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TransmuteNearby</kind>
+              <thingDef>Steel</thingDef>
+              <intParam>150</intParam>
+              <radius>8</radius>
+              <itemEntries>
+                <li>
+                  <thingDef>Plasteel</thingDef>
+                  <min>15</min>
+                  <max>25</max>
+                </li>
+                <li>
+                  <thingDef>Gold</thingDef>
+                  <min>20</min>
+                  <max>40</max>
+                </li>
+                <li>
+                  <thingDef>Uranium</thingDef>
+                  <min>8</min>
+                  <max>16</max>
+                </li>
+                <li>
+                  <thingDef>Bioferrite</thingDef>
+                  <min>8</min>
+                  <max>15</max>
+                </li>
+              </itemEntries>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_MigratoryBell</defName>
+    <label>迁徙圣钟</label>
+    <description>古朴青铜小钟，钟鸣能打开一条疏散伤员的绿色通道。主动「伤员庇护」将当前地图上所有处于倒地或重伤（健康度低于 50%）的己方殖民者立即跨地图传送回己方主基地救治。共 2 次，每 6 天自动回充 1 次（无重伤员时不消耗次数）。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/MigratoryBell</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>360000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>360000</rechargeTicks>
+        <actions>
+          <li>
+            <label>伤员庇护</label>
+            <desc>立即把本图所有倒地或重伤（健康度&lt;50%）的己方殖民者传回主基地。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/MigratoryBell</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportInjuredHome</kind>
+              <radius>0</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_ScholarTome</defName>
+    <label>先贤智慧圣典</label>
+    <description>记载着超凡者毕生知识的鎏金古籍。主动「开悟传承」让周围 15 格内己方殖民者每人获得 6000 点历练经验灌注，并清除最多 3 条负面心情记忆、附加「超凡顿悟」心情（+12，2 天）。共 3 次，每 5 天自动回充 1 次。
+
+所属卡池：普通圣物池（普通圣物线索寻宝 1 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/ScholarTome</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>300000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>1</relicTier>
+        <questWeight>1</questWeight>
+        <stages>1</stages>
+        <guardTier>3</guardTier>
+        <guardThreatFactor>1.35</guardThreatFactor>
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>300000</rechargeTicks>
+        <actions>
+          <li>
+            <label>开悟传承</label>
+            <desc>周围 15 格队友每人获得 6000 历练经验、清除最多 3 条负心情并获得 +12 顿悟心情。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/ScholarTome</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>GrantProgressXp</kind>
+                  <radius>15</radius>
+                  <intParam>6000</intParam>
+                </li>
+                <li>
+                  <kind>CleanseMood</kind>
+                  <radius>15</radius>
+                  <intParam>3</intParam>
+                  <thoughtDef>MMT_Thought_Epiphany</thoughtDef>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_AeonHourglass</defName>
+    <label>永恒沙漏</label>
+    <description>沙漏中流的不是沙，而是被凝住的时间。主动「时隙回溯领域」让周围 20 格队友三需求全满、深度治疗（削减 70% 失血与可愈伤严重度）、清除全部负面心情记忆，并获得 25 秒泰坦守护力场。共 1 次，每 15 天自动回充，不毁。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/AeonHourglass</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>900000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>900000</rechargeTicks>
+        <actions>
+          <li>
+            <label>时隙回溯领域</label>
+            <desc>周围 20 格队友需求全满、恢复 70% 伤势失血、清空负面记忆并获得 25 秒强减伤力场。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/AeonHourglass</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>RefillNeeds</kind>
+                  <radius>20</radius>
+                  <mask>7</mask>
+                </li>
+                <li>
+                  <kind>HealPulse</kind>
+                  <radius>20</radius>
+                  <floatParam>0.7</floatParam>
+                  <mask>0</mask>
+                </li>
+                <li>
+                  <kind>CleanseMood</kind>
+                  <radius>20</radius>
+                  <intParam>0</intParam>
+                </li>
+                <li>
+                  <kind>BuffAround</kind>
+                  <radius>20</radius>
+                  <hediffDef>MMT_Buff_TitanAegis</hediffDef>
+                  <intParam>1500</intParam>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_AncientStarCompass</defName>
+    <label>远古星盘</label>
+    <description>刻满未知星域坐标的青铜星盘。主动「星盘秘库」在世界地图上立即生成一座 V 档构成的远古秘宝库据点（守卫森严、宝库丰厚），在使用者周围空投 2 件高阶强化装备与能量结晶贺礼，并在信件中附坐标跳转；星盘随后耗尽碎裂。一次性（1 次，不回充）。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/AncientStarCompass</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <destroyOnEmpty>true</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <actions>
+          <li>
+            <label>星盘秘库</label>
+            <desc>在世界地图生成一座 V 档秘宝库据点（附坐标信件），现场空投高阶装备贺礼，星盘随后碎裂。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/AncientStarCompass</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>OpenStarVault</kind>
+              <stringParam>MMT_SitePart_RelicSanctum</stringParam>
+              <intParam>5</intParam>
+              <floatParam>2.2</floatParam>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_WorldAnvilFragment</defName>
+    <label>世界熔炉碎片</label>
+    <description>世界初开时锻造炉的一块碎片，蕴含重铸万物的炉火。主动「熔炉重铸」弹出自己穿戴/背包的武器与防具列表，选中一件后执行只升不降的玩家向强化补掷、强化等级提升与满耐久修复。共 3 次，能量结晶×8 充 1 次，不自动回充。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/WorldAnvilFragment</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <rechargeItemCount>8</rechargeItemCount>
+        <rechargeAmount>1</rechargeAmount>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <rechargeThing>MMT_EnergyCrystal</rechargeThing>
+        <actions>
+          <li>
+            <label>熔炉重铸</label>
+            <desc>选择自身穿戴或背包中的一件武器/防具，执行只升不降强化重铸并修满耐久。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/WorldAnvilFragment</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>UpgradeEquipment</kind>
+              <intParam>7</intParam>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_CrownOfCommand</defName>
+    <label>统御王冠</label>
+    <description>远古帝王的灵能王冠，仍残留着号令众生的威压。主动「王者号令」让周围 15 格敌人陷入混乱（60% 狂暴、其余眩晕 3 秒，Boss 短晕 1.5 秒），并赋予周围 12 格队友 30 秒「统御威光」增益（移速/工作/近战闪避提升）。共 4 次，每 2 天回充 1 次。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/CrownOfCommand</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>4</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>王者号令</label>
+            <desc>压制周围 15 格敌人（狂暴/眩晕），并为周围 12 格队友附加 30 秒统御威光增益。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/CrownOfCommand</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>CrowdControl</kind>
+                  <radius>15</radius>
+                  <floatParam>0.6</floatParam>
+                  <intParam>180</intParam>
+                  <intParam2>90</intParam2>
+                </li>
+                <li>
+                  <kind>BuffAround</kind>
+                  <radius>12</radius>
+                  <hediffDef>MMT_Buff_CrownCommand</hediffDef>
+                  <intParam>1800</intParam>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_VaultOfHeavenRelic</defName>
+    <label>天穹宝库罗盘</label>
+    <description>能沟通天穹秘藏宝库的空间罗盘。主动「神赐空投」立即在使用者周围空投一批豪华补给（3 件 Band5 大师/传奇强化装备、能量结晶、远古碎晶、凭证碎片，概率附赠远古数据核心与初级凭证；不含圣物与圣物线索，杜绝无限滚圣物）。共 2 次，每 10 天自动回充 1 次。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/VaultOfHeavenRelic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>600000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>600000</rechargeTicks>
+        <actions>
+          <li>
+            <label>神赐空投</label>
+            <desc>立即空投豪华补给：3 件高阶强化装备 + 结晶/碎晶/凭证碎片等（绝不掉圣物或线索）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/VaultOfHeavenRelic</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>DropLoot</kind>
+              <intParam>3</intParam>
+              <intParam2>5</intParam2>
+              <itemEntries>
+                <li>
+                  <thingDef>MMT_EnergyCrystal</thingDef>
+                  <min>15</min>
+                  <max>25</max>
+                  <chance>1</chance>
+                </li>
+                <li>
+                  <thingDef>MMT_ArchotechShard</thingDef>
+                  <min>8</min>
+                  <max>15</max>
+                  <chance>1</chance>
+                </li>
+                <li>
+                  <thingDef>MMT_AncientDatacore</thingDef>
+                  <min>1</min>
+                  <max>2</max>
+                  <chance>0.8</chance>
+                </li>
+                <li>
+                  <thingDef>MMT_ClassToken</thingDef>
+                  <min>1</min>
+                  <max>1</max>
+                  <chance>0.5</chance>
+                </li>
+                <li>
+                  <thingDef>MMT_ClassTokenFragment</thingDef>
+                  <min>3</min>
+                  <max>5</max>
+                  <chance>1</chance>
+                </li>
+              </itemEntries>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_PandoraHeart</defName>
+    <label>潘多拉魔核</label>
+    <description>封存着古老邪神与神明赐福双重回响的禁忌魔核。主动「无差别许愿」掷一次命运：约 85% 权重为超级赐福（全队大补/团队治疗/全员灵感/巨额历练经验/豪华装备/稀有矿材），约 15% 权重为轻微反噬（使用者短暂眩晕并附带 1 天 -10 心情反噬，不销毁随身物品）。共 5 次，不可回充，耗尽碎裂。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/PandoraHeart</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>5</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <destroyOnEmpty>true</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>6</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>5</maxCharges>
+        <rechargeTicks>0</rechargeTicks>
+        <actions>
+          <li>
+            <label>无差别许愿</label>
+            <desc>85% 超级赐福 / 15% 轻微反噬（仅眩晕+心情，不毁物品）。每次消耗 1 次，共 5 次耗尽即碎。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/PandoraHeart</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RandomPool</kind>
+              <intParam>1</intParam>
+              <children>
+                <li>
+                  <kind>RefillNeeds</kind>
+                  <radius>-1</radius>
+                  <mask>7</mask>
+                  <thoughtDef>MMT_Thought_Euphoria</thoughtDef>
+                  <weight>20</weight>
+                </li>
+                <li>
+                  <kind>Combo</kind>
+                  <children>
+                    <li>
+                      <kind>HealPulse</kind>
+                      <radius>-1</radius>
+                      <floatParam>0.85</floatParam>
+                      <mask>0</mask>
+                    </li>
+                    <li>
+                      <kind>BuffAround</kind>
+                      <radius>-1</radius>
+                      <hediffDef>MMT_Buff_NanoHeal</hediffDef>
+                      <intParam>9000</intParam>
+                    </li>
+                  </children>
+                  <weight>18</weight>
+                </li>
+                <li>
+                  <kind>GrantInspiration</kind>
+                  <radius>-1</radius>
+                  <thoughtDef>MMT_Thought_Epiphany</thoughtDef>
+                  <weight>12</weight>
+                </li>
+                <li>
+                  <kind>GrantProgressXp</kind>
+                  <radius>-1</radius>
+                  <intParam>8000</intParam>
+                  <weight>12</weight>
+                </li>
+                <li>
+                  <kind>DropLoot</kind>
+                  <intParam>3</intParam>
+                  <intParam2>5</intParam2>
+                  <itemEntries>
+                    <li>
+                      <thingDef>MMT_EnergyCrystal</thingDef>
+                      <min>15</min>
+                      <max>30</max>
+                      <chance>1</chance>
+                    </li>
+                  </itemEntries>
+                  <weight>13</weight>
+                </li>
+                <li>
+                  <kind>DropLoot</kind>
+                  <itemEntries>
+                    <li>
+                      <thingDef>Plasteel</thingDef>
+                      <min>60</min>
+                      <max>100</max>
+                      <chance>1</chance>
+                    </li>
+                    <li>
+                      <thingDef>Gold</thingDef>
+                      <min>40</min>
+                      <max>80</max>
+                      <chance>1</chance>
+                    </li>
+                    <li>
+                      <thingDef>MMT_AncientDatacore</thingDef>
+                      <min>1</min>
+                      <max>3</max>
+                      <chance>1</chance>
+                    </li>
+                  </itemEntries>
+                  <weight>10</weight>
+                </li>
+                <li>
+                  <kind>StunSelf</kind>
+                  <intParam>180</intParam>
+                  <thoughtDef>MMT_Thought_PandoraBacklash</thoughtDef>
+                  <weight>8</weight>
+                </li>
+                <li>
+                  <kind>StunSelf</kind>
+                  <intParam>90</intParam>
+                  <thoughtDef>MMT_Thought_PandoraBacklash</thoughtDef>
+                  <weight>7</weight>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_OuroborosRing</defName>
+    <label>衔尾蛇指环</label>
+    <description>SS 级永劫圣物，黄金衔尾蛇首尾相衔生生不息。被动免死（放在背包即生效）：携带者致命伤害被取消并原地完全恢复（满状态涅槃），指环不碎裂；共享 1 次充能，每 7 天自动回充，冷却结束再次生效。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/OuroborosRing</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>420000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>7</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>420000</rechargeTicks>
+        <cheatDeathKind>3</cheatDeathKind>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_Relic_GenesisCradle</defName>
+    <label>创世摇篮</label>
+    <description>SS 级创生神器，内有微缩生命星云。主动「创生神迹」让周围 15 格所有己方队友三需求全满、可愈伤与失血恢复 90%、清空负面心情记忆、每人注入 10000 点历练经验并随机触发灵感。共 1 次，每 30 天自动回充，不毁。
+
+所属卡池：远古圣物池（远古圣物线索寻宝 2 阶段）。获得方式：不可制造，通过对应圣物线索寻宝任务获取。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/GenesisCradle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="MyModeTest.CompProperties_ArchiteCharges">
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>1800000</rechargeTicks>
+        <destroyOnEmpty>false</destroyOnEmpty>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>3</collectibleKind>
+        <minRank>7</minRank>
+        <relicTier>2</relicTier>
+        <questWeight>1</questWeight>
+        <stages>2</stages>
+        <guardTier>4</guardTier>
+        <guardThreatFactor>1.65</guardThreatFactor>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>1800000</rechargeTicks>
+        <actions>
+          <li>
+            <label>创生神迹</label>
+            <desc>周围 15 格队友需求全满、90% 伤势恢复、清空负心情、+10000 历练经验并触发随机灵感。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Relics/GenesisCradle</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>Combo</kind>
+              <children>
+                <li>
+                  <kind>RefillNeeds</kind>
+                  <radius>15</radius>
+                  <mask>7</mask>
+                </li>
+                <li>
+                  <kind>HealPulse</kind>
+                  <radius>15</radius>
+                  <floatParam>0.9</floatParam>
+                  <mask>0</mask>
+                </li>
+                <li>
+                  <kind>CleanseMood</kind>
+                  <radius>15</radius>
+                  <intParam>0</intParam>
+                </li>
+                <li>
+                  <kind>GrantProgressXp</kind>
+                  <radius>15</radius>
+                  <intParam>10000</intParam>
+                </li>
+                <li>
+                  <kind>GrantInspiration</kind>
+                  <radius>15</radius>
+                </li>
+              </children>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_RelicClueCommon</defName>
+    <label>圣物线索</label>
+    <description>记载着普通圣物（12 件普通圣物池之一）封印坐标的加密残卷。
+
+使用：点击使用并确认解读。解读后开启专属寻宝任务（1 阶段外围圣所或直接圣所），前往世界地图目标圣所清剿守卫并取回圣物。普通池为 12 件 relicTier=1 的圣物。
+
+门槛：需殖民地当前 EDL 位阶达到 S 级才能解读；低于 S、关闭寻宝开关、任务池为空或地图生成失败时均不消耗线索。线索本身稀有掉落自 Boss、精英、敌人、副本宝库、迷宫 BOSS 层、世界 Boss 与命运骰子。</description>
+    <stackLimit>20</stackLimit>
+    <tickerType>Never</tickerType>
+    <tradeNeverStack>false</tradeNeverStack>
+    <thingCategories>
+      <li>ItemsMisc</li>
+    </thingCategories>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/MMT_RelicClueCommon</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>解读圣物线索</useLabel>
+        <useDuration>60</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="MyModeTest.CompProperties_UseEffectRelicClue">
+        <relicTier>1</relicTier>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>4</collectibleKind>
+        <minRank>6</minRank>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_RelicBase">
+    <defName>MMT_RelicClueAncient</defName>
+    <label>远古圣物线索</label>
+    <description>记载着远古圣物（8 件远古圣物池之一，含部分 SS 级隐藏圣物）坐标的星金密文碑片。
+
+使用：点击使用并确认解读。解读后开启两阶段寻宝任务：先清剿外围封印圣所解锁最终圣所坐标，再在最终圣所清剿守卫并拾取圣物完成任务（限时 45 天，普通线索为 30 天）。
+
+门槛：需殖民地当前 EDL 位阶达到 S 级才能解读；若抽中 SS 级圣物需殖民地 EDL 达到 SS 才会进入抽取池。低于 S、关闭寻宝开关或生成失败均不消耗线索。线索稀有掉落自 SS/S Boss、远古军械库（保底 1 个）、迷宫 BOSS 层（30 层以上概率提升）、副本宝库与世界 Boss。</description>
+    <stackLimit>20</stackLimit>
+    <tickerType>Never</tickerType>
+    <tradeNeverStack>false</tradeNeverStack>
+    <thingCategories>
+      <li>ItemsMisc</li>
+    </thingCategories>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Relics/MMT_RelicClueAncient</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>解读远古圣物线索</useLabel>
+        <useDuration>60</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="MyModeTest.CompProperties_UseEffectRelicClue">
+        <relicTier>2</relicTier>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>4</collectibleKind>
+        <minRank>6</minRank>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

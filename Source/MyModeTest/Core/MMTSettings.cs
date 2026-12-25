@@ -13,6 +13,16 @@ namespace MyModeTest
     /// </summary>
     public class MMTSettings : ModSettings
     {
+        // —— 超凡收藏与圣物（Collectibles/） ——
+        /// <summary>超凡收藏体系总开关：控制超凡基因液/超凡植入物稀有掉落（已植入效果不受影响）。</summary>
+        public bool collectiblesEnabled = true;
+        /// <summary>收藏物掉落概率倍率（0~3，默认 1；只乘收藏物概率，EDL S 门槛不变）。</summary>
+        public float collectibleDropChanceFactor = 1f;
+        /// <summary>圣物线索解读开启寻宝任务开关（关闭则线索不能使用，不会消耗）。</summary>
+        public bool relicQuestsEnabled = true;
+        /// <summary>迷宫清层超凡收藏额外掉落是否免预算（默认开，不挤占预算版战利品）。</summary>
+        public bool mazeCollectibleFreeOfBudget = true;
+
         // —— 资源与研究 ——
         /// <summary>资源产率倍率（仅 MMT_ 前缀配方，postfix GenRecipe.MakeRecipeProducts）。</summary>
         public float resourceYieldFactor = 1f;
@@ -26,6 +36,13 @@ namespace MyModeTest
         public bool weaponEnhanceVanillaOnly = false;
         /// <summary>仅限 MMT/原版防具强化：勾上后防具强化 comp 对其它 mod 防具不生效。</summary>
         public bool apparelEnhanceVanillaOnly = false;
+
+        // —— 小人物品锁（ItemLock/） ——
+        /// <summary>物品锁总开关（关闭后锁定暂不生效，已保存的锁定记录保留）。</summary>
+        public bool itemLockEnabled = true;
+
+        /// <summary>是否显示选中玩家小人指令栏的“物品锁”批量按钮。</summary>
+        public bool itemLockGizmoEnabled = true;
         /// <summary>合并 Isekai 精炼/符文到 MMT 强化/附魔（默认开；关闭恢复 Isekai 原生精炼窗口，已迁移数据不还原）。</summary>
         public bool mergeIsekaiForgeEnabled = true;
 
@@ -48,6 +65,8 @@ namespace MyModeTest
         public float lootValueEnchantFactor = 1f;
         /// <summary>Elite Raid Plus 联动：ERP 压缩转化的精英 pawn 按精英等级抬位阶对装备做只升不降补掷（强化/附魔）。</summary>
         public bool eliteRaidPlusBoostEnabled = true;
+        /// <summary>袭击信末尾追加一行袭击点数（实刷点数；ERP 压缩时附原始/目标/压缩生成与补偿倍率）。</summary>
+        public bool raidPointsInLetterEnabled = true;
 
         // —— 历练（RPG 支柱二，mmt-rpg-design.md §2） ——
         /// <summary>历练总开关：关闭不再获得 XP、gizmo/页签隐藏，既有 Hediff 保留。</summary>
@@ -258,6 +277,16 @@ namespace MyModeTest
             get { return Instance == null || Instance.magicStorageBridgeEnabled; }
         }
 
+        public static bool ItemLockEnabled
+        {
+            get { return Instance == null || Instance.itemLockEnabled; }
+        }
+
+        public static bool ItemLockGizmoEnabled
+        {
+            get { return Instance != null && Instance.itemLockGizmoEnabled; }
+        }
+
         public static bool BreachChargeEnabled
         {
             get { return Instance == null || Instance.breachChargeEnabled; }
@@ -436,6 +465,11 @@ namespace MyModeTest
         public static bool EliteRaidPlusBoostEnabled
         {
             get { return Instance == null || Instance.eliteRaidPlusBoostEnabled; }
+        }
+
+        public static bool RaidPointsInLetterEnabled
+        {
+            get { return Instance == null || Instance.raidPointsInLetterEnabled; }
         }
 
         public static bool PawnProgressEnabled
@@ -708,12 +742,18 @@ namespace MyModeTest
         /// <summary>一键恢复默认。</summary>
         public void ResetToDefaults()
         {
+            collectiblesEnabled = true;
+            collectibleDropChanceFactor = 1f;
+            relicQuestsEnabled = true;
+            mazeCollectibleFreeOfBudget = true;
             resourceYieldFactor = 1f;
             researchCostFactor = 1f;
             enhanceSuccessFactor = 1f;
             weaponEnhanceVanillaOnly = false;
             teleportBonusCharges = 0;
             magicStorageBridgeEnabled = true;
+            itemLockEnabled = true;
+            itemLockGizmoEnabled = true;
             breachChargeEnabled = true;
             breachWealthThreshold = 100000f;
             breachChanceFactor = 1f;
@@ -757,6 +797,7 @@ namespace MyModeTest
             lootValuePerLevel = 0.04f;
             lootValueEnchantFactor = 1f;
             eliteRaidPlusBoostEnabled = true;
+            raidPointsInLetterEnabled = true;
             pawnProgressEnabled = true;
             xpGainMotes = false;
             classQualityCritEnabled = true;
@@ -807,10 +848,16 @@ namespace MyModeTest
             base.ExposeData();
             Scribe_Values.Look(ref resourceYieldFactor, "resourceYieldFactor", 1f);
             Scribe_Values.Look(ref researchCostFactor, "researchCostFactor", 1f);
+            Scribe_Values.Look(ref collectiblesEnabled, "collectiblesEnabled", true);
+            Scribe_Values.Look(ref collectibleDropChanceFactor, "collectibleDropChanceFactor", 1f);
+            Scribe_Values.Look(ref relicQuestsEnabled, "relicQuestsEnabled", true);
+            Scribe_Values.Look(ref mazeCollectibleFreeOfBudget, "mazeCollectibleFreeOfBudget", true);
             Scribe_Values.Look(ref enhanceSuccessFactor, "enhanceSuccessFactor", 1f);
             Scribe_Values.Look(ref weaponEnhanceVanillaOnly, "weaponEnhanceVanillaOnly", false);
             Scribe_Values.Look(ref teleportBonusCharges, "teleportBonusCharges", 0);
             Scribe_Values.Look(ref magicStorageBridgeEnabled, "magicStorageBridgeEnabled", true);
+            Scribe_Values.Look(ref itemLockEnabled, "itemLockEnabled", true);
+            Scribe_Values.Look(ref itemLockGizmoEnabled, "itemLockGizmoEnabled", true);
             Scribe_Values.Look(ref breachChargeEnabled, "breachChargeEnabled", true);
             Scribe_Values.Look(ref breachWealthThreshold, "breachWealthThreshold", 100000f);
             Scribe_Values.Look(ref breachChanceFactor, "breachChanceFactor", 1f);
@@ -854,6 +901,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref lootValuePerLevel, "lootValuePerLevel", 0.04f);
             Scribe_Values.Look(ref lootValueEnchantFactor, "lootValueEnchantFactor", 1f);
             Scribe_Values.Look(ref eliteRaidPlusBoostEnabled, "eliteRaidPlusBoostEnabled", true);
+            Scribe_Values.Look(ref raidPointsInLetterEnabled, "raidPointsInLetterEnabled", true);
             Scribe_Values.Look(ref pawnProgressEnabled, "pawnProgressEnabled", true);
             Scribe_Values.Look(ref xpGainMotes, "xpGainMotes", false);
             Scribe_Values.Look(ref classQualityCritEnabled, "classQualityCritEnabled", true);

@@ -19,6 +19,7 @@ SHIELD2_XML = "1.7/Defs/ThingDefs_Items/MMT_Items_ShieldTiers.xml"
 CS_WEAPON = "Source/MyModeTest/Rpg/WeaponEnhance.cs"
 CS_COMMON = "Source/MyModeTest/Core/EnhanceCommon.cs"
 CS_REFORGE = "Source/MyModeTest/Rpg/Reforge.cs"
+CS_REPAIR = "Source/MyModeTest/Rpg/RepairGearJob.cs"
 ALLOY_XML1 = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_AdvancedAlloys.xml"
 ALLOY_XML2 = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Metal.xml"
 EXPLORATION_XML = "1.7/Defs/ThingDefs_Resources/MMT_Items_Resource_Exploration.xml"
@@ -121,7 +122,7 @@ MODULE_KEYS = {
 
 def validate_weaponenhance() -> None:
     require_files([BENCH_XML, MODULES_XML, RECIPES_XML, OIL_XML, PATCH_XML, JOBS_XML, HEDIFF_XML,
-                   SHIELD1_XML, SHIELD2_XML, CS_WEAPON, CS_COMMON, CS_REFORGE,
+                   SHIELD1_XML, SHIELD2_XML, CS_WEAPON, CS_COMMON, CS_REFORGE, CS_REPAIR,
                    ALLOY_XML1, ALLOY_XML2, EXPLORATION_XML, TEXTILES_XML, GLASS_XML])
 
     # ---- 强化台建筑 ----
@@ -237,7 +238,8 @@ def validate_weaponenhance() -> None:
                         ("MMT_UnloadEnhanceBench", "MyModeTest.JobDriver_UnloadEnhanceBench"),
                         ("MMT_EnhanceWeapon", "MyModeTest.JobDriver_EnhanceGeneric"),
                         ("MMT_EnchantWeapon", "MyModeTest.JobDriver_EnchantWeapon"),
-                        ("MMT_ReforgeGear", "MyModeTest.JobDriver_ReforgeGear")):
+                        ("MMT_ReforgeGear", "MyModeTest.JobDriver_ReforgeGear"),
+                        ("MMT_RepairGear", "MyModeTest.JobDriver_RepairGear")):
         if job not in jobs:
             fail(f"JobDefs 缺少 {job}")
         else:
@@ -288,6 +290,15 @@ def validate_weaponenhance() -> None:
         for name in names:
             if f'"{name}"' not in reforge_cs:
                 fail(f"Reforge.cs 默认材料池缺少 {name}")
+    # 魔力精华修复入口（WeaponEnhance.cs 右键菜单 + RepairGearJob.cs 作业）
+    for token in ("RepairGearMenu", "MMT_RepairGear"):
+        if token not in cs:
+            fail(f"WeaponEnhance.cs 缺少修复入口接线: {token}")
+    repair_cs = Path(CS_REPAIR).read_text(encoding="utf-8")
+    for token in ("JobDriver_RepairGear", "GetRepairEssenceCost", "EnhanceCondition.FillToMax",
+                  "ConsumeFromInventory", "CountAvailable", "修复耐久"):
+        if token not in repair_cs:
+            fail(f"RepairGearJob.cs 缺少: {token}")
     settings = Path("Source/MyModeTest/Core/MMTSettings.cs").read_text(encoding="utf-8")
     for token in ("weaponHazardEffects", "enableWeaponExplode", "enableWeaponGuaranteedHit",
                   "enableWeaponMending", "enableWeaponSkillExp",

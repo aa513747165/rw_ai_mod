@@ -792,6 +792,9 @@ namespace MyModeTest
                 else
                     yield return new FloatMenuOption(reforgeLabel, null);
             }
+            // 魔力精华修复入口（修台内装备至满耐久，按缺失比例耗 1~5 魔力精华）
+            if (held.def != null && held.def.useHitPoints)
+                yield return RepairGearMenu.BuildOption(this, selPawn);
         }
 
         /// <summary>装载入口：列出小人身上（主手 + 穿戴 + 背包）可强化的装备。</summary>
@@ -1816,6 +1819,8 @@ namespace MyModeTest
         public static JobDef MMT_UpgradeEnchantTier;
         /// <summary>模块物品升稀作业。</summary>
         public static JobDef MMT_UpgradeModuleRarity;
+        /// <summary>魔力精华修复台内装备耐久作业。</summary>
+        public static JobDef MMT_RepairGear;
 
         static MMT_WeaponEnhanceDefOf()
         {

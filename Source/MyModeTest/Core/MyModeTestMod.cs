@@ -72,7 +72,7 @@ namespace MyModeTest
 
             // 单页滚动：内容高度按行数估算（含 Isekai 属性上限与城市废墟布局库分页等分组余量）
             float aurExtraHeight = DungeonUrbanRuinsBridge.IsAurActive ? 680f : 120f;
-            float viewHeight = 3480f + s.dungeonBlueprints.Count * 90f + aurExtraHeight;
+            float viewHeight = 3950f + s.dungeonBlueprints.Count * 90f + aurExtraHeight;
             Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, viewHeight);
             Widgets.BeginScrollView(inRect, ref settingsScrollPos, viewRect);
             Listing_Standard list = new Listing_Standard();
@@ -102,6 +102,15 @@ namespace MyModeTest
                 "开启后关闭 Isekai 原生锻造精炼与符文镶嵌，效果并入 MMT 强化与双属性附魔（稀有度 F~SSS + 阶级 I~V）；锻炉保留魔核蒸馏产魔力精华。关闭仅恢复 Isekai 窗口，已迁移数据不还原。");
             list.Gap();
 
+            // —— 小人物品锁（ItemLock/） ——
+            list.Label("【小人物品锁】（武器/防具/背包物品单件上锁；与原版防具 outfit 锁相互独立）");
+            list.CheckboxLabeled("启用小人物品锁（Gear 页签物品行锁图标 + 右键锁定保护）", ref s.itemLockEnabled,
+                "锁定后物品不能被手动放下、卸下/脱下、剥夺、顶掉换装、卸货入仓、他人取走或搬运装舱，倒地/武器脱手也不会掉落。"
+                + "正常进食、用药、强化、充能不受影响；锁定随存档保存，关闭本开关时锁定暂时失效但记录保留。");
+            list.CheckboxLabeled("显示指令栏「物品锁」批量按钮（一键全锁/分类上锁/解锁）", ref s.itemLockGizmoEnabled,
+                "在选中的玩家派系小人底部指令栏显示“物品锁”按钮，便于整批上锁或一次解锁该小人的全部物品锁。");
+            list.Gap();
+
             // —— 随机掉落强化/附魔与袭击强度（RPG 支柱一 + 统一难度体系） ——
             list.Label("【袭击强度与敌人装备】（袭击威胁点 × EDL 位阶系数；敌人装备强化/附魔按位阶掷点，位阶越高越好）");
             list.CheckboxLabeled("袭击强度位阶缩放（一切袭击威胁点 × 位阶系数 F 0.5 → SSS 2.0）", ref s.raidEdlScalingEnabled,
@@ -126,6 +135,8 @@ namespace MyModeTest
                 s.lootValueEnchantFactor, 0f, 3f, 0.6f, "每条附魔的市场价值 += 模块基础价值 × 词条稀有度×阶级倍率 × 本系数。");
             list.CheckboxLabeled("Elite Raid Plus 联动（压缩精英按精英等级抬位阶补掷装备强化/附魔）", ref s.eliteRaidPlusBoostEnabled,
                 "安装 Elite Raid Plus 后：其压缩转化的精英 pawn 按 ERP 精英等级抬位阶（每 2 级抬 1 档），对武器/防具做只升不降的 LootRoll 补掷；未安装 ERP 时本项无效果。");
+            list.CheckboxLabeled("袭击信末尾显示袭击点数", ref s.raidPointsInLetterEnabled,
+                "在袭击信正文末尾追加一行：实刷点数（实际投入刷怪生成器的点数，含 MMT EDL 位阶倍率与抵达/策略修正）与人数；若本次经 Elite Raid Plus 压缩，额外显示原始点 → 目标预算 → 压缩生成预算、人数保留率与强度补偿倍率。可与 Visible Raid Points 共存。");
             list.Gap();
 
             // —— 历练（RPG 支柱二） ——
@@ -442,6 +453,19 @@ namespace MyModeTest
                 "编队聚类距离 " + s.defPosSameGroupDistance,
                 s.defPosSameGroupDistance, 0f, 1000f, 0.6f, "连按编队键时判定同组队员的距离：0=逐个切换队员，1000=按地图切换。"));
             list.CheckboxLabeled("编队跳转仅选中附近队员（关闭后选中当前地图全部队员）", ref s.defPosJumpingSelectsNearby);
+            list.Gap();
+
+            // —— 超凡收藏与圣物（Collectibles/） ——
+            list.Label("【超凡收藏与圣物】（不可制造；统一需殖民地 EDL 位阶达到 S 级才开始掉落与解读）");
+            list.CheckboxLabeled("启用超凡基因与超凡植入物掉落", ref s.collectiblesEnabled,
+                "控制普通/精英/Boss 敌人、副本宝库、迷宫、世界 Boss 与远古军械库的超凡基因液与植入物稀有掉落。已植入的基因/植入物不受影响。");
+            s.collectibleDropChanceFactor = list.SliderLabeled(
+                "超凡收藏掉落概率倍率 ×" + s.collectibleDropChanceFactor.ToString("F2"),
+                s.collectibleDropChanceFactor, 0f, 3f, 0.6f, "放大各渠道收藏物（基因液/植入物）掉落概率，圣物线索与 EDL S 门槛不受本滑条影响。");
+            list.CheckboxLabeled("启用圣物线索寻宝任务（关闭后线索不可使用）", ref s.relicQuestsEnabled,
+                "开启后使用圣物线索会开启专属寻宝任务：清剿外围封印圣所推进坐标，最终清剿守卫并拾取圣物完成任务。低于 EDL S 或地图生成失败时不消耗线索。");
+            list.CheckboxLabeled("迷宫超凡收藏掉落不占清层预算", ref s.mazeCollectibleFreeOfBudget,
+                "开启时迷宫第 10 层起清层额外掉落的超凡收藏为预算外稀有惊喜；关闭时改为不额外掉落（保持迷宫预算纯净）。");
             list.Gap();
 
             if (list.ButtonText("恢复默认设置"))

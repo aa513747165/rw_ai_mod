@@ -64,6 +64,8 @@
     <li>Ludeon.RimWorld.Royalty</li>
     <li>Ludeon.RimWorld.Ideology</li>
     <li>Ludeon.RimWorld.Anomaly</li>
+    <!-- Biotech 为超凡基因可选软依赖：不装 Biotech 时基因与基因液自动不加载/不掉落，植入物与圣物照常 -->
+    <li>Ludeon.RimWorld.Biotech</li>
     <li>brrainz.harmony</li>
     <li>patrickschwarzer.summons</li>
     <li>JellyCreative.AManaOdyssey</li>

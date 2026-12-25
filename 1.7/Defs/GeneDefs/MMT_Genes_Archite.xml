@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <GeneDef Name="MMT_ArchiteGeneBase" Abstract="True">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <marketValueFactor>2.5</marketValueFactor>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchitePhoenix</defName>
+    <label>凤凰涅槃基因</label>
+    <description>体内沉睡的超凡凤凰火种：遭遇致命伤害时原地涅槃，免除本次死亡、恢复约一半伤势与失血。火种触发后需 5 天重新充能（可在基因页查看次数，或用于自带行动期间持续守护）。纯被动守护，无需手动操作。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchitePhoenix</iconPath>
+    <displayOrderInCategory>1</displayOrderInCategory>
+    <biostatCpx>6</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <customEffectDescriptions>
+      <li>凤凰免死（1/1 次，回充 5 天）：抵消一次死亡并原地恢复生命体征</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <cheatDeathKind>1</cheatDeathKind>
+        <maxCharges>1</maxCharges>
+        <rechargeTicks>300000</rechargeTicks>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteHomeward</defName>
+    <label>归乡跃迁基因</label>
+    <description>改写空间坐标的超凡基因。基因携带者可在底部主动栏使用「归乡跃迁」，消耗 1 次共享充能跨地图传回己方主基地。共享池上限 2 次，每 2 天自动回充 1 次。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteHomeward</iconPath>
+    <displayOrderInCategory>2</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <biostatArc>1</biostatArc>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>归乡跃迁</label>
+            <desc>立即将自己跨地图传送回己方主基地安全落点（若已在主基地则不消耗次数）。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteHomeward</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportHome</kind>
+              <radius>0</radius>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteBond</defName>
+    <label>羁绊跃迁基因</label>
+    <description>以精神羁绊锁定队友位置的超凡基因。主动「羁绊跃迁」可从队友列表中挑选一名存活队友，将自己跨地图传送到其身边。共享池 2 次，每 3 天回充 1 次。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteBond</iconPath>
+    <displayOrderInCategory>3</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>180000</rechargeTicks>
+        <actions>
+          <li>
+            <label>羁绊跃迁</label>
+            <desc>选择任意地图上的存活队友，立即跨地图传送至该队友身边。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteBond</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportToTeammate</kind>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteSustenance</defName>
+    <label>超凡自给基因</label>
+    <description>超凡代谢重构基因：被动新陈代谢效率提高（biostatMet +4），睡意积累降低 20%。主动「生命补给」一键将自身饱食、清醒、娱乐三项需求全部拉满并清除营养不良/食物中毒；另附带冷却型「灵能专注」能力（5 分钟冷却，无限次）。生命补给共享池 2 次，每 1.5 天回充 1 次。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteSustenance</iconPath>
+    <displayOrderInCategory>4</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>4</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statFactors>
+      <RestFallRateFactor>0.8</RestFallRateFactor>
+    </statFactors>
+    <abilities>
+      <li>MMT_Ability_ArchiteFocus</li>
+    </abilities>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <maxCharges>2</maxCharges>
+        <rechargeTicks>90000</rechargeTicks>
+        <actions>
+          <li>
+            <label>生命补给</label>
+            <desc>一键将自身饱食、清醒、娱乐全部回满，并治愈营养不良与食物中毒。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteSustenance</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>RefillNeeds</kind>
+              <radius>0</radius>
+              <mask>7</mask>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteMuse</defName>
+    <label>灵感缪斯基因</label>
+    <description>赋予携带者冷却型能力「缪斯启迪」（冷却 2.5 天，无限次使用）：对自己或一名殖民者激发随机灵感，并附加 60 秒灵能专注。无需任何灵能焦点或血源消耗，非灵能者亦可使用。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteMuse</iconPath>
+    <displayOrderInCategory>5</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statFactors>
+      <GlobalLearningFactor>1.15</GlobalLearningFactor>
+    </statFactors>
+    <abilities>
+      <li>MMT_Ability_ArchiteInspiration</li>
+    </abilities>
+    <customEffectDescriptions>
+      <li>冷却型能力：缪斯启迪（2.5 天冷却，随机灵感 + 60 秒专注）</li>
+    </customEffectDescriptions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteClotting</defName>
+    <label>超速凝血基因</label>
+    <description>纯被动超凡基因：伤口愈合速度 ×4、免疫力获取速度 ×1.5；每 2000 tick 自动凝血，降低流血失血程度并加速浅表伤口闭合，永不使用次数。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteClotting</iconPath>
+    <displayOrderInCategory>6</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statFactors>
+      <InjuryHealingFactor>4</InjuryHealingFactor>
+      <ImmunityGainSpeed>1.5</ImmunityGainSpeed>
+    </statFactors>
+    <customEffectDescriptions>
+      <li>被动凝血：每 33 秒自动降低失血与轻微伤口严重度</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <clottingTick>true</clottingTick>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteBulwark</defName>
+    <label>不朽壁垒基因</label>
+    <description>纯被动防御基因：受到伤害降低 25%（受 MMT 承伤下限护栏约束），自然利刃/钝器护甲 +0.08，痛阈休克阈值 +0.15。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteBulwark</iconPath>
+    <displayOrderInCategory>7</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statOffsets>
+      <ArmorRating_Sharp>0.08</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.08</ArmorRating_Blunt>
+      <PainShockThreshold>0.15</PainShockThreshold>
+    </statOffsets>
+    <statFactors>
+      <IncomingDamageFactor>0.75</IncomingDamageFactor>
+    </statFactors>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteBlurRunner</defName>
+    <label>残影疾行基因</label>
+    <description>被动移动速度大幅提升、近战闪避 +0.08；赋予冷却型能力「残影跃迁」（20 秒冷却，无视视线阻挡跳跃 22 格，无限次，无血源消耗）。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteBlurRunner</iconPath>
+    <displayOrderInCategory>8</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statOffsets>
+      <MoveSpeed>0.6</MoveSpeed>
+      <MeleeDodgeChance>0.08</MeleeDodgeChance>
+    </statOffsets>
+    <statFactors>
+      <MoveSpeed>1.2</MoveSpeed>
+    </statFactors>
+    <abilities>
+      <li>MMT_Ability_ArchiteJump</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteSerene</defName>
+    <label>超凡禅静基因</label>
+    <description>纯被动心灵基因：社交斗殴概率归零、攻击型精神崩溃权重归零、越狱倾向归零，睡意积累降低 40%，娱乐下降速度降低 40%。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteSerene</iconPath>
+    <displayOrderInCategory>9</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <socialFightChanceFactor>0</socialFightChanceFactor>
+    <aggroMentalBreakSelectionChanceFactor>0</aggroMentalBreakSelectionChanceFactor>
+    <prisonBreakMTBFactor>0</prisonBreakMTBFactor>
+    <statFactors>
+      <RestFallRateFactor>0.6</RestFallRateFactor>
+      <JoyFallRateFactor>0.6</JoyFallRateFactor>
+    </statFactors>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteGenius</defName>
+    <label>神匠灵智基因</label>
+    <description>纯被动神匠基因：全局学习系数提升 60%、全局工作速度 ×1.35、研究速度 ×1.5，并永久无视黑暗作业惩罚。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteGenius</iconPath>
+    <displayOrderInCategory>10</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <ignoreDarkness>true</ignoreDarkness>
+    <statFactors>
+      <GlobalLearningFactor>1.6</GlobalLearningFactor>
+      <WorkSpeedGlobal>1.35</WorkSpeedGlobal>
+      <ResearchSpeed>1.5</ResearchSpeed>
+    </statFactors>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteNightEye</defName>
+    <label>鹰眼全视基因</label>
+    <description>纯被动鹰眼基因：永久无视黑暗，视力能力上限 +20%，远程射击精度系数 ×1.3、中程 ×1.15。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteNightEye</iconPath>
+    <displayOrderInCategory>11</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <ignoreDarkness>true</ignoreDarkness>
+    <statFactors>
+      <ShootingAccuracyFactor_Long>1.3</ShootingAccuracyFactor_Long>
+      <ShootingAccuracyFactor_Medium>1.15</ShootingAccuracyFactor_Medium>
+    </statFactors>
+    <capMods>
+      <li>
+        <capacity>Sight</capacity>
+        <postFactor>1.2</postFactor>
+      </li>
+    </capMods>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteTitanSkin</defName>
+    <label>钢化肌骨基因</label>
+    <description>纯被动钢化基因：利刃护甲 +0.12、钝器护甲 +0.12、热能护甲 +0.2（自然护甲受全局上限管控），负重携带能力 +50。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteTitanSkin</iconPath>
+    <displayOrderInCategory>12</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statOffsets>
+      <ArmorRating_Sharp>0.12</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.12</ArmorRating_Blunt>
+      <ArmorRating_Heat>0.2</ArmorRating_Heat>
+      <CarryingCapacity>50</CarryingCapacity>
+    </statOffsets>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchitePyroGland</defName>
+    <label>龙息烈焰基因</label>
+    <description>赋予冷却型能力「龙息喷火」（42 秒冷却，无限次）：向前方扇形区域喷吐可燃超凡火流。非血族也可用，不耗血源。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchitePyroGland</iconPath>
+    <displayOrderInCategory>13</displayOrderInCategory>
+    <biostatCpx>6</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <abilities>
+      <li>MMT_Ability_ArchiteFireSpew</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteAcidGland</defName>
+    <label>蚀骨酸雾基因</label>
+    <description>赋予冷却型能力「蚀骨酸雾」（5 分钟冷却，无限次）：向 14.9 格内目标区域喷洒强酸液弹，腐蚀命中的敌人。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteAcidGland</iconPath>
+    <displayOrderInCategory>14</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <abilities>
+      <li>MMT_Ability_ArchiteAcidSpray</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteInvisibility</defName>
+    <label>折光隐身基因</label>
+    <description>赋予冷却型能力「折光隐身」（70 秒冷却，持续 12 秒，无限次）：使自身光学与灵能信号同时隐形。非灵能者可用。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteInvisibility</iconPath>
+    <displayOrderInCategory>15</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <abilities>
+      <li>MMT_Ability_ArchiteInvisibility</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteSkyLeap</defName>
+    <label>浮空掠影基因</label>
+    <description>被动移速 +0.2；赋予冷却型能力「浮空掠影」（15 秒冷却，无限次，无视视线跳跃 24 格，无血源消耗）。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteSkyLeap</iconPath>
+    <displayOrderInCategory>16</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statOffsets>
+      <MoveSpeed>0.2</MoveSpeed>
+    </statOffsets>
+    <abilities>
+      <li>MMT_Ability_ArchiteSkyJump</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteBloodResurrect</defName>
+    <label>血源复苏基因</label>
+    <description>赋予冷却型能力「血源复苏」（15 天超长冷却，无限次但极罕见）：接触复活一具尸体，不消耗血源、不要求血族身份（仍沿用原版复活健康风险）。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteBloodResurrect</iconPath>
+    <displayOrderInCategory>17</displayOrderInCategory>
+    <biostatCpx>8</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+    <abilities>
+      <li>MMT_Ability_ArchiteResurrect</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteAlchemy</defName>
+    <label>点金炼化基因</label>
+    <description>赋予冷却型能力「点金炼化」（约 1.67 天冷却，无限次）：远程将 12 格内的钢铁/钢渣转化为玻璃钢、黄金、铀或生化铁（无灵能熵值消耗）。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteAlchemy</iconPath>
+    <displayOrderInCategory>18</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <abilities>
+      <li>MMT_Ability_ArchiteTransmute</li>
+    </abilities>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteAegis</defName>
+    <label>超凡灵盾基因</label>
+    <description>纯被动灵盾基因：自带 120 点超凡灵盾值，承伤时灵盾优先吸收伤害（EMP 与原版护盾逻辑分离），每 30 秒自动恢复 15 点盾值；移速额外 +0.1。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteAegis</iconPath>
+    <displayOrderInCategory>19</displayOrderInCategory>
+    <biostatCpx>4</biostatCpx>
+    <biostatMet>0</biostatMet>
+    <biostatArc>1</biostatArc>
+    <statOffsets>
+      <MoveSpeed>0.1</MoveSpeed>
+    </statOffsets>
+    <customEffectDescriptions>
+      <li>超凡灵盾：120 点护盾，每 30 秒回复 15 点（非护盾腰带类实体盾，直接吸收伤害）</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <shieldMax>120</shieldMax>
+        <shieldRegenPerHalfMin>15</shieldRegenPerHalfMin>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef ParentName="MMT_ArchiteGeneBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <geneClass>MyModeTest.ArchiteGene</geneClass>
+    <displayCategory>Archite</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <defName>MMT_Gene_ArchiteVoidWeaver</defName>
+    <label>虚空织造基因</label>
+    <description>SS 级超凡基因：①主动「虚空星门·归乡」将自身与周围 8 格内队友一并传回主基地；②主动「本图群体跃迁」携带周围最多 5 名队友瞬移至附近随机安全点。两者共用 3 次充能池（2 天回 1 次）。另永久授予冷却能力「拔地造墙」（3 分钟冷却，十字造墙）。</description>
+    <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteVoidWeaver</iconPath>
+    <displayOrderInCategory>20</displayOrderInCategory>
+    <biostatCpx>10</biostatCpx>
+    <biostatMet>-3</biostatMet>
+    <biostatArc>2</biostatArc>
+    <abilities>
+      <li>MMT_Ability_ArchiteWallraise</li>
+    </abilities>
+    <modExtensions>
+      <li Class="MyModeTest.ArchiteGeneExtension">
+        <maxCharges>3</maxCharges>
+        <rechargeTicks>120000</rechargeTicks>
+        <actions>
+          <li>
+            <label>虚空星门·归乡</label>
+            <desc>撕裂虚空开启星门，将自身及周围 8 格内队友一起传回己方主基地。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteVoidWeaver</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>TeleportHome</kind>
+              <radius>8</radius>
+            </effect>
+          </li>
+          <li>
+            <label>本图群体跃迁</label>
+            <desc>带着周围 10 格内最多 5 名队友一起跃迁到本图 15 格半径内的随机安全位置。</desc>
+            <iconPath>Things/Item/MMT/Collectibles/Genes/ArchiteVoidWeaver</iconPath>
+            <cost>1</cost>
+            <effect>
+              <kind>BlinkRandom</kind>
+              <radius>15</radius>
+              <intParam>10</intParam>
+              <intParam2>5</intParam2>
+            </effect>
+          </li>
+        </actions>
+      </li>
+    </modExtensions>
+  </GeneDef>
+</Defs>

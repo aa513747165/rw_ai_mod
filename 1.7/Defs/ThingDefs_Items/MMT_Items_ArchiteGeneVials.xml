@@ -1,0 +1,929 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="MMT_GeneVialBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <drawerType>MapMeshOnly</drawerType>
+    <useHitPoints>true</useHitPoints>
+    <selectable>true</selectable>
+    <altitudeLayer>Item</altitudeLayer>
+    <tickerType>Never</tickerType>
+    <alwaysHaulable>true</alwaysHaulable>
+    <stackLimit>1</stackLimit>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>1600</MarketValue>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Mass>0.35</Mass>
+      <Flammability>0.2</Flammability>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>ItemsMisc</li>
+    </thingCategories>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchitePhoenix</defName>
+    <label>超凡基因液：凤凰涅槃基因</label>
+    <description>封装着超凡基因「凤凰涅槃基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：体内沉睡的超凡凤凰火种：遭遇致命伤害时原地涅槃，免除本次死亡、恢复约一半伤势与失血。火种触发后需 5 天重新充能（可在基因页查看次数，或用于自带行动期间持续守护）。纯被动守护，无需手动操作。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchitePhoenix</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchitePhoenix</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteHomeward</defName>
+    <label>超凡基因液：归乡跃迁基因</label>
+    <description>封装着超凡基因「归乡跃迁基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：改写空间坐标的超凡基因。基因携带者可在底部主动栏使用「归乡跃迁」，消耗 1 次共享充能跨地图传回己方主基地。共享池上限 2 次，每 2 天自动回充 1 次。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteHomeward</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteHomeward</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteBond</defName>
+    <label>超凡基因液：羁绊跃迁基因</label>
+    <description>封装着超凡基因「羁绊跃迁基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：以精神羁绊锁定队友位置的超凡基因。主动「羁绊跃迁」可从队友列表中挑选一名存活队友，将自己跨地图传送到其身边。共享池 2 次，每 3 天回充 1 次。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteBond</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteBond</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteSustenance</defName>
+    <label>超凡基因液：超凡自给基因</label>
+    <description>封装着超凡基因「超凡自给基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：超凡代谢重构基因：被动新陈代谢效率提高（biostatMet +4），睡意积累降低 20%。主动「生命补给」一键将自身饱食、清醒、娱乐三项需求全部拉满并清除营养不良/食物中毒；另附带冷却型「灵能专注」能力（5 分钟冷却，无限次）。生命补给共享池 2 次，每 1.5 天回充 1 次。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteSustenance</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteSustenance</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteMuse</defName>
+    <label>超凡基因液：灵感缪斯基因</label>
+    <description>封装着超凡基因「灵感缪斯基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：赋予携带者冷却型能力「缪斯启迪」（冷却 2.5 天，无限次使用）：对自己或一名殖民者激发随机灵感，并附加 60 秒灵能专注。无需任何灵能焦点或血源消耗，非灵能者亦可使用。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteMuse</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteMuse</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteClotting</defName>
+    <label>超凡基因液：超速凝血基因</label>
+    <description>封装着超凡基因「超速凝血基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动超凡基因：伤口愈合速度 ×4、免疫力获取速度 ×1.5；每 2000 tick 自动凝血，降低流血失血程度并加速浅表伤口闭合，永不使用次数。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteClotting</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteClotting</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteBulwark</defName>
+    <label>超凡基因液：不朽壁垒基因</label>
+    <description>封装着超凡基因「不朽壁垒基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动防御基因：受到伤害降低 25%（受 MMT 承伤下限护栏约束），自然利刃/钝器护甲 +0.08，痛阈休克阈值 +0.15。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteBulwark</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteBulwark</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteBlurRunner</defName>
+    <label>超凡基因液：残影疾行基因</label>
+    <description>封装着超凡基因「残影疾行基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：被动移动速度大幅提升、近战闪避 +0.08；赋予冷却型能力「残影跃迁」（20 秒冷却，无视视线阻挡跳跃 22 格，无限次，无血源消耗）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteBlurRunner</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteBlurRunner</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteSerene</defName>
+    <label>超凡基因液：超凡禅静基因</label>
+    <description>封装着超凡基因「超凡禅静基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动心灵基因：社交斗殴概率归零、攻击型精神崩溃权重归零、越狱倾向归零，睡意积累降低 40%，娱乐下降速度降低 40%。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteSerene</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteSerene</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteGenius</defName>
+    <label>超凡基因液：神匠灵智基因</label>
+    <description>封装着超凡基因「神匠灵智基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动神匠基因：全局学习系数提升 60%、全局工作速度 ×1.35、研究速度 ×1.5，并永久无视黑暗作业惩罚。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteGenius</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteGenius</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteNightEye</defName>
+    <label>超凡基因液：鹰眼全视基因</label>
+    <description>封装着超凡基因「鹰眼全视基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动鹰眼基因：永久无视黑暗，视力能力上限 +20%，远程射击精度系数 ×1.3、中程 ×1.15。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteNightEye</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteNightEye</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteTitanSkin</defName>
+    <label>超凡基因液：钢化肌骨基因</label>
+    <description>封装着超凡基因「钢化肌骨基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动钢化基因：利刃护甲 +0.12、钝器护甲 +0.12、热能护甲 +0.2（自然护甲受全局上限管控），负重携带能力 +50。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteTitanSkin</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteTitanSkin</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchitePyroGland</defName>
+    <label>超凡基因液：龙息烈焰基因</label>
+    <description>封装着超凡基因「龙息烈焰基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：赋予冷却型能力「龙息喷火」（42 秒冷却，无限次）：向前方扇形区域喷吐可燃超凡火流。非血族也可用，不耗血源。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchitePyroGland</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchitePyroGland</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteAcidGland</defName>
+    <label>超凡基因液：蚀骨酸雾基因</label>
+    <description>封装着超凡基因「蚀骨酸雾基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：赋予冷却型能力「蚀骨酸雾」（5 分钟冷却，无限次）：向 14.9 格内目标区域喷洒强酸液弹，腐蚀命中的敌人。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteAcidGland</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteAcidGland</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteInvisibility</defName>
+    <label>超凡基因液：折光隐身基因</label>
+    <description>封装着超凡基因「折光隐身基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：赋予冷却型能力「折光隐身」（70 秒冷却，持续 12 秒，无限次）：使自身光学与灵能信号同时隐形。非灵能者可用。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteInvisibility</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteInvisibility</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteSkyLeap</defName>
+    <label>超凡基因液：浮空掠影基因</label>
+    <description>封装着超凡基因「浮空掠影基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：被动移速 +0.2；赋予冷却型能力「浮空掠影」（15 秒冷却，无限次，无视视线跳跃 24 格，无血源消耗）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteSkyLeap</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteSkyLeap</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteBloodResurrect</defName>
+    <label>超凡基因液：血源复苏基因</label>
+    <description>封装着超凡基因「血源复苏基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：赋予冷却型能力「血源复苏」（15 天超长冷却，无限次但极罕见）：接触复活一具尸体，不消耗血源、不要求血族身份（仍沿用原版复活健康风险）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteBloodResurrect</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteBloodResurrect</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteAlchemy</defName>
+    <label>超凡基因液：点金炼化基因</label>
+    <description>封装着超凡基因「点金炼化基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：赋予冷却型能力「点金炼化」（约 1.67 天冷却，无限次）：远程将 12 格内的钢铁/钢渣转化为玻璃钢、黄金、铀或生化铁（无灵能熵值消耗）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteAlchemy</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteAlchemy</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteAegis</defName>
+    <label>超凡基因液：超凡灵盾基因</label>
+    <description>封装着超凡基因「超凡灵盾基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：纯被动灵盾基因：自带 120 点超凡灵盾值，承伤时灵盾优先吸收伤害（EMP 与原版护盾逻辑分离），每 30 秒自动恢复 15 点盾值；移速额外 +0.1。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteAegis</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>6</minRank>
+        <geneDef>MMT_Gene_ArchiteAegis</geneDef>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_GeneVialBase" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>MMT_GeneVial_ArchiteVoidWeaver</defName>
+    <label>超凡基因液：虚空织造基因</label>
+    <description>封装着超凡基因「虚空织造基因」的活性基因液（不可制造、不可直接饮用）。
+
+使用方法：对小人使用（右键或选中后点使用按钮），选择目标后远程/接触注射，直接植入异种基因且无需超凡胶囊；目标已拥有该基因时不会消耗基因液。
+
+回收：植入后，携带者在基因 gizmo 栏点击「提取超凡基因液」即可随时无损还原为本物品（重灌满能量），反复转移使用。
+
+效果概要：SS 级超凡基因：①主动「虚空星门·归乡」将自身与周围 8 格内队友一并传回主基地；②主动「本图群体跃迁」携带周围最多 5 名队友瞬移至附近随机安全点。两者共用 3 次充能池（2 天回 1 次）。另永久授予冷却能力「拔地造墙」（3 分钟冷却，十字造墙）。</description>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Vials/ArchiteVoidWeaver</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Forbiddable" />
+      <li Class="CompProperties_Usable">
+        <useJob>UseItem</useJob>
+        <useLabel>植入超凡基因</useLabel>
+        <useDuration>0</useDuration>
+        <showUseGizmo>true</showUseGizmo>
+      </li>
+      <li Class="CompProperties_Targetable">
+        <compClass>CompTargetable_SinglePawn</compClass>
+      </li>
+      <li>
+        <compClass>MyModeTest.CompTargetEffect_ImplantArchiteGene</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>1</collectibleKind>
+        <minRank>7</minRank>
+        <geneDef>MMT_Gene_ArchiteVoidWeaver</geneDef>
+        <enemyWeight>0.35</enemyWeight>
+        <eliteWeight>0.35</eliteWeight>
+        <bossWeight>0.35</bossWeight>
+        <dungeonWeight>0.35</dungeonWeight>
+        <mazeWeight>0.35</mazeWeight>
+        <worldBossWeight>0.35</worldBossWeight>
+        <armoryWeight>0.35</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

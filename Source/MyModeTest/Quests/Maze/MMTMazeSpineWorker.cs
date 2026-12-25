@@ -41,6 +41,7 @@ namespace MyModeTest
             {
                 // 普通层：预算版原版清层散装战利品 + 原版转盘宝箱（原 mod 默认堆/箱已被 WithholdsFloorLoot 扣掉）
                 MazeBudgetLootGen.SpawnClearLootAndChests(map, ctx.floor, comp);
+                CollectibleLoot.SpawnMazeFloorBonus(map, ctx.floor, DropCenter(comp, map), false);
                 return;
             }
 
@@ -93,6 +94,8 @@ namespace MyModeTest
                 Messages.Message($"迷宫第 {ctx.floor} 层 BOSS 已击败：巢穴战利品已额外投放（III~V 档，共 {1 + copies} 份）",
                     new LookTargets(center, map), MessageTypeDefOf.PositiveEvent, false);
             }
+
+            CollectibleLoot.SpawnMazeFloorBonus(map, ctx.floor, center, true);
         }
 
         private static IntVec3 DropCenter(DungeonMapComponent comp, Map map)

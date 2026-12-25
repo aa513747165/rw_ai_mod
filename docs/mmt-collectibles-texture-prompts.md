@@ -1,0 +1,270 @@
+# MMT 超凡收藏体系贴图 AI 提示词文档（82 张）
+
+> 本文件由 `tools/build_mmt_collectibles.py` 自动生成，请勿手改。
+> 当前状态：**82 张终稿已全部出图并导入项目**（128×128 RGBA 透明背景低分辨率终稿 PNG，保持原图宽高未缩放压缩，左下角生成水印已清除）。生成器不会覆盖已有 PNG。
+
+## 统一美术风格要求
+
+- 风格：RimWorld 原版物品图标风格、精致立体感、45° 俯视微透视或正视角图标构图、边缘清晰、金属/晶体质感强、柔和高光与明暗交界；透明背景（RGBA PNG），不要投影到地面、不要文字、不要水印、不要边框卡片。
+- 尺寸：保持原图宽高比例（本批终稿为 128×128 方形 RGBA 原尺寸 PNG）。
+- 超凡基因图标的意象必须与对应能力一眼可辨；基因液统一为玻璃注射瓶但液体颜色/核心符号与对应基因主题一致。
+
+## 文件路径与提示词明细
+
+### 一、超凡基因图标（20 张，`iconPath` 引用）
+
+- 【已出图】**凤凰涅槃基因** — `Things/Item/MMT/Collectibles/Genes/ArchitePhoenix`
+  - 画面元素：一枚悬浮的金红色凤凰羽状基因螺旋晶体，核心燃烧着不灭的橙金圣火，翅膀状能量纹路环绕。主色调 RGB (255, 110, 30) / 辅色 RGB (255, 215, 80)。
+  - 提示词：`RimWorld item icon, 凤凰涅槃基因 (gene type), 一枚悬浮的金红色凤凰羽状基因螺旋晶体，核心燃烧着不灭的橙金圣火，翅膀状能量纹路环绕, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**归乡跃迁基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteHomeward`
+  - 画面元素：一枚蓝紫色空间坐标螺旋基因晶体，中央镶嵌着指向家园方向的微缩星图罗盘与跃迁光环。主色调 RGB (50, 140, 255) / 辅色 RGB (160, 120, 255)。
+  - 提示词：`RimWorld item icon, 归乡跃迁基因 (gene type), 一枚蓝紫色空间坐标螺旋基因晶体，中央镶嵌着指向家园方向的微缩星图罗盘与跃迁光环, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**羁绊跃迁基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteBond`
+  - 画面元素：两枚相互缠绕的心形双螺旋基因光链，青色与玫瑰金色光线交织形成共鸣桥梁。主色调 RGB (40, 210, 210) / 辅色 RGB (255, 130, 190)。
+  - 提示词：`RimWorld item icon, 羁绊跃迁基因 (gene type), 两枚相互缠绕的心形双螺旋基因光链，青色与玫瑰金色光线交织形成共鸣桥梁, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超凡自给基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteSustenance`
+  - 画面元素：翠绿色生机勃勃的生命树状基因双螺旋，叶片间流淌着金色营养光液与饱满果实光点。主色调 RGB (60, 220, 110) / 辅色 RGB (200, 255, 120)。
+  - 提示词：`RimWorld item icon, 超凡自给基因 (gene type), 翠绿色生机勃勃的生命树状基因双螺旋，叶片间流淌着金色营养光液与饱满果实光点, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**灵感缪斯基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteMuse`
+  - 画面元素：银白色琴弦状基因光纹环绕一颗星芒竖琴核心，音波化作金色灵感火花四散飞舞。主色调 RGB (180, 170, 255) / 辅色 RGB (255, 220, 120)。
+  - 提示词：`RimWorld item icon, 灵感缪斯基因 (gene type), 银白色琴弦状基因光纹环绕一颗星芒竖琴核心，音波化作金色灵感火花四散飞舞, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超速凝血基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteClotting`
+  - 画面元素：绯红与珍珠白交织的基因链，周围环绕着迅速凝成晶盾的血小板能量微粒。主色调 RGB (210, 40, 70) / 辅色 RGB (255, 170, 180)。
+  - 提示词：`RimWorld item icon, 超速凝血基因 (gene type), 绯红与珍珠白交织的基因链，周围环绕着迅速凝成晶盾的血小板能量微粒, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**不朽壁垒基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteBulwark`
+  - 画面元素：古铜金色盾牌形基因晶格，层叠六边形能量装甲板组成坚不可摧的壁垒纹理。主色调 RGB (190, 140, 50) / 辅色 RGB (255, 220, 130)。
+  - 提示词：`RimWorld item icon, 不朽壁垒基因 (gene type), 古铜金色盾牌形基因晶格，层叠六边形能量装甲板组成坚不可摧的壁垒纹理, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**残影疾行基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteBlurRunner`
+  - 画面元素：电光蓝与青色拉长的速度残影基因链，后方拖出多重幻影轨迹与风压涡流。主色调 RGB (40, 200, 255) / 辅色 RGB (140, 255, 230)。
+  - 提示词：`RimWorld item icon, 残影疾行基因 (gene type), 电光蓝与青色拉长的速度残影基因链，后方拖出多重幻影轨迹与风压涡流, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超凡禅静基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteSerene`
+  - 画面元素：月白与淡青色的莲花状基因光纹，中心湖面如镜般平静，环绕柔和冥想涟漪。主色调 RGB (150, 220, 220) / 辅色 RGB (235, 250, 255)。
+  - 提示词：`RimWorld item icon, 超凡禅静基因 (gene type), 月白与淡青色的莲花状基因光纹，中心湖面如镜般平静，环绕柔和冥想涟漪, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**神匠灵智基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteGenius`
+  - 画面元素：琥珀金与靛蓝色发光齿轮大脑基因结构，精密齿轮组围绕神经元光球高速咬合运转。主色调 RGB (255, 175, 40) / 辅色 RGB (80, 120, 255)。
+  - 提示词：`RimWorld item icon, 神匠灵智基因 (gene type), 琥珀金与靛蓝色发光齿轮大脑基因结构，精密齿轮组围绕神经元光球高速咬合运转, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**鹰眼全视基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteNightEye`
+  - 画面元素：金绿色猛禽之瞳基因晶体，放射状虹膜纹理中央一枚锐利十字准星与暗夜星光。主色调 RGB (90, 230, 140) / 辅色 RGB (255, 230, 60)。
+  - 提示词：`RimWorld item icon, 鹰眼全视基因 (gene type), 金绿色猛禽之瞳基因晶体，放射状虹膜纹理中央一枚锐利十字准星与暗夜星光, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**钢化肌骨基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteTitanSkin`
+  - 画面元素：银灰色金属肌肉纤维编织的基因结构，表面覆盖冷光钛合金鳞片与青色能量脉络。主色调 RGB (160, 175, 195) / 辅色 RGB (90, 210, 255)。
+  - 提示词：`RimWorld item icon, 钢化肌骨基因 (gene type), 银灰色金属肌肉纤维编织的基因结构，表面覆盖冷光钛合金鳞片与青色能量脉络, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**龙息烈焰基因** — `Things/Item/MMT/Collectibles/Genes/ArchitePyroGland`
+  - 画面元素：赤红与熔橙色的龙形火囊基因腺体，表面裂纹喷薄出滚滚烈焰与火星。主色调 RGB (255, 60, 30) / 辅色 RGB (255, 190, 40)。
+  - 提示词：`RimWorld item icon, 龙息烈焰基因 (gene type), 赤红与熔橙色的龙形火囊基因腺体，表面裂纹喷薄出滚滚烈焰与火星, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**蚀骨酸雾基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteAcidGland`
+  - 画面元素：荧光黄绿与暗紫色毒囊基因结构，半透明质膜包裹着冒泡的腐蚀性酸液滴。主色调 RGB (150, 240, 30) / 辅色 RGB (90, 40, 130)。
+  - 提示词：`RimWorld item icon, 蚀骨酸雾基因 (gene type), 荧光黄绿与暗紫色毒囊基因结构，半透明质膜包裹着冒泡的腐蚀性酸液滴, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**折光隐身基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteInvisibility`
+  - 画面元素：半透明棱镜折射晶体的基因链，周围景物光波被折射扭曲成彩虹色透明涟漪。主色调 RGB (160, 220, 255) / 辅色 RGB (230, 200, 255)。
+  - 提示词：`RimWorld item icon, 折光隐身基因 (gene type), 半透明棱镜折射晶体的基因链，周围景物光波被折射扭曲成彩虹色透明涟漪, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**浮空掠影基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteSkyLeap`
+  - 画面元素：天青与云白色羽翼状基因翼片，底部喷射出反重力悬浮环与升腾气流。主色调 RGB (80, 190, 255) / 辅色 RGB (235, 250, 255)。
+  - 提示词：`RimWorld item icon, 浮空掠影基因 (gene type), 天青与云白色羽翼状基因翼片，底部喷射出反重力悬浮环与升腾气流, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**血源复苏基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteBloodResurrect`
+  - 画面元素：深红与白金交织的圣杯形基因核心，一滴蕴含生命回路的金色血滴悬浮于双螺旋中央。主色调 RGB (170, 20, 50) / 辅色 RGB (255, 210, 120)。
+  - 提示词：`RimWorld item icon, 血源复苏基因 (gene type), 深红与白金交织的圣杯形基因核心，一滴蕴含生命回路的金色血滴悬浮于双螺旋中央, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**点金炼化基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteAlchemy`
+  - 画面元素：黄金与秘银色炼金圆阵环绕的基因锥体，铁灰色矿石在阵中被重组成璀璨金砖与金锭。主色调 RGB (235, 185, 40) / 辅色 RGB (200, 230, 255)。
+  - 提示词：`RimWorld item icon, 点金炼化基因 (gene type), 黄金与秘银色炼金圆阵环绕的基因锥体，铁灰色矿石在阵中被重组成璀璨金砖与金锭, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超凡灵盾基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteAegis`
+  - 画面元素：青蓝与银白交织的六边形蜂窝能量护盾基因球，表面一层透明发光的灵能护膜正在回充。主色调 RGB (40, 190, 255) / 辅色 RGB (210, 250, 255)。
+  - 提示词：`RimWorld item icon, 超凡灵盾基因 (gene type), 青蓝与银白交织的六边形蜂窝能量护盾基因球，表面一层透明发光的灵能护膜正在回充, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**虚空织造基因** — `Things/Item/MMT/Collectibles/Genes/ArchiteVoidWeaver`
+  - 画面元素：深紫与星点银光交织的虚空星门基因环，环内是微缩星云旋涡与几何空间折叠裂缝。主色调 RGB (120, 50, 240) / 辅色 RGB (230, 200, 255)。
+  - 提示词：`RimWorld item icon, 虚空织造基因 (gene type), 深紫与星点银光交织的虚空星门基因环，环内是微缩星云旋涡与几何空间折叠裂缝, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+
+### 二、超凡基因液物品贴图（20 张，`texPath` 引用）
+
+- 【已出图】**凤凰涅槃基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchitePhoenix`
+  - 画面元素：一枚悬浮的金红色凤凰羽状基因螺旋晶体，核心燃烧着不灭的橙金圣火，翅膀状能量纹路环绕（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (255, 110, 30) / 辅色 RGB (255, 215, 80)。
+  - 提示词：`RimWorld item icon, 凤凰涅槃基因基因液 (vial type), 一枚悬浮的金红色凤凰羽状基因螺旋晶体，核心燃烧着不灭的橙金圣火，翅膀状能量纹路环绕（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**归乡跃迁基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteHomeward`
+  - 画面元素：一枚蓝紫色空间坐标螺旋基因晶体，中央镶嵌着指向家园方向的微缩星图罗盘与跃迁光环（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (50, 140, 255) / 辅色 RGB (160, 120, 255)。
+  - 提示词：`RimWorld item icon, 归乡跃迁基因基因液 (vial type), 一枚蓝紫色空间坐标螺旋基因晶体，中央镶嵌着指向家园方向的微缩星图罗盘与跃迁光环（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**羁绊跃迁基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteBond`
+  - 画面元素：两枚相互缠绕的心形双螺旋基因光链，青色与玫瑰金色光线交织形成共鸣桥梁（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (40, 210, 210) / 辅色 RGB (255, 130, 190)。
+  - 提示词：`RimWorld item icon, 羁绊跃迁基因基因液 (vial type), 两枚相互缠绕的心形双螺旋基因光链，青色与玫瑰金色光线交织形成共鸣桥梁（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超凡自给基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteSustenance`
+  - 画面元素：翠绿色生机勃勃的生命树状基因双螺旋，叶片间流淌着金色营养光液与饱满果实光点（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (60, 220, 110) / 辅色 RGB (200, 255, 120)。
+  - 提示词：`RimWorld item icon, 超凡自给基因基因液 (vial type), 翠绿色生机勃勃的生命树状基因双螺旋，叶片间流淌着金色营养光液与饱满果实光点（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**灵感缪斯基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteMuse`
+  - 画面元素：银白色琴弦状基因光纹环绕一颗星芒竖琴核心，音波化作金色灵感火花四散飞舞（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (180, 170, 255) / 辅色 RGB (255, 220, 120)。
+  - 提示词：`RimWorld item icon, 灵感缪斯基因基因液 (vial type), 银白色琴弦状基因光纹环绕一颗星芒竖琴核心，音波化作金色灵感火花四散飞舞（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超速凝血基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteClotting`
+  - 画面元素：绯红与珍珠白交织的基因链，周围环绕着迅速凝成晶盾的血小板能量微粒（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (210, 40, 70) / 辅色 RGB (255, 170, 180)。
+  - 提示词：`RimWorld item icon, 超速凝血基因基因液 (vial type), 绯红与珍珠白交织的基因链，周围环绕着迅速凝成晶盾的血小板能量微粒（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**不朽壁垒基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteBulwark`
+  - 画面元素：古铜金色盾牌形基因晶格，层叠六边形能量装甲板组成坚不可摧的壁垒纹理（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (190, 140, 50) / 辅色 RGB (255, 220, 130)。
+  - 提示词：`RimWorld item icon, 不朽壁垒基因基因液 (vial type), 古铜金色盾牌形基因晶格，层叠六边形能量装甲板组成坚不可摧的壁垒纹理（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**残影疾行基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteBlurRunner`
+  - 画面元素：电光蓝与青色拉长的速度残影基因链，后方拖出多重幻影轨迹与风压涡流（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (40, 200, 255) / 辅色 RGB (140, 255, 230)。
+  - 提示词：`RimWorld item icon, 残影疾行基因基因液 (vial type), 电光蓝与青色拉长的速度残影基因链，后方拖出多重幻影轨迹与风压涡流（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超凡禅静基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteSerene`
+  - 画面元素：月白与淡青色的莲花状基因光纹，中心湖面如镜般平静，环绕柔和冥想涟漪（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (150, 220, 220) / 辅色 RGB (235, 250, 255)。
+  - 提示词：`RimWorld item icon, 超凡禅静基因基因液 (vial type), 月白与淡青色的莲花状基因光纹，中心湖面如镜般平静，环绕柔和冥想涟漪（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**神匠灵智基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteGenius`
+  - 画面元素：琥珀金与靛蓝色发光齿轮大脑基因结构，精密齿轮组围绕神经元光球高速咬合运转（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (255, 175, 40) / 辅色 RGB (80, 120, 255)。
+  - 提示词：`RimWorld item icon, 神匠灵智基因基因液 (vial type), 琥珀金与靛蓝色发光齿轮大脑基因结构，精密齿轮组围绕神经元光球高速咬合运转（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**鹰眼全视基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteNightEye`
+  - 画面元素：金绿色猛禽之瞳基因晶体，放射状虹膜纹理中央一枚锐利十字准星与暗夜星光（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (90, 230, 140) / 辅色 RGB (255, 230, 60)。
+  - 提示词：`RimWorld item icon, 鹰眼全视基因基因液 (vial type), 金绿色猛禽之瞳基因晶体，放射状虹膜纹理中央一枚锐利十字准星与暗夜星光（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**钢化肌骨基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteTitanSkin`
+  - 画面元素：银灰色金属肌肉纤维编织的基因结构，表面覆盖冷光钛合金鳞片与青色能量脉络（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (160, 175, 195) / 辅色 RGB (90, 210, 255)。
+  - 提示词：`RimWorld item icon, 钢化肌骨基因基因液 (vial type), 银灰色金属肌肉纤维编织的基因结构，表面覆盖冷光钛合金鳞片与青色能量脉络（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**龙息烈焰基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchitePyroGland`
+  - 画面元素：赤红与熔橙色的龙形火囊基因腺体，表面裂纹喷薄出滚滚烈焰与火星（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (255, 60, 30) / 辅色 RGB (255, 190, 40)。
+  - 提示词：`RimWorld item icon, 龙息烈焰基因基因液 (vial type), 赤红与熔橙色的龙形火囊基因腺体，表面裂纹喷薄出滚滚烈焰与火星（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**蚀骨酸雾基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteAcidGland`
+  - 画面元素：荧光黄绿与暗紫色毒囊基因结构，半透明质膜包裹着冒泡的腐蚀性酸液滴（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (150, 240, 30) / 辅色 RGB (90, 40, 130)。
+  - 提示词：`RimWorld item icon, 蚀骨酸雾基因基因液 (vial type), 荧光黄绿与暗紫色毒囊基因结构，半透明质膜包裹着冒泡的腐蚀性酸液滴（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**折光隐身基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteInvisibility`
+  - 画面元素：半透明棱镜折射晶体的基因链，周围景物光波被折射扭曲成彩虹色透明涟漪（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (160, 220, 255) / 辅色 RGB (230, 200, 255)。
+  - 提示词：`RimWorld item icon, 折光隐身基因基因液 (vial type), 半透明棱镜折射晶体的基因链，周围景物光波被折射扭曲成彩虹色透明涟漪（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**浮空掠影基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteSkyLeap`
+  - 画面元素：天青与云白色羽翼状基因翼片，底部喷射出反重力悬浮环与升腾气流（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (80, 190, 255) / 辅色 RGB (235, 250, 255)。
+  - 提示词：`RimWorld item icon, 浮空掠影基因基因液 (vial type), 天青与云白色羽翼状基因翼片，底部喷射出反重力悬浮环与升腾气流（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**血源复苏基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteBloodResurrect`
+  - 画面元素：深红与白金交织的圣杯形基因核心，一滴蕴含生命回路的金色血滴悬浮于双螺旋中央（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (170, 20, 50) / 辅色 RGB (255, 210, 120)。
+  - 提示词：`RimWorld item icon, 血源复苏基因基因液 (vial type), 深红与白金交织的圣杯形基因核心，一滴蕴含生命回路的金色血滴悬浮于双螺旋中央（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**点金炼化基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteAlchemy`
+  - 画面元素：黄金与秘银色炼金圆阵环绕的基因锥体，铁灰色矿石在阵中被重组成璀璨金砖与金锭（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (235, 185, 40) / 辅色 RGB (200, 230, 255)。
+  - 提示词：`RimWorld item icon, 点金炼化基因基因液 (vial type), 黄金与秘银色炼金圆阵环绕的基因锥体，铁灰色矿石在阵中被重组成璀璨金砖与金锭（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超凡灵盾基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteAegis`
+  - 画面元素：青蓝与银白交织的六边形蜂窝能量护盾基因球，表面一层透明发光的灵能护膜正在回充（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (40, 190, 255) / 辅色 RGB (210, 250, 255)。
+  - 提示词：`RimWorld item icon, 超凡灵盾基因基因液 (vial type), 青蓝与银白交织的六边形蜂窝能量护盾基因球，表面一层透明发光的灵能护膜正在回充（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**虚空织造基因基因液** — `Things/Item/MMT/Collectibles/Vials/ArchiteVoidWeaver`
+  - 画面元素：深紫与星点银光交织的虚空星门基因环，环内是微缩星云旋涡与几何空间折叠裂缝（封装在透明玻璃基因注射瓶内的液体形态）。主色调 RGB (120, 50, 240) / 辅色 RGB (230, 200, 255)。
+  - 提示词：`RimWorld item icon, 虚空织造基因基因液 (vial type), 深紫与星点银光交织的虚空星门基因环，环内是微缩星云旋涡与几何空间折叠裂缝（封装在透明玻璃基因注射瓶内的液体形态）, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+
+### 三、超凡植入物物品贴图（20 张，`texPath` 引用）
+
+- 【已出图】**家园信标核心** — `Things/Item/MMT/Collectibles/Implants/HomeBeaconCore`
+  - 画面元素：一颗镶嵌着碧蓝跃迁晶核的金色脑域信标核心，表面刻满星图回路并悬浮着微型传送环。主色调 RGB (40, 170, 255) / 辅色 RGB (255, 210, 90)。
+  - 提示词：`RimWorld item icon, 家园信标核心 (implant type), 一颗镶嵌着碧蓝跃迁晶核的金色脑域信标核心，表面刻满星图回路并悬浮着微型传送环, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**羁绊跃迁器** — `Things/Item/MMT/Collectibles/Implants/SoulLinkTeleporter`
+  - 画面元素：银白色对称双环脑机跃迁装置，中央蓝紫电弧连接两端芯片触点。主色调 RGB (90, 140, 255) / 辅色 RGB (210, 170, 255)。
+  - 提示词：`RimWorld item icon, 羁绊跃迁器 (implant type), 银白色对称双环脑机跃迁装置，中央蓝紫电弧连接两端芯片触点, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**维生合成仪** — `Things/Item/MMT/Collectibles/Implants/SomaSynthesizer`
+  - 画面元素：圆筒形青铜与翡翠色营养合成炉核心，透明视窗内绿色营养液翻腾冒泡。主色调 RGB (50, 200, 110) / 辅色 RGB (230, 190, 80)。
+  - 提示词：`RimWorld item icon, 维生合成仪 (implant type), 圆筒形青铜与翡翠色营养合成炉核心，透明视窗内绿色营养液翻腾冒泡, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**静滞休眠节点** — `Things/Item/MMT/Collectibles/Implants/StasisSleepNode`
+  - 画面元素：冰蓝色月牙形低温休眠舱芯片，周围凝结着细小冰晶与静滞波纹。主色调 RGB (80, 190, 255) / 辅色 RGB (220, 250, 255)。
+  - 提示词：`RimWorld item icon, 静滞休眠节点 (implant type), 冰蓝色月牙形低温休眠舱芯片，周围凝结着细小冰晶与静滞波纹, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**欢愉共鸣器** — `Things/Item/MMT/Collectibles/Implants/JoyResonator`
+  - 画面元素：粉金色声波共振圆环芯片，环形琴弦放射出彩色音符状光波。主色调 RGB (255, 110, 200) / 辅色 RGB (255, 215, 120)。
+  - 提示词：`RimWorld item icon, 欢愉共鸣器 (implant type), 粉金色声波共振圆环芯片，环形琴弦放射出彩色音符状光波, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**清心冥想芯片** — `Things/Item/MMT/Collectibles/Implants/MindClarityChip`
+  - 画面元素：白玉与淡金构成的菩提叶形冥想芯片，中心一点青色灵火澄澈明亮。主色调 RGB (150, 230, 210) / 辅色 RGB (255, 235, 180)。
+  - 提示词：`RimWorld item icon, 清心冥想芯片 (implant type), 白玉与淡金构成的菩提叶形冥想芯片，中心一点青色灵火澄澈明亮, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**相位闪烁脊椎** — `Things/Item/MMT/Collectibles/Implants/PhaseBlinkSpine`
+  - 画面元素：蓝紫色多节脊椎骨形机械植入体，每一节之间跳跃着闪烁的空间裂隙电弧。主色调 RGB (110, 80, 255) / 辅色 RGB (120, 230, 255)。
+  - 提示词：`RimWorld item icon, 相位闪烁脊椎 (implant type), 蓝紫色多节脊椎骨形机械植入体，每一节之间跳跃着闪烁的空间裂隙电弧, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**泰坦守护炉心** — `Things/Item/MMT/Collectibles/Implants/TitanAegisHeart`
+  - 画面元素：赤金与熔岩橙色的机械心脏炉心，外部包裹厚重泰坦装甲瓣与环形散热片。主色调 RGB (235, 110, 40) / 辅色 RGB (255, 215, 90)。
+  - 提示词：`RimWorld item icon, 泰坦守护炉心 (implant type), 赤金与熔岩橙色的机械心脏炉心，外部包裹厚重泰坦装甲瓣与环形散热片, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**生态穹顶核心** — `Things/Item/MMT/Collectibles/Implants/ClimateDomeCore`
+  - 画面元素：透明玻璃穹顶包裹的微缩生态圈植入核心，半边飘着微雨半边洒满阳光，底部是翠绿地表。主色调 RGB (80, 200, 220) / 辅色 RGB (180, 255, 140)。
+  - 提示词：`RimWorld item icon, 生态穹顶核心 (implant type), 透明玻璃穹顶包裹的微缩生态圈植入核心，半边飘着微雨半边洒满阳光，底部是翠绿地表, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**纳米重构核心** — `Things/Item/MMT/Collectibles/Implants/NanoforgeCore`
+  - 画面元素：银灰色精密纳米蜂群机械核心，无数微型六边形纳米机械正从核心涌出修补金属裂纹。主色调 RGB (170, 180, 195) / 辅色 RGB (120, 255, 200)。
+  - 提示词：`RimWorld item icon, 纳米重构核心 (implant type), 银灰色精密纳米蜂群机械核心，无数微型六边形纳米机械正从核心涌出修补金属裂纹, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超压造血泵** — `Things/Item/MMT/Collectibles/Implants/SanguinePump`
+  - 画面元素：深红色压力泵式人造心脏，两侧连接银色加压血管管路与发光血氧指示环。主色调 RGB (220, 40, 60) / 辅色 RGB (255, 170, 120)。
+  - 提示词：`RimWorld item icon, 超压造血泵 (implant type), 深红色压力泵式人造心脏，两侧连接银色加压血管管路与发光血氧指示环, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**超频运动脊椎** — `Things/Item/MMT/Collectibles/Implants/OverclockSpine`
+  - 画面元素：亮橙色超频芯片与黑色碳纤维脊椎骨节结合体，表面电流纹路正在高速闪烁。主色调 RGB (255, 130, 30) / 辅色 RGB (255, 235, 120)。
+  - 提示词：`RimWorld item icon, 超频运动脊椎 (implant type), 亮橙色超频芯片与黑色碳纤维脊椎骨节结合体，表面电流纹路正在高速闪烁, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**支配脉冲核心** — `Things/Item/MMT/Collectibles/Implants/DominationPulseCore`
+  - 画面元素：紫黑色尖刺灵能皇冠形脑域核心，中心眼球状晶石放射出扭曲心智的紫色波纹。主色调 RGB (160, 50, 220) / 辅色 RGB (255, 90, 180)。
+  - 提示词：`RimWorld item icon, 支配脉冲核心 (implant type), 紫黑色尖刺灵能皇冠形脑域核心，中心眼球状晶石放射出扭曲心智的紫色波纹, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**时滞力场发生器** — `Things/Item/MMT/Collectibles/Implants/StasisFieldEmitter`
+  - 画面元素：青铜沙漏与银色时钟齿轮嵌套在圆柱力场环中的核心，蓝色时间凝滞光环向外扩散。主色调 RGB (90, 200, 255) / 辅色 RGB (230, 190, 100)。
+  - 提示词：`RimWorld item icon, 时滞力场发生器 (implant type), 青铜沙漏与银色时钟齿轮嵌套在圆柱力场环中的核心，蓝色时间凝滞光环向外扩散, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**电磁震荡核心** — `Things/Item/MMT/Collectibles/Implants/EMPDisruptorCore`
+  - 画面元素：蓝白高压电浆球核心环绕四根铜线圈电极，刺眼的蓝白电弧在电极之间爆裂跳跃。主色调 RGB (50, 160, 255) / 辅色 RGB (190, 245, 255)。
+  - 提示词：`RimWorld item icon, 电磁震荡核心 (implant type), 蓝白高压电浆球核心环绕四根铜线圈电极，刺眼的蓝白电弧在电极之间爆裂跳跃, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**磁力收纳核心** — `Things/Item/MMT/Collectibles/Implants/MagneticRetrieverCore`
+  - 画面元素：U 形红银双色超强磁石核心，周围金属零件、武器与资源块正被磁力光束吸向中心。主色调 RGB (235, 70, 60) / 辅色 RGB (200, 210, 225)。
+  - 提示词：`RimWorld item icon, 磁力收纳核心 (implant type), U 形红银双色超强磁石核心，周围金属零件、武器与资源块正被磁力光束吸向中心, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**神经灌注芯片** — `Things/Item/MMT/Collectibles/Implants/NeuralSkillInjector`
+  - 画面元素：黑金芯片底座上悬浮着打开的发光书籍与数据流页面，无数金色符文流入脑部神经接口。主色调 RGB (255, 195, 50) / 辅色 RGB (110, 190, 255)。
+  - 提示词：`RimWorld item icon, 神经灌注芯片 (implant type), 黑金芯片底座上悬浮着打开的发光书籍与数据流页面，无数金色符文流入脑部神经接口, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**纳米医疗核心** — `Things/Item/MMT/Collectibles/Implants/AutoMedRegenerator`
+  - 画面元素：珍珠白与荧光绿十字标志的纳米医疗核心，圆润医疗胶囊状外壳展开露出绿色生命光轮。主色调 RGB (70, 230, 140) / 辅色 RGB (245, 250, 245)。
+  - 提示词：`RimWorld item icon, 纳米医疗核心 (implant type), 珍珠白与荧光绿十字标志的纳米医疗核心，圆润医疗胶囊状外壳展开露出绿色生命光轮, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**棱镜反伤甲** — `Things/Item/MMT/Collectibles/Implants/ThornReflectorShell`
+  - 画面元素：彩虹棱镜切面构成的晶体胸甲核心，尖锐棱面反射出耀眼折光与向外弹射的能量光束。主色调 RGB (190, 150, 255) / 辅色 RGB (120, 240, 255)。
+  - 提示词：`RimWorld item icon, 棱镜反伤甲 (implant type), 彩虹棱镜切面构成的晶体胸甲核心，尖锐棱面反射出耀眼折光与向外弹射的能量光束, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**天基打击信标** — `Things/Item/MMT/Collectibles/Implants/OrbitalStrikeUplink`
+  - 画面元素：黑曜石与赤红金边卫星接收锅形脑部信标，顶部一束猩红激光直指苍穹，天空回响着轨道准星光环。主色调 RGB (220, 50, 60) / 辅色 RGB (255, 190, 80)。
+  - 提示词：`RimWorld item icon, 天基打击信标 (implant type), 黑曜石与赤红金边卫星接收锅形脑部信标，顶部一束猩红激光直指苍穹，天空回响着轨道准星光环, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+
+### 四、特殊圣物与线索物品贴图（22 张，`texPath` 引用）
+
+- 【已出图】**丰饶圣杯** — `Things/Item/MMT/Collectibles/Relics/FeastChalice`
+  - 画面元素：镶嵌红宝石与翡翠的奢华紫金圣杯，杯口满溢金红色发光美酒，周围环绕麦穗与葡萄藤蔓浮雕。主色调 RGB (225, 170, 50) / 辅色 RGB (220, 50, 90)。
+  - 提示词：`RimWorld item icon, 丰饶圣杯 (relic type), 镶嵌红宝石与翡翠的奢华紫金圣杯，杯口满溢金红色发光美酒，周围环绕麦穗与葡萄藤蔓浮雕, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**梦神星枕** — `Things/Item/MMT/Collectibles/Relics/OneiroPillow`
+  - 画面元素：深蓝天鹅绒质地的柔软星纹枕头，表面刺绣银白星座连线，枕角垂落发光星尘流苏。主色调 RGB (70, 100, 230) / 辅色 RGB (210, 225, 255)。
+  - 提示词：`RimWorld item icon, 梦神星枕 (relic type), 深蓝天鹅绒质地的柔软星纹枕头，表面刺绣银白星座连线，枕角垂落发光星尘流苏, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**归乡圣石** — `Things/Item/MMT/Collectibles/Relics/HomecomingStone`
+  - 画面元素：青金石质地的古朴心形界域石，表面天然金色纹路勾勒出家园小屋图案，外围环绕青色传送符文环。主色调 RGB (40, 170, 180) / 辅色 RGB (255, 215, 100)。
+  - 提示词：`RimWorld item icon, 归乡圣石 (relic type), 青金石质地的古朴心形界域石，表面天然金色纹路勾勒出家园小屋图案，外围环绕青色传送符文环, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**聚友号角** — `Things/Item/MMT/Collectibles/Relics/FellowshipHorn`
+  - 画面元素：抛光白银与玫瑰金长号角，号身缠绕藤蔓金纹并挂着一枚青蓝色友盟铃铛挂坠。主色调 RGB (200, 210, 225) / 辅色 RGB (255, 180, 120)。
+  - 提示词：`RimWorld item icon, 聚友号角 (relic type), 抛光白银与玫瑰金长号角，号身缠绕藤蔓金纹并挂着一枚青蓝色友盟铃铛挂坠, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**不灭神像** — `Things/Item/MMT/Collectibles/Relics/AegisIdol`
+  - 画面元素：古朴墨玉与黄金拼接的守护天使神像小雕塑，双手合抱一枚温暖发光的琥珀神火宝珠。主色调 RGB (240, 200, 100) / 辅色 RGB (150, 160, 175)。
+  - 提示词：`RimWorld item icon, 不灭神像 (relic type), 古朴墨玉与黄金拼接的守护天使神像小雕塑，双手合抱一枚温暖发光的琥珀神火宝珠, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**命运骰子** — `Things/Item/MMT/Collectibles/Relics/FateDice`
+  - 画面元素：半透明的琥珀晶石二十面/六面魔幻骰子，切面内封存着金、紫、红三色命运光丝，数字被神秘星纹替代。主色调 RGB (255, 185, 50) / 辅色 RGB (190, 90, 255)。
+  - 提示词：`RimWorld item icon, 命运骰子 (relic type), 半透明的琥珀晶石二十面/六面魔幻骰子，切面内封存着金、紫、红三色命运光丝，数字被神秘星纹替代, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**日冕核心** — `Things/Item/MMT/Collectibles/Relics/SunForgeCore`
+  - 画面元素：炽白核心被金红色日冕火环包裹的恒星碎片球体，表面喷涌出小型耀斑与日珥火舌。主色调 RGB (255, 200, 60) / 辅色 RGB (255, 90, 30)。
+  - 提示词：`RimWorld item icon, 日冕核心 (relic type), 炽白核心被金红色日冕火环包裹的恒星碎片球体，表面喷涌出小型耀斑与日珥火舌, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**翠神丰穰角** — `Things/Item/MMT/Collectibles/Relics/VerdantCornucopia`
+  - 画面元素：翠玉与黄金螺旋雕琢的丰收羊角，角口溢出饱满麦穗、葡萄、南瓜与闪烁绿光的新芽。主色调 RGB (50, 210, 100) / 辅色 RGB (245, 205, 80)。
+  - 提示词：`RimWorld item icon, 翠神丰穰角 (relic type), 翠玉与黄金螺旋雕琢的丰收羊角，角口溢出饱满麦穗、葡萄、南瓜与闪烁绿光的新芽, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**极光瓶** — `Things/Item/MMT/Collectibles/Relics/BottledAurora`
+  - 画面元素：精雕水晶玻璃瓶中封存着流动的翠绿与紫色极光光带，瓶塞为银色雪花造型并飘散细小冰晶。主色调 RGB (60, 240, 170) / 辅色 RGB (170, 100, 255)。
+  - 提示词：`RimWorld item icon, 极光瓶 (relic type), 精雕水晶玻璃瓶中封存着流动的翠绿与紫色极光光带，瓶塞为银色雪花造型并飘散细小冰晶, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**贤者之石碎片** — `Things/Item/MMT/Collectibles/Relics/PhilosopherStoneShard`
+  - 画面元素：不规则切割的深红宝石贤者之石，内部闪耀金红两色炼金火焰与复杂的几何铭文刻痕。主色调 RGB (220, 30, 60) / 辅色 RGB (255, 200, 60)。
+  - 提示词：`RimWorld item icon, 贤者之石碎片 (relic type), 不规则切割的深红宝石贤者之石，内部闪耀金红两色炼金火焰与复杂的几何铭文刻痕, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**迁徙圣钟** — `Things/Item/MMT/Collectibles/Relics/MigratoryBell`
+  - 画面元素：刻满归乡符文的青铜古钟，钟身悬挂翠绿玉佩，钟口溢出一圈柔和的白绿治愈音波。主色调 RGB (70, 170, 130) / 辅色 RGB (215, 185, 100)。
+  - 提示词：`RimWorld item icon, 迁徙圣钟 (relic type), 刻满归乡符文的青铜古钟，钟身悬挂翠绿玉佩，钟口溢出一圈柔和的白绿治愈音波, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**先贤智慧圣典** — `Things/Item/MMT/Collectibles/Relics/ScholarTome`
+  - 画面元素：深蓝皮革封面烫金浮雕的厚重圣典，书页无风自动翻开并升起金色文字符号光流。主色调 RGB (50, 90, 210) / 辅色 RGB (255, 215, 100)。
+  - 提示词：`RimWorld item icon, 先贤智慧圣典 (relic type), 深蓝皮革封面烫金浮雕的厚重圣典，书页无风自动翻开并升起金色文字符号光流, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**永恒沙漏** — `Things/Item/MMT/Collectibles/Relics/AeonHourglass`
+  - 画面元素：秘银与蓝金框架的华丽沙漏，上下球体中悬浮着银色星沙与时间齿轮符文，周围时光涟漪静止。主色调 RGB (80, 170, 255) / 辅色 RGB (255, 215, 120)。
+  - 提示词：`RimWorld item icon, 永恒沙漏 (relic type), 秘银与蓝金框架的华丽沙漏，上下球体中悬浮着银色星沙与时间齿轮符文，周围时光涟漪静止, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**远古星盘** — `Things/Item/MMT/Collectibles/Relics/AncientStarCompass`
+  - 画面元素：古青铜多层同心圆星盘，刻有金色天体轨道与神秘星宿符文，中央指针发出青色星芒光束。主色调 RGB (170, 130, 60) / 辅色 RGB (60, 220, 210)。
+  - 提示词：`RimWorld item icon, 远古星盘 (relic type), 古青铜多层同心圆星盘，刻有金色天体轨道与神秘星宿符文，中央指针发出青色星芒光束, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**世界熔炉碎片** — `Things/Item/MMT/Collectibles/Relics/WorldAnvilFragment`
+  - 画面元素：暗红熔岩纹路流淌的黑铁砧块碎片，顶部一簇永不熄灭的蓝金锻造神火熊熊燃烧。主色调 RGB (80, 80, 95) / 辅色 RGB (255, 120, 40)。
+  - 提示词：`RimWorld item icon, 世界熔炉碎片 (relic type), 暗红熔岩纹路流淌的黑铁砧块碎片，顶部一簇永不熄灭的蓝金锻造神火熊熊燃烧, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**统御王冠** — `Things/Item/MMT/Collectibles/Relics/CrownOfCommand`
+  - 画面元素：黑金尖刺帝王王冠，镶嵌七颗深紫灵能宝石，冠顶悬浮一枚威严的金紫双环王权宝珠。主色调 RGB (120, 60, 190) / 辅色 RGB (240, 195, 80)。
+  - 提示词：`RimWorld item icon, 统御王冠 (relic type), 黑金尖刺帝王王冠，镶嵌七颗深紫灵能宝石，冠顶悬浮一枚威严的金紫双环王权宝珠, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**天穹宝库罗盘** — `Things/Item/MMT/Collectibles/Relics/VaultOfHeavenRelic`
+  - 画面元素：白金圆盘罗盘镶嵌天蓝色空间水晶指针，四周展开的光环中落下装着宝箱的金色空投光柱。主色调 RGB (70, 180, 255) / 辅色 RGB (255, 225, 140)。
+  - 提示词：`RimWorld item icon, 天穹宝库罗盘 (relic type), 白金圆盘罗盘镶嵌天蓝色空间水晶指针，四周展开的光环中落下装着宝箱的金色空投光柱, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**潘多拉魔核** — `Things/Item/MMT/Collectibles/Relics/PandoraHeart`
+  - 画面元素：黑紫色心脏形魔核被封在破裂的金色封印环中，一半散发圣洁白光一半涌出紫黑雾气与触须状暗影。主色调 RGB (90, 30, 130) / 辅色 RGB (255, 215, 120)。
+  - 提示词：`RimWorld item icon, 潘多拉魔核 (relic type), 黑紫色心脏形魔核被封在破裂的金色封印环中，一半散发圣洁白光一半涌出紫黑雾气与触须状暗影, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**衔尾蛇指环** — `Things/Item/MMT/Collectibles/Relics/OuroborosRing`
+  - 画面元素：黄金与翠玉雕琢的衔尾蛇指环特写，蛇身鳞片镶嵌细密红宝石，中央悬浮一枚翠绿永恒轮回宝珠。主色调 RGB (255, 205, 70) / 辅色 RGB (40, 220, 140)。
+  - 提示词：`RimWorld item icon, 衔尾蛇指环 (relic type), 黄金与翠玉雕琢的衔尾蛇指环特写，蛇身鳞片镶嵌细密红宝石，中央悬浮一枚翠绿永恒轮回宝珠, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**创世摇篮** — `Things/Item/MMT/Collectibles/Relics/GenesisCradle`
+  - 画面元素：透明星晶与翡翠光藤编织成的摇篮状神器，摇篮中央悬浮着一颗孕育微缩星云的翠金生命光球。主色调 RGB (50, 225, 150) / 辅色 RGB (255, 230, 130)。
+  - 提示词：`RimWorld item icon, 创世摇篮 (relic type), 透明星晶与翡翠光藤编织成的摇篮状神器，摇篮中央悬浮着一颗孕育微缩星云的翠金生命光球, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**圣物线索** — `Things/Item/MMT/Collectibles/Relics/MMT_RelicClueCommon`
+  - 画面元素：一卷泛黄的古老羊皮卷轴，边缘用金线缝合，摊开处绘制着发光青色圣所星图与红色叉号标记。主色调 RGB (215, 180, 100) / 辅色 RGB (90, 200, 220)。
+  - 提示词：`RimWorld item icon, 圣物线索 (relic type), 一卷泛黄的古老羊皮卷轴，边缘用金线缝合，摊开处绘制着发光青色圣所星图与红色叉号标记, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`
+- 【已出图】**远古圣物线索** — `Things/Item/MMT/Collectibles/Relics/MMT_RelicClueAncient`
+  - 画面元素：黑曜石材质的古碑残片，表面浮刻紫金双色古老星图铭文，背面嵌着一枚发光的远古钥匙晶体。主色调 RGB (255, 215, 90) / 辅色 RGB (180, 80, 255)。
+  - 提示词：`RimWorld item icon, 远古圣物线索 (relic type), 黑曜石材质的古碑残片，表面浮刻紫金双色古老星图铭文，背面嵌着一枚发光的远古钥匙晶体, intricate 3D dimensional shading, metallic and crystal material contrast, rim light and soft specular highlights, clean silhouette centered in frame, single isolated object, orthographic game icon view, high detail fantasy sci-fi artifact, transparent background, no text, no watermark, no border, square 1:1`

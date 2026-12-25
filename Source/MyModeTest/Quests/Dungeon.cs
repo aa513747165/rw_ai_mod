@@ -1544,6 +1544,7 @@ namespace MyModeTest
             }
             DungeonRewardGen.SpawnTiered(map, ext, tier, c => PickCell(cells, c), fallback,
                 DungeonRewardGen.SnapshotTierIndex(map, def));
+            CollectibleLoot.SpawnDungeonBonus(map, tier, cells.Count > 0 ? cells : new List<IntVec3> { fallback });
         }
 
         private static IntVec3 PickCell(List<IntVec3> cells, IntVec3 fallback)

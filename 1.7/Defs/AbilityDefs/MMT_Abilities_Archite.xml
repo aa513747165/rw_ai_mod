@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <AbilityDef Name="MMT_ArchiteAbilityBase" Abstract="True">
+    <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <sendMessageOnCooldownComplete>true</sendMessageOnCooldownComplete>
+    <hostile>false</hostile>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteInspiration</defName>
+    <label>缪斯启迪</label>
+    <description>激发自己或一名殖民者的随机灵感，并附带 60 秒灵能专注（无视灵能敏感度消耗与熵值，非灵能者也可用）。</description>
+    <iconPath>UI/Abilities/WordOfInspiration</iconPath>
+    <cooldownTicksRange>150000</cooldownTicksRange>
+    <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+    <statBases>
+      <Ability_Duration>60</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>15</range>
+      <warmupTime>0.8</warmupTime>
+      <targetParams>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+        <onlyTargetColonists>true</onlyTargetColonists>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveInspiration">
+        <canTargetBaby>false</canTargetBaby>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <hediffDef>PsychicFocus</hediffDef>
+        <psychic>false</psychic>
+        <durationSecondsOverride>60~60</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteFireSpew</defName>
+    <label>龙息喷火</label>
+    <description>向前方喷吐高燃超凡火流，引燃目标与沿途可燃物。</description>
+    <iconPath>UI/Abilities/FireSpew</iconPath>
+    <cooldownTicksRange>2500</cooldownTicksRange>
+    <aiCanUse>false</aiCanUse>
+    <warmupStartSound>FireSpew_Warmup</warmupStartSound>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>11</range>
+      <warmupTime>1</warmupTime>
+      <soundCast>FireSpew_Resolve</soundCast>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityFireSpew">
+        <range>11</range>
+        <lineWidthEnd>4</lineWidthEnd>
+        <filthDef>Filth_FlammableBile</filthDef>
+        <effecterDef>Fire_Spew</effecterDef>
+        <canHitFilledCells>true</canHitFilledCells>
+      </li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteAcidSpray</defName>
+    <label>蚀骨酸雾</label>
+    <description>向目标区域喷洒强腐蚀性酸液，腐蚀敌人护甲与血肉。</description>
+    <iconPath>UI/Abilities/AcidSpray</iconPath>
+    <cooldownTicksRange>18000</cooldownTicksRange>
+    <warmupStartSound>AcidSpray_Warmup</warmupStartSound>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>14.9</range>
+      <warmupTime>0.5</warmupTime>
+      <soundCast>AcidSpray_Resolve</soundCast>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilitySprayLiquid">
+        <projectileDef>Proj_Acid</projectileDef>
+        <numCellsToHit>12</numCellsToHit>
+        <sprayEffecter>AcidSpray_Directional</sprayEffecter>
+      </li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteInvisibility</defName>
+    <label>折光隐身</label>
+    <description>使自身进入灵能隐身状态 12 秒（敌人无法感知）。</description>
+    <iconPath>UI/Abilities/Invisibility</iconPath>
+    <cooldownTicksRange>4200</cooldownTicksRange>
+    <statBases>
+      <Ability_Duration>12</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>-1</range>
+      <warmupTime>0.3</warmupTime>
+      <targetParams>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <hediffDef>PsychicInvisibility</hediffDef>
+        <psychic>false</psychic>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>12~12</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteFocus</defName>
+    <label>灵能专注</label>
+    <description>使自己或 18 格内一名殖民者获得 60 秒灵能专注（视觉/听觉/移动能力提升 30%）。</description>
+    <iconPath>UI/Abilities/Focus</iconPath>
+    <cooldownTicksRange>18000</cooldownTicksRange>
+    <statBases>
+      <Ability_Duration>60</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>18</range>
+      <warmupTime>0.8</warmupTime>
+      <targetParams>
+        <canTargetSelf>true</canTargetSelf>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+        <onlyTargetColonists>true</onlyTargetColonists>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <hediffDef>PsychicFocus</hediffDef>
+        <psychic>false</psychic>
+        <durationSecondsOverride>60~60</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteJump</defName>
+    <label>残影跃迁</label>
+    <description>凭借超凡爆发力跃向 22 格内的任意位置（无视视线阻挡，无需血源或灵能消耗）。</description>
+    <iconPath>UI/Abilities/Longjump</iconPath>
+    <cooldownTicksRange>1200</cooldownTicksRange>
+    <jobDef>CastJump</jobDef>
+    <verbProperties>
+      <verbClass>Verb_CastAbilityJump</verbClass>
+      <range>22</range>
+      <warmupTime>0.5</warmupTime>
+      <requireLineOfSight>false</requireLineOfSight>
+      <soundCast>Longjump_Jump</soundCast>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+      </targetParams>
+      <label>跳跃</label>
+      <violent>false</violent>
+      <forceNormalTimeSpeed>false</forceNormalTimeSpeed>
+      <soundLanding>Longjump_Land</soundLanding>
+    </verbProperties>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteSkyJump</defName>
+    <label>浮空掠影</label>
+    <description>踏空而行跃向 24 格内的目标位置（无视视线阻挡，无额外消耗）。</description>
+    <iconPath>UI/Abilities/Longjump</iconPath>
+    <cooldownTicksRange>900</cooldownTicksRange>
+    <jobDef>CastJump</jobDef>
+    <verbProperties>
+      <verbClass>Verb_CastAbilityJump</verbClass>
+      <range>24</range>
+      <warmupTime>0.5</warmupTime>
+      <requireLineOfSight>false</requireLineOfSight>
+      <soundCast>Longjump_Jump</soundCast>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+      </targetParams>
+      <label>跳跃</label>
+      <violent>false</violent>
+      <forceNormalTimeSpeed>false</forceNormalTimeSpeed>
+      <soundLanding>Longjump_Land</soundLanding>
+    </verbProperties>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteWallraise</defName>
+    <label>拔地造墙</label>
+    <description>从地底唤起十字形岩石壁垒（5 格），临时阻挡敌人。</description>
+    <iconPath>UI/Abilities/Wallraise</iconPath>
+    <cooldownTicksRange>10800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>24.9</range>
+      <warmupTime>1</warmupTime>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetItems>false</canTargetItems>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityWallraise">
+        <compClass>CompAbilityEffect_Wallraise</compClass>
+        <pattern>
+          <li>(0, 0)</li>
+          <li>(1, 0)</li>
+          <li>(-1, 0)</li>
+          <li>(0, 1)</li>
+          <li>(0, -1)</li>
+        </pattern>
+        <screenShakeIntensity>1.0</screenShakeIntensity>
+        <clamorType>Ability</clamorType>
+        <clamorRadius>25</clamorRadius>
+        <sound>PsycastWallraise</sound>
+      </li>
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteResurrect</defName>
+    <label>血源复苏</label>
+    <description>接触一具尸体将其复活（无血源消耗，不继承血族身份；仍沿用原版复活可能带来的健康隐患）。</description>
+    <iconPath>UI/Abilities/Resurrect</iconPath>
+    <cooldownTicksRange>900000</cooldownTicksRange>
+    <jobDef>CastAbilityOnThingMelee</jobDef>
+    <warmupMote>Mote_ResurrectAbility</warmupMote>
+    <warmupStartSound>Resurrect_Cast</warmupStartSound>
+    <verbProperties>
+      <verbClass>Verb_CastAbilityTouch</verbClass>
+      <range>-1</range>
+      <warmupTime>2</warmupTime>
+      <soundCast>Resurrect_Resolve</soundCast>
+      <targetParams>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetCorpses>true</canTargetCorpses>
+        <canTargetMechs>false</canTargetMechs>
+      </targetParams>
+      <drawAimPie>false</drawAimPie>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_Resurrect" />
+    </comps>
+  </AbilityDef>
+  <AbilityDef ParentName="MMT_ArchiteAbilityBase">
+    <defName>MMT_Ability_ArchiteTransmute</defName>
+    <label>点金炼化</label>
+    <description>远程将 12 格内的钢铁堆、钢渣块或钢材质建筑重构成玻璃钢、黄金、铀或生化铁。</description>
+    <iconPath>UI/Abilities/TransmuteSteel</iconPath>
+    <cooldownTicksRange>100000</cooldownTicksRange>
+    <showPsycastEffects>false</showPsycastEffects>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>12</range>
+      <warmupTime>2</warmupTime>
+      <targetParams>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetPawns>false</canTargetPawns>
+        <canTargetBuildings>true</canTargetBuildings>
+        <canTargetLocations>false</canTargetLocations>
+        <canTargetItems>true</canTargetItems>
+        <thingCategory>Item</thingCategory>
+        <mapObjectTargetsMustBeAutoAttackable>false</mapObjectTargetsMustBeAutoAttackable>
+      </targetParams>
+      <drawAimPie>false</drawAimPie>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_Transmute">
+        <failedMessage>只能对钢铁、钢渣块或钢材质物品/建筑使用点金炼化。</failedMessage>
+        <elementRatios>
+          <li>
+            <sourceStuff>Steel</sourceStuff>
+            <ratio>1</ratio>
+          </li>
+          <li>
+            <sourceStuff>ChunkSlagSteel</sourceStuff>
+            <ratio>15</ratio>
+          </li>
+        </elementRatios>
+        <outcomeStuff>
+          <li>Plasteel</li>
+          <li>Gold</li>
+          <li>Uranium</li>
+          <li>Bioferrite</li>
+        </outcomeStuff>
+        <outcomeItems>
+          <li>Plasteel</li>
+          <li>Gold</li>
+          <li>Uranium</li>
+          <li>Bioferrite</li>
+        </outcomeItems>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

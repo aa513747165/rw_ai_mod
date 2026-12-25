@@ -1,0 +1,783 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_HomeBeaconCore</defName>
+    <label>家园信标核心</label>
+    <description>植入脑部的空间信标核心。被动免死：携带者遭遇致命伤害时取消死亡、恢复健康体征并立即跨地图传回己方主基地。初始 1 次充能，不自动回充；可在健康面板点击「材料充能」消耗 能量结晶×3 恢复 1 次，耗尽不摧毁核心。
+
+安装：通过原版医疗手术「安装家园信标核心」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除家园信标核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/HomeBeaconCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_SoulLinkTeleporter</defName>
+    <label>羁绊跃迁器</label>
+    <description>脑部双向跃迁植入物：提供两个主动按钮「跃迁至队友」（我传送到指定队友）与「召唤队友」（把指定队友传到我身边）。两个按钮共用 2 次充能池，每 2.5 天自动回充 1 次。
+
+安装：通过原版医疗手术「安装羁绊跃迁器」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除羁绊跃迁器」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/SoulLinkTeleporter</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_SomaSynthesizer</defName>
+    <label>维生合成仪</label>
+    <description>躯干内维生营养合成装置。主动「一键饱食」将自身饱食拉满并清除营养不良与食物中毒；被动在饱食低于 30% 时每小时自动合成补充 6% 饱食度。共享池 3 次，每 1 天自动回充 1 次。
+
+安装：通过原版医疗手术「安装维生合成仪」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除维生合成仪」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/SomaSynthesizer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_StasisSleepNode</defName>
+    <label>静滞休眠节点</label>
+    <description>脑干静滞调节芯片：被动睡意积累降低 50%。主动「一键深眠」立即补满清醒值并赋予 60 分钟（游戏内约 1 小时）的「深眠焕醒」增益（睡意增速 ×0.4、移速 +10%）。共享池 3 次，每 1.5 天回充 1 次。
+
+安装：通过原版医疗手术「安装静滞休眠节点」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除静滞休眠节点」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/StasisSleepNode</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_JoyResonator</defName>
+    <label>欢愉共鸣器</label>
+    <description>脑部神经愉悦放大器：被动娱乐下降速度降低 50%。主动「一键娱乐」让自身与周围 5 格内队友娱乐值全部拉满，并获得「超凡欢愉」心情（+15，持续 1 天）。共享池 3 次，每 1.5 天回充 1 次。
+
+安装：通过原版医疗手术「安装欢愉共鸣器」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除欢愉共鸣器」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/JoyResonator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_MindClarityChip</defName>
+    <label>清心冥想芯片</label>
+    <description>脑部情绪净化芯片。主动「清心开悟」清除自身最多 5 条负面心情记忆，并随机激发一次灵感（若无可触发灵感则改为获得「超凡顿悟」+12 心情）。共享池 2 次，每 2 天回充 1 次。
+
+安装：通过原版医疗手术「安装清心冥想芯片」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除清心冥想芯片」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/MindClarityChip</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_PhaseBlinkSpine</defName>
+    <label>相位闪烁脊椎</label>
+    <description>脊椎空间相位跳跃装置。被动：受击时有 25% 概率向周围 8 格随机安全点闪烁（内置 20 秒冷却，不耗次数）。主动「相位闪烁」立即向周围 12 格内随机安全方向瞬移脱离包围。主动共享池 4 次，每 1 天回充 1 次。
+
+安装：通过原版医疗手术「安装相位闪烁脊椎」在目标 Human 的脊椎植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除相位闪烁脊椎」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/PhaseBlinkSpine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_TitanAegisHeart</defName>
+    <label>泰坦守护炉心</label>
+    <description>以心脏为核心驱动的守护炉心。被动光环：持续给自身与周围 8 格队友维持「炉心微力场」（承伤降低 8%，离开范围后 10 秒内逐渐消失）。主动「炉心过载」赋予周围 12 格队友 25 秒「泰坦守护力场」（承伤降低 30%）。主动共享池 3 次，不自动回充，能量结晶×5 充 1 次。
+
+安装：通过原版医疗手术「安装泰坦守护炉心」在目标 Human 的心脏植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除泰坦守护炉心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/TitanAegisHeart</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_ClimateDomeCore</defName>
+    <label>生态穹顶核心</label>
+    <description>环境适应与局部天象控制核心：被动舒适温度下限 -15℃、上限 +15℃。主动双按钮共用 3 次池（每 2 天回充 1 次）：「驱散天灾」终止热浪/寒潮/日蚀/耀斑/毒气沉降/火山冬天/闪雷风暴并切换晴朗；「祈雨」立即切换本图天气为降雨。
+
+安装：通过原版医疗手术「安装生态穹顶核心」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除生态穹顶核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/ClimateDomeCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_NanoforgeCore</defName>
+    <label>纳米重构核心</label>
+    <description>微观纳米制造群核心。主动「基地大保养」瞬间修满周围 25 格内所有己方受损建筑耐久，并将自身穿戴/装备的防具与武器耐久全部修满。共享池 3 次，每 3 天回充 1 次。
+
+安装：通过原版医疗手术「安装纳米重构核心」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除纳米重构核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/NanoforgeCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_SanguinePump</defName>
+    <label>超压造血泵</label>
+    <description>高压造血循环泵：被动持续促进造血与凝血（每 41 秒降低失血与伤口严重度），免疫获取速度 ×1.5。主动「应急输血」立即大幅降低自身失血并削减可愈伤严重度。共享池 3 次，每 2 天回充 1 次。
+
+安装：通过原版医疗手术「安装超压造血泵」在目标 Human 的心脏植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除超压造血泵」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/SanguinePump</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_OverclockSpine</defName>
+    <label>超频运动脊椎</label>
+    <description>超频神经传导脊椎。主动「机体超频」赋予自身与周围 6 格队友 60 秒「超凡超频」增益（移速/工作速度 ×1.35，近战命中提升，愈合加快）。共享池 3 次，每 2 天回充 1 次。
+
+安装：通过原版医疗手术「安装超频运动脊椎」在目标 Human 的脊椎植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除超频运动脊椎」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/OverclockSpine</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_DominationPulseCore</defName>
+    <label>支配脉冲核心</label>
+    <description>精神支配脉冲发生器。主动「混乱风暴」影响周围 10 格敌人：非 Boss 敌人有 50% 概率陷入狂暴互殴、其余强制眩晕 4 秒；Boss 抵抗狂暴改为短眩晕 1.5 秒。共享池 3 次，每 3 天回充 1 次（周围无敌方目标时不消耗次数）。
+
+安装：通过原版医疗手术「安装支配脉冲核心」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除支配脉冲核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/DominationPulseCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_StasisFieldEmitter</defName>
+    <label>时滞力场发生器</label>
+    <description>局部时间迟滞力场发生器。主动「局部时停」强制周围 10 格敌人眩晕 5 秒（Boss 抗性强仅眩晕 2.5 秒），纯定身不引发狂暴。共享池 2 次，每 4 天回充 1 次（周围无敌方目标时不消耗次数）。
+
+安装：通过原版医疗手术「安装时滞力场发生器」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除时滞力场发生器」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/StasisFieldEmitter</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_EMPDisruptorCore</defName>
+    <label>电磁震荡核心</label>
+    <description>高能电磁脉冲发生核心。主动「电磁脉冲爆发」以自身为中心释放半径 12 格 EMP 冲击（对机械体与电子设备毁灭性，对生物安全无火焰伤害），并使范围内敌方机械体额外瘫痪眩晕 5 秒。共享池 3 次，每 3 天回充 1 次。
+
+安装：通过原版医疗手术「安装电磁震荡核心」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除电磁震荡核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/EMPDisruptorCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_MagneticRetrieverCore</defName>
+    <label>磁力收纳核心</label>
+    <description>强磁场牵引收纳核心。主动「磁力牵引」将周围 20 格内地面所有散落物品瞬间聚拢到使用者脚下（战场舔包与打扫仓库神器）。共享池 4 次，每 1 天回充 1 次（无物品可拉时不扣次数）。
+
+安装：通过原版医疗手术「安装磁力收纳核心」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除磁力收纳核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/MagneticRetrieverCore</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_NeuralSkillInjector</defName>
+    <label>神经灌注芯片</label>
+    <description>超凡知识灌注脑机芯片。主动「知识灌注」直接向植入者意识中灌注 8000 点历练经验（用于 MMT 历练升级与历练点体系）。共享池 2 次，每 7 天回充 1 次。
+
+安装：通过原版医疗手术「安装神经灌注芯片」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除神经灌注芯片」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/NeuralSkillInjector</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_AutoMedRegenerator</defName>
+    <label>纳米医疗核心</label>
+    <description>心脏级医疗纳米母巢。主动「纳米群疗」深度治疗自身与周围 6 格内队友（削减 60% 失血与可愈伤严重度），并附加 2 小时愈合加速增益（伤口愈合 ×3、免疫 ×2）。共享池 2 次，每 4 天回充 1 次。
+
+安装：通过原版医疗手术「安装纳米医疗核心」在目标 Human 的心脏植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除纳米医疗核心」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/AutoMedRegenerator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_ThornReflectorShell</defName>
+    <label>棱镜反伤甲</label>
+    <description>纯被动植入反射甲壳：自然利刃与钝器护甲各 +0.06；植入者受到攻击造成实际伤害时，将其中 35%（单次上限 120 点）以原伤害类型反弹给攻击者（带防互弹保护，不会与敌方反伤陷入死循环）。
+
+安装：通过原版医疗手术「安装棱镜反伤甲」在目标 Human 的躯干植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除棱镜反伤甲」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/ThornReflectorShell</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>6</minRank>
+        <enemyWeight>1</enemyWeight>
+        <eliteWeight>1</eliteWeight>
+        <bossWeight>1</bossWeight>
+        <dungeonWeight>1</dungeonWeight>
+        <mazeWeight>1</mazeWeight>
+        <worldBossWeight>1</worldBossWeight>
+        <armoryWeight>1</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MMT_BodyPartBase">
+    <defName>MMT_Implant_OrbitalStrikeUplink</defName>
+    <label>天基打击信标</label>
+    <description>SS 级天基轨道武器上行链路。主动「轨道裁决」自动锁定当前地图距离自身至少 8 格以外的敌人位置降下 4 处轨道能量轰炸（每处半径 5 格、高爆伤害，自动避让自己周围近身区，不误伤自己）。共享池 3 次，不自动回充，能量结晶×6 充 1 次。
+
+安装：通过原版医疗手术「安装天基打击信标」在目标 Human 的脑部植入（耗材：药品×1 + 本植入物×1，无需研究解锁）。
+取出：在健康手术面板选择「移除天基打击信标」，取出后自动归还本物品，可移植给他人。
+
+本物品不可制造、不可交易获取。</description>
+    <techLevel>Spacer</techLevel>
+    <thingCategories>
+      <li>BodyPartsBionic</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MarketValue>3000</MarketValue>
+      <Mass>0.8</Mass>
+      <MaxHitPoints>90</MaxHitPoints>
+      <DeteriorationRate>0</DeteriorationRate>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Item/MMT/Collectibles/Implants/OrbitalStrikeUplink</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <modExtensions>
+      <li Class="MyModeTest.MMTCollectibleExtension">
+        <collectibleKind>2</collectibleKind>
+        <minRank>7</minRank>
+        <enemyWeight>0.4</enemyWeight>
+        <eliteWeight>0.4</eliteWeight>
+        <bossWeight>0.4</bossWeight>
+        <dungeonWeight>0.4</dungeonWeight>
+        <mazeWeight>0.4</mazeWeight>
+        <worldBossWeight>0.4</worldBossWeight>
+        <armoryWeight>0.4</armoryWeight>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

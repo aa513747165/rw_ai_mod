@@ -546,6 +546,7 @@ namespace MyModeTest
                     crystal.stackCount = Rand.Range(1, 7);
                     drops.Add(crystal);
                 }
+                CollectibleLoot.AppendWorldBossRewards(drops, dropMap);
                 if (drops.Count > 0)
                 {
                     DropPodUtility.DropThingsNear(cell, dropMap, drops, 5, false, false, false);

@@ -193,6 +193,7 @@ namespace MyModeTest
                 }
                 AddReward(rewards, MMT_RpgQuestDefOf.MMT_ClassToken, Rand.Range(0, 2));
                 AddReward(rewards, MMT_RpgQuestDefOf.MMT_AncientDatacore, Rand.Range(1, 3));
+                CollectibleLoot.AppendArmoryRewards(rewards, dropMap);
                 if (rewards.Count > 0)
                 {
                     IntVec3 spot = DropCellFinder.TradeDropSpot(dropMap);
