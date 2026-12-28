@@ -9,13 +9,13 @@ using Verse.AI.Group;
 namespace MyModeTest
 {
     /// <summary>
-    /// Boss 召唤器参数（dev 测试工具）：候选 = XML 白名单 + 全库自动扫描
-    /// （isFighter、combatPower ≥ 阈值且可敌对化的 PawnKindDef 全收，原版/Mod 敌对 Boss 通吃，零 mod 感知代码）。
+    /// Boss 召唤器参数（dev 测试工具）：菜单候选 = XML 白名单（原样展示）+ BossPool 自动扫描池
+    /// （Boss 身份 + 可敌对化 + 非黑名单，再按 autoBossMinCombatPower 过滤名义 combatPower）。
     /// </summary>
     public class CompProperties_BossSummoner : CompProperties
     {
-        /// <summary>XML 白名单（无条件入选；默认预留副本链 Boss：rpg 文档 §3.2 远古守卫者）。</summary>
-        public List<string> bossPawnKindDefNames = new List<string> { "MMT_BossAncientGuardian" };
+        /// <summary>XML 白名单（菜单原样展示；默认火元素领主）。</summary>
+        public List<string> bossPawnKindDefNames = new List<string> { "MMT_BossFireElementalLord" };
 
         /// <summary>自动扫描战力阈值：combatPower ≥ 该值的战斗单位视为 Boss 级入选（原版参考：巫妖/战争女皇 300+、炼狱魔王/战争女皇级 Boss 更高）。</summary>
         public float autoBossMinCombatPower = 150f;
@@ -49,7 +49,8 @@ namespace MyModeTest
         {
             if (cachedBossKinds != null)
                 return cachedBossKinds;
-            cachedBossKinds = BossPool.Candidates(Props.bossPawnKindDefNames, Props.autoBossMinCombatPower);
+            cachedBossKinds = BossPool.Candidates(Props.bossPawnKindDefNames, Props.autoBossMinCombatPower,
+                whitelistUnconditional: true);
             // 诊断：白名单条目解析失败（依赖 mod 未启用/defName 拼错）时在日志点名，避免 Boss 静默消失难排查
             foreach (string name in Props.bossPawnKindDefNames)
             {

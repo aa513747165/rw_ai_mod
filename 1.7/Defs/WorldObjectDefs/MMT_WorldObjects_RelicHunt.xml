@@ -8,6 +8,7 @@
     <siteTexture>World/WorldObjects/Sites/MMT_SiteBossLair</siteTexture>
     <expandingIconTexture>World/WorldObjects/Sites/MMT_SiteBossLair</expandingIconTexture>
     <wantsThreatPoints>true</wantsThreatPoints>
+    <disallowsAutomaticDetectionTimerStart>true</disallowsAutomaticDetectionTimerStart>
     <modExtensions>
       <li Class="MyModeTest.DungeonLayoutExtension">
         <wallDefName>Wall</wallDefName>
@@ -19,7 +20,7 @@
         <bossBudgetFraction>0.45</bossBudgetFraction>
         <bossCountRange>1~2</bossCountRange>
         <bossPawnKindDefNames>
-          <li>MMT_BossAncientGuardian</li>
+          <li>MMT_BossFireElementalLord</li>
         </bossPawnKindDefNames>
         <coverDefs>
           <li>

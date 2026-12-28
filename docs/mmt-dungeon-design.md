@@ -39,16 +39,14 @@
 ### 1.2 威胁点公式（与殖民地袭击完全统一口径）
 
 ```
-threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × 据点类型系数
-原版威胁点 = 财富/人口曲线 + 殖民者战力 + 随机区间，× 游戏难度 threatScale（和平 0.1 ~ 冷酷 2.2）
-            × 适应度因子 × 定居天数曲线，clamp 到原版 [下限, 10000]
-位阶缩放   = RaidThreatScaling postfix 在 DefaultThreatPointsNow 上统一 × 位阶表 threatFactor（F 0.5 → SSS 2.0）
+threatPoints = Clamp(BaseThreatPoints(homeMap) × 据点类型系数, 0, MaxSiteThreatPoints=20000)
+BaseThreatPoints = DefaultThreatPointsNow(homeMap)：原版主体钳到 ≤10000，RaidThreatScaling postfix 再乘位阶 threatFactor（F 0.5 → SSS 2.0），故 BaseThreatPoints 最高 10000×2.0=20000
 ```
 
-- 2026-12-11 起副本不再自建 `clamp(财富/100, 800~5000)` 基底：与殖民地袭击共用同一原版威胁点入口，难度威胁系数由原版内建（不再重复乘算），位阶缩放由 postfix 统一施加（受设置 `raidEdlScalingEnabled` 开关控制）。
-- 据点类型系数沿用 rpg 文档 §3.1：试炼场 ×1.2 / 职业圣殿 ×1.4 / Boss 巢穴 ×2.0（既有三类探索据点 ×0.5/×1/×1.6 不变，视为零档资源点）。
-- **Boss 预算**额外乘位阶表 `bossBudgetFactor`（F=0 不出 Boss，SSS ×2.6），守卫落位按位阶掷精英词缀（`eliteGuardChance`）。
-- **队伍快照**：建点时把当时段位打包进 `Site.randomValue`（`PackRandomValue(tier, snapshotTier) = tier + 段位×100`），进入地图时按快照段位结算难度与奖励，防止"低段位建点、高段位进图"或反向刷奖；旧存档（randomValue<100）回退当前殖民地段位。
+- 2026-12-11 起副本不再自建 `clamp(财富/100, 800~5000)` 基底：与殖民地袭击共用同一原版威胁点入口，难度威胁系数由原版内建（不再重复乘算），位阶缩放由 postfix 统一施加（受设置 `raidEdlScalingEnabled` 开关控制）。2026-12-28 起在类型系数之后再统一钳到 `MaxSiteThreatPoints=20000`，非有限输入消毒为 0。
+- 据点类型系数沿用 rpg 文档 §3.1：试炼场 ×1.2 / 职业圣殿 ×1.4 / Boss 巢穴 ×2.0（既有三类探索据点 ×0.5/×1/×1.6 不变，视为零档资源点）。扫描选档菜单显示的「威胁×X」是相对原版威胁点的总倍率（位阶系数 × 当前可入池类型系数 `ScanSiteEntry.threatFactor` 的权重加权均值；单种据点的实际总倍率 = 位阶系数 × 该类型系数，再受 20000 点总上限约束）。扫描档位不再乘威胁系数。
+- **Boss 预算**在 T 内部按 `smoothBbf` 份额与位阶 `bossMinBudget` 取大后封顶 `MaxBossBudgetShareOfT=0.6` 切分（`bossBudgetFactor` XML 仍为 F 0.2 → SSS 2.6，预算公式用 `smoothBbf=0.5+0.5×bbf` 减双重低折；非正时 Boss 预算为 0），守卫落位按位阶掷精英词缀（`eliteGuardChance`）。
+- **队伍快照**：建点时把当时殖民地段位打包进 `SitePartParams.randomValue`（`PackRandomValue(tier, snapshotTier) = tier + 段位×100`），进入地图时按该 part 自己的 `randomValue` 结算奖励与 Boss/精英快照（同 def 多 part 各有自己的快照），防止"低段位建点、高段位进图"或反向刷奖；旧存档（randomValue<100）回退当前殖民地段位。
 - 财富缩放走原版 `wealthWatcher` 机制：修改财富计算或袭击强度的 mod 自动生效，无需特例适配。
 - 选档即玩家对"威胁 ↑ ⇄ 奖励 ↑"的主动权衡，符合 rpg 文档 §0"正面/主动触发型默认开"的规则。
 
@@ -62,30 +60,44 @@ threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × 据点类�
 
 ### 2.1 派系选取（守卫宿主）
 
-1. 从 `Find.FactionManager` 枚举满足以下条件的派系：对玩家敌对 + 拥有可用 `PawnGroupMaker`（options 非空即可，覆盖人类/机械/虫族/魔物及 mod 自定义怪物派系，不按原版袭击曲线筛权重）；
+1. 从 `Find.FactionManager` 枚举满足以下条件的派系：对玩家敌对 + 拥有可用 `PawnGroupMaker`（options 非空，覆盖人类/机械/虫族/魔物及 mod 自定义怪物派系，不按原版袭击曲线筛权重）；
 2. 经设置项 `dungeonFactionBlacklist`（defName 逗号列表，默认空）过滤；
-3. 随机选定据点宿主派系（60% 概率沿用上次的宿主派系，其余重抽，不设强制换派系规则）。
+3. **预算可用性预检**：优先保留「至少一个普通战斗 `PawnGroupMaker`（`PawnGroupKindWorker_Normal` 且 kindDef 为 `Combat`/`Settlement`、含有效 fighter options）在其守卫预算 `[guardPoints, 1.15×guardPoints]` 下通过 `CanGenerateFrom`」的派系；严格池为空时回退到「有非空 options 即可」的宽松池；
+4. 随机选定据点宿主派系（60% 概率沿用上次的宿主派系，其余重抽）。
 
-其它 mod 注册的敌对派系天然进入枚举，mod 单位经其自带 PawnGroupMaker 自动出现，MMT 不做任何 mod 感知代码。
+其它 mod 注册的敌对派系天然进入枚举，mod 单位经其自带 PawnGroupMaker 自动出现，MMT 不做任何 mod 感知代码。`GenerateDungeonSite` 传给 `PickHostFaction` 的是拆分后的 `guardBudget` 而非全额 T。
 
-### 2.2 威胁预算拆分
+### 2.2 威胁预算拆分（统一 T 账，守卫+工事+Boss = T）
 
-| 用途 | 预算占比 | 生成方式 |
-|---|---|---|
-| 守卫小队 | ~70% | 宿主派系 `PawnGroupMaker` 按威胁点产出（mod 单位自动在列） |
-| 防御工事 | ~30% | §4 布局生成的炮塔/陷阱/掩体（挂宿主派系，敌意走原版） |
+总预算 `T`（单 part 为 `part.parms.threatPoints` 消毒钳到 `[0,20000]` 后除以站点内 `DungeonLayoutExtension` part 数 `multiCount`，防同 Site 多副本 part 各拿全额 T）经 `ComputeBudgetSplit` 拆分：
 
-Boss 巢穴护卫经 `PawnGroupMakerParms` 传宿主派系抽组；Boss 本体走 §4.7 池化选取（原版/Mod 全库 + XML 白名单，按财富预算，可多只），同样不做 mod 感知代码。
+```
+smoothBbf   = 0.5 + 0.5 × bossBudgetFactor               // 消除已含 threatFactor 的 T 上的双重低折
+shareBudget = T × Clamp(bossBudgetFraction × smoothBbf, 0, 0.6)
+bossBudget  = HasBossNest && bbf > 0 && T > 0
+              ? min(T × 0.6, max(shareBudget, bossMinBudget))  // 与位阶最低 Boss 预算取大，整体仍封顶 60% T
+              : 0                                        // 位阶 bossMinBudget：F80/E110/D150/C220/B350/A550/S850/SS1300/SSS1900
+nonBoss     = T - bossBudget         // 非 Boss 份额（始终 ≥40% T，守卫/工事预算让出差额，总预算不膨胀）
+程序化布局：guardBudget = nonBoss × 0.7，fortBudget = nonBoss × 0.3（GuardBudgetFraction/FortBudgetFraction 为内部相对比例）
+蓝图/AUR 图：guardBudget = nonBoss，   fortBudget = 0（蓝图自带工事、不走 BuildPosts，30% 工事份额并入守卫不蒸发）
+```
+
+- **守卫**：主守卫预算 = `guardBudget - anchorReserve`，其中守卫锚点预留 `anchorReserve = min(guardBudget×0.35, 蓝图守卫锚点数×GuardAnchorMaxPoints)`（蓝图锚点条目在盖章时全量入列，故盖章前即可精确预估数量）。守卫锚点小队单队申请 200~400（`GuardAnchorMinPoints/MaxPoints`），上限 `min(roll, anchorBudgetLeft)`，生成后按实际小队 CP 扣减 `anchorBudgetLeft`，余额 ≤20 停。主守卫先抽人用于墙体材质采样再落位。
+- **防御工事**：程序化布局 `BuildPosts` 将 `fortBudget` 按 `FortMarketValuePerThreatPoint=10`（1 威胁点折 10 银市价）换成 `fortBudgetMV`，哨位顺序摆放、每次只抽当前剩余市价预算买得起的炮塔，摆放成功才扣 `costMarketValue`（`max(10, BaseMarketValue)`）。
+- **Boss**：Boss 锚点先花共享 `bossBudget`（`EffectiveBossCost(kind) ≤ bossBudgetLeft` 才生成，成功后扣减），剩余预算交给随机 Boss 池 `TrySpawnBoss`（不再与守卫/工事并列额外白叠）。
+- **守卫抽组 `GenerateGuards`**：仅收普通战斗 maker（`Combat`/`Settlement` + `PawnGroupKindWorker_Normal`），过滤有效 fighter options，先 `CanGenerateFrom` 预检再按 `commonality` 权重抽；预算严格在 `[points, min(1.15×points, maxTotalPoints)]` 内（尊重 `MinPointsToGenerateAnything` 但**取消旧 500 固定下限**，防 `float.MaxValue`/NaN 膨胀）。PGM 产空时 options 兜底按 CP（`PawnGenOption.Cost`）从第 1 只起严格记账：仅第 1 只在最便宜 option ≤ `budget×1.15` 时允许拿一次 cheapest，其余时间买不起即停；单种上限 `min(12, max(2, ceil(budget/max(30,minCost))))`、总数 `<32`、迭代 `<64`。
+- **防空图保底**：非 MechCluster 图若预算本应有怪（`guardBudget>0` 或 `bossBudget>0`）而结束时全图无任何敌对 pawn，用 `Faction.OfMechanoids` 的 `Mech_Scyther` 按守卫预算补 1~8 只挂 `LordJob_SitePawns`，避免纯送奖励空图。
+- **装备预算缩放抑制**：`PostMapGenerate` 主体（含守卫生成、炮塔/建筑、Boss 与词缀、保底机械）整段包在 `EnemyGearBudgetUtil.PushSuppress()` / `finally PopSuppress()` 内，抑制 `PawnWeaponBudgetPatch` 的 `weaponMoney/apparelMoney` 动态预算放大，固定 CP 预算不被叙事者点数二次抬高。
 
 ### 2.3 回退链（全程静默，不报错不红字）
 
 ```
-黑名单过滤后的敌对派系枚举
-  → 为空或 PawnGroupMaker 生成失败：原版 MechCluster（先例：Exploration.cs）
-    → MechClusterPart 缺失（无 Royalty）：无守卫纯奖励点
+黑名单过滤 + CanGenerateFrom 预检后的敌对派系枚举（空则宽松 options 池）
+  → 仍为空且 guardBudget > 0：原版 MechCluster SitePart（parms.threatPoints 覆盖原版 750 下限 = guardBudget，不再拿 100% T）
+    → MechClusterPart 缺失（无 Royalty）或 guardBudget = 0：不加机械集群 part；副本 worker 视情况触发防空图保底机械守卫
 ```
 
-机械族/虫族等无标准 PawnGroupMaker 的派系走其原版生成器，不做特例硬编码。
+机械族/虫族等无标准 `Combat`/`Settlement` maker 的派系不会被强行抽组（严格池筛不到则靠其它派系或 MechCluster 回退）。
 
 ### 2.4 与稀有度系统的联动
 
@@ -181,9 +193,9 @@ Boss 巢穴护卫经 `PawnGroupMakerParms` 传宿主派系抽组；Boss 本体�
 
 `FactionDef` 不携带炮塔清单，改为运行时推导：
 
-1. 扫描 `DefDatabase<ThingDef>`，筛 `building.turretGunDef != null` 且 `techLevel ≤ 宿主派系 techLevel` 的全部炮塔（mod 炮塔标了正确 techLevel 即自动入池）；
+1. 扫描 `DefDatabase<ThingDef>`，筛自动开火炮塔（`building.turretGunDef != null`）：排除泡沫炮塔（`Building_TurretFoam`/`Turret_FoamTurret`）、`TurretGunUtility.NeedsShells` 迫击炮，以及含任意子类的 `CompMannable`/`CompInitiatable`/`CompCanBeDormant`/`CompInteractable` comp（用 `IsAssignableFrom` 扫 `compClass`，排除火箭巢 `CompInteractableRocketswarmLauncher`）；科技过滤取有效 `techLevel`（`def.techLevel == Undefined` 时回退 `turretGunDef.techLevel`）≤ 宿主派系 `techLevel`（任一为 Undefined 不卡）；
 2. **同包优先加权**：`ThingDef.modContentPack == factionDef.modContentPack` 者权重 ×3（同 mod 派系与同 mod 炮塔大概率同一美术体系）；
-3. 按造价 ≤ 工事预算（§2.2 威胁点 30%）过滤后加权随机选取。
+3. 按真实市价造价 `max(10, BaseMarketValue)` ≤ 当前剩余工事市价预算（`fortBudget × 10`）过滤后加权随机选取。候选池与 XML `turretDefs` 白名单两条分支统一执行安全、科技与造价过滤；蓝图/AUR 盖章仅给 `turretGunDef != null` 且无 `CompMannable`（含子类）的自动炮塔挂宿主派系，避免迫击炮等操炮建筑影响清剿判定。
 
 扫描结果静态缓存一次（Def 库运行期不变），无每据点重复扫描开销。
 
@@ -216,11 +228,11 @@ XML `turretDefs`/`wallStuffDef` 从"唯一来源"降级为**兜底与人工修�
 
 Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss 池按财富预算选取**，预算允许时一处巢穴可出**多个 Boss**：
 
-- **候选池**（`BossPool.cs`）：XML 白名单（各 SitePartDef `DungeonLayoutExtension.bossPawnKindDefNames`，惰性解析、缺失静默跳过，其它 mod 可 XPath 追加）∪ 全库自动扫描（`isFighter` 且 combatPower ≥ 150，原版/Mod Boss 通吃，零 mod 感知代码，缓存只扫一次）。Boss 召唤器（§7）与本池共用候选源。
-- **预算**：Boss 预算 = 据点威胁点 × `bossBudgetFraction`（巢穴定稿 0.5；威胁点已由财富公式 §1.2 推导，即"根据财富选 Boss"）。`bossBudgetFraction > 0` 即视为有 Boss 巢位（库房偏移、中央留开阔巢区）。
-- **选取**（`BossPool.PickBosses`）：逐只抽选，单只 combatPower ≤ 剩余预算；数量上限 `bossCountRange`（巢穴定稿 1~3，实际只数受预算约束）；权重偏向战力贴近剩余预算者（财富越高越容易出强 Boss），已选种类不重复。低财富兜底：池内最弱 Boss 不超预算 ×1.5 仍出 1 只；再抽不出则静默退化为大型守卫据点。
+- **候选池**（`BossPool.cs`）：XML 白名单（各 SitePartDef `DungeonLayoutExtension.bossPawnKindDefNames`，惰性解析、缺失静默跳过，其它 mod 可 XPath 追加；普通副本与圣所仅登记已实装项如 `MMT_BossFireElementalLord`，未实装的 `MMT_BossAncientGuardian` 已清理；白名单只卡 `isFighter`/`minCombatPower`/硬黑名单，豁免自动扫池排除项）∪ 高 CP 宽放自动扫描（`isFighter` 且 CP ≥ `AutoScanMinCombatPower=40`，不要求 `isBoss` 以兼容第三方 Boss；经 `IsExcludedFromAutoScan` 排除异常黑名单、Dryad、MO_/Summons_ 召唤前缀与非 MMT `neverIncludeInQuests`、MMT 特战裸兵与限时火元素、超高 `weaponMoney`/`apparelMoney` NPC），均受 `minCombatPower` 与预算约束。
+- **预算**：`bossBudget` 由 `ComputeBudgetSplit` 计算（`max(T×clamp(frac×(0.5+0.5×bbf),0,0.6), bossMinBudget)` 后再封顶 `0.6×T`），与 Boss 锚点共享同一份预算，不是守卫之外的额外叠加。`bossBudgetFraction > 0` 即视为有 Boss 巢位（库房偏移、中央留开阔巢区）。预算扣费成本统一为 `BossPool.EffectiveBossCost(kind) = max(CP, 核心HP×0.5)`（避免高血量低 CP 怪计价失真）。
+- **选取**（`BossPool.PickBosses`）：先 `SpawnAnchorBosses`（显式锚点优先，传 `indoorCells` 使 AUR 锚点 Boss 只落室内，逐只校验 `EffectiveBossCost ≤ bossBudgetLeft` 并扣减）再 `TrySpawnBoss` 随机池；随机池调 `PickBosses(remainingBossBudget, bossCountRange, whitelist, MinCombatPowerForTier(snapshotTier), excludeKinds: spawnedKinds)`，数量上限 `bossCountRange`（巢穴 1~3）。槽位生成失败最多重抽 3 次：每次以 `remainingBudget = max(0, bossBudgetLeftTotal - spentBossCost)` 重抽，`excludeKinds` 累计排除 `kinds[i]`、本槽失败过的 alt kind 与 `spawnedKinds`（已成功 Boss 种类）。`PickBosses` 首轮无预算内候选时保底返回 1 只 cheapest；`TrySpawnBoss` 在巢穴尚无 Boss 生成时允许这只保底 Boss 落图，一旦已有 Boss 在场则所有后续槽位/重抽严格 `EffectiveBossCost ≤ remainingBudget`。
 - **派系**（副本内 `SitePartWorker_MMT_Dungeon.ResolveDungeonBossFaction` + `BossPool.ResolveBossFaction`）：**尽量与宿主同派系**（类人 Boss 仅在宿主为 `humanlikeFaction` 且背景类别非空时挂宿主；非人类 Boss 优先直接挂宿主派系入守卫 lord）；**不同派系时必须保证互不敌对**——候选（BossPool 自然派系→同 def 世界其它派系实例→MMT_Monster 魔物派系→全库兼容派系）逐一过滤：对玩家敌对、无背景/非人类派系红字风险、与宿主派系及本据点已入场派系（守卫锚点/其它 Boss）全部互不敌对（判敌走 `RelationWith(other, true)` 安全双向检查，避免缺关系条目触发原版 `Log.Error`）。Boss 与宿主同派系入守卫 lord，不同但互不敌对挂共享守巢 lord（`LordJob_SitePawns`）；类人 Boss 抽中无兼容派系时最多重抽 3 次其它 Boss 种类补位。非副本调用方 `BossPool.ResolveBossFaction` 同样保证类人只进兼容 `humanlikeFaction`（背景类别非空），魔物派系标记仅对非人类生效（避免人类进非 humanlike 派系报红字）。
-- **后继新增 Boss**（含 MMT 自建的远古守卫者 `MMT_BossAncientGuardian`）：定义 PawnKindDef 后把 defName 登记进巢穴白名单即入池按预算参选，代码零改动——新 Boss 一律走本池化设计，不再单写挂载逻辑。
+- **后继新增 Boss**：定义并实装 PawnKindDef 后把 defName 登记进巢穴白名单（或挂 `DefModExtension_MMTBossPoolExtension` 走自动扫描）即入池按预算参选，代码零改动——新 Boss 一律走本池化设计，不再单写挂载逻辑；未实装占位 defName 不入白名单。
 
 
 ---
@@ -257,8 +269,9 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   各档构成按"叠加语义 + maxTier 封顶"表达（如装备箱 1@全档 + 0~1@II + 1@III → I×1 / II 1~2 / III×2），
   暂不升级 ThingSetMakerDef）；
 - 奖励价值系数（§3.3，初始 ×1.2）与工事预算拆分（§2.2，初始 70%/30%）经游戏内实测后回填调整值
-  （v1 实现定稿：拆分 70%/30% 写入 `DungeonSiteGen.GuardBudgetFraction/FortBudgetFraction` 常量；
-  2026-12-11 起守卫预算不设自封顶——基底即原版威胁点入口（已钳 10000），无需二次封顶；
+  （v1 实现定稿：70%/30% 写入 `DungeonSiteGen.GuardBudgetFraction/FortBudgetFraction` 作为非 Boss 份额内部相对比例；
+  2026-12-28 起站点 T 统一上限 `MaxSiteThreatPoints=20000`（BaseThreatPoints 最高 20000 乘类型系数后再钳），
+  Boss 名义份额上限 60%，守卫+工事+Boss ≤ T，蓝图路径 fortBudget 并入守卫；
   奖励价值 ×1.2 未做代码强制校验，待游戏内实测）；
 - ~~Boss 巢位形态（开阔区 vs 半掩体）~~（v1 回填：开阔巢位——有 Boss 时库房偏移、中央留空；
   v2 回填：Boss 本体改 §4.7 池化选取，不再依赖单一自建 Boss；远古守卫者作为后续白名单登记项保留）。
@@ -289,7 +302,7 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   DEV 操控放技能：Debug「MMT Boss → 操控放技能（选中有技能的单位）」（`DevBossControl`，
   BossSummoner.cs）列出目标全部技能（含剩余冷却）→ 原版瞄准 → `QueueCastingJob` 排入施法 job，
   无目标技能直接激活，Boss/召唤物/任意带技能单位通用；
-  白名单默认预留 `MMT_BossAncientGuardian`（与巢穴白名单同名，自建 Boss 一处定义两处生效）。
+  白名单登记已实装 Boss（如 `MMT_BossFireElementalLord`，旧预留的 `MMT_BossAncientGuardian` 已清理）。
 
 ## 城市废墟（Ancient urban ruins 可选软联动）
 
@@ -300,11 +313,18 @@ Boss 不再绑定单一 MMT 独占单位，改为从**原版 + Mod 全库 Boss �
   - 铺设 AUR 地形组与屋顶组（`RoofRockThick` 映射为 `RoofConstructed` 防坍塌），不铺全图 `fogged` 迷雾；
   - 剥离跨层入口/出口（`MapPortal`/`PocketMapExit` 子类）与物料电梯（`urbanRuinsExcludedClassNames`），`MapPortal` 原位可放 AUR 纯装饰封死楼梯 `AM_BlockedStairs`；
   - **不生成 AUR 原生箱子**（`AncientMarket_Libraray.Lootbox` 继承链全部识别，含纸箱/贩卖机/打捞箱），其格位收拢到**室内（有屋顶、可站立、无建筑）**落点并用室内格池补足去重后投 MMT 分档奖励与装备箱（奖励抽取后从池中移除防叠格）；
-  - 忽略 AUR `ThingData.faction` 与 `pawns`：仅炮塔挂 MMT 宿主派系，其余建筑中立；**守卫/Boss 只落室内**（哨位取间距 ≥4 格的室内格池、Lord 驻守中心校正到最近室内格，`SpawnGuards`/`SpawnOneBoss` 在有室内格池时只投有屋顶格）；**不再触发原版 `GenStep_Power`**（防止在废墟外泥地另盖独立发电小屋且接不到房内炮塔）；AUR 不生成 Boss 时 `bossBudgetFraction` 逻辑不变。守卫派系 `DungeonSiteGen.PickHostFaction` 改为**全敌对敌人派系随机 Roll**（含人类/机械/虫族/魔物/其它 mod 怪物派系，不按原版袭击曲线偏向，60% 概率沿用上次的同派系，支持黑名单），`GenerateGuards` 优先 Combat 组、预算下限 500，PawnGroupMaker 产空时回退按 `options` 直接生成对应 `PawnKindDef`（过滤 `FactionSupportsKind` 防类人进非类人派系）以兼容 mod 自定义敌人；守卫锚点/随机 Boss/Boss 锚点共享 `usedFactions` 列表，任何额外派系加入前必须验证与宿主及已入场派系互不敌对且对玩家敌对（锚点显式指定派系若与宿主敌对则回退宿主同派系）。lord/词缀/清剿判定/30 天过期沿用 `SitePartWorker_MMT_Dungeon` 原链路。另：`MMT_Monster` 派系在 `MMTMonsterFaction.Get` 中幂等校正为对玩家 Hostile、对其它 NPC 派系 Neutral（原版 `permanentEnemy` 实为对所有派系 -100 好感，XML 注释的旧描述不准确，现已以代码关系修正保证不与守卫互殴）。
+  - 忽略 AUR `ThingData.faction` 与 `pawns`：仅自动炮塔（`turretGunDef != null` 且无 `CompMannable` 子类）挂 MMT 宿主派系，其余建筑中立；**守卫/Boss 只落室内**（哨位取间距 ≥4 格的室内格池、Lord 驻守中心校正到最近室内格，`SpawnGuards`/`SpawnOneBoss`/`SpawnAnchorBosses` 在有室内格池时只投有屋顶格）；**不再触发原版 `GenStep_Power`**（防止在废墟外泥地另盖独立发电小屋且接不到房内炮塔）；AUR 使用拆分后的 `bossBudget`（`bossBudgetFraction` 经 `bossBudgetFactor` 与 0.6 上限缩放，并与 Boss 锚点共享）。守卫派系 `DungeonSiteGen.PickHostFaction` 为**全敌对敌人派系 Roll**（含人类/机械/虫族/魔物/其它 mod 怪物派系，不按原版袭击曲线偏向，带 `CanGenerateFrom` 预算预检与宽松回退、60% 概率沿用上次的同派系、支持黑名单），`GenerateGuards` 仅收普通战斗 `Combat`/`Settlement` maker、预算严格在 `[points, 1.15×points]`（无 500 下限），PawnGroupMaker 产空时回退按 `options` 以 CP 严格记账直接生成对应 `PawnKindDef`（过滤 `FactionSupportsKind` 防类人进非类人派系）以兼容 mod 自定义敌人；守卫锚点/随机 Boss/Boss 锚点共享 `usedFactions` 列表，任何额外派系加入前必须验证与宿主及已入场派系互不敌对且对玩家敌对（锚点显式指定派系若与宿主敌对则回退宿主同派系）。lord/词缀/清剿判定/30 天过期沿用 `SitePartWorker_MMT_Dungeon` 原链路。另：`MMT_Monster` 派系在 `MMTMonsterFaction.Get` 中幂等校正为对玩家 Hostile、对其它 NPC 派系 Neutral（原版 `permanentEnemy` 实为对所有派系 -100 好感，XML 注释的旧描述不准确，现已以代码关系修正保证不与守卫互殴）。
 - **副本类型与地图替换**：
   - 新增 `MMT_SitePart_UrbanRuins`（城市废墟，`minMapSize (200,1,200)`，复用现有 `MMT_SiteOrbitalRuin` 世界图标）；
   - `MMT_SitePart_TrainingGround` / `MMT_SitePart_ClassShrine` / `MMT_SitePart_BossLair` 与新类型默认开启 `useUrbanRuinsMap`，AUR 布局与玩家勾选启用的普通蓝图同池抽取；抽到普通玩家蓝图走原 `StampBlueprint`，池空回退原程序化布局；
   - 世界 Boss 场地、公会狩猎场、三类 Stockpile 资源堆、多层迷宫不改地图；固定任务链「远古军械库」直建的试炼场/巢穴因地图替换开启默认使用城市图，任务阶段/奖励逻辑不变。
+
+### 地图生命周期与防重复刷取（2026-12-28）
+
+- 副本 XML（`MMT_WorldObjects_RpgDungeons.xml` 全部 SitePartDef）与圣所（`build_mmt_collectibles.py` 生成的 `MMT_WorldObjects_RelicHunt.xml`）均设置 `disallowsAutomaticDetectionTimerStart=true`：关闭原版 `TimedDetectionRaids`（原默认约 4 天后首次、之后每 18~24h 刷 `DefaultThreatPointsNow×1.5` 袭击），30 天 `TimeoutComp` 过期清理不受此字段影响。
+- `DungeonMapLifetimePatch.cs` 对 `Site.ShouldRemoveMapNow` 写 Postfix：当原版返回 `__result=true` 且 `alsoRemoveWorldObject=false`、且 Site 含 `SitePartWorker_MMT_Dungeon`（或 `DungeonLayoutExtension`）part 时，改为 `__result=false` 保留地图，杜绝玩家离场重进时地图被 `DeinitAndRemoveMap` 后重进重刷一份守卫/Boss/奖励。Site 30 天到期 `Destroy()` 时仍由 `MapParent.PostRemove` 正常回收地图，不会永久泄漏。
+- 跨地图兜底 `GameComponent_DungeonSpawnState`（随 Game 存档序列化 `spawnedSiteIds`）：`SitePartWorker_MMT_Dungeon.PostMapGenerate` 在判空 Site 后先调 `TryMarkGenerated(site)`，同一 `site.ID` 已生成过直接 return，即便外部逻辑强制重建地图也不会重发守卫/Boss/奖励。
+- 星盘秘库（`ArchiteEffectRunner.ExecuteOpenStarVault`）调 `GenerateDungeonSite` 的 `homeMap` 优先取 `Find.AnyPlayerHomeMap ?? user.Map`，使财富/EDL 与选址圆心按主基地而非商队临时图结算；同 `homeMap` 口径也适用于其它经主基地建点的入口。
 - **任务系统刷出**：`MMT_Buildings_Exploration.xml` `sitePool` 新增 `MMT_SitePart_UrbanRuins`（weight 20、threatFactor 1.3、`factionGuards=true`、`requiredModPackageId=XMB.AncientUrbanrUins.MO`）。`ScanSiteEntry.requiredModPackageId` 非空时，`EntryAvailable` 要求该 Mod 激活、`MMTSettings.urbanRuinsBridgeEnabled=true` 且 `DungeonUrbanRuinsBridge.IsAurActive`。深空扫描与公会委托直建新副本（`GenerateRandomSite` → `PickRandomSiteEntry`）共用同一池自动刷出；公会委托挂载既有未清剿据点（`MMT_SitePart_` 前缀过滤）与清剿完成判定自动兼容。
 - **设置与蓝图互操作**（`MMTSettings` 均入 `ExposeData`）：
   - `urbanRuinsBridgeEnabled`（总开关，默认开）、`urbanRuinsReplaceExistingDungeons`（替换其它三类副本地图，默认开）、`urbanRuinsDisabledLayouts`（单图禁用 defName 列表）、`dungeonBlueprintMaxEdge`（手动框选蓝图边长上限，默认 40、范围 20~200，可调大以保存带 MMT 锚点的整片街区）；

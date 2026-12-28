@@ -35,7 +35,7 @@ namespace MyModeTest
             return (range.min, range.max);
         }
 
-        /// <summary>按殖民地 EDL（等级锚:财富锚 默认 7:3，10 天移动平均）查位阶表定委托段位上限。
+        /// <summary>按殖民地 EDL（等级锚:财富锚 默认 5:5，10 天移动平均）查位阶表定委托段位上限。
         /// 财富不再单独 +2（已含在 EDL 的财富权重里）。加权随机偏向中段。</summary>
         public static int ForColony(Map homeMap)
         {
@@ -212,6 +212,17 @@ namespace MyModeTest
                 {
                     continue;
                 }
+                // 排除任务禁入种族、Boss 本体及召唤克隆，避免污染普通野兽狩猎池
+                if (kind.RaceProps.neverIncludeInQuests || kind.isBoss)
+                {
+                    continue;
+                }
+                if (kind.defName.StartsWith("MMT_MOBoss_") || kind.defName.StartsWith("MMT_SummonBoss_")
+                    || kind.defName == "MMT_FireElementalLesser"
+                    || kind.defName.IndexOf("Summon", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
                 if (kind.combatPower <= 0f)
                 {
                     continue;
@@ -237,24 +248,25 @@ namespace MyModeTest
             return pool.OrderBy(k => Mathf.Abs(k.combatPower - mid)).FirstOrDefault();
         }
 
-        /// <summary>S 级以上 Boss 讨伐委托选怪（§3.2）：BossPool 按段位预算抽 1 只
-        /// （预算 = 段位战力上限 × bossBudgetFactor，下限按段位档位化 MinCombatPowerForTier；
-        /// 类人 Boss 无宿主派系可挂时回退生物池）。</summary>
+        /// <summary>S 级以上 Boss 讨伐委托选怪（§3.2）：BossPool 按名义战力区间 [MinCombatPowerForTier, bandMax]
+        /// 抽 1 只非人形 Boss（扣费预算给足 bandMax×2 避免预算不足买不下区间怪，区间上限过滤由 maxCombatPower 保证；
+        /// bandMax 取位阶 combatPowerRange.max，100000 哨兵值换算为有效上限；池缺失时回退净化后的 PickCreature）。</summary>
         public static List<PawnKindDef> PickBossHuntTargets(int rank)
         {
             List<PawnKindDef> result = new List<PawnKindDef>();
             MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(rank);
-            float budget = tier.combatPowerRange.max * Mathf.Max(tier.bossBudgetFactor, 0.5f);
-            List<PawnKindDef> picks = BossPool.PickBosses(budget, new IntRange(1, 1), null,
-                BossPool.MinCombatPowerForTier(rank));
-            foreach (PawnKindDef kind in picks)
+            float cpMin = BossPool.MinCombatPowerForTier(rank);
+            float bandMax = tier.combatPowerRange.max;
+            if (bandMax <= cpMin || bandMax > 10000f)
             {
-                // 类人 Boss 无宿主派系可挂（委托无 lord）：回退生物池同段位目标
-                if (kind.RaceProps != null && kind.RaceProps.Humanlike)
-                {
-                    continue;
-                }
-                result.Add(kind);
+                bandMax = Mathf.Max(cpMin * 1.5f, 300f);
+            }
+            List<PawnKindDef> picks = BossPool.PickBosses(budget: bandMax * 2f, countRange: new IntRange(1, 1),
+                whitelist: null, minCombatPower: cpMin, maxCombatPower: bandMax,
+                excludeKinds: null, excludeHumanlike: true);
+            if (picks != null)
+            {
+                result.AddRange(picks);
             }
             if (result.Count == 0)
             {
@@ -341,7 +353,16 @@ namespace MyModeTest
         public static Pawn SpawnHostile(PawnKindDef kind, IntVec3 cell, Map map)
         {
             Faction faction = BossPool.ResolveBossFaction(kind, null);
-            Pawn pawn = PawnGenerator.GeneratePawn(kind, faction);
+            Pawn pawn;
+            EnemyGearBudgetUtil.PushSuppress();
+            try
+            {
+                pawn = PawnGenerator.GeneratePawn(kind, faction);
+            }
+            finally
+            {
+                EnemyGearBudgetUtil.PopSuppress();
+            }
             GenSpawn.Spawn(pawn, cell, map);
             if (faction == null && pawn.mindState?.mentalStateHandler != null)
             {
@@ -435,10 +456,10 @@ namespace MyModeTest
             }
             List<PawnKindDef> kinds = PickTargets();
             bool bossHunt = GuildQuestRank.IsBossHunt(rank);
-            // 头领怪（mmt-boss-tier-design §3：F 段起狩猎目标头领化——首个目标挂 BossRank 获得
-            // 血条/词缀/技能/阶段化 Boss 待遇；bossBudgetFactor>0 即放开，F~E 为白板档纯标记）
+            // 头领怪（mmt-boss-tier-design §3：非 Boss 讨伐的普通狩猎首个目标挂 BossRank 获得
+            // 血条/词缀/技能/阶段化 Boss 待遇；与副本 bossBudgetFactor 解耦，避免副本配置为 0 时误关委托头领）
             bool leaderAssigned = false;
-            bool leaderEnabled = !bossHunt && ProgressionProfile.TierByIndex(rank).bossBudgetFactor > 0f;
+            bool leaderEnabled = !bossHunt;
             // 派系目标挂进攻 lord（按派系分组，同派系共享一个 lord），像袭击一样主动进攻殖民地；
             // 动物等无派系目标由 SpawnHostile 挂永久猎杀，同样主动袭击
             Dictionary<Faction, Lord> assaultLords = new Dictionary<Faction, Lord>();
@@ -496,6 +517,11 @@ namespace MyModeTest
             for (int i = 0; i < count; i++)
             {
                 PawnKindDef kind = GuildQuestUtil.PickCreature(rank);
+                // 多只目标尽量去重：最多重抽 10 次，候选不足时接受重复且不减少目标数
+                for (int retry = 0; retry < 10 && kind != null && kinds.Contains(kind); retry++)
+                {
+                    kind = GuildQuestUtil.PickCreature(rank);
+                }
                 if (kind != null)
                 {
                     kinds.Add(kind);
@@ -595,7 +621,7 @@ namespace MyModeTest
                 return;
             }
             Map map = site.Map;
-            if (GenHostility.AnyHostileActiveThreatToPlayer(map))
+            if (GenHostility.AnyHostileActiveThreatToPlayer(map, countDormantPawnsAsHostile: true))
             {
                 sawHostiles = true;
             }
@@ -1063,9 +1089,10 @@ namespace MyModeTest
             }
             record.spawned = true;
             bool bossHunt = GuildQuestRank.IsBossHunt(record.rank);
-            // 头领怪（mmt-boss-tier-design §3：世界狩猎首个目标挂 BossRank，与本地狩猎同口径）
+            // 头领怪（mmt-boss-tier-design §3：世界普通狩猎首个目标挂 BossRank，与本地狩猎同口径；
+            // 与副本 bossBudgetFactor 解耦，不因某档副本 bossBudgetFactor 配 0 而关闭头领）
             bool leaderAssigned = false;
-            bool leaderEnabled = !bossHunt && ProgressionProfile.TierByIndex(record.rank).bossBudgetFactor > 0f;
+            bool leaderEnabled = !bossHunt;
             foreach (PawnKindDef kind in record.kinds)
             {
                 IntVec3 cell = CellFinderLoose.RandomCellWith(
@@ -1086,6 +1113,24 @@ namespace MyModeTest
                     leaderAssigned = true;
                     EliteAffixUtil.ApplyBossRank(pawn, record.rank);
                 }
+            }
+            // 派系目标按派系分组挂进攻 Lord，使世界狩猎场敌人像本地狩猎一样主动进攻远征队
+            // （无派系目标已由 SpawnHostile 挂 ManhunterPermanent，这里不重复处理）
+            Dictionary<Faction, Lord> assaultLords = new Dictionary<Faction, Lord>();
+            foreach (Pawn target in record.targets)
+            {
+                if (target == null || target.Dead || target.Faction == null || !target.Faction.HostileTo(Faction.OfPlayer))
+                {
+                    continue;
+                }
+                if (!assaultLords.TryGetValue(target.Faction, out Lord lord))
+                {
+                    lord = LordMaker.MakeNewLord(target.Faction,
+                        new LordJob_AssaultColony(target.Faction, canKidnap: false,
+                            canTimeoutOrFlee: false, canSteal: false), map);
+                    assaultLords[target.Faction] = lord;
+                }
+                lord.AddPawn(target);
             }
         }
     }

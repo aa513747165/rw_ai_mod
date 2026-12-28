@@ -8,7 +8,7 @@ using Verse;
 namespace MyModeTest
 {
     // 统一难度体系·等级锚（mmt-progression-difficulty-design.md §2）：
-    // EDL（有效难度等级）= 等级权重 × 殖民地等效等级 + 财富权重 × 财富等效等级（默认 7:3，设置可调）；
+    // EDL（有效难度等级）= 等级权重 × 殖民地等效等级 + 财富权重 × 财富等效等级（默认 5:5，设置可调）；
     // 位阶表 MMT_ProgressionTierDef 全 XML（数值唯一权威），F~SSS 九段，委托/副本/Boss 三系统统一查表；
     // EDL 走 10 天移动平均（§7.2 难度回落保护），由 GameComponent_Progression 每日采样存档；
     // XML 缺失时回退内置默认表（与 XML 同值，保证无 XML 也可运行）。
@@ -31,6 +31,9 @@ namespace MyModeTest
 
         /// <summary>Boss 预算系数（0 = 不出 Boss）。</summary>
         public float bossBudgetFactor;
+
+        /// <summary>副本 Boss 最低预算点（份额预算不足时从守卫/工事份额让出，整体仍受 MaxBossBudgetShareOfT 上限约束）。</summary>
+        public float bossMinBudget;
 
         /// <summary>奖励倍率基准（XP/白银/掉落 tier 基准）。</summary>
         public float rewardFactor = 1f;
@@ -133,6 +136,7 @@ namespace MyModeTest
                 (1, false, false, 1.05f), (1, false, false, 1.1f), (1, false, false, 1.15f),
                 (2, true, false, 1.2f), (2, true, true, 1.35f), (3, true, true, 1.5f),
             };
+            float[] bossMinBudgetRows = { 80f, 110f, 150f, 220f, 350f, 550f, 850f, 1300f, 1900f };
             List<MMT_ProgressionTierDef> list = new List<MMT_ProgressionTierDef>();
             foreach ((int idx, float edl, float cpMin, float cpMax, float threat, float boss, float xp, int silver, int crystal, int token, float affix, int affixMin, int affixMax, float elite, float lootCh, int lootLv, float lootEn) r in rows)
             {
@@ -145,6 +149,7 @@ namespace MyModeTest
                     combatPowerRange = new FloatRange(r.cpMin, r.cpMax),
                     threatFactor = r.threat,
                     bossBudgetFactor = r.boss,
+                    bossMinBudget = bossMinBudgetRows[r.idx],
                     rewardFactor = 1f,
                     xpReward = r.xp,
                     silverReward = r.silver,

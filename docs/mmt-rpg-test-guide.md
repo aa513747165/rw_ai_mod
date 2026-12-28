@@ -291,7 +291,7 @@ python tools/validate_mod.py all   # 旧链回归
 
 ## 5. 已知边界与注意事项
 
-- **Boss 为池化选取**：巢穴 Boss 来自「XML 白名单 ∪ 原版/Mod 全库扫描」按财富预算抽选（可多只），不是固定单位；MMT 自建的远古守卫者（`MMT_BossAncientGuardian`）尚未实装，为白名单预留位，实装后自动入池。验收时不要预期看到特定 Boss，而应核对 Boss 战力与据点威胁大致匹配。
+- **Boss 为池化选取**：巢穴 Boss 来自「XML 白名单 ∪ 干净 Boss 自动扫描池（仅 isBoss / MMT 自建 Boss / 池扩展标记单位）」按财富预算抽选（可多只），不是固定单位；抽选下限与位阶表 `combatPowerRange.min` 对齐（40 保底），预算扣费按 `EffectiveBossCost`。原未实装的预留字符串 `MMT_BossAncientGuardian` 已从召唤器白名单移除并替换为实装的火元素领主（`MMT_BossFireElementalLord`）。验收时不要预期看到特定 Boss，而应核对 Boss 强度与据点预算大致匹配。
 - 职业技能音效暂用原版灵能施法音；导师台/召唤建筑贴图为 RoM 占位（待 AI 生成专属贴图）。
 - 薄职业（附魔师/时空法师/傀儡师等）技能较少属设计现状；deferred 清单见 `mmt-class-design.md` §4。
 - CE 共存时远程弹道被重写，部分投射物类技能/远程强化数值可能失效（不声明 CE 依赖）。

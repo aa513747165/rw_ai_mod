@@ -302,8 +302,8 @@ def validate_rpg_quests() -> None:
         if "MyModeTest.CompProperties_BossSummoner" not in comp2:
             fail("Boss 召唤器缺少 CompProperties_BossSummoner")
         names = [li.text for li in summoner.findall("comps/li/bossPawnKindDefNames/li")]
-        if not names or "MMT_BossAncientGuardian" not in names:
-            fail("Boss 召唤器候选列表应预留 MMT_BossAncientGuardian")
+        if not names or "MMT_BossFireElementalLord" not in names or "MMT_BossAncientGuardian" in names:
+            fail("Boss 召唤器候选列表应包含已实装的 MMT_BossFireElementalLord 且不含未实装的 MMT_BossAncientGuardian")
         threshold = None
         for li in summoner.findall("comps/li"):
             if li.attrib.get("Class", "").endswith("CompProperties_BossSummoner"):

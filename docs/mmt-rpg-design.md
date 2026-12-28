@@ -327,15 +327,15 @@ Perk = HediffDef（单 stage + statOffsets/statFactors），选择 UI：有可�
 
 > **v2 设计变更**：Boss 不再绑定 MMT 独占单位「远古守卫者」，改为池化选取（用户决策，2026-11）。实现细则见 `mmt-dungeon-design.md` §4.7。
 
-- **候选池**：各 Boss 据点 SitePartDef 的 `bossPawnKindDefNames` XML 白名单 ∪ 全库自动扫描（`isFighter` 且 combatPower ≥ 150，原版/Mod Boss 通吃，零 mod 感知代码）；Boss 召唤器共用同一候选源。
-- **按财富选取**：Boss 预算 = 据点威胁点 × `bossBudgetFraction`（威胁点由财富公式推导）；逐只抽选、单只战力 ≤ 剩余预算、权重偏向战力贴近预算者；数量上限 `bossCountRange`（巢穴 1~3 只）——低财富出弱 Boss/单 Boss，高财富出强 Boss 或多 Boss。
+- **候选池**：各 Boss 据点 SitePartDef 的 `bossPawnKindDefNames` XML 白名单 ∪ 自动扫描 Boss 池（`BossPool.AutoScan`：只收 `isBoss` / MMT 自建 Boss / 显式挂 `DefModExtension_MMTBossPoolExtension` 的单位，要求 `isFighter`、可敌对化、combatPower ≥ 40，非 MMT 排除 `neverIncludeInQuests`，全路径排除异常黑名单）。抽选时白名单与自动扫描都按段位 `minCombatPower` 过滤；Boss 召唤器菜单显式传 `whitelistUnconditional: true` 原样展示白名单，并共用干净的自动扫描池。
+- **按财富选取**：Boss 预算 = 据点威胁点 × `bossBudgetFraction`（威胁点由财富公式推导）× 位阶 `bossBudgetFactor`；`minCombatPower`/`maxCombatPower` 按名义 `combatPower` 过滤（`MinCombatPowerForTier` = `max(40, combatPowerRange.min)`），预算扣费与可负担判断按 `EffectiveBossCost`（`max(combatPower, 核心血量 × 0.5)`）；权重围绕 `min(剩余预算, 可负担最高成本)` 平方衰减偏向强 Boss，已选种类不重复；数量上限 `bossCountRange`（巢穴 1~3 只）。
 - **派系**：类人 → 据点宿主派系（入守卫 lord）；机械/虫/异常实体 → 各自原版派系；动物 → 无派系永久狂暴。不自写判敌逻辑。
 - **掉落**：类人 Boss 与护卫按袭击者规则经 LootRoll 掷点掉装备（§1.4 钩子自动生效）；巢穴档位奖励池不变（dungeon 文档 §3.2）；任务链第三幕空投奖励（传说装备 ×2 + 职业凭证 ×1 + 远古数据核心 ×2）为任务奖励，照常发放。
-- **后继新增 Boss**（含 MMT 自建单位）：定义 PawnKindDef 后把 defName 登记进据点白名单即入池按预算参选，代码零改动；`MMT_BossAncientGuardian` 保留为首个预留登记位。
+- **后继新增 Boss**（含 MMT 自建单位）：定义 PawnKindDef 后把 defName 登记进据点白名单，或挂 `DefModExtension_MMTBossPoolExtension` 扩展进入自动扫描池，代码零改动。白名单位已改用实装的 `MMT_BossFireElementalLord`（火元素领主，CP 500）——原预留名 `MMT_BossAncientGuardian` 从未实装 PawnKindDef，召唤器默认白名单与召唤器 XML 已移除该无效字符串（其余旧 SitePart 白名单残留项会被 `GetNamedSilentFail` 静默忽略）。
 
 <details><summary>原「远古守卫者」单体 Boss 设计（已被池化设计取代，仅供溯源）</summary>
 
-- PawnKindDef `MMT_BossAncientGuardian`（机械体，基于大型机械体 race，healthScale 大幅提高）：武器为 MMT 未来武器 + 固定满强化 +15、附魔满槽（生成时 `Roll(tier 3)` 后补足：极品池保底 1 条）。
+- 原预留 PawnKindDef 名 `MMT_BossAncientGuardian`（机械体，基于大型机械体 race，healthScale 大幅提高）从未实装，现由 `MMT_BossFireElementalLord` 等池内真实 Boss 取代；若未来实装可沿用以下参数：武器为 MMT 未来武器 + 固定满强化 +15、附魔满槽（生成时 `Roll(tier 3)` 后补足：极品池保底 1 条）。
 - 阶段机制：HediffComp severity 由 C# 按 HP 推进（血量 <50% 进 P2：MoveSpeed ×1.3，AimingDelayFactor ×0.8，ShootingAccuracyPawn ×1.1）。
 - 掉落（必掉）：高档随机强化/附魔装备（tier 3）×1 + 随机职业凭证×1 + 远古数据核心×2。
 - 上述定向掉落改由巢穴档位奖励池 + 任务链空投承担；阶段机制等自建 Boss 实装时可按白名单登记复活本设计。

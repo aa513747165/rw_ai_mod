@@ -34,13 +34,12 @@
     </costList>
     <comps>
       <li Class="MyModeTest.CompProperties_BossSummoner">
-        <!-- 白名单（无条件入选）：召唤兽 Boss 走 MMT 自建 MMT_SummonBoss_* 克隆（生成物
+        <!-- 菜单白名单原样展示：召唤兽 Boss 走 MMT 自建 MMT_SummonBoss_* 克隆（生成物
              MMT_PawnKinds_SummonBoss.xml，只用原作贴图/技能演出，AI 决策走 CompSummonBossAI）。
-             白名单之外自动扫描全库 isFighter、combatPower ≥ autoBossMinCombatPower 且可敌对化的单位
-             （魔物派系标记/类人/机械/虫族/异常实体，原版/Mod 敌对 Boss 通吃；动物与各 Mod 召唤物等
-             无法变成敌对身份的单位不入列）。 -->
+             白名单之外并入 BossPool 自动扫描池（isBoss / MMT 自建 Boss / 显式 Boss 池扩展，过滤
+             neverIncludeInQuests 与异常黑名单），再按 combatPower ≥ autoBossMinCombatPower 筛选；
+             动物与各 Mod 普通召唤物等无法敌对或非 Boss 身份的单位不入自动扫描列。 -->
         <bossPawnKindDefNames>
-          <li>MMT_BossAncientGuardian</li>
           <li>MMT_BossFireElementalLord</li>
           <li>MMT_SummonBoss_Varkhan</li>
           <li>MMT_SummonBoss_Isharu</li>

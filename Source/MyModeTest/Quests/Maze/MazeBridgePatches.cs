@@ -72,15 +72,27 @@ namespace MyModeTest
             }
         }
 
+        [ThreadStatic] private static Stack<bool> genGearSuppressStack;
+
         internal static Map PushGenMap(Map map)
         {
             Map prev = generatingMazeMap;
-            generatingMazeMap = IsMazeMap(map) ? map : null;
+            bool maze = IsMazeMap(map);
+            generatingMazeMap = maze ? map : null;
+            // 仅 MMT 迷宫固定 CP 预算生成栈抑制「主基地实时武器/防具预算缩放」；非迷宫图原样入栈 false，
+            // 与 PopGenMap 在 Finalizer 严格 LIFO 成对调用，不影响原 mod 其它裂隙门/公会任务/百层塔。
+            genGearSuppressStack ??= new Stack<bool>();
+            genGearSuppressStack.Push(maze);
+            if (maze)
+                EnemyGearBudgetUtil.PushSuppress();
             return prev;
         }
 
         internal static void PopGenMap(Map prev)
         {
+            bool pushedMaze = genGearSuppressStack != null && genGearSuppressStack.Count > 0 && genGearSuppressStack.Pop();
+            if (pushedMaze)
+                EnemyGearBudgetUtil.PopSuppress();
             generatingMazeMap = prev;
         }
 
@@ -232,6 +244,8 @@ namespace MyModeTest
         public static void Prefix(Map map, out Map __state)
         {
             __state = MMTMazeBridge.PushGenMap(map);
+            // 失败种类黑名单按层地图生成周期清理，避免单层拥挤/偶发失败跨层永久污染 Boss 与随从池
+            MazeSpawnPool.ClearFailedSpawnKindsForMap(map);
             MazeLeftoverUpgrade.ResetFloorStats();
             if (MMTMazeBridge.InMazeGeneration)
             {

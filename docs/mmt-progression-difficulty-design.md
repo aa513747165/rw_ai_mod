@@ -4,7 +4,7 @@
 > 状态：**已实施**（2026-12-03，§8 步 1~8 全部落地：EDL 位阶体系 / 五源经验 100+8×n^1.25 上限 200 / 副本五档段位门控+队伍快照 /
 > Boss 分级缩放+精英词缀+血条 HUD / 晋升委托 / 世界 Boss 事件；校验套件 `progression_tiers`+`elite_affixes` 全绿；
 > 手动测试步骤见 `docs/mmt-progression-difficulty-manual-test.md`）。
-> 目标：任务系统、副本系统、Boss 系统统一改为**以历练等级为主、财富为辅（7:3）**的难度模型，
+> 目标：任务系统、副本系统、Boss 系统统一改为**历练等级与财富并重（默认 5:5，原 7:3）**的难度模型，
 > 随殖民地成长难度同步提升。配套分析当前等级上限/经验获取是否合适（§6）。
 
 ## 1. 背景与现状诊断
@@ -24,7 +24,7 @@
 3. **没有个体质量缩放**：所有难度都体现为"更多/更强的怪的数量点数"，Boss 只是"抽一只 combatPower 更高的怪"，没有分级成长、词缀、阶段化。
 4. **段位表硬编码**：`GuildQuestRank.PowerBand` 等数值写在 C# 里，不符合"数值走 XML"的仓库约定，调平衡要改代码。
 
-## 2. 核心设计：统一威胁等级（等级 7 : 财富 3）
+## 2. 核心设计：统一威胁等级（默认等级 5 : 财富 5，可调）
 
 ### 2.1 等级锚（沿用现有公式，抽为公共 API）
 
@@ -55,10 +55,10 @@ Lv_wealth = 150 × W / (W + 200万)       // W = 殖民地总财富
 ### 2.3 合成公式
 
 ```
-EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
+EDL（有效难度等级） = w × Lv_colony + (1 - w) × Lv_wealth    // w = difficultyLevelWeight，默认 0.5（5:5）
 ```
 
-示例：
+示例（下表为初稿 w=0.7 时的演算，现默认 w=0.5）：
 
 | 场景 | Lv_colony | 财富 | Lv_wealth | EDL |
 |---|---|---|---|---|
@@ -148,14 +148,12 @@ EDL（有效难度等级） = 0.7 × Lv_colony + 0.3 × Lv_wealth
 ### 4.1 威胁公式（7:3 落点）
 
 ```
-threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × siteThreatFactor
-
-原版威胁点 = 财富/人口曲线 + 殖民者战力 + 随机区间，× 游戏难度 threatScale（和平 0.1 / 生存 1.0 / 冷酷 2.2）
-            × 适应度因子 × 定居天数曲线，clamp 到原版 [下限, 10000]
-位阶缩放   = RaidThreatScaling postfix 在该入口统一 × 位阶表 threatFactor（线性 0.5→2.0）
+threatPoints = Clamp(BaseThreatPoints(homeMap) × siteThreatFactor, 0, MaxSiteThreatPoints=20000)
+BaseThreatPoints = DefaultThreatPointsNow(homeMap)：原版主体（财富/人口曲线 + 殖民者战力 + 随机区间 × 游戏难度 threatScale
+            × 适应度因子 × 定居天数曲线）clamp 到 [下限, 10000]，RaidThreatScaling postfix 再 × 位阶 threatFactor（0.5→2.0）
 ```
 
-2026-12-11 起副本与殖民地袭击完全统一口径：不再自建 clamp(财富/100, 800~5000) 基底，难度威胁系数由原版内建（不再重复乘算），位阶缩放走 postfix（受 `raidEdlScalingEnabled` 开关控制，关掉副本也不乘位阶）。财富同时出现在原版财富曲线和 EDL 的 30% 权重里，整体权重自然落在 7:3。F 段（×0.5）新手保护，SSS（×2.0）后守卫生成撞原版 10000 点上限更早（Boss/精英另有个体缩放，见 §5）。
+2026-12-11 起副本不再自建 `clamp(财富/100, 800~5000)` 基底：与殖民地袭击共用同一原版威胁点入口，难度威胁系数由原版内建（不再重复乘算），位阶缩放走 postfix（受 `raidEdlScalingEnabled` 开关控制，关掉副本位阶系数回 1）。2026-12-28 起明确 `BaseThreatPoints` 最高为原版 10000 × SSS 2.0 = 20000，再乘据点类型 `siteThreatFactor` 后统一钳到 `MaxSiteThreatPoints=20000`（类型系数不再能把名义总预算推过 20000；守卫/工事/Boss 在 T 内拆分，见 §4.4/§4.5）。财富同时出现在原版财富曲线和 EDL 权重里；F 段（×0.5）新手保护（Boss/精英另有个体缩放，见 §5）。
 
 ### 4.2 档位从"自选 3 档"改为"动态深度 1~5 档"
 
@@ -167,40 +165,39 @@ threatPoints = StorytellerUtility.DefaultThreatPointsNow(homeMap) × siteThreatF
 
 进本（传送/远征抵达触发地图生成）时，把**进本队伍**的等效等级（同 §2.1 公式，仅算到场殖民者）快照进 `SitePartParams.randomValue` 通道（副本档位现成用法）或 Site 扩展字段：
 
-- 副本内威胁、Boss 预算、奖励全部按快照结算，中途增援/换人不会重算；
-- 防止"1 级小号开门、满级大队进场"的刷法；
+- 实现口径（`DungeonSiteGen.GenerateDungeonSite`）：建点时以主基地 `homeMap` 的殖民地 EDL 段位快照打包进 `SitePartParams.randomValue`（`tier + 快照段位×100`）；地图生成时按该 part 自己的 `randomValue` 读取奖励档位与快照段位（新增 `TierOf(SitePart)`/`SnapshotTierIndex(SitePart)` 重载支持同 def 多实例），Boss 预算与精英词缀按快照结算，中途增援/换人不会重算；
+- 防止"1 级小号开门、满级大队进场"的刷法；配合地图保留补丁（玩家离场不 `DeinitAndRemoveMap`）与 `GameComponent_DungeonSpawnState`（同 `site.ID` 强制重建地图也不重发内容）杜绝重复进图刷守卫/Boss/奖励；
 - 世界 Boss / 委托站点同理（委托接取时快照殖民地 EDL）。
 
 ### 4.4 守卫与派系
 
-沿用现有 `PickHostFaction` + 机械集群回退，不变；守卫点数 = threatPoints × GuardBudgetFraction（现状逻辑），只是 threatPoints 换了算法。
+`PickHostFaction(guardBudget)` 按拆分后的守卫预算过滤宿主派系（普通战斗 `Combat`/`Settlement` maker 在该预算下 `CanGenerateFrom` 可用优先，宽松 options 池兜底）；守卫点数不再单独 `T × 0.7`，而由 `ComputeBudgetSplit` 统一拆 T：`guardBudget + fortBudget + bossBudget ≤ T`（见 §4.5），蓝图/AUR 图 fortBudget 并入守卫。
 
 ### 4.5 现状机制详解（2026-12-03 代码对照，改造前的基线）
 
 **威胁点数**（`DungeonSiteGen`，纯财富驱动，与历练等级完全无关——正是本次改造要解决的点）：
 
 ```
-threatPoints = clamp(基地总财富 / 100, 800, 5000) × 据点系数 × 档位系数
+T = Clamp(BaseThreatPoints(homeMap) × 据点类型系数, 0, 20000) / 同 Site 副本 part 数 multiCount
 ```
 
-- 据点系数（扫描池 XML）：稀有资源 0.5 / 轨道遗迹 1.0 / 机械据点 1.6；RPG 副本：试炼场 1.2 / 职业圣殿 1.4 / 远古守卫巢穴 2.0；
-- 档位系数（`scanTiers`，玩家自选）：T1 浅层 1.0 / T2 深层 1.6 / T3 全域 2.5；
-- 预算分配：守卫 = threat × 0.7（不自设上限，原版威胁点入口已钳 10000）；工事 = threat × 0.3（炮塔选取预算）；Boss = threat × `bossBudgetFraction`（XML，可多只占 `bossCountRange` 上限）；
-- 档位经 `SitePartParams.randomValue` 带给 worker，奖励档位（品质地板/lootTier）随档切换。
+- 据点类型系数（扫描池 XML `ScanSiteEntry.threatFactor`）：稀有资源 0.5 / 轨道遗迹 1.0 / 机械据点 1.6 / 城市废墟 1.3；RPG 副本：试炼场 1.2 / 职业圣殿 1.4 / 远古守卫巢穴 2.0；
+- 扫描档位系数不再乘威胁：档位只决定解锁门控、奖励池与装备品质地板（档位经 `SitePartParams.randomValue` 带给 worker）；
+- 预算分配（`ComputeBudgetSplit`，守卫+工事+Boss ≤ T）：`bossShare = Clamp(bossBudgetFraction × bossBudgetFactor, 0, 0.6)`，`bossBudget = T × bossShare`，`nonBoss = T - bossBudget`；程序化布局 `guardBudget = nonBoss × 0.7`、`fortBudget = nonBoss × 0.3`，蓝图/AUR 增强蓝图 `guardBudget = nonBoss`、`fortBudget = 0`（并入守卫）。
 
-**敌人怎么刷**（`SitePartWorker_MMT_Dungeon.PostMapGenerate`）：
+**敌人怎么刷**（`SitePartWorker_MMT_Dungeon.PostMapGenerate`，全程包在 `EnemyGearBudgetUtil.PushSuppress` 内）：
 
-1. **宿主派系**：`PickHostFaction` 走原版 `TryGetRandomFactionForCombatPawnGroup`（敌对 + 有战斗 PawnGroupMaker + 按派系权重随机，mod 派系天然在列，设置黑名单过滤）；枚举为空 → 原版机械集群 SitePart 回退（Royalty）；再空 → 纯奖励点；
-2. **守卫**：按守卫预算经宿主派系 PawnGroupMaker 抽组（`Combat` 组，无则 `Settlement`，fighters only，点数下限取派系 `MinPointsToGeneratePawnGroup`）——抽组是原版算法：按 groupMaker 条目的 combatPower 填满点数预算，点数越高人越多越杂；落位在哨位/入口旁，统一加入 `LordJob_SitePawns` lord（敌意全走原版机制）；
-3. **Boss**：`BossPool.PickBosses` 从「XML 白名单 ∪ 全库扫描（isFighter 且 combatPower ≥ 150）」按 Boss 预算逐只抽（权重偏向 combatPower 贴近剩余预算者，种类不重复；预算不足时最弱候选在 1.5 倍容忍度内兜底出 1 只）。派系解析：MMT 魔物标记 → 魔物派系；类人 → 宿主派系（随守卫 lord）；机械 → 机械族；虫 → 虫族；异常 → 实体派系；动物等无派系 → 强制永久狂暴；
-4. 工事：2~4 哨位（每哨位 2~3 掩体）+ 预算内炮塔（全库扫描自动炮塔：techLevel ≤ 宿主派系、单座 combatPower ≤ 工事预算、同 mod 包权重 ×3、排除迫击炮/可休眠/可启动）+ `GenStep_Power` 自动供电。
+1. **宿主派系**：`PickHostFaction(guardBudget)` 枚举对玩家敌对、非黑名单的敌人派系，优先选在当前守卫预算下通过普通战斗 `PawnGroupMaker.CanGenerateFrom` 的派系（宽松池兜底）；`guardBudget>0` 且无派系时以 `guardBudget` 回退原版机械集群 SitePart（覆盖 750 下限）；仍无怪且全图无敌对 pawn 时补 1~8 只 `Mech_Scyther` 保底；
+2. **守卫**：仅收 `PawnGroupKindWorker_Normal` 的 `Combat`/`Settlement` maker，先 `CanGenerateFrom` 预检再按 commonality 加权抽组，预算严格在 `[points, min(1.15×points, maxTotalPoints)]`（无旧 500 下限）；主守卫扣除守卫锚点预留（`min(guardBudget×0.35, 锚点数×400)`），守卫锚点小队在该预留内按 200~400 申请并按实际小队 CP 扣减。PGM 产空回退 options 按 CP 严格记账（仅首只 1.15 倍 cheapest 兜底一次）。落位在哨位/室内格旁，统一加入 `LordJob_SitePawns` lord；
+3. **Boss**：与 Boss 锚点共享 `bossBudget`（先锚点、后随机池，按 `EffectiveBossCost` 扣费），随机池 `BossPool.PickBosses` 从「XML 白名单 ∪ Boss 身份自动扫描（isBoss / MMT Boss 克隆 / 池扩展，≥ `MinCombatPowerForTier(快照段位)`）」抽选，失败槽位按 `remainingBudget = max(0, bossBudgetLeftTotal - spentBossCost)` 重抽补位（`excludeKinds` 排除已试与已成功种类，仅初次首只 1.5 倍兜底例外）。派系经 `ResolveDungeonBossFaction` 保证对玩家敌对且与已入场派系互不敌对；
+4. 工事：2~4 哨位（每哨位 2~3 掩体）+ 市价预算 `fortBudget×10` 内自动炮塔（`BaseMarketValue` 计价，techLevel 取 def 或炮管有效值 ≤ 宿主派系、同 mod 包权重 ×3、排除迫击炮/泡沫炮塔/CompMannable/CompInitiatable/CompCanBeDormant/CompInteractable 及其子类）+ `GenStep_Power` 自动供电；蓝图/AUR 图不走 `BuildPosts` 也不额外买炮塔。副本 SitePart 均设 `disallowsAutomaticDetectionTimerStart=true` 关闭原版检测定时袭击。
 
 **敌人装备池**（守卫与类人 Boss，"原版生成 + MMT 掷点"两段式）：
 
-- **武器**：原版 `PawnWeaponGenerator` 按 PawnKindDef 的 `weaponMoney` 从 `AllWeaponPairs`（含 mod 武器，科技等级 ≤ 派系）抽取；`PawnWeaponBudgetPatch`（按袭击威胁点把原版派系 weaponMoney 放大 1~2 倍）当前开关禁用（待 tick 缓存兼容解除袭击上限的 mod，恢复只需改开关）；
+- **武器与防具**：原版按 PawnKindDef 的 `weaponMoney` / `apparelMoney` 抽取；`PawnWeaponBudgetPatch.cs` 的 `enemyGearBudgetScalingEnabled`（默认开）按 `clamp(1 + EDL后袭击点 / 步长点数 × 每档加成, 1, 上限)`（默认步长 1000 点、每档 +0.1 即 +10%、上限 ×5，三项均可在设置面板调整；默认 4 万点达到 5 倍封顶）对官方与 Mod 敌对派系同时放大 `weaponMoney` 与 `apparelMoney`，只增不减、生成后经 Finalizer 恢复。点数统一取基地 `DefaultThreatPointsNow`（经 `Patch_RaidThreatScaling` 已乘实时 EDL `threatFactor`），按 Game+Map+tick 缓存并 Push/Pop 随机状态，不随编队分波、抵达修正、预扣或 ERP 压缩后点数波动；MMT 副本/迷宫/委托等固定 CP 预算生成场景已通过 `EnemyGearBudgetUtil.PushSuppress` 抑制装备预算缩放，该缩放只作用于袭击等非抑制场景，且默认参数下原版 10000 威胁点×SSS 2.0=20000 点对应实际上限 ×3.0；
 - **防具**：原版 `PawnApparelGenerator` 按 kindDef 的 `apparelMoney`/`apparelTags` 生成；
 - **强化/附魔**：普通守卫由 MMT `LootRoll` 两条生成钩子（`TryGenerateWeaponFor` / `GenerateStartingApparelFor` postfix）按当前殖民地 EDL 位阶调 `RollRaiderGear`（`raiderBands` 区间与概率，近战/远程限定与 `enemyPolicy` 过滤，Tradeoff 与危险词条不进普通池）；掷中 `eliteGuardChance` 的精英守卫在 `ApplyEliteGuard` 内改走 `RollEliteGearForPawn`（只升等级不覆盖词条）——副本守卫属敌对派系自动在列；非类人 Boss（魔物/机械/虫/异常/动物）无装备，纯生物战力；
-- 注意：敌人装备强度锚的是**叙事者威胁点**（财富+时间+难度），与据点自身 threatPoints 是两套尺度，§7.4 已声明不动叙事者——副本敌人装备暂时吃叙事者红利，属已知偏差。
+- 注意：固定 CP 预算生成场景（副本 `PostMapGenerate` 等）已用 `EnemyGearBudgetUtil.PushSuppress` 抑制武器/防具 `weaponMoney`/`apparelMoney` 预算缩放，不再吃叙事者点数对装备预算的放大红利；`LootRoll` 强化/附魔掷点仍按快照位阶独立结算。
 
 **副本内奖励装备池**（`DungeonGearGen`，奖励箱，与敌人装备无关）：武器走 `AllWeaponPairs`（科技等级 ≤ 玩家派系，按 commonality 加权）；防具全库 `IsApparel` 扫描（≤ 玩家科技，权重 = generateCommonality 下限 0.05）；品质按档位地板~天花板（T1 精良~极佳 / T2 极佳~大师 / T3 大师~传奇），再经 `LootRoll.RollPlayerReward` 按玩家奖励 Band（扫描 1~5 档对应 Band 1~5）掷强化/多词条附魔。
 
@@ -438,7 +435,7 @@ BossRank 重挂只抬 `max(现有, 新)` severity 不累加；人物 stage 近�
 
 ## 7. 其它建议
 
-1. **设置项**：`MMTSettings` 加"难度权重"滑条（等级:财富 默认 7:3，可调 10:0 ~ 3:7）与"难度系数"总倍率——不同玩家对 RPG 化接受度差异大，给口子比定死好。
+1. **设置项**：`MMTSettings` 加"难度权重"滑条（等级:财富 默认 5:5，可调 10:0 ~ 3:7）与"难度系数"总倍率——不同玩家对 RPG 化接受度差异大，给口子比定死好。
 2. **难度回落保护**：殖民者死亡/征兵导致等级骤降时，EDL 用**移动平均**（如最近 10 天均值）而非瞬时值，避免团灭后被高难度委托/副本补刀，也防"故意送死降难度"。
 3. **多 pawn 差异**：等级锚用殖民地/队伍口径是"对外难度"；个人奖励（XP）不受影响。注意 BOSS 缩放按快照段位，不按单个玩家等级。
 4. **与叙事者的边界**：本体系只管 MMT 自产内容（委托/副本/Boss/魔物事件），**不改原版叙事者的财富袭击**——两套尺度并存是 RimWorld 生态常态，强行统一反而失控。

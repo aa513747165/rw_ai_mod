@@ -212,7 +212,7 @@ namespace MyModeTest
         {
             if (site == null || site.Destroyed || !site.HasMap)
                 return false;
-            if (GenHostility.AnyHostileActiveThreatToPlayer(site.Map))
+            if (GenHostility.AnyHostileActiveThreatToPlayer(site.Map, countDormantPawnsAsHostile: true))
                 return false;
             return sawHostiles;
         }
@@ -231,9 +231,9 @@ namespace MyModeTest
             if (!site.HasMap)
                 return;
 
-            if (GenHostility.AnyHostileActiveThreatToPlayer(site.Map))
+            if (GenHostility.AnyHostileActiveThreatToPlayer(site.Map, countDormantPawnsAsHostile: true))
                 sawHostiles = true;
-            bool cleared = sawHostiles && !GenHostility.AnyHostileActiveThreatToPlayer(site.Map);
+            bool cleared = sawHostiles && !GenHostility.AnyHostileActiveThreatToPlayer(site.Map, countDormantPawnsAsHostile: true);
 
             if (!IsFinalStage)
             {

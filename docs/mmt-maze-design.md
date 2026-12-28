@@ -78,6 +78,7 @@
 
 - **MMT 负责「数量/预算」与「位阶锚点」**：
   - 每战斗房间预算由 `Patch_Maze_BudgetFor` 精确写为 `TargetRoomBudgetForMap(N, 快照EDL, 生成中地图)`（默认副本袭击点口径 × 层级系数 × 人数占比，旧口径可调回；在 `Patch_Maze_PopulationScope` 建立的 `InMazeGeneration` ThreadStatic 作用域内生效，`Finalizer` 恢复，嵌套安全，非迷宫图完全不改）。
+  - 固定 CP 预算生成栈内统一抑制主基地实时武器/防具预算缩放：`MMTMazeBridge.PushGenMap`/`PopGenMap` 仅在 `IsMazeMap(map)` 为真时成对调用 `EnemyGearBudgetUtil.PushSuppress()`/`PopSuppress()`（内部 `Stack<bool>` 记录每层是否压入，由 `Patch_Maze_PopulationScope` 与补 Boss 的 `Patch_Maze_ReplacementBossScope` 在 Finalizer 保证严格 LIFO 配对），避免迷宫人形怪装备预算随基地财富二次膨胀，且不影响原 mod 其它裂隙门/公会任务/百层塔。
   - 层 `rank` 由 `rankIndex(N)` 取整（上限 `maxRankIndex`）；单房抽怪与 `NormalizeRank` 用房间 `tier`（原 mod `TierFor` 从层 `rank` 按深度由 `rank-2` 爬升至 `rank`），Boss 用层 `rank`。
 - **Isekai 只负责「位阶 → 属性倍率换算」**：
   - 非人形怪：`MobRankStatPatches` 按 `MobRankComponent.Rank` 乘生命/伤害/移速并加护甲（精英再乘精英系数），这部分原样保留。
@@ -92,7 +93,9 @@
 ### 2.2 全 mod 怪物与 BOSS 混编（`MazeSpawnPool`，B 段起 50/50）
 
 - **起始段位与比例（XML 可调）**：层 `rank` 达到 `mixStartTier`（默认 `B`）起，普通怪、BOSS 随从（均走 `TryPickCreature`）与 BOSS（走 `PickBoss`）按 `icSpawnShareFromMixTier`（默认 `0.5`）先抽 IC 或「其它」池，任一侧失败自动回退另一侧，再失败回退原 mod 提供者链。低于 B 不拦截，走原 mod 链（装 IC 时即 IC 池）。Isekai Creatures 未安装时 IC 池 `Available=false`，自动 100% 走其它池。
-- **生成级兜底（`Patch_Maze_SpawnFallbackIC`）**：在 `GenStep_DungeonPopulation.SpawnCreatureInRoom` Postfix 兜底——任何其它怪在 `PawnGenerator` / `Spawn` 阶段抛错或返回 null 而原代码要 `break` 留空房时，立即把该 kind 记入 `FailedSpawnKinds`（后续普通/BOSS 抽池跳过）并换同房间段位 IC 怪重新生成补入；IC 也不可用或连续失败时才退原版 Thrumbo 保底，确保房间小怪与随从数量不因个别 mod 坏 kind 而整房/整段消失。
+- **生成级兜底（`Patch_Maze_SpawnFallbackIC`）**：在 `GenStep_DungeonPopulation.SpawnCreatureInRoom` Postfix 兜底，严格区分「落点不足」与「真生成失败」：
+  - **落点不足**：`room.rect` 内找不到可站立格（`Standable`）且该 kind 不在原 mod 私有静态 `unspawnable` 集合（反射读取）中时，判定为房间满员/地形占满而非 kind 坏档——**不记 `FailedSpawnKinds`、不调 `NotifyBossKindFailed`**，改在房间矩形外扩 1~2 格的相邻可站立格直接生成原 `kind`（最多试 3 格；成功则写回 `__result` 交调用方正常 `RegisterCreature`/`RegisterBoss` 与 `NormalizeRank`），仍放不下则安静返回并打一次性日志，不触发换 Boss 或回退。
+  - **真生成失败**（房内本有落点、或已被原 mod 判 `unspawnable`，即 `PawnGenerator` 返回 null/抛错/`DungeonSpawn.TrySpawn` 失败）：才 `MarkFailedSpawnKind(kind)`。`FailedSpawnKinds` **按层地图生成周期清理**（`Patch_Maze_PopulationScope.Prefix` 调 `ClearFailedSpawnKindsForMap` 每层清空，不再跨层永久拉黑）。Boss 本体分支判定为 `comp.boss` 未登记（未死）且（`MazeBossBudget.BossScopeActive` 或 `room.role == Boss`）——覆盖布局无 Boss 角色房而借用最后一个 `Combat` 房当 `bossRoom` 的情形（借用房的原住民普通怪在更早的 `PopulateCombatRoom` 阶段生成，不在 `BossScopeActive` 内）；Boss 本体真失败只留 null 交 `SpawnBoss` 重试/有界回退，不拿 IC 普通怪顶替 Boss。普通怪/随从真失败才换同房间 `tier` 的 IC 补位（最多 6 次，最后 Thrumbo 兜底），其中 Boss 作用域内的随从补位预算提示直接用 `EffectiveMinionCap()`（`min(剩余随从池, B_boss×单只份额)`），补位前先 `RefundMinionPool` 退还选怪阶段已扣的失败 kind 额度（上限夹回 `minionPoolTotal`），`TryPickIcFallback` 连最后放开失败名单的兜底抽也必须过 `hardCap = minionCap` 成本过滤，补位成功后按落地怪实际 CP 扣减随从池（净支出只算真正落地的随从）。
 - **IC 半边**：直接复用 `IsekaiDungeons.SpawnProvider_IsekaiCreatures` 实例（自带反射软依赖探测与按 tier 分桶/预算贴合），普通怪与 BOSS 均用其原 `TryPickCreature` / `PickBoss` 口径。
 - **其它半边（全 mod + MMT + 原版机械/异形）**：
   - 普通怪池 = 全库非人形 `isFighter && combatPower>0` 且通过 IsekaiHunt 安全过滤（载具/幼体短寿命/派系禁用/自爆机械/用户黑白名单/RoM 全排除；非 MMT 额外排除 MO 原版召唤物、VEF `AnimalsDisabledFromQuestsDef` 施法者绑定召唤物与 `neverIncludeInQuests`）。与 Isekai 原任务过滤不同，**不排除 Anomaly 异形**（机械族、虫族、异形常规战斗体、其它 mod 生物、MMT 的 MO/Summons/火元素种类都进普通池），只排除 XML `poolKindBlacklist`（默认 `Nociosphere` 灵能球、`FleshmassNucleus` 血肉核、`Revenant` 夜魇、`Metalhorror` 金属恐怖）与名称含 shambler 的尸体突变体。人形怪默认不进普通池（可用 `normalPoolKindNames` 白名单手动加）。
@@ -156,7 +159,7 @@ BaseThreat = DungeonSiteGen.BaseThreatPoints(homeMap)
   `DangerFactor` 仅对部分异形加价（吞噬兽/掠视者 2.0、奇美拉 1.5、巨尸/灯妖等 1.25），其余种类为 1.0。
 - 循环生成条件：`已生成数 < MaxCreaturesPerRoom`；`roomCreatureCap=0` 默认不覆盖 `MaxCreaturesPerRoom`，直接沿用原 mod 默认 **30**（及用户在原 mod 设置里的预设值）。`roomCreatureCap > 0` 时才由 `Patch_Maze_RoomCreatureCap` 在迷宫刷怪作用域内改写成自定义只数。**第 1 只保底必出**；第 2 只起 `Cost(k) > budgetLeft` 即停（未花预算自动流入溢出压缩）；每出 1 只 `budgetLeft −= Cost(k)`，`budgetLeft ≤ 0` 停。迷宫内 `ThreatParity=false`。本体抽怪走原混编 `Patch_Maze_MixedTryPickCreature` / 原 mod 链，不做额外配额改写。
 - 抽池（`Patch_Maze_MixedTryPickCreature`）：`floorRank < B` 走原 mod 抽怪链（装 IC 时 IC 池优先）；`floorRank ≥ B` 每次先以 **50% IC 池 / 50% 其它全 mod 池** 抽，一侧失败换另一侧。其它池按房间 `tier` 的自然位阶窗口 `[tier−1, tier+1]`（空则 `[tier−3, tier+2]`，再空全池）筛并跳过 `FailedSpawnKinds`。
-- 生成级兜底：抽到的其它怪在 `SpawnCreatureInRoom` 失败时记入会话黑名单并补刷同房间 `tier` 的 IC 怪（最多 6 次，最后 Thrumbo 兜底），不空房。
+- 生成级兜底：抽到的其它怪在 `SpawnCreatureInRoom` 真生成失败（排除落点不足后）时记入本层失败名单 `FailedSpawnKinds`（每层刷怪开始清空）并补刷同房间 `tier` 的 IC 怪（最多 6 次，最后 Thrumbo 兜底）；房内无站立格属落点不足，改在矩形外扩 1~2 格落位原 kind 且不拉黑。
 
 **1.4 小怪属性倍率（Isekai MobRank 对非人形怪）**
 
@@ -195,21 +198,33 @@ B_left 按随机顺序给本房已生成怪轮流升级（每只每轮最多买�
 **2.1 层类型、预算公式、选种类与兜底回退**
 
 - 每 10 层（`bossLayerInterval=10`）用 `MMT_IsekaiMaze_BossLayer`，其余层用普通 kind（默认 `IsekaiDungeons_BreakDungeon`）。两者 `bossIsElite` 均为 **true**（原 mod `DungeonKindDef` 默认 `true`）→ **每层守层 BOSS 强制精英**。
-- **BOSS 剩余份额预算（`bossBudgetEnabled=true` 默认开，`MazeBossBudget`）**：守卫拿 `dungeonGuardFraction(0.7)` 后，余下的份额划给本层守层 BOSS 作独立预算（**固定 1 只，不除战斗房数，不套用 Boss 房随从**）：
+- **BOSS 剩余份额预算（`bossBudgetEnabled=true` 默认开，`MazeBossBudget`）**：守卫拿夹取后的守卫占比，余下份额划给本层守层 BOSS 作独立预算（固定只出 1 只守层 Boss 本体，不除战斗房数；随从另有共享预算池）：
   ```
-  剩余份额 share = 1 − dungeonGuardFraction              （默认 1 − 0.7 = 0.3）
-  B_boss(N)     = max(bossBudgetMinPoints(120),
-                      BaseThreatPoints(homeMap) × 人数占比 r × dungeonSiteThreatFactor(1.0)
-                      × share × LayerFactor(N))          （整层归 Boss，E = BaseThreat×r×siteFactor 时 B_boss = E×share×LayerFactor）
-  本体预算上限 kindBudget = bossKindMaxBudget > 0 ? min(B_boss, bossKindMaxBudget) : B_boss
-                            （默认 bossKindMaxBudget=0 不封顶，本体完全按袭击点预算选种类）
+  守卫份额 guard = clamp(dungeonGuardFraction, 0, 1)     （默认 0.7；房间侧 TargetRoomBudgetForMap 同样夹 [0,1]，两侧严格互补）
+  Boss 份额 share = 1 − guard                            （默认 1 − 0.7 = 0.3）
+
+  budgetUseDungeonThreatPoints=true（默认，副本袭击点口径）：
+    B_boss(N) = max(bossBudgetMinPoints(120),
+                    BaseThreatPoints(homeMap) × 人数占比 r × dungeonSiteThreatFactor(1.0) × share × LayerFactor(N))
+  budgetUseDungeonThreatPoints=false（旧公式口径，不乘袭击点）：
+    B_boss(N) = max(bossBudgetMinPoints(120), TargetRoomBudget(N, 快照EDL) × share)
+                （TargetRoomBudget = max(20, roomBaseBudget) × LayerFactor(N) × 快照EDL threatFactor 已含 LayerFactor，不重复乘）
+
+  本体预算 kindBudget = max(20, bossKindMaxBudget > 0 ? min(B_boss, bossKindMaxBudget) : B_boss)  （默认 bossKindMaxBudget=0 不封顶）
+  本体可接受窗口上限 acceptCap = kindBudget × bossKindBudgetTolerance
+                               （默认 1.0 = 严格不超 kindBudget，运行期夹取 [1.0, 1.25]）
   ```
-  - **选种类（`MazeSpawnPool.PickBossByBudget`，通过 `PickBoss` Prefix 接入原 `SpawnBoss` 流程）**：仍按 `icSpawnShareFromMixTier(0.5)` 概率先选 IC 或其它侧，任一侧失败换另一侧：
-    - 其它池：`CombatPowerOf(k) ≤ max(20, kindBudget×1.2)` 的未失败 Boss 中，按权重 `w = (humanlike ? 0.5 : 1) × 1/(1 + |Cost(k)−kindBudget|/max(kindBudget,100))` 抽 1 只；若全池都在窗口外则挑未失败的最便宜种类保底。取消 600 软顶后，袭击点预算越高可选中的 Boss 本体 CP 上限越高。
-    - IC 侧：用原 `icProvider.PickBoss(rank)` 最多抽样 24 次，在 `Cost ≤ kindBudget×1.25` 的未失败候选中取 `|Cost − kindBudget|` 最小（最贴合预算）的一只，避免预算放大后只随机抽到同段位低 CP Boss；24 次都超预算时回退其它预算池，其它池也空时接受超支最少的一次 IC 候选（超支只减少后续剩余预算强化，不多扣负点）。
-  - **生成与登记完全交给原 mod `SpawnBoss`**：拿到选中的 Boss kind 后由原 `SpawnBoss` 负责落图、`RegisterBoss`/`RegisterCreature`、层位阶 `NormalizeRank`、2~4 只随从（随从仍走原 50:50 混编与 IC 兜底）。在预算 BOSS 作用域内，守层 BOSS **本体**落图失败时，`Patch_Maze_SpawnFallbackIC` 不再拿 IC 普通怪顶替 Boss 位，而是记入失败名单后留 null，交给重试或 Postfix 回退。
-  - **失败回退原 mod 生成逻辑（`RunVanillaFallback`）**：若 `SpawnBoss` 跑完 `comp.boss` 仍为空/死亡（预算选不出或所有候选生成失败），Postfix 打开 `vanillaFallback` 标志并重新反射调用原 `GenStep_DungeonPopulation.SpawnBoss`。此标志使 `Patch_Maze_MixedPickBoss`、预算 `PickBoss` 分支、`Patch_Maze_SpawnFallbackIC` 全部放行 → **100% 跑原 mod 原生 Boss 抽取/重试/`NextBossKind`/Thrumbo 保底链**，日志打印回退结果；回退生成的 Boss 不再叠加预算剩余转化。
-  - 设 `bossBudgetEnabled=false` 则完全切回旧口径：Boss 不吃预算，层段位 <B 走原链、≥B 走 50:50 混编，也不做 Boss 剩余转化。
+  - **选种类（`MazeSpawnPool.PickBossByBudget`，通过 `Patch_Maze_MixedPickBoss` 接入 `DungeonSpawnResolver.PickBoss`）**：仍按 `icSpawnShareFromMixTier(0.5)` 概率先选 IC 或其它侧，任一侧窗口内无候选换另一侧；IC 与其它池共用同一个 `acceptCap`：
+    - 其它池：只从 `Cost(k) ≤ acceptCap` 的未失败（不在 `FailedSpawnKinds` 与本作用域 `failedInScope`）Boss 中按权重 `w = (humanlike ? 0.5 : 1) × 1/(1 + |Cost(k)−kindBudget|/max(kindBudget,100))` 抽 1 只；窗口为空时**仅当全池未失败最便宜候选本身也满足 `Cost ≤ acceptCap`** 才选它，否则返回 null（绝不拿超预算的最便宜怪充数）。
+    - IC 侧：用原 `icProvider.PickBoss(rank)` 最多抽样 24 次，只在 `Cost ≤ acceptCap` 的候选中取 `|Cost − kindBudget|` 最小者；超窗候选直接丢弃，**已删除 `allowOvershootFallback` 接受任意贵超窗 `bestOvershoot` 的兜底**。
+    - 花名册 Boss 护栏：若 XML 给迷宫 kind 配了 `bosses`/`roster`（原 `SpawnBoss` 会先走 `PickBossFromRoster`/`ThemedStandInBoss`/`StrongestThemedKind` 而不调 `DungeonSpawnResolver.PickBoss`），MMT 对这三处挂 Postfix（`MazeBossRosterGuard`），在 Boss 未登记时把成本超 `acceptCap` 或在 `failedInScope` 的结果置 null，交回 `??` 链到已预算化的 `PickBoss`。
+  - **预算内选不出时的处理（`Patch_Maze_MixedPickBoss`）**：`BossScopeActive` 内先 `TryPickInScope`；失败则改选 `PickCheapestBossWithinBudget`（`Cost ≤ max(kindBudget×tolerance, 20)` 且未被 `failedInScope`/`FailedSpawnKinds` 排除的最便宜其它池 Boss），找到即返回并拦截原方法；仍找不到则 `__result = null; return false` **拦截原 `PickBoss`**，绝不落入无预算的 `PickMixedBoss(rank)` 或原 `PickBoss(rank)`。经反编译 `ilspycmd` 核实原 `GenStep_DungeonPopulation.SpawnBoss` 对 `PickBoss` 返回 null **完全安全**：`val == null` 时依次回退 `promotionCandidate` 再回退 `PawnKindDefOf.Thrumbo`，生成循环首行亦判 `if (val == null) break;`，不会解引用崩溃。
+  - **生成与登记交给原 mod `SpawnBoss`**：拿到选中的 Boss kind 后由原 `SpawnBoss` 负责落图、`RegisterBoss`/`RegisterCreature`、`NormalizeRank` 位阶与精英缩放、非 IC Boss 的 `ApplyBossRank`（霸主威压/词缀/技能/阶段）及随从循环。在预算 BOSS 作用域内，守层 BOSS **本体**真生成失败时，`Patch_Maze_SpawnFallbackIC` 不拿 IC 普通怪顶替 Boss 位，而是记入失败名单后留 null，交原流程重试或 Postfix 有界回退。
+  - **有界预算回退（`RunVanillaFallback`）**：若 `SpawnBoss` 跑完 `comp.boss` 仍为空/死亡（预算选不出或所有候选生成失败），Postfix 调 `RunVanillaFallback` 重新反射调用原 `GenStep_DungeonPopulation.SpawnBoss`。回退**不再是脱离预算的纯原生模式**：它仍在 `BossScopeActive` 预算作用域内运行（外层作用域还在则复用并重置随从池 `minionPoolLeft = minionPoolTotal`，否则自建 `PushScope`/`PopScope`），`vanillaFallbackFlag = true` 仅用于跳过 MMT 的「50:50 混编 Boss 强制挑选」而让 Prefix 先放行原 `PickBoss`，同时：
+    - `Patch_Maze_MixedPickBoss` **Postfix** 复核原 `PickBoss` 结果，本体成本超 `acceptCap` 即替换为预算内 Boss（预算内最便宜或 `PickBossByBudget`，全池无预算内候选则为 null 走原安全兜底链）；花名册 Boss 护栏在回退期同样生效。
+    - `Patch_Maze_MinionRaidBudget` 与 `Patch_Maze_MixedTryPickCreature` 均不看 `VanillaFallback` 而看 `BossScopeActive`：回退期随从的 `float.MaxValue` 依然被改写为剩余随从池额度，`TryPickCreature` 依然执行严格成本过滤与随从池扣减（买不起即 `false` 停刷随从），花名册随从同样受 `Patch_Maze_MinionRosterBudget` 约束。
+    - 回退期仍保留 MMT 行为：`Patch_Maze_ExactMobRank` 的 `SetRankOverride`/`SetEliteOverride`、`NormalizeRank` 后的非 IC Boss `ApplyBossRank`、互盟登记、带预算过滤的混编随从与 `Patch_Maze_SpawnFallbackIC` 落点判断，以及随后的 `SettleBudget` 剩余预算结算（回退生成的 Boss 同样参与剩余预算转化，不再跳过结算）。
+  - 设 `bossBudgetEnabled=false` 则完全切回旧口径：Boss 不吃预算（`BossScopeActive` 为 false），层段位 <B 走原链、≥B 走 50:50 混编，也不做 Boss 剩余转化。
 
 **2.2 BOSS 属性缩放公式**
 
@@ -240,25 +255,30 @@ B_left 按随机顺序给本房已生成怪轮流升级（每只每轮最多买�
    - 阶段化：S / SS / SSS（含 Nation 映射 SSS）挂 `MMT_BossPhase`（多阶段技能、P2 召唤波；P2 召唤物派系随 Boss 并自动进迷宫互盟表）。
    - IC 种类 Boss 不走这条 `ApplyBossRank`，保留 IC 自身 Boss 机制，只吃层段位 + 精英缩放。
 
-**2.3 BOSS 房随从（2~4 只）**
+**2.3 BOSS 房随从（原目标 2~4 只，实际只数受共享随从预算池约束）**
 
 ```
-随从数量 = Rand.RangeInclusive(bossMinionsMin=2, bossMinionsMax=4)
+目标随从循环次数 = Rand.RangeInclusive(MinBossMinions, MaxBossMinions)（默认 2~4；预算池买不起时提前 break）
 选怪位阶 = floorRank(N)                （层段位，不降 2 段）
-选怪预算上限 = max(20, B_boss × bossMinionBudgetShare(默认0.25))（原 mod 传 float.MaxValue，
-              由 Patch_Maze_MinionRaidBudget 在迷宫 Boss 预算作用域内改写；设 ≤0 恢复不限预算）
+随从总预算池 minionPoolTotal = B_boss × minionTotalShare      （默认 0.5，运行期夹 [0, 0.8]）
+单只申请额度 requestCap      = B_boss × bossMinionBudgetShare  （默认 0.25）
+当前有效随从额度 cap         = min(minionPoolLeft, requestCap)  （minionPoolLeft 随每只实际扣费递减；不再写死 20 下限）
 精英标记 = false                       （NormalizeRank(minion, floorRank)，非精英）
 ```
-- `floorRank ≥ B` 时随从同样 50% IC / 50% 其它池混编（其它池按 `floorRank` 自然位阶窗口 + 随从预算抽，不再出现零预算约束的小弟比 Boss 还贵的情况）。
-- 非精英 → 用非精英倍率表；不挂 `MMT_BossRank`（代码仅 `dc.boss == pawn` 调 `ApplyOtherBossScalingIfNeeded`）。**随从随层压缩（`bossMinionCompressionEnabled=true` 默认开，`MazeLeftoverUpgrade.SpendForBossMinions`）**：原 Mod 固定 2~4 只随从数量不变，但单只选怪上限 `minionCap = max(20, B_boss × bossMinionBudgetShare(0.25))` 随 `B_boss` 与 `LayerFactor(N)` 无限增长；预算 BOSS 正常生成（非 `RunVanillaFallback` 回退）时，汇总 Boss 房所有存活随从的未花选怪配额 `Σ max(0, minionCap − CombatPowerOf(m.kindDef))`，乘 `bossMinionCompressionBudgetFactor`（默认 1.0）并**以房间剩余预算 `roomLeftover = max(0, B_boss − Boss本体CP − 随从本体CP)` 封顶**后按随从人头均摊压进各随从的 `MMT_MazeCompression` hediff（个别随从加满残差二次均摊，2~3 轮收尾），实际投入 `minionApplied` 记入 B_boss 支出。随从本体 CP 与随从压缩均从 B_boss 扣除，不再在 Boss 预算外叠加最多约 1×B_boss 的账外压缩池；随从只数与选怪规则不变。随从强度因此随层持续成长，不再沦为炮灰。
+- **池递减与只扣一次**：原 `SpawnBoss` 每只随从传 `float.MaxValue` 给 `TryPickCreature`。`Patch_Maze_MinionRaidBudget`（Priority.First）在 `BossScopeActive`（含回退有界作用域）内把 `budgetLeft` 改写为 `max(1, cap)`（池耗尽给 1 只是喂给下游过滤器，不代表放行）；真正选中并返回 kind 的位置才扣减 `minionPoolLeft`：常规混编在 `Patch_Maze_MixedTryPickCreature` 按选中 kind 的 `CombatPowerOf` 扣一次；花名册直接出怪（`DungeonRoster.TryPickFromRoster` 被 `Patch_Maze_MinionRosterBudget` 放行且 `Cost ≤ cap` 时）在花名册 Postfix 扣一次（若花名册结果超 cap 则置 `false` 交回 `DungeonSpawnResolver.TryPickCreature` 预算链，不重复扣）。
+- **买不起不塞贵怪（严格硬过滤）**：`BossScopeActive` 内的 `TryPickCreature` 全部是随从调用（本体走 `PickBoss`），统一走 `TryPickMinionWithinBudget`（先于 `mixStartTier` 判断生效，低段位层同样受约束）：IC provider（`SpawnProvider_IsekaiCreatures`）契约是「档位内买不起就返回档位最便宜 `list[0]`」，MMT 不直接信其返回值，而是复核 `IsMinionWithinCap`（`Cost ≤ cap + 0.01` 浮点尾差且不在 `FailedSpawnKinds`）；超 cap 则改选其它池 `TryPickOtherCreature(strictCap: true)` 中 `Cost ≤ cap` 的候选（其全池兜底与最便宜兜底同样只挑 `minCost ≤ cap`）。两侧最便宜的候选都 > cap（或 `cap ≤ 0`）时 Prefix 返回 `false` 且 `__result = false`——经反编译核实原 `SpawnBoss` 随从循环 `if (!...TryPickCreature(...)) break;` 收到 `false` 会**安全跳出剩余随从循环**，不会刷出超预算随从也不空 Boss。因此默认 0.5 总池 + 0.25 单只份额下，随从总本体 CP 上界为 `0.5 × B_boss`（实际通常 2 只满额或 2~4 只低额搭配，池尽即停）。
+- 非精英 → 用非精英倍率表；不挂 `MMT_BossRank`（代码仅 `dc.boss == pawn` 调 `ApplyOtherBossScalingIfNeeded`）。**随从随层压缩（`bossMinionCompressionEnabled=true` 默认开，`MazeLeftoverUpgrade.SpendForBossMinions`）**：汇总 Boss 房内**本次新生成的存活随从**（排除 `preexistingPawnThingIds`）的未花选怪配额 `Σ max(0, minionCap − CombatPowerOf(m.kindDef))`（此处单只参考上限 `minionCap = max(1, B_boss × bossMinionBudgetShare)`），乘 `bossMinionCompressionBudgetFactor`（默认 1.0）并**以房间剩余预算 `roomLeftover` 封顶**后按随从人头均摊压进各新生随从的 `MMT_MazeCompression` hediff（个别随从加满残差二次均摊，2~3 轮收尾），实际投入 `minionApplied` 记入 B_boss 支出。随从本体 CP 与随从压缩均从 B_boss 扣除，不在 B_boss 之外叠加账外压缩池。
 
-**2.3 BOSS 剩余/超出预算压缩精英转化（`bossLeftoverUpgradeEnabled=true` 默认开，`MazeLeftoverUpgrade.SpendForBoss`）**
+**2.3 BOSS 剩余预算压缩精英转化（`bossLeftoverUpgradeEnabled=true` 默认开，`MazeLeftoverUpgrade.SpendForBoss`）**
 
-BOSS 经预算模式成功生成且非回退 Boss 时，把没花完的预算转化为自身强化（放在 `ApplyBossRank` 之后执行）：
+BOSS 成功生成后（含 `RunVanillaFallback` 有界回退产出的新 Boss）由 `MazeBossBudget.SettleBudget` 统一结算没花完的预算（放在 `ApplyBossRank` 之后执行）：
 ```
-房间剩余 roomLeftover = max(0, B_boss − CombatPowerOf(最终Boss.kindDef) − 随从本体CP)
+房间剩余 roomLeftover = max(0, rawLeftover)
+rawLeftover = B_boss − CombatPowerOf(最终Boss.kindDef) − 本次新生随从本体CP合计
 Boss 剩余转化 B_left = max(0, roomLeftover − 随从压缩实际投入 minionApplied)
 ```
+- **借用 Combat 房/补 Boss 原住民排除（F）**：`PushScope` 记录 `bossRoom.creatures` 内已有全部 pawn 的 `thingIDNumber`（及 `prevBoss`）进 `HashSet<int> preexistingPawnThingIds`。布局无 Boss 房借用最后一个 `Combat` 房时，该房原住民普通怪已在 `PopulateCombatRoom` 扣过普通房预算并做过剩余转化，故 `MinionBodyCost` 与 `SpendForBossMinions` 均通过 `excludeThingIds` 排除它们，不重复扣预算、不二次压缩；`TrySpawnReplacementBoss` 修复补 Boss 时房内旧随从/散怪同样被排除。`SpendForBoss` 只对 `comp.boss` 这一只 Boss 本体操作。
+- **超支护栏与幂等结算**：正常 A/B 选池约束下 `rawLeftover` 应 ≥0；若异常出现 `rawLeftover < 0`，打一条中文 `Log.Warning`（含层数、`budget`、`bossCost`、新生 `minionCost` 与超支额）并把 `roomLeftover` 夹为 0（不追加转化）。结算由 `RunContext.settled` 标志保证只跑一次：`Postfix`（回退后也照常调用）与 `Finalizer`（处理 `SpawnBoss` 中途抛异常导致 Postfix 未执行但 `comp != null && comp.boss != null` 的情况，补结算包 `try/catch`）共用同一 `SettleBudget`，`PopScope` 始终在 `Finalizer` 的 `finally` 中执行。
 按优先级循环购买直到买不起任何项（`bossKindMaxBudget` 软顶省下的钱天然全进这里，不会用来堆第 2 只 Boss）：
 1. **ERP 压缩精英强化（优先，`bossLeftoverUseErp`）**：未挂过 ERP 强化时，在 `[1, bossLeftoverMaxErpLevel(默认7=Boss级第一档 ratio 10；可 XML 调 8~10)]` 内买 `B_left` 够负担的最高等级，价 `max(40, 基础CP×(ratio−1)×0.5)`，ERP 返回 `Applied` 才扣点，单 Boss 一生一次。
 2. **额外 MMT 精英词缀**：在 Boss `ApplyBossRank` 自带词缀数之外最多再叠 `bossLeftoverMaxExtraAffixes(2)` 条，`RollAffixes` 自动避开同互斥组，词缀位阶 `clamp(max(2, floorRank索引),0,8)`，价 `leftoverAffixCost(60)`。

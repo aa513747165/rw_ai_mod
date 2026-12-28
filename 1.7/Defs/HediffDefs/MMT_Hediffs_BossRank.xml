@@ -140,7 +140,8 @@
 
   <!-- 通用段位 Boss 阶段 Hediff（mmt-boss-tier-design §5.2，S/SS/SSS 段由 ApplyBossRank 挂接）：
        与世界 Boss 同构但 tierDriven——阶段特性按 BossRank severity 查位阶表：
-       S=仅 P3 狂暴；SS=P2 召唤波（召唤物缺省取 Boss 自身同族）+ P3 狂暴；SSS=追加 P2 池技能 + 召唤波 + 狂暴。
+       S=仅 P3 狂暴；SS=P2 召唤波（未指定 summonWaveKindDefName 时由代码按 Boss 派系选取非 Boss 限时随从，
+       不再克隆 Boss 自身）+ P3 狂暴；SSS=追加 P2 池技能 + 召唤波 + 狂暴。
        阶段标记经 IMMTBossPhaseHediff 接口供血条 HUD 徽记读取。 -->
   <HediffDef>
     <defName>MMT_BossPhase</defName>
@@ -157,6 +158,8 @@
       </li>
     </stages>
     <comps>
+      <!-- 故意不写 summonWaveKindDefName：未指定时由代码按 Boss 派系选取非 Boss 限时随从（CP 20~200，
+           挂 MMT_SummonAnimal 召唤时限 Hediff 30000 tick 后消散），不再克隆 Boss 自身 -->
       <li Class="MyModeTest.HediffCompProperties_BossPhase">
         <tierDriven>true</tierDriven>
         <phase2HpPct>0.6</phase2HpPct>

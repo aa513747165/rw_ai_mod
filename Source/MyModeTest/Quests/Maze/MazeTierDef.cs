@@ -155,8 +155,8 @@ namespace MyModeTest
         /// <summary>单只怪在剩余预算转化中最多吃掉的点数 = max(100, 基础CP × 本倍数)，防单怪吞掉整房预算；≤0 不限（默认 0）。</summary>
         public float leftoverMaxSpendPerPawnFactor;
 
-        /// <summary>守层 BOSS 是否改用「守卫占比之外的剩余份额」预算计算（份额 = 1 − dungeonGuardFraction，默认 1−0.7=0.3）。
-        /// 固定只出 1 只守层 BOSS；预算选种类或生成失败时回退原 mod 原生 SpawnBoss 逻辑。</summary>
+        /// <summary>守层 BOSS 是否改用「守卫占比之外的剩余份额」预算计算（份额 = 1 − clamp(dungeonGuardFraction,0,1)，默认 1−0.7=0.3）。
+        /// 固定只出 1 只守层 BOSS 本体；预算选种类或生成失败时回退有界预算 SpawnBoss（同样受 Boss 本体窗口与随从池约束）。</summary>
         public bool bossBudgetEnabled = true;
 
         /// <summary>BOSS 预算下限（点数）：低人数占比/低基地威胁时兜底，防预算为 0 买不起任何 Boss。</summary>
@@ -165,6 +165,10 @@ namespace MyModeTest
         /// <summary>Boss 本体选种类最多动用的预算/CP 贴合上限（默认 0 = 不封顶，完全按 B_boss 袭击点预算选种类）：
         /// &gt;0 时 B_boss 超出本上限的部分以及没花完的部分转为该 Boss 的剩余预算压缩精英强化。</summary>
         public float bossKindMaxBudget;
+
+        /// <summary>Boss 本体选种类的预算窗口容忍倍率（默认 1.0 = 严格不超 kindBudget，运行期夹取到 [1.0, 1.25]）。
+        /// IC 侧与「其它」池共用同一窗口上限 acceptCap = kindBudget × bossKindBudgetTolerance，不再默认放行 1.2/1.25 倍超支。</summary>
+        public float bossKindBudgetTolerance = 1f;
 
         /// <summary>普通战斗房只数自定义上限（默认 0 = 不覆盖，沿用原 mod maxCreaturesPerRoom 默认 30 只，溢出预算走压缩；
         /// 设 &gt;0 时才在迷宫刷怪作用域内覆盖 MaxCreaturesPerRoom）。</summary>
@@ -198,8 +202,12 @@ namespace MyModeTest
         public float compressionMaxArmor = 0.4f;
 
         /// <summary>Boss 房随从单只选怪预算占本层 Boss 预算 B_boss 的比例（默认 0.25，替代原 mod 的 float.MaxValue 无限预算；
-        /// 设 ≤0 恢复原版不限预算随从）。</summary>
+        /// 在 Boss 预算作用域内始终受本上限与剩余随从预算池双重约束，设 ≤0 时随从额度为 0 不再无限刷怪）。</summary>
         public float bossMinionBudgetShare = 0.25f;
+
+        /// <summary>Boss 随从共享总预算池占本层 Boss 预算 B_boss 的比例（默认 0.5，运行期夹取到 [0, 0.8]）。
+        /// 所有随从按实际本体 CP 从池中递减扣减，池耗尽或余额买不起合法候选时停止刷随从，不再每只各自独享 0.25 份额。</summary>
+        public float minionTotalShare = 0.5f;
 
         /// <summary>Boss 随从未花选怪配额是否压入随从 MMT 压缩 hediff（默认 true，随从强度随 B_boss 与 LayerFactor 持续增长）。</summary>
         public bool bossMinionCompressionEnabled = true;
@@ -386,6 +394,12 @@ namespace MyModeTest
             }
         }
 
+        /// <summary>Boss 本体选种类预算窗口容忍倍率（夹取 [1.0, 1.25]，默认 1.0 不超预算）。</summary>
+        public static float BossKindBudgetTolerance => Mathf.Clamp(Cfg.bossKindBudgetTolerance, 1f, 1.25f);
+
+        /// <summary>Boss 随从共享总预算池占比（夹取 [0, 0.8]，默认 0.5）。</summary>
+        public static float MinionTotalShare => Mathf.Clamp(Cfg.minionTotalShare, 0f, 0.8f);
+
         private static readonly string[] RomanTiers = { "I", "II", "III", "IV", "V" };
 
         /// <summary>迷宫对应的 MultiFloorDungeonDef（来自原 mod 程序集 Def 类型，MMT 的 Def 实例）。</summary>
@@ -470,7 +484,7 @@ namespace MyModeTest
             float enterRatio = EnteringRatioForMap(mazeMap, out _, out _);
             float total = Mathf.Max(0f, baseThreat) * enterRatio
                 * Mathf.Max(0f, cfg.dungeonSiteThreatFactor)
-                * Mathf.Max(0f, cfg.dungeonGuardFraction)
+                * Mathf.Clamp(cfg.dungeonGuardFraction, 0f, 1f)
                 * LayerFactor(layer);
             if (cfg.budgetSpreadAcrossCombatRooms)
                 total /= Mathf.Max(1, CombatRoomCount(mazeMap));
@@ -535,8 +549,9 @@ namespace MyModeTest
             float baseThreat = DungeonSiteGen.BaseThreatPoints(home);
             float enterRatio = EnteringRatioForMap(mazeMap, out int enterCount, out int totalColonists);
             float effectiveBase = Mathf.Max(0f, baseThreat) * enterRatio;
+            float guardShare = Mathf.Clamp(cfg.dungeonGuardFraction, 0f, 1f);
             float totalGuard = effectiveBase * Mathf.Max(0f, cfg.dungeonSiteThreatFactor)
-                * Mathf.Max(0f, cfg.dungeonGuardFraction) * LayerFactor(layer);
+                * guardShare * LayerFactor(layer);
             int rooms = CombatRoomCount(mazeMap);
             string enterText = cfg.budgetScaleByEnteringRatio
                 ? $" × 人数占比({enterCount}/{totalColonists}={enterRatio:F2})"

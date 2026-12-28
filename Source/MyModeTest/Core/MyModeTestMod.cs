@@ -115,6 +115,21 @@ namespace MyModeTest
             list.Label("【袭击强度与敌人装备】（袭击威胁点 × EDL 位阶系数；敌人装备强化/附魔按位阶掷点，位阶越高越好）");
             list.CheckboxLabeled("袭击强度位阶缩放（一切袭击威胁点 × 位阶系数 F 0.5 → SSS 2.0）", ref s.raidEdlScalingEnabled,
                 "统一作用于原版袭击/机械群/可缩放事件与副本威胁；关闭后回到纯原版威胁点。");
+            list.CheckboxLabeled("敌方装备预算随袭击点提高（武器 + 防具，官方与 Mod 敌对派系通用）", ref s.enemyGearBudgetScalingEnabled,
+                "只作用于袭击等未被抑制的敌方生成；MMT 副本/迷宫/委托按各自固定 CP 预算生成装备，已抑制本缩放。"
+                + "线性公式 factor = clamp(1 + EDL后袭击点 / 步长点数 × 每档加成, 1, 上限)，默认每 1000 点 +0.1。原版袭击点经 SSS 缩放后常见最高约 20000 点，对应实际倍率通常最高约 ×3.0（再受上限截断），并非必达默认上限 ×5。点数取基地 DefaultThreatPointsNow（含 EDL 威胁倍率），生成后恢复 kindDef。");
+            if (s.enemyGearBudgetScalingEnabled)
+            {
+                s.enemyGearBudgetStepPoints = list.SliderLabeled(
+                    "装备预算递增间隔 " + s.enemyGearBudgetStepPoints.ToString("F0") + " 点",
+                    s.enemyGearBudgetStepPoints, 200f, 10000f, 0.6f, "每多少 EDL 后袭击点对应一份步长加成，按 点数÷本值 连续线性累积（默认 1000 点）。");
+                s.enemyGearBudgetStepFactor = list.SliderLabeled(
+                    "装备预算每档加成 +" + s.enemyGearBudgetStepFactor.ToString("P0"),
+                    s.enemyGearBudgetStepFactor, 0.02f, 0.5f, 0.6f, "每 1 个步长点数比例加多少倍率（默认 +10% 即 +0.1 倍，如 500 点按线性比例加 +5%；采用加法，不是复利连乘）。");
+                s.enemyGearBudgetMaxFactor = list.SliderLabeled(
+                    "装备预算倍率上限 ×" + s.enemyGearBudgetMaxFactor.ToString("F1"),
+                    s.enemyGearBudgetMaxFactor, 1f, 20f, 0.6f, "武器与防具银币预算的最大放大倍率硬顶（默认 5，可在 1~20 间修改；设为 1 即不放大）。默认步长/步进下未装解限 Mod 时常见最高约 ×3.0，通常达不到本上限。");
+            }
             list.CheckboxLabeled("启用敌人装备随机强化/附魔（普通袭击者 + 精英/Boss）", ref s.lootRollEnabled,
                 "关闭后敌人装备不再掷点（纯原版白板）；已掷出的装备数据保留。迷宫内始终由迷宫预算主导，不受本开关影响。");
             s.lootRollChanceFactor = list.SliderLabeled(
@@ -178,7 +193,7 @@ namespace MyModeTest
             float levelWeightPct = s.difficultyLevelWeight * 100f;
             s.difficultyLevelWeight = list.SliderLabeled(
                 "难度权重 等级 " + levelWeightPct.ToString("F0") + " : 财富 " + (100f - levelWeightPct).ToString("F0"),
-                s.difficultyLevelWeight, 0.3f, 1f, 0.6f, "委托/副本/Boss 难度锚的配比：等级占比越高越 RPG 化（0.3=等级3:财富7 … 1.0=纯等级）。");
+                s.difficultyLevelWeight, 0.3f, 1f, 0.6f, "委托/副本/Boss 难度锚的配比：等级占比越高越 RPG 化（默认 0.5=等级5:财富5，0.3=等级3:财富7 … 1.0=纯等级）。");
             s.difficultyFactor = list.SliderLabeled(
                 "难度系数 ×" + s.difficultyFactor.ToString("F2"),
                 s.difficultyFactor, 0.5f, 2f, 0.6f, "整体缩放 EDL（有效难度等级）：委托段位、副本威胁、Boss 预算全部随动（0.5-2）。");

@@ -754,7 +754,7 @@ namespace MyModeTest
 
         private static bool ExecuteOpenStarVault(ArchiteEffectSpec spec, Pawn user)
         {
-            Map reference = user.Map ?? Find.AnyPlayerHomeMap;
+            Map reference = Find.AnyPlayerHomeMap ?? user.Map;
             if (reference == null)
                 return false;
             SitePartDef partDef = DefDatabase<SitePartDef>.GetNamedSilentFail(

@@ -335,8 +335,9 @@ namespace MyModeTest
             return $"消耗 {budgetLeft - left:F0} 点（{body}），余 {left:F0} 点未用";
         }
 
-        /// <summary>Boss 房非玩家随从本体 CP 合计（计入 Boss 房总预算 B_boss 支出，防随从选怪与压缩双重账外叠加）。</summary>
-        public static float MinionBodyCost(DungeonRoom bossRoom, Pawn boss)
+        /// <summary>Boss 房本次新生成的非玩家随从本体 CP 合计（计入 Boss 房总预算 B_boss 支出）；
+        /// excludeThingIds 传入 PushScope 记录的借用 Combat 房原住民 thingID 集合，避免重复扣费。</summary>
+        public static float MinionBodyCost(DungeonRoom bossRoom, Pawn boss, HashSet<int> excludeThingIds = null)
         {
             if (bossRoom?.creatures == null)
                 return 0f;
@@ -346,6 +347,8 @@ namespace MyModeTest
                 Pawn p = bossRoom.creatures[i];
                 if (p == null || p.Dead || p == boss || p.kindDef == null)
                     continue;
+                if (excludeThingIds != null && excludeThingIds.Contains(p.thingIDNumber))
+                    continue;
                 if (p.Faction != null && p.Faction.IsPlayer)
                     continue;
                 sum += DungeonSpawnResolver.CombatPowerOf(p.kindDef);
@@ -353,10 +356,11 @@ namespace MyModeTest
             return sum;
         }
 
-        /// <summary>Boss 房随从未花选怪配额压缩（design §2.3）：随从未花选怪配额 Σ max(0, minionCap − 本体CP) 按人头均摊压进随从 MMT 压缩 hediff。
-        /// 投入池同时受房间剩余预算 maxPool（B_boss − 本体CP − 随从本体CP）封顶并从 B_boss 扣除（appliedPoints 返回实际投入），
-        /// 不再在 Boss 预算之外额外叠加最多 1×B_boss 的账外压缩池；不改变随从只数与选怪规则。</summary>
-        public static string SpendForBossMinions(DungeonRoom bossRoom, Pawn boss, float bossBudget, float maxPool, out float appliedPoints)
+        /// <summary>Boss 房本次新生随从未花选怪配额压缩（design §2.3）：未花选怪配额 Σ max(0, minionCap − 本体CP) 按人头均摊压进随从 MMT 压缩 hediff。
+        /// 投入池同时受房间剩余预算 maxPool（B_boss − 本体CP − 新生随从本体CP）封顶并从 B_boss 扣除（appliedPoints 返回实际投入），
+        /// 不再在 Boss 预算之外额外叠加账外压缩池；excludeThingIds 排除借用 Combat 房原住民，避免对普通房已压缩怪二次压缩。</summary>
+        public static string SpendForBossMinions(DungeonRoom bossRoom, Pawn boss, float bossBudget, float maxPool,
+            out float appliedPoints, HashSet<int> excludeThingIds = null)
         {
             appliedPoints = 0f;
             MMT_MazeTierDef cfg = MazeTier.Cfg;
@@ -371,15 +375,17 @@ namespace MyModeTest
                 Pawn p = bossRoom.creatures[i];
                 if (p == null || p.Dead || p == boss || p.kindDef == null)
                     continue;
+                if (excludeThingIds != null && excludeThingIds.Contains(p.thingIDNumber))
+                    continue;
                 if (p.Faction != null && p.Faction.IsPlayer)
                     continue;
                 minions.Add(p);
             }
             if (minions.Count == 0)
-                return "无存活随从可压缩";
+                return "无本次新生存活随从可压缩";
 
             float share = cfg.bossMinionBudgetShare > 0f ? cfg.bossMinionBudgetShare : 0.25f;
-            float minionCap = Mathf.Max(20f, bossBudget * share);
+            float minionCap = Mathf.Max(1f, bossBudget * share);
             float unspentSum = 0f;
             for (int i = 0; i < minions.Count; i++)
                 unspentSum += Mathf.Max(0f, minionCap - DungeonSpawnResolver.CombatPowerOf(minions[i].kindDef));

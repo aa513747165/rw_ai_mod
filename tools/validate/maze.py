@@ -356,5 +356,124 @@ def validate_maze() -> None:
     if not m_mix or "ref bool __result" not in m_mix.group(1) or "__result = true;" not in m_mix.group(2):
         fail("Patch_Maze_MixedTryPickCreature Prefix 必须声明 ref bool __result 并在混编命中时赋值 true（否则房间留空）")
 
+    # ---- Boss 预算超支收口 / 随从递减池 / 有界回退 / 落点与借用房修复（A~G） ----
+    tol = _num(xml, "bossKindBudgetTolerance", -1.0)
+    if not (1.0 <= tol <= 1.25) or "<bossKindBudgetTolerance>1.0</bossKindBudgetTolerance>" not in xml:
+        fail("bossKindBudgetTolerance 默认应为 1.0 且在 [1.0, 1.25] 内")
+    mshare = _num(xml, "minionTotalShare", -1.0)
+    if not (0.0 <= mshare <= 0.8) or "<minionTotalShare>0.5</minionTotalShare>" not in xml:
+        fail("minionTotalShare 默认应为 0.5 且在 [0, 0.8] 内")
+    for token in ("public float bossKindBudgetTolerance = 1f;", "public float minionTotalShare = 0.5f;",
+                  "Mathf.Clamp(Cfg.bossKindBudgetTolerance, 1f, 1.25f)",
+                  "Mathf.Clamp(Cfg.minionTotalShare, 0f, 0.8f)",
+                  "Mathf.Clamp(cfg.dungeonGuardFraction, 0f, 1f)"):
+        if token not in tier:
+            fail(f"MazeTierDef.cs 缺少预算容忍/随从总池/guardFraction 夹取配置：{token}")
+
+    for stale in ("kindBudget * 1.2f", "kindBudget * 1.25f", "allowOvershootFallback", "bestOvershoot",
+                  "SnapshotEdlTier()) * 2f", "Mathf.Max(20f, MazeBossBudget.CurrentBudget * share)"):
+        if stale in pool:
+            fail(f"MazeSpawnPool.cs 仍残留超窗/无上限旧口径：{stale}")
+    if pool.count("kindBudget * MazeTier.BossKindBudgetTolerance") < 3:
+        fail("IC/其它池/回退 Postfix 应统一使用 kindBudget × BossKindBudgetTolerance 窗口上限")
+
+    for token in ("TryPickMinionWithinBudget", "IsMinionWithinCap", "PickCheapestBossWithinBudget",
+                  "Patch_Maze_MinionRosterBudget", "MazeBossRosterGuard", "Patch_Maze_RosterPickBossBudget",
+                  "MazeBossBudget.ConsumeMinionPool(DungeonSpawnResolver.CombatPowerOf(minionPick))",
+                  "budgetLeft = Mathf.Max(1f, MazeBossBudget.EffectiveMinionCap());"):
+        if token not in pool:
+            fail(f"MazeSpawnPool.cs 缺少随从递减/花名册/预算保底接缝：{token}")
+    m_mixed = re.search(r"class Patch_Maze_MixedTryPickCreature.*?class Patch_Maze_MinionRaidBudget", pool, re.S)
+    if not m_mixed:
+        fail("无法定位 Patch_Maze_MixedTryPickCreature 代码块")
+    m_mixed_body = m_mixed.group(0)
+    if "if (MazeBossBudget.BossScopeActive)" not in m_mixed_body or "__result = false;" not in m_mixed_body:
+        fail("Boss 预算作用域内 TryPickCreature 必须走严格随从预算分支并在买不起时返回 false")
+    if "MazeBossBudget.VanillaFallback" in m_mixed_body:
+        fail("随从 TryPickCreature 预算分支不得因 VanillaFallback 回退而放行 float.MaxValue")
+
+    m_minion_b = re.search(r"class Patch_Maze_MinionRaidBudget\s*\{(.*?)\n    \}", pool, re.S)
+    if not m_minion_b or "!MazeBossBudget.BossScopeActive" not in m_minion_b.group(1) \
+            or "VanillaFallback" in m_minion_b.group(1) or "share <= 0f" in m_minion_b.group(1):
+        fail("Patch_Maze_MinionRaidBudget 必须在全部 Boss 预算作用域（含回退）内改写 float.MaxValue 且不保留 share<=0 不限预算豁免")
+
+    m_pickboss = re.search(r"class Patch_Maze_MixedPickBoss\s*\{(.*?)\n    \}\n", pool, re.S)
+    if not m_pickboss:
+        fail("无法定位 Patch_Maze_MixedPickBoss 代码块")
+    pb = m_pickboss.group(1)
+    scope_idx = pb.find("if (MazeBossBudget.BossScopeActive)")
+    mixed_idx = pb.find("MazeSpawnPool.PickMixedBoss(rank)")
+    if scope_idx < 0 or mixed_idx < 0 or scope_idx > mixed_idx:
+        fail("Patch_Maze_MixedPickBoss 必须先处理 BossScopeActive，禁止预算选不出后继续执行无预算 PickMixedBoss")
+    scope_seg = pb[scope_idx:mixed_idx]
+    if "TryPickInScope" not in scope_seg or "PickCheapestBossWithinBudget" not in scope_seg or "return false;" not in scope_seg:
+        fail("BossScopeActive 内 PickBoss 失败必须回退预算内最便宜 Boss 并 return false 拦截原方法（含 __result=null）")
+    if "Postfix" not in pb or "VanillaFallback" not in pb[pb.find("Postfix"):] or "PickCheapestBossWithinBudget" not in pb[pb.find("Postfix"):]:
+        fail("有界回退放行原 PickBoss 后必须有 Postfix 复核超窗并改选预算内 Boss")
+
+    # FailedSpawnKinds 每层清理与落点不足不拉黑
+    for token in ("ClearFailedSpawnKindsForMap", "FailedSpawnKinds.Clear()"):
+        if token not in pool:
+            fail(f"MazeSpawnPool.cs 缺少 FailedSpawnKinds 按层清理方法：{token}")
+    if "MazeSpawnPool.ClearFailedSpawnKindsForMap(map);" not in bridge:
+        fail("Patch_Maze_PopulationScope.Prefix 必须在每层迷宫刷怪前清空 FailedSpawnKinds")
+
+    m_fb = re.search(r"class Patch_Maze_SpawnFallbackIC\s*\{(.*?)\n        private static bool IsModUnspawnable", pool, re.S)
+    if not m_fb:
+        fail("无法定位 Patch_Maze_SpawnFallbackIC 主体")
+    fb = m_fb.group(1)
+    for token in ("standableInRoom", "IsModUnspawnable(kind)", "TrySpawnInExpandedRect", "room.rect",
+                  "isBossBody", "inBossScope || room.role == DungeonRoomRole.Boss", "TargetRoomBudgetForMap"):
+        if token not in fb:
+            fail(f"Patch_Maze_SpawnFallbackIC 缺少落点/借用房/预算提示接缝：{token}")
+    no_spot_idx = fb.find("if (!standableInRoom && !IsModUnspawnable(kind))")
+    mark_idx = fb.find("MazeSpawnPool.MarkFailedSpawnKind(kind);")
+    if no_spot_idx < 0 or mark_idx < 0 or no_spot_idx > mark_idx:
+        fail("Patch_Maze_SpawnFallbackIC 必须先判落点不足再 MarkFailedSpawnKind，禁止房间拥挤误拉黑 Boss")
+    no_spot_seg = fb[no_spot_idx:mark_idx]
+    if "NotifyBossKindFailed" in no_spot_seg or "MarkFailedSpawnKind" in no_spot_seg:
+        fail("落点不足分支内不得 MarkFailedSpawnKind 或 NotifyBossKindFailed")
+    if "VanillaFallback) return;" in fb:
+        fail("Patch_Maze_SpawnFallbackIC 不应在回退期整体跳过，否则回退落点失败仍会污染黑名单")
+
+    # MazeBossBudget：随从池递减字段、guard 夹取、开关分支、有界回退、幂等结算与排除集
+    for token in ("minionPoolLeft", "minionPoolTotal", "ConsumeMinionPool", "EffectiveMinionCap",
+                  "MinionPoolTotalFor", "Mathf.Clamp(cfg.dungeonGuardFraction, 0f, 1f)",
+                  "if (!cfg.budgetUseDungeonThreatPoints)", "MazeTier.TargetRoomBudget",
+                  "preexistingPawnThingIds", "settled", "SettleBudget", "rawLeftover"):
+        if token not in bossb:
+            fail(f"MazeBossBudget.cs 缺少新预算口径接缝：{token}")
+    m_comp = re.search(r"public static float ComputeBossBudget\(.*?\n        \}", bossb, re.S)
+    if not m_comp or "Mathf.Max(0f, 1f - cfg.dungeonGuardFraction)" in m_comp.group(0):
+        fail("ComputeBossBudget 的 guardFraction 必须夹取 [0,1] 且余下份额为 1 - 夹取后 guardFraction")
+    m_vf = re.search(r"public static Pawn RunVanillaFallback\(.*?\n        \}", bossb, re.S)
+    if not m_vf or "PushScope(" not in m_vf.group(0) or "BossScopeActive" not in m_vf.group(0):
+        fail("RunVanillaFallback 必须运行在 Boss 预算作用域内（复用或自建 PushScope）")
+    m_post = re.search(r"class Patch_Maze_BossBudgetSpawn.*?public static void Postfix\((.*?)\n        \}",
+                       bossb, re.S)
+    if not m_post or "RunVanillaFallback" not in m_post.group(0) or "SettleBudget(__state, map, rank)" not in m_post.group(0):
+        fail("Patch_Maze_BossBudgetSpawn.Postfix 回退后不得直接 return 跳过结算，必须照常 SettleBudget")
+    m_fin = re.search(r"public static void Finalizer\(.*?\n        \}", bossb[bossb.find("class Patch_Maze_BossBudgetSpawn"):], re.S)
+    if not m_fin or "finally" not in m_fin.group(0) or "PopScope(__state)" not in m_fin.group(0) or "SettleBudget" not in m_fin.group(0):
+        fail("Patch_Maze_BossBudgetSpawn.Finalizer 必须补做未结算幂等结算并在 finally 中 PopScope")
+    if "MinionBodyCost(ctx.bossRoom, boss, ctx.preexistingPawnThingIds)" not in bossb \
+            or "out minionApplied, ctx.preexistingPawnThingIds" not in bossb:
+        fail("MazeBossBudget 结算必须把 preexistingPawnThingIds 传给随从本体统计与压缩方法")
+
+    # 借用 Combat 房原住民排除（F）
+    if "HashSet<int> excludeThingIds = null" not in leftover \
+            or leftover.count("excludeThingIds.Contains(p.thingIDNumber)") < 2:
+        fail("MazeLeftoverUpgrade 的 MinionBodyCost 与 SpendForBossMinions 必须支持并执行 excludeThingIds 原住民排除")
+
+    # 固定 CP 预算生成栈抑制主基地武器/防具预算缩放（跨代理契约，仅 MMT 迷宫生效）
+    if "EnemyGearBudgetUtil.PushSuppress()" not in bridge or "EnemyGearBudgetUtil.PopSuppress()" not in bridge:
+        fail("MazeBridgePatches.cs 迷宫刷怪作用域 PushGenMap/PopGenMap 必须成对调用 EnemyGearBudgetUtil.PushSuppress/PopSuppress")
+    m_push = re.search(r"internal static Map PushGenMap\(.*?\n        \}", bridge, re.S)
+    m_pop = re.search(r"internal static void PopGenMap\(.*?\n        \}", bridge, re.S)
+    if not m_push or "if (maze)" not in m_push.group(0) or not m_pop or "if (pushedMaze)" not in m_pop.group(0):
+        fail("PushGenMap/PopGenMap 仅在 IsMazeMap 为真时压入/弹出装备预算抑制（用栈配对，避免影响原 mod 其它地下城）")
+    if "RefundMinionPool" not in pool or "RefundMinionPool" not in bossb:
+        fail("Boss 随从落点失败补位前应退还选怪阶段已扣的失败 kind 额度（RefundMinionPool）")
+
 
 SUITES = {"maze": validate_maze}

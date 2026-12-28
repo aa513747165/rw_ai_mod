@@ -127,15 +127,26 @@
 
 ### 5.4 Boss 池分档（门槛按段动态化）
 
-`BossPool.AutoScan(minCombatPower)` 已有参数通道但缓存下限锁死 150：
+扫描缓存门槛已降为 **40**（F 段 combatPowerRange 上限），`AutoScan(min)` 保持"缓存一次（返回副本）、高门槛过滤"结构。
+后续池纯度与计价修订（`BossPool.cs`）：
 
-- 扫描缓存门槛降为 **40**（F 段 combatPowerRange 上限），`AutoScan(min)` 保持"缓存一次、高门槛过滤"结构；
-- `PickBosses` 增加 `minCombatPower` 参数，调用方传位阶表 `combatPowerRange.min` 的档位化值
-  （F~D 段 40 / B~A 段 110 / S+ 段 150 现状），低段即可抽到低战力"头领怪"；
-- 委托 Boss 讨伐（`GuildQuest.cs`，预算 = `combatPowerRange.max × bossBudgetFactor`）与副本
-  （`Dungeon.cs` `TrySpawnBoss`）同一参数通道；
-- 血条 HUD 回退识别门槛（`BossHud.IsBoss` 的 150）同步改为读段位档位值，避免低段怪误上血条——
-  低段 Boss 已由 BossRank hediff 追踪，回退识别维持高门槛即可，**此项可不改**（保守：不动）。
+- **池口径（高 CP 宽放 + 黑名单）**：实测第三方 Mod 几乎不写 `<isBoss>`，自动扫描不再硬性要求 `isBoss`/`MMT` 前缀，
+  改收 `isFighter`、可敌对化（`IsHostileCapable`）且 `combatPower ≥ 40` 的战斗单位，由 `IsExcludedFromAutoScan` 排除：
+  异常黑名单（`Revenant`/`Metalhorror`/`Nociosphere`/`FleshmassNucleus`）、Dryad 树精仆从、召唤物
+  （`MO_Summon_`/`Summons_` 前缀，及非 MMT 的 `neverIncludeInQuests`）、MMT 特战裸兵与限时小火元素
+  （`MMT_EliteMedic/Shieldbearer/Kamikaze/Warcaller/Breacher`、`MMT_FireElementalLesser`）、
+  超高装备预算 NPC（`weaponMoney.max > 20000` 或 `apparelMoney.max > 40000`，防天价装备掉落离群）。
+  `IsHostileCapable` 放宽为种族信息存在即可（非人形由 `ResolveDungeonBossFaction` 分配宿主派系或 `MMT_Monster`，
+  兼容动物体型的第三方 Boss 如 `GCF_Valstrax`）。白名单（`whitelistUnconditional: false`）只卡 `isFighter`、
+  `minCombatPower` 与硬黑名单，豁免自动扫池的 neverQ/召唤前缀/高装备排除（显式点名即可进）；召唤器菜单 `whitelistUnconditional: true`。
+- **抽选下限**：`MinCombatPowerForTier(tierIndex)` 用平缓档位数组 `TierMinBossCombatPower`：
+  F~D 40、C 60、B 90、A 130、S 180、SS 260、SSS 360（不直接搬普通委托区间 `combatPowerRange.min`，防 D=55 滤光 CP45 档造成跳档断层）。
+- **预算计价与过滤分离**：`minCombatPower`/`maxCombatPower` 过滤按名义 `combatPower`，预算扣费与可负担判断
+  按 `EffectiveBossCost`（`max(combatPower, 核心满血估计 × 0.5)`），避免低 CP 高核心血量克隆 Boss 吃预算失真；
+  `PickBosses` 另支持 `maxCombatPower`、`excludeKinds`、`excludeHumanlike` 可选参数。
+- **权重锚点与首轮保底**：围绕 `target = min(剩余预算, 当前可负担最高成本)` 做平方反比衰减，预算充裕时明显偏向高价强 Boss；
+  首轮预算内无任何可买候选且 `budget>0`、池非空时，**无条件保底出 1 只池内最便宜 Boss**（仅此一只可超预算，不再卡 1.5 倍门槛导致巢穴 0 Boss）。
+- 血条 HUD 回退识别门槛维持 `BossPool.HudFallbackMinCombatPower = 150`（低段 Boss 已由 BossRank hediff 追踪）。
 
 ### 5.5 词缀梯度下放（D 段起）
 
@@ -167,7 +178,8 @@
 4. `Source/MyModeTest/Quests/EliteAffix.cs`：`ApplyBossRank` 去掉 tierIndex≥5 门槛
    （全段位挂缩放+按表掷词缀）；
 5. `Source/MyModeTest/Quests/BossPool.cs`：扫描缓存门槛 150→40，`PickBosses` 增 `minCombatPower`
-   参数；`Dungeon.cs`/`GuildQuest.cs` 调用点按位阶传档；
+   （后续又补 `maxCombatPower`/`excludeKinds`/`excludeHumanlike` 与 `EffectiveBossCost` 计价，见 §5.4）；
+   `Dungeon.cs`/`GuildQuest.cs` 调用点按位阶传档；
 6. 新 HediffDef `MMT_BossPhase` + Comp 通用化（§5.2），S/SS/SSS 段生成时按 `bossPhaseEnabled`/
    `bossSummonWave` 挂接；技能截取授予（§5.3）并入 `ApplyBossRank`；
 7. 渲染放大：`Patch_WorldBossRenderScale`（`WorldBoss.cs`）扩展为读 `bossRenderScale` × BossRank

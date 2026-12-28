@@ -2,7 +2,7 @@
 <Defs>
   <!-- 统一难度位阶表（mmt-progression-difficulty-design.md §2.4）：全 mod 唯一权威，
        委托选怪/袭击威胁/副本威胁/Boss 预算/委托奖励/精英词缀掷点/敌人装备掷点全部读这张表，C# 只留查表逻辑。
-       EDL = 等级锚 × 等级权重 + 财富锚 × 财富权重（默认 7:3，设置可调），
+       EDL = 等级锚 × 等级权重 + 财富锚 × 财富权重（默认 5:5，设置可调），
        EDL 区间 [minEDL, 下一档 minEDL) 连续无空洞。
        threatFactor：袭击/副本统一威胁系数（原版威胁点 × 本系数），线性 0.5（F）→ 2.0（SSS）。
        敌人装备掷点三字段：lootEnhanceChance 强化出现概率（F 0.1 → SSS 0.5，每档 +0.05）、
@@ -17,6 +17,7 @@
     <combatPowerRange>0~40</combatPowerRange>
     <threatFactor>0.5</threatFactor>
     <bossBudgetFactor>0.2</bossBudgetFactor>
+    <bossMinBudget>80</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>200</xpReward>
     <silverReward>50</silverReward>
@@ -44,6 +45,7 @@
     <combatPowerRange>35~60</combatPowerRange>
     <threatFactor>0.69</threatFactor>
     <bossBudgetFactor>0.3</bossBudgetFactor>
+    <bossMinBudget>110</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>800</xpReward>
     <silverReward>90</silverReward>
@@ -69,6 +71,7 @@
     <combatPowerRange>55~85</combatPowerRange>
     <threatFactor>0.88</threatFactor>
     <bossBudgetFactor>0.6</bossBudgetFactor>
+    <bossMinBudget>150</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>1800</xpReward>
     <silverReward>162</silverReward>
@@ -95,6 +98,7 @@
     <combatPowerRange>80~115</combatPowerRange>
     <threatFactor>1.06</threatFactor>
     <bossBudgetFactor>0.9</bossBudgetFactor>
+    <bossMinBudget>220</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>3200</xpReward>
     <silverReward>292</silverReward>
@@ -120,6 +124,7 @@
     <combatPowerRange>110~155</combatPowerRange>
     <threatFactor>1.25</threatFactor>
     <bossBudgetFactor>1.2</bossBudgetFactor>
+    <bossMinBudget>350</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>5000</xpReward>
     <silverReward>525</silverReward>
@@ -146,6 +151,7 @@
     <combatPowerRange>150~230</combatPowerRange>
     <threatFactor>1.44</threatFactor>
     <bossBudgetFactor>1.5</bossBudgetFactor>
+    <bossMinBudget>550</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>7200</xpReward>
     <silverReward>945</silverReward>
@@ -172,6 +178,7 @@
     <combatPowerRange>220~320</combatPowerRange>
     <threatFactor>1.63</threatFactor>
     <bossBudgetFactor>1.8</bossBudgetFactor>
+    <bossMinBudget>850</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>9800</xpReward>
     <silverReward>1701</silverReward>
@@ -198,6 +205,7 @@
     <combatPowerRange>300~620</combatPowerRange>
     <threatFactor>1.81</threatFactor>
     <bossBudgetFactor>2.2</bossBudgetFactor>
+    <bossMinBudget>1300</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>12800</xpReward>
     <silverReward>3062</silverReward>
@@ -224,6 +232,7 @@
     <combatPowerRange>600~100000</combatPowerRange>
     <threatFactor>2</threatFactor>
     <bossBudgetFactor>2.6</bossBudgetFactor>
+    <bossMinBudget>1900</bossMinBudget>
     <rewardFactor>1</rewardFactor>
     <xpReward>16200</xpReward>
     <silverReward>5511</silverReward>

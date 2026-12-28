@@ -5,11 +5,18 @@ using Verse;
 
 namespace MyModeTest
 {
+    /// <summary>Boss 池显式标记扩展：第三方或 MMT 新 Boss 在 PawnKindDef 的 modExtensions 挂本扩展即可加入自动扫描池。</summary>
+    public class DefModExtension_MMTBossPoolExtension : DefModExtension
+    {
+        public bool enabled = true;
+    }
+
     /// <summary>
-    /// Boss 池（mmt-dungeon-design.md §4.7）：Boss 一律从「XML 白名单 ∪ 全库自动扫描」的池子里
-    /// 按威胁预算（由财富公式推导）选取，预算允许时一处巢穴可出多个 Boss。
-    /// 自动扫描零 mod 感知代码（isFighter + combatPower 门槛 + 可敌对化判定，原版/Mod 敌对 Boss 通吃）；
-    /// 后继新增 MMT Boss 只需把 defName 登记进据点/召唤器的 XML 白名单即入池参选，代码零改动。
+    /// Boss 池（mmt-dungeon-design.md §4.7）：候选 = XML 白名单 ∪ 高 CP 宽放自动扫描，按威胁预算选取，可多只。
+    /// 自动扫描宽放收 CP≥40 的战斗单位（兼容其它 Mod 不写 isBoss 的 Boss），但排除异常黑名单、Dryad 树精仆从、
+    /// 原版/MO 召唤物（MO_Summon_/Summons_ 前缀及非 MMT 的 neverIncludeInQuests）、MMT 特战裸兵与限时小火元素、
+    /// 以及超高武器/防具预算 NPC（防天价装备掉落离群）。minCombatPower/maxCombatPower 按名义 CP 过滤，
+    /// 预算扣费与可负担判断按 EffectiveBossCost，首轮预算内无候选时保底出 1 只最便宜 Boss。
     /// 池构建结果静态缓存一次（Def 库运行期不变），选取只发生在据点地图生成瞬间。
     /// </summary>
     public static class BossPool
@@ -22,21 +29,86 @@ namespace MyModeTest
         /// 避免低段普通敌怪误上血条；Boss 一律由 BossRank hediff 追踪）。</summary>
         public const float HudFallbackMinCombatPower = 150f;
 
-        /// <summary>低财富兜底容忍度：池内最弱 Boss 不超过预算的该倍数时仍出 1 只（避免巢穴永远无 Boss）。</summary>
-        private const float FallbackBudgetTolerance = 1.5f;
+        /// <summary>自动扫描超高装备预算 NPC 过滤阈值：排除带天价武器/护甲的离群 NPC（如 CP5000 配十几万银法杖单位）。</summary>
+        public const float MaxAutoBossWeaponMoney = 20000f;
+        public const float MaxAutoBossApparelMoney = 40000f;
+
+        /// <summary>非 Boss 的特战裸兵与限时召唤小怪：不入自动池（也不经普通白名单误放；无条件菜单白名单除外）。</summary>
+        private static readonly HashSet<string> ExcludedAutoSupportAndSummonDefNames = new HashSet<string>
+        {
+            "MMT_EliteMedic", "MMT_EliteShieldbearer", "MMT_EliteKamikaze", "MMT_EliteWarcaller",
+            "MMT_EliteBreacher", "MMT_FireElementalLesser"
+        };
+
+        /// <summary>特殊异常实体黑名单：脱离 Bossgroup 有卡关或计价失真风险，BossPool 路径强制排除。</summary>
+        private static readonly HashSet<string> ExcludedBossDefNames = new HashSet<string>
+        {
+            "Revenant", "Metalhorror", "Nociosphere", "FleshmassNucleus"
+        };
 
         private static List<PawnKindDef> scanCache;
 
-        /// <summary>段位化最低战力档（§5.4）：F~D 段 40 / B~A 段 110 / S 段以上 150。
-        /// 副本 TrySpawnBoss 与委托 Boss 讨伐共用此档位值作为抽选下限。</summary>
+        private static readonly float[] TierMinBossCombatPower =
+        {
+            40f, 40f, 40f, 60f, 90f, 130f, 180f, 260f, 360f
+        };
+
+        /// <summary>段位化最低战力档：平缓曲线 F~D 40 / C 60 / B 90 / A 130 / S 180 / SS 260 / SSS 360。
+        /// combatPowerRange 是普通委托目标区间，直接拿来当 Boss 下限会在低段跳档滤光便宜 Boss（如 D=55 滤掉 CP45 档）。</summary>
         public static float MinCombatPowerForTier(int tierIndex)
         {
-            if (tierIndex <= 2)
-                return 40f;
-            return tierIndex <= 5 ? 110f : 150f;
+            int i = Mathf.Clamp(tierIndex, 0, TierMinBossCombatPower.Length - 1);
+            return TierMinBossCombatPower[i];
         }
 
-        /// <summary>全库自动扫描（按 AutoScanMinCombatPower 缓存一次；更高门槛从缓存过滤）。只收可敌对化的单位，见 IsHostileCapable。</summary>
+        /// <summary>MMT 自建 Boss 判定（MO 召唤兽克隆、Summon 克隆、火元素领主与 GCF 巨兽 Boss）。</summary>
+        public static bool IsMmtBossKind(PawnKindDef kind)
+        {
+            if (kind?.defName == null)
+                return false;
+            string name = kind.defName;
+            return name.StartsWith("MMT_MOBoss_", System.StringComparison.Ordinal)
+                || name.StartsWith("MMT_SummonBoss_", System.StringComparison.Ordinal)
+                || name == "MMT_BossFireElementalLord"
+                || name == "MMT_BossGiantFireColossus"
+                || name == "MMT_BossGiantFortress";
+        }
+
+        /// <summary>异常黑名单判定（对 BossPool 自动扫描、普通白名单与预算抽选强制生效）。</summary>
+        public static bool IsExcludedBossKind(PawnKindDef kind)
+        {
+            return kind == null || (kind.defName != null && ExcludedBossDefNames.Contains(kind.defName));
+        }
+
+        /// <summary>自动扫描排除项（异常黑名单、Dryad 树精仆从、召唤物、特战裸兵/限时小怪、超高装备预算 NPC）。</summary>
+        public static bool IsExcludedFromAutoScan(PawnKindDef kind)
+        {
+            if (kind?.RaceProps == null)
+                return true;
+            if (IsExcludedBossKind(kind))
+                return true;
+            string name = kind.defName ?? "";
+            if (kind.RaceProps.Dryad || name.IndexOf("Dryad", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            if (ExcludedAutoSupportAndSummonDefNames.Contains(name))
+                return true;
+            if (!IsMmtBossKind(kind))
+            {
+                if (kind.RaceProps.neverIncludeInQuests)
+                    return true;
+                if (name.StartsWith("MO_Summon_", System.StringComparison.Ordinal)
+                    || name.StartsWith("Summons_", System.StringComparison.Ordinal))
+                    return true;
+            }
+            if (kind.weaponMoney.max > MaxAutoBossWeaponMoney || kind.apparelMoney.max > MaxAutoBossApparelMoney)
+                return true;
+            return false;
+        }
+
+        /// <summary>
+        /// 全库自动扫描（按 AutoScanMinCombatPower 缓存一次；更高门槛从缓存过滤）：高 CP 宽放收 CP≥40 的战斗单位，
+        /// 兼容不写 isBoss 的第三方 Boss；排除项见 IsExcludedFromAutoScan。返回副本不改坏缓存。
+        /// </summary>
         public static List<PawnKindDef> AutoScan(float minCombatPower)
         {
             if (scanCache == null)
@@ -46,8 +118,9 @@ namespace MyModeTest
                 {
                     if (kind?.RaceProps == null || !kind.isFighter)
                         continue;
-                    if (kind.combatPower >= AutoScanMinCombatPower && IsHostileCapable(kind))
-                        scanCache.Add(kind);
+                    if (kind.combatPower < AutoScanMinCombatPower || !IsHostileCapable(kind) || IsExcludedFromAutoScan(kind))
+                        continue;
+                    scanCache.Add(kind);
                 }
                 // 战力降序；同战力按 defName 稳定排序
                 scanCache.Sort((a, b) =>
@@ -57,27 +130,27 @@ namespace MyModeTest
                 });
             }
             if (minCombatPower <= AutoScanMinCombatPower)
-                return scanCache;
+                return new List<PawnKindDef>(scanCache);
             return scanCache.FindAll(k => k.combatPower >= minCombatPower);
         }
 
         /// <summary>
-        /// 可敌对化判定（与 ResolveBossFaction 的派系解析一一对应）：魔物派系标记/类人（据点宿主派系）/
-        /// 机械族/虫族/异常实体才能变成真正的敌对 Boss。其余（动物及各类 Mod 召唤物，如 MO 原版召唤兽）
-        /// 派系解析为 null，生成后不索敌不参战，不算敌对 Boss，不进自动扫描池。
+        /// 可敌对化判定：种族信息存在即可入池——非人形可由 ResolveDungeonBossFaction 分配宿主派系或
+        /// MMT_Monster（requiredCountAtGameStart=1 保证存在）变成真正敌对 Boss，人形在生成时经
+        /// FactionSupportsKind 筛选兼容敌对派系。召唤物与特战非 Boss 单位由 IsExcludedFromAutoScan 排除。
         /// </summary>
         public static bool IsHostileCapable(PawnKindDef kind)
         {
-            if (kind?.RaceProps == null)
-                return false;
-            if (kind.HasModExtension<DefModExtension_MMTMonsterFaction>())
-                return true;
-            return kind.RaceProps.Humanlike || kind.RaceProps.IsMechanoid || kind.RaceProps.Insect
-                || (ModsConfig.AnomalyActive && kind.RaceProps.IsAnomalyEntity);
+            return kind?.RaceProps != null;
         }
 
-        /// <summary>候选池 = XML 白名单（惰性解析，缺失静默跳过）∪ 自动扫描，按 defName 去重。</summary>
-        public static List<PawnKindDef> Candidates(IEnumerable<string> whitelist, float minCombatPower)
+        /// <summary>
+        /// 候选池 = XML 白名单（惰性解析，缺失静默跳过）∪ 自动扫描，按 defName 去重，返回新列表不改缓存。
+        /// whitelistUnconditional 为 false 时白名单只按 isFighter/种族存在/硬黑名单/minCombatPower 过滤
+        /// （显式点名豁免自动扫池的 neverQ/高装备/召唤前缀排除，让第三方真 Boss 可正常指定）；为 true 时只做非 null 解析。
+        /// </summary>
+        public static List<PawnKindDef> Candidates(IEnumerable<string> whitelist, float minCombatPower,
+            bool whitelistUnconditional = false)
         {
             Dictionary<string, PawnKindDef> kinds = new Dictionary<string, PawnKindDef>();
             if (whitelist != null)
@@ -87,8 +160,15 @@ namespace MyModeTest
                     if (name.NullOrEmpty())
                         continue;
                     PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(name);
-                    if (kind != null)
-                        kinds[kind.defName] = kind;
+                    if (kind == null)
+                        continue;
+                    if (!whitelistUnconditional)
+                    {
+                        if (!kind.isFighter || kind.RaceProps == null || !IsHostileCapable(kind)
+                            || IsExcludedBossKind(kind) || kind.combatPower < minCombatPower)
+                            continue;
+                    }
+                    kinds[kind.defName] = kind;
                 }
             }
             foreach (PawnKindDef kind in AutoScan(minCombatPower))
@@ -103,48 +183,95 @@ namespace MyModeTest
         }
 
         /// <summary>
-        /// 按威胁预算选取 Boss（可多只）：逐只抽选，单只 combatPower ≤ 剩余预算，
-        /// 数量上限 countRange（实际只数受预算约束）；权重偏向战力贴近剩余预算者（财富越高越容易出强 Boss），
-        /// 已选种类不重复（保证多 Boss 时有变化）。预算抽不出任何 Boss 返回空表（调用方静默退化为大型据点）。
-        /// minCombatPower 为抽选战力下限（默认缓存门槛；调用方按段位传 MinCombatPowerForTier 档位值）。
+        /// Boss 预算成本：取名义 combatPower（至少 1）与核心满血估计的一半（核心 hitPoints × baseHealthScale × 0.5）的较大值。
+        /// 防止克隆 Boss 名义 CP 低但核心血量虚高（如 MO 克隆）时按 CP 低估实际强度；非有限值回退名义 CP 下限。
+        /// </summary>
+        public static float EffectiveBossCost(PawnKindDef kind)
+        {
+            if (kind == null)
+                return 1f;
+            float baseCost = Mathf.Max(1f, kind.combatPower);
+            float coreHp = 0f;
+            if (kind.RaceProps != null && kind.RaceProps.body != null
+                && kind.RaceProps.body.corePart != null && kind.RaceProps.body.corePart.def != null)
+                coreHp = kind.RaceProps.body.corePart.def.hitPoints * kind.RaceProps.baseHealthScale;
+            float cost = Mathf.Max(baseCost, coreHp * 0.5f);
+            if (float.IsNaN(cost) || float.IsInfinity(cost))
+                return baseCost;
+            return cost;
+        }
+
+        /// <summary>
+        /// 按威胁预算选取 Boss（可多只）：minCombatPower/maxCombatPower 过滤按名义 combatPower，
+        /// 预算扣费与可负担判断按 EffectiveBossCost（单只成本 ≤ 剩余预算，首轮无候选时保底出 1 只最便宜 Boss）。
+        /// 权重围绕目标成本 target = min(剩余预算, 当前可负担最高成本) 高次衰减，预算充裕时强烈偏向高价强 Boss；
+        /// 已选种类不重复。预算非有限或 ≤0、抽不出任何 Boss 返回空表（调用方静默退化为大型据点）。
         /// </summary>
         public static List<PawnKindDef> PickBosses(float budget, IntRange countRange, IEnumerable<string> whitelist,
-            float minCombatPower = -1f)
+            float minCombatPower = -1f, float maxCombatPower = float.PositiveInfinity,
+            IEnumerable<PawnKindDef> excludeKinds = null, bool excludeHumanlike = false)
         {
             List<PawnKindDef> picked = new List<PawnKindDef>();
-            if (budget <= 0f)
+            if (budget <= 0f || float.IsNaN(budget) || float.IsInfinity(budget))
                 return picked;
-            if (minCombatPower < 0f)
-                minCombatPower = AutoScanMinCombatPower;
-            List<PawnKindDef> pool = Candidates(whitelist, minCombatPower);
+            float minCp = minCombatPower < 0f ? AutoScanMinCombatPower : minCombatPower;
+            List<PawnKindDef> pool = Candidates(whitelist, minCp, whitelistUnconditional: false);
+            bool filterMaxCp = !float.IsNaN(maxCombatPower) && !float.IsInfinity(maxCombatPower) && maxCombatPower >= 0f;
+            HashSet<PawnKindDef> excluded = excludeKinds != null
+                ? new HashSet<PawnKindDef>(excludeKinds) : null;
+            pool = pool.FindAll(k =>
+            {
+                if (k == null || IsExcludedBossKind(k))
+                    return false;
+                if (filterMaxCp && k.combatPower > maxCombatPower)
+                    return false;
+                if (excluded != null && excluded.Contains(k))
+                    return false;
+                if (excludeHumanlike && k.RaceProps != null && k.RaceProps.Humanlike)
+                    return false;
+                return true;
+            });
             if (pool.Count == 0)
                 return picked;
             int maxCount = Mathf.Max(1, countRange.RandomInRange);
             float spent = 0f;
             for (int i = 0; i < maxCount && pool.Count > 0; i++)
             {
-                float remaining = budget - spent;
-                List<PawnKindDef> eligible = pool.FindAll(k => k.combatPower <= remaining);
+                float rem = budget - spent;
+                if (rem <= 0f)
+                    break;
+                List<PawnKindDef> eligible = pool.FindAll(k => EffectiveBossCost(k) <= rem);
                 if (eligible.Count == 0 && i == 0)
                 {
-                    // 低财富兜底：最弱候选在容忍度内仍出 1 只
+                    // 首轮保底：预算>0 且池非空时必出 1 只最便宜 Boss（仅此一只可能超预算，spend 后 rem≤0 次轮即停）
                     PawnKindDef cheapest = null;
+                    float cheapestCost = 0f;
                     foreach (PawnKindDef k in pool)
                     {
-                        if (cheapest == null || k.combatPower < cheapest.combatPower)
+                        float c = EffectiveBossCost(k);
+                        if (cheapest == null || c < cheapestCost)
+                        {
                             cheapest = k;
+                            cheapestCost = c;
+                        }
                     }
-                    if (cheapest != null && cheapest.combatPower <= budget * FallbackBudgetTolerance)
+                    if (cheapest != null)
                         eligible.Add(cheapest);
                 }
                 if (eligible.Count == 0)
                     break;
-                float rem = remaining;
+                float eligibleMaxCost = 0f;
+                foreach (PawnKindDef k in eligible)
+                    eligibleMaxCost = Mathf.Max(eligibleMaxCost, EffectiveBossCost(k));
+                float target = Mathf.Min(rem, eligibleMaxCost);
+                float spread = Mathf.Max(target * 0.25f, 25f);
                 PawnKindDef pick = eligible.RandomElementByWeight(
-                    k => 1f / (1f + Mathf.Abs(k.combatPower - rem) / Mathf.Max(rem, 100f)));
+                    k => 1f / Mathf.Pow(1f + Mathf.Abs(EffectiveBossCost(k) - target) / spread, 2f));
+                if (pick == null)
+                    break;
                 picked.Add(pick);
                 pool.Remove(pick);
-                spent += pick.combatPower;
+                spent += EffectiveBossCost(pick);
             }
             return picked;
         }

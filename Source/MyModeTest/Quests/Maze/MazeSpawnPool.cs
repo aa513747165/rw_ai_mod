@@ -54,13 +54,21 @@ namespace MyModeTest
         public static int GenIcNormal, GenOtherNormal, GenIcBoss, GenOtherBoss;
         public static bool GenMixedActive;
 
-        /// <summary>进程内已确认在本机生成落图失败的 PawnKindDef（抽池阶段直接跳过，避免反复踩同一个坏 kind）。</summary>
+        /// <summary>当前层地图生成周期内已确认「生成抛错/返回 null」的 PawnKindDef（每层 GenStep 开始清空，不跨层永久拉黑；
+        /// 房间无可站立落点属于落点不足，不记入本集合）。</summary>
         public static readonly HashSet<PawnKindDef> FailedSpawnKinds = new HashSet<PawnKindDef>();
 
         public static void MarkFailedSpawnKind(PawnKindDef kind)
         {
             if (kind != null)
                 FailedSpawnKinds.Add(kind);
+        }
+
+        /// <summary>每层迷宫地图刷怪 GenStep 开始前清空失败名单，避免单层房间拥挤误拉黑污染后续层。</summary>
+        public static void ClearFailedSpawnKindsForMap(Map map)
+        {
+            if (map == null || MMTMazeBridge.IsMazeMap(map))
+                FailedSpawnKinds.Clear();
         }
 
         private static readonly List<PawnKindDef> ScratchFit = new List<PawnKindDef>();
@@ -356,11 +364,16 @@ namespace MyModeTest
             return false;
         }
 
-        private static bool TryPickOtherCreature(MobRankTier tier, float budgetLeft, out PawnKindDef kind)
+        private static bool TryPickOtherCreature(MobRankTier tier, float budgetLeft, out PawnKindDef kind, bool strictCap = false)
         {
             kind = null;
             int tIdx = Mathf.Clamp((int)tier, 0, 9);
-            float capBudget = Mathf.Max(20f, budgetLeft);
+            float capBudget = strictCap ? Mathf.Max(0f, budgetLeft) : Mathf.Max(20f, budgetLeft);
+            if (strictCap && capBudget <= 0f)
+            {
+                ScratchFit.Clear();
+                return false;
+            }
 
             // 优先：自然位阶在 [t-1, t+1] 窗口内且 CP 适配剩余预算的种类（种类多样性）
             PickNormalFit(tIdx - 1, tIdx + 1, capBudget);
@@ -378,20 +391,72 @@ namespace MyModeTest
             }
             if (ScratchFit.Count == 0)
             {
+                // 严格预算模式（Boss 随从）：最便宜候选也 > cap 时返回 false，绝不塞贵怪充数
+                PawnKindDef cheapest = null;
+                float minCost = float.MaxValue;
                 for (int i = 0; i < allNormal.Count; i++)
                 {
-                    if (!FailedSpawnKinds.Contains(allNormal[i]))
+                    PawnKindDef k = allNormal[i];
+                    if (k == null || FailedSpawnKinds.Contains(k))
+                        continue;
+                    float cost = DungeonSpawnResolver.CombatPowerOf(k);
+                    if (cost < minCost)
                     {
-                        ScratchFit.Add(allNormal[i]);
-                        break; // allNormal 按 combatPower 升序，取最便宜的可用种
+                        minCost = cost;
+                        cheapest = k;
                     }
                 }
-                if (ScratchFit.Count == 0)
+                if (cheapest == null || (strictCap && minCost > capBudget + 0.01f))
                     return false;
+                ScratchFit.Add(cheapest);
             }
             kind = ScratchFit[Rand.Range(0, ScratchFit.Count)];
             ScratchFit.Clear();
             return kind != null;
+        }
+
+        /// <summary>随从硬预算判定：成本 ≤ cap（仅容 0.01 浮点尾差）且未在本层失败名单中。</summary>
+        public static bool IsMinionWithinCap(PawnKindDef kind, float cap)
+        {
+            return kind != null && cap > 0f && !FailedSpawnKinds.Contains(kind)
+                && DungeonSpawnResolver.CombatPowerOf(kind) <= cap + 0.01f;
+        }
+
+        /// <summary>Boss 随从严格预算混编（供 Boss 预算作用域内 Patch_Maze_MixedTryPickCreature 调用）：
+        /// IC provider 在其档位内买不起时会返回档位最便宜种（可能 > cap），因此返回值必须再核成本；
+        /// 超 cap 时改选其它池 cost ≤ cap 候选，两侧均买不起返回 false 交原 SpawnBoss 跳过随从。</summary>
+        public static bool TryPickMinionWithinBudget(MobRankTier tier, float cap, out PawnKindDef kind)
+        {
+            EnsureBuilt();
+            kind = null;
+            if (cap <= 0f)
+                return false;
+
+            bool icAvailable = icProvider != null && icProvider.Available;
+            bool firstIc = icAvailable && Rand.Chance(IcShare);
+            for (int step = 0; step < 2; step++)
+            {
+                bool tryIc = firstIc ? step == 0 : step == 1;
+                if (tryIc)
+                {
+                    if (icAvailable && icProvider.TryPickCreature(tier, cap, out PawnKindDef icKind)
+                        && IsMinionWithinCap(icKind, cap))
+                    {
+                        kind = icKind;
+                        GenIcNormal++;
+                        GenMixedActive = true;
+                        return true;
+                    }
+                }
+                else if (TryPickOtherCreature(tier, cap, out kind, true))
+                {
+                    GenOtherNormal++;
+                    GenMixedActive = true;
+                    return true;
+                }
+            }
+            kind = null;
+            return false;
         }
 
         private static void PickNormalFit(int minTier, int maxTier, float budget)
@@ -463,34 +528,38 @@ namespace MyModeTest
 
         private static readonly List<PawnKindDef> ScratchBossBudget = new List<PawnKindDef>();
 
-        /// <summary>预算选 Boss（固定选 1 只种类的候选）：先按层段位桶向下 3 档找「CP 贴合预算窗口」且未失败的 Boss，
-        /// 权重偏向贴预算者；窗口内无候选时扩全池贴合或最便宜兜底，保证其它池不返回空。
-        /// 返回的种类仍交由原 mod SpawnBoss 负责生成/登记/位阶/随从，生成失败由原流程与 BossBudget 回退接管。</summary>
-        public static PawnKindDef PickBossByBudget(MobRankTier rank, float budget, HashSet<PawnKindDef> exclude)
+        /// <summary>Boss 本体选种类预算 kindBudget：B_boss 受 bossKindMaxBudget（>0 时）软顶与 20 点下限约束。</summary>
+        public static float KindBudgetFor(float budget)
         {
-            EnsureBuilt();
             float kindBudget = budget;
             if (MazeTier.Cfg.bossKindMaxBudget > 0f)
                 kindBudget = Mathf.Min(kindBudget, MazeTier.Cfg.bossKindMaxBudget);
-            kindBudget = Mathf.Max(20f, kindBudget);
+            return Mathf.Max(20f, kindBudget);
+        }
+
+        /// <summary>预算选 Boss（固定选 1 只种类的候选）：IC 侧与其它池共用同一窗口上限 kindBudget × bossKindBudgetTolerance
+        /// （默认 1.0 不超预算）；两侧窗口内都无候选或最便宜候选也超窗时返回 null，交由调用方在预算内保底/安全处理，
+        /// 绝不接受超窗候选或超预算的最便宜怪充数。</summary>
+        public static PawnKindDef PickBossByBudget(MobRankTier rank, float budget, HashSet<PawnKindDef> exclude)
+        {
+            EnsureBuilt();
+            float kindBudget = KindBudgetFor(budget);
 
             bool icAvailable = icProvider != null && icProvider.Available;
             bool firstIc = icAvailable && Rand.Chance(IcShare);
 
             if (firstIc)
-                return PickIcBossFitBudget(rank, kindBudget, exclude) ?? PickOtherBossByBudget(kindBudget, exclude)
-                    ?? PickIcBossFitBudget(rank, kindBudget, exclude, true);
+                return PickIcBossFitBudget(rank, kindBudget, exclude) ?? PickOtherBossByBudget(kindBudget, exclude);
             return PickOtherBossByBudget(kindBudget, exclude)
-                ?? (icAvailable ? PickIcBossFitBudget(rank, kindBudget, exclude, true) : null);
+                ?? (icAvailable ? PickIcBossFitBudget(rank, kindBudget, exclude) : null);
         }
 
         private static PawnKindDef PickIcBossFitBudget(MobRankTier rank, float kindBudget,
-            HashSet<PawnKindDef> exclude, bool allowOvershootFallback = false)
+            HashSet<PawnKindDef> exclude)
         {
+            float acceptCap = kindBudget * MazeTier.BossKindBudgetTolerance;
             PawnKindDef bestFit = null;
             float bestFitDiff = float.MaxValue;
-            PawnKindDef bestOvershoot = null;
-            float bestOvershootVal = float.MaxValue;
             const int samples = 24;
             for (int i = 0; i < samples; i++)
             {
@@ -498,41 +567,26 @@ namespace MyModeTest
                 if (k == null || FailedSpawnKinds.Contains(k) || (exclude != null && exclude.Contains(k)))
                     continue;
                 float cost = DungeonSpawnResolver.CombatPowerOf(k);
-                if (cost <= kindBudget * 1.25f)
+                if (cost > acceptCap)
+                    continue; // 超窗候选直接丢弃，不再累计超支候选
+                float diff = Mathf.Abs(cost - kindBudget);
+                if (diff < bestFitDiff - 0.01f || (Mathf.Abs(diff - bestFitDiff) <= 0.01f && (bestFit == null || cost > DungeonSpawnResolver.CombatPowerOf(bestFit))))
                 {
-                    float diff = Mathf.Abs(cost - kindBudget);
-                    if (diff < bestFitDiff - 0.01f || (Mathf.Abs(diff - bestFitDiff) <= 0.01f && (bestFit == null || cost > DungeonSpawnResolver.CombatPowerOf(bestFit))))
-                    {
-                        bestFitDiff = diff;
-                        bestFit = k;
-                    }
-                    continue;
-                }
-                float overshoot = cost - kindBudget;
-                if (overshoot < bestOvershootVal)
-                {
-                    bestOvershootVal = overshoot;
-                    bestOvershoot = k;
+                    bestFitDiff = diff;
+                    bestFit = k;
                 }
             }
             if (bestFit != null)
             {
                 GenIcBoss++;
                 GenMixedActive = true;
-                return bestFit;
             }
-            if (bestOvershoot != null && allowOvershootFallback)
-            {
-                GenIcBoss++;
-                GenMixedActive = true;
-                return bestOvershoot;
-            }
-            return null;
+            return bestFit;
         }
 
         private static PawnKindDef PickOtherBossByBudget(float kindBudget, HashSet<PawnKindDef> exclude)
         {
-            float maxAccept = Mathf.Max(20f, kindBudget * 1.2f);
+            float maxAccept = kindBudget * MazeTier.BossKindBudgetTolerance;
             ScratchBossBudget.Clear();
             for (int i = 0; i < allBoss.Count; i++)
             {
@@ -558,7 +612,27 @@ namespace MyModeTest
                 return pick;
             }
             ScratchBossBudget.Clear();
-            // 预算极低：全池未失败中最便宜的一种保底
+            // 窗口为空：仅当全池未失败最便宜候选本身也不超 maxAccept 时才选它，否则返回 null 绝不超预算充数
+            return PickCheapestFromPool(maxAccept, exclude);
+        }
+
+        /// <summary>作用域内预算内最便宜的可生成其它池 Boss（供 PickBoss 预算兜底与回退超窗替换）：
+        /// 成本 ≤ max(kindBudget × tolerance, 20) 且未被本层/本作用域失败名单排除，找不到返回 null。</summary>
+        public static PawnKindDef PickCheapestBossWithinBudget(float kindBudget, HashSet<PawnKindDef> exclude)
+        {
+            EnsureBuilt();
+            float cap = Mathf.Max(kindBudget * MazeTier.BossKindBudgetTolerance, 20f);
+            PawnKindDef cheapest = PickCheapestFromPool(cap, exclude);
+            if (cheapest != null)
+            {
+                GenOtherBoss++;
+                GenMixedActive = true;
+            }
+            return cheapest;
+        }
+
+        private static PawnKindDef PickCheapestFromPool(float cap, HashSet<PawnKindDef> exclude)
+        {
             PawnKindDef cheapest = null;
             float minCost = float.MaxValue;
             for (int i = 0; i < allBoss.Count; i++)
@@ -573,12 +647,7 @@ namespace MyModeTest
                     cheapest = k;
                 }
             }
-            if (cheapest != null)
-            {
-                GenOtherBoss++;
-                GenMixedActive = true;
-            }
-            return cheapest;
+            return cheapest != null && minCost <= cap + 0.01f ? cheapest : null;
         }
 
         private static PawnKindDef PickOtherBoss(MobRankTier rank)
@@ -616,8 +685,10 @@ namespace MyModeTest
             return result;
         }
 
-        /// <summary>直接抽一只 IC 怪（供生成失败兜底用）：优先预算贴合且未在本机失败过的 IC 种类。</summary>
-        public static bool TryPickIcFallback(MobRankTier tier, float budgetLeft, out PawnKindDef kind)
+        /// <summary>直接抽一只 IC 怪（供生成失败兜底用）：优先预算贴合且未在本层失败过的 IC 种类；
+        /// hardCap ≥ 0 时（Boss 随从补位）连最后放开失败名单的兜底抽也必须通过 hardCap 成本过滤。</summary>
+        public static bool TryPickIcFallback(MobRankTier tier, float budgetLeft, out PawnKindDef kind,
+            float hardCap = -1f, PawnKindDef excludeKind = null)
         {
             EnsureBuilt();
             kind = null;
@@ -627,14 +698,19 @@ namespace MyModeTest
             {
                 PawnKindDef pick;
                 if (icProvider.TryPickCreature(tier, budgetLeft, out pick) && pick != null
-                    && !FailedSpawnKinds.Contains(pick))
+                    && !FailedSpawnKinds.Contains(pick) && pick != excludeKind
+                    && (hardCap < 0f || DungeonSpawnResolver.CombatPowerOf(pick) <= hardCap + 0.01f))
                 {
                     kind = pick;
                     return true;
                 }
             }
-            // 8 次随机仍撞同一失败种时直接放开失败名单再抽一次，保证总能出一只 IC 怪
-            return icProvider.TryPickCreature(tier, budgetLeft, out kind) && kind != null;
+            // 8 次随机仍撞同一失败种时放开失败名单再抽一次，但仍须过成本上限与本次失败 kind 排除
+            if (icProvider.TryPickCreature(tier, budgetLeft, out kind) && kind != null && kind != excludeKind
+                && (hardCap < 0f || DungeonSpawnResolver.CombatPowerOf(kind) <= hardCap + 0.01f))
+                return true;
+            kind = null;
+            return false;
         }
 
         // ==================== 生成后处理：互殴保护 + 副本 Boss 待遇 ====================
@@ -717,15 +793,30 @@ namespace MyModeTest
 
     // ==================== 迷宫生成接缝补丁 ====================
 
-    /// <summary>普通怪混编：层段位达到 mixStartTier 后在迷宫生成作用域内接管 TryPickCreature。
-    /// 注意原方法返回 bool 表示“是否抽中”：Prefix 跳过原方法时（return false）必须把 ref __result 置 true，
-    /// 否则默认 false 会让原 PopulateCombatRoom 误判“无提供者出怪”直接空房退出。</summary>
+    /// <summary>普通怪/随从混编：Boss 预算作用域内全部按「随从严格预算」处理（本体走 PickBoss，此处全是随从调用，
+    /// 按选中 kind 实际 CP 对 minionPoolLeft 只扣一次，买不起返回 false 让原 SpawnBoss 跳出随从循环）；
+    /// 非 Boss 作用域时在层段位达到 mixStartTier 后接管普通房 TryPickCreature。
+    /// 注意原方法返回 bool 表示“是否抽中”：Prefix 跳过原方法成功出怪时必须把 ref __result 置 true。</summary>
     [HarmonyPatch(typeof(DungeonSpawnResolver), nameof(DungeonSpawnResolver.TryPickCreature))]
     public static class Patch_Maze_MixedTryPickCreature
     {
         public static bool Prefix(MobRankTier tier, float budgetLeft, out PawnKindDef kind, ref bool __result)
         {
             kind = null;
+            if (MazeBossBudget.BossScopeActive)
+            {
+                float cap = MazeBossBudget.EffectiveMinionCap();
+                if (cap <= 0f || !MazeSpawnPool.TryPickMinionWithinBudget(tier, cap, out PawnKindDef minionPick)
+                    || !MazeSpawnPool.IsMinionWithinCap(minionPick, cap))
+                {
+                    __result = false;
+                    return false;
+                }
+                kind = minionPick;
+                __result = true;
+                MazeBossBudget.ConsumeMinionPool(DungeonSpawnResolver.CombatPowerOf(minionPick));
+                return false;
+            }
             if (!MMTMazeBridge.InMazeGeneration)
                 return true;
             int floorTier = (int)((MMTMazeBridge.GeneratingMazeMap?.Parent as DungeonMapParent)?.rank ?? tier);
@@ -742,41 +833,112 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>Boss 房随从按袭击点份额选怪：原 mod SpawnBoss 抽随从时传 float.MaxValue 预算（完全不看袭击点），
-    /// 这里在迷宫生成 + Boss 预算作用域内优先把 budgetLeft 改写为 max(20, B_boss × bossMinionBudgetShare)，
-    /// 再放行给后续混编 Prefix / 原方法；设 bossMinionBudgetShare≤0 恢复原版不限预算。Priority.First 保证先于混编 Prefix 改参。</summary>
+    /// <summary>Boss 房随从预算改写：原 mod SpawnBoss 抽随从传 float.MaxValue（完全不看袭击点），
+    /// 在 Boss 预算作用域（含回退有界作用域）内把 budgetLeft 改写为 min(剩余随从池 minionPoolLeft, B_boss × bossMinionBudgetShare)，
+    /// 池耗尽给极小值 1 配合下游严格成本过滤保证不再刷出贵随从。Priority.First 保证先于混编 Prefix 改参。</summary>
     [HarmonyPatch(typeof(DungeonSpawnResolver), nameof(DungeonSpawnResolver.TryPickCreature))]
     public static class Patch_Maze_MinionRaidBudget
     {
         [HarmonyPriority(Priority.First)]
         public static bool Prefix(ref float budgetLeft)
         {
-            if (!MMTMazeBridge.InMazeGeneration || !MazeBossBudget.BossScopeActive)
+            if (!MazeBossBudget.BossScopeActive)
                 return true;
-            float share = MazeTier.Cfg.bossMinionBudgetShare;
-            if (share <= 0f || budgetLeft < float.MaxValue * 0.5f)
-                return true;
-            budgetLeft = Mathf.Max(20f, MazeBossBudget.CurrentBudget * share);
+            budgetLeft = Mathf.Max(1f, MazeBossBudget.EffectiveMinionCap());
             return true;
         }
     }
 
-    /// <summary>BOSS 混编：层段位达到 mixStartTier 后接管 PickBoss（普通层守层领主与每10层领主巢穴都走这里）。</summary>
+    /// <summary>花名册随从护栏：原 SpawnBoss 抽随从优先调 DungeonRoster.TryPickFromRoster 且传 float.MaxValue，
+    /// 其内部买不起同样会返回花名册最便宜种。Boss 预算作用域内的 TryPickFromRoster 全是随从调用：
+    /// 成本 ≤ 当前随从额度则按本体 CP 扣池放行；超 cap 或超池则置 false 交回 DungeonSpawnResolver.TryPickCreature 预算链。</summary>
+    [HarmonyPatch(typeof(DungeonRoster), nameof(DungeonRoster.TryPickFromRoster))]
+    public static class Patch_Maze_MinionRosterBudget
+    {
+        public static void Postfix(ref bool __result, ref PawnKindDef kind)
+        {
+            if (!__result || !MazeBossBudget.BossScopeActive)
+                return;
+            float cap = MazeBossBudget.EffectiveMinionCap();
+            if (cap > 0f && MazeSpawnPool.IsMinionWithinCap(kind, cap))
+            {
+                MazeBossBudget.ConsumeMinionPool(DungeonSpawnResolver.CombatPowerOf(kind));
+                return;
+            }
+            __result = false;
+            kind = null;
+        }
+    }
+
+    /// <summary>花名册 Boss 护栏（PickBossFromRoster / ThemedStandInBoss / StrongestThemedKind 共用逻辑）：
+    /// 用户若在迷宫 kind XML 自填 bosses/roster，原 SpawnBoss 会不经 DungeonSpawnResolver.PickBoss 直接选 Boss；
+    /// 在 Boss 尚未登记且超本体预算窗口时置 null，交回 SpawnBoss 的 ?? 链到已接入预算的 PickBoss。</summary>
+    public static class MazeBossRosterGuard
+    {
+        public static void CheckBudget(ref PawnKindDef __result)
+        {
+            if (__result == null || !MMTMazeBridge.InMazeGeneration || !MazeBossBudget.CurrentBossPending)
+                return;
+            float kindBudget = MazeSpawnPool.KindBudgetFor(MazeBossBudget.CurrentBudget);
+            float cap = kindBudget * MazeTier.BossKindBudgetTolerance;
+            HashSet<PawnKindDef> failed = MazeBossBudget.FailedInScope;
+            if (DungeonSpawnResolver.CombatPowerOf(__result) > cap + 0.01f || (failed != null && failed.Contains(__result)))
+                __result = null;
+        }
+    }
+
+    [HarmonyPatch(typeof(DungeonRoster), nameof(DungeonRoster.PickBossFromRoster))]
+    public static class Patch_Maze_RosterPickBossBudget
+    {
+        public static void Postfix(ref PawnKindDef __result)
+        {
+            MazeBossRosterGuard.CheckBudget(ref __result);
+        }
+    }
+
+    [HarmonyPatch(typeof(DungeonRoster), nameof(DungeonRoster.ThemedStandInBoss))]
+    public static class Patch_Maze_ThemedStandInBossBudget
+    {
+        public static void Postfix(ref PawnKindDef __result)
+        {
+            MazeBossRosterGuard.CheckBudget(ref __result);
+        }
+    }
+
+    [HarmonyPatch(typeof(DungeonRoster), nameof(DungeonRoster.StrongestThemedKind))]
+    public static class Patch_Maze_StrongestThemedKindBudget
+    {
+        public static void Postfix(ref PawnKindDef __result)
+        {
+            MazeBossRosterGuard.CheckBudget(ref __result);
+        }
+    }
+
+    /// <summary>BOSS 选池接缝：层段位达到 mixStartTier 后接管 PickBoss。
+    /// Boss 预算作用域内（非回退）：优先 TryPickInScope，失败也只回退到预算内最便宜 Boss，
+    /// 仍找不到则 __result=null 并拦截原方法（已反编译确认原 SpawnBoss 对 PickBoss 返回 null 安全：
+    /// 依次回退 promotionCandidate → Thrumbo，循环首行判 val==null break），绝不落入无预算 PickMixedBoss/原 PickBoss。
+    /// 回退有界模式：放行原 PickBoss 原生抽取，Postfix 复核本体成本超窗即替换为预算内 Boss。</summary>
     [HarmonyPatch(typeof(DungeonSpawnResolver), nameof(DungeonSpawnResolver.PickBoss))]
     public static class Patch_Maze_MixedPickBoss
     {
         public static bool Prefix(MobRankTier rank, ref PawnKindDef __result)
         {
+            if (MazeBossBudget.BossScopeActive)
+            {
+                if (MazeBossBudget.VanillaFallback)
+                    return true; // 有界回退：先走原 PickBoss，Postfix 负责预算窗口复核
+                if (MazeBossBudget.TryPickInScope(rank, out PawnKindDef budgetPick) && budgetPick != null)
+                {
+                    __result = budgetPick;
+                    return false;
+                }
+                float kindBudget = MazeSpawnPool.KindBudgetFor(MazeBossBudget.CurrentBudget);
+                __result = MazeSpawnPool.PickCheapestBossWithinBudget(kindBudget, MazeBossBudget.FailedInScope);
+                return false; // 找不到时 __result=null，同样拦截原无预算选池
+            }
             if (!MMTMazeBridge.InMazeGeneration)
                 return true;
-            // 预算 BOSS 作用域：优先用守卫余下份额预算抽 Boss；预算池返回空才继续往下走
-            if (MazeBossBudget.TryPickInScope(rank, out PawnKindDef budgetPick) && budgetPick != null)
-            {
-                __result = budgetPick;
-                return false;
-            }
-            if (MazeBossBudget.VanillaFallback)
-                return true; // 原 mod BOSS 回退生成中：完全不拦截
             if ((int)rank < (int)MazeTier.Cfg.mixStartTier)
                 return true;
             PawnKindDef pick = MazeSpawnPool.PickMixedBoss(rank);
@@ -786,6 +948,18 @@ namespace MyModeTest
                 return false;
             }
             return true;
+        }
+
+        public static void Postfix(MobRankTier rank, ref PawnKindDef __result)
+        {
+            if (!MazeBossBudget.BossScopeActive || !MazeBossBudget.VanillaFallback || __result == null)
+                return;
+            float kindBudget = MazeSpawnPool.KindBudgetFor(MazeBossBudget.CurrentBudget);
+            float cap = kindBudget * MazeTier.BossKindBudgetTolerance;
+            if (DungeonSpawnResolver.CombatPowerOf(__result) <= cap + 0.01f)
+                return;
+            __result = MazeSpawnPool.PickCheapestBossWithinBudget(kindBudget, MazeBossBudget.FailedInScope)
+                ?? MazeSpawnPool.PickBossByBudget(rank, MazeBossBudget.CurrentBudget, MazeBossBudget.FailedInScope);
         }
     }
 
@@ -913,13 +1087,18 @@ namespace MyModeTest
         }
     }
 
-    /// <summary>生成落图兜底：任何迷宫怪（普通房怪、BOSS 随从乃至 BOSS）在 SpawnCreatureInRoom 中返回 null
-    /// （PawnGenerator 抛错、生成后被组件销毁、无合法落点等）时，不让原代码 break 留下空房，
-    /// 直接换同房间段位的 IC 怪重新生成补入；IC 也不可用/失败时才退原版 Thrumbo 保底。</summary>
+    /// <summary>生成落图兜底：任何迷宫怪在 SpawnCreatureInRoom 中返回 null 时先区分「落点不足」与「真生成失败」：
+    /// - 房间 rect 内无可站立格且非原 mod 已判 unspawnable 的 kind → 判定落点不足，不记黑名单、不 NotifyBossKindFailed，
+    ///   改在房间矩形外扩 1~2 格相邻可站立格尝试落位原 kind（成功则正常返回 __result 交调用方登记），仍放不下安静跳过；
+    /// - 房内本有落点或已被原 mod 判坏（PawnGenerator/TrySpawn 真失败）→ 才 MarkFailedSpawnKind；
+    ///   Boss 本体（BossScopeActive 且 comp.boss 未登记，覆盖借用 Combat 房情形）只留 null 交 SpawnBoss 重试与有界回退，
+    ///   不用 IC 普通怪顶替 Boss；普通怪/随从才换同段位 IC 补位（Boss 作用域内受剩余随从池成本硬约束）。</summary>
     [HarmonyPatch(typeof(GenStep_DungeonPopulation), "SpawnCreatureInRoom")]
     public static class Patch_Maze_SpawnFallbackIC
     {
         [ThreadStatic] private static bool inFallback;
+        private static FieldInfo fiUnspawnable;
+        private static HashSet<PawnKindDef> modUnspawnable;
 
         public static void Postfix(Map map, DungeonRoom room, PawnKindDef kind, ref Pawn __result)
         {
@@ -927,25 +1106,56 @@ namespace MyModeTest
                 return;
             if (!MMTMazeBridge.IsMazeMap(map))
                 return;
-            if (MazeBossBudget.VanillaFallback)
-                return; // 原 mod 回退中：保持 100% 原 mod SpawnCreatureInRoom 原生结果
 
-            // 预算 BOSS 作用域内「守层 BOSS 本体」首次落图失败：不拿 IC 普通怪顶替 Boss，
-            // 标记失败种类后留 null 交还 SpawnBoss 原生重试/Postfix 回退原 mod 生成逻辑（Boss 随从不受影响照常 IC 兜底）。
-            if (room.role == DungeonRoomRole.Boss && MazeBossBudget.BossScopeActive
-                && map.GetComponent<DungeonMapComponent>()?.boss == null)
+            DungeonMapComponent comp = map.GetComponent<DungeonMapComponent>();
+            bool inBossScope = MazeBossBudget.BossScopeActive;
+            bool isBossBody = comp != null && (comp.boss == null || comp.boss.Dead)
+                && (inBossScope || room.role == DungeonRoomRole.Boss);
+
+            bool standableInRoom = CellFinder.TryFindRandomCellInsideWith(room.rect,
+                c => c.InBounds(map) && c.Standable(map), out _);
+            if (!standableInRoom && !IsModUnspawnable(kind))
             {
-                MazeSpawnPool.MarkFailedSpawnKind(kind);
-                MazeBossBudget.NotifyBossKindFailed(kind);
+                inFallback = true;
+                try
+                {
+                    Pawn placed = TrySpawnInExpandedRect(map, room.rect, kind, 1)
+                        ?? TrySpawnInExpandedRect(map, room.rect, kind, 2);
+                    if (placed != null)
+                    {
+                        __result = placed;
+                        Log.Message($"[MMT] 迷宫房间 {room.index} 内无站立空位（落点不足非 kind 坏档），已在矩形外相邻格落位 {kind?.defName}，不记失败黑名单。");
+                    }
+                    else
+                    {
+                        Log.WarningOnce($"[MMT] 迷宫房间 {room.index} 外扩 1~2 格仍无落点，跳过 {(kind != null ? kind.defName : "null")}（落点不足，不拉黑不触发换 Boss）。",
+                            (room.index + 1) * 397 ^ map.GetHashCode());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.WarningOnce($"[MMT] 迷宫房间 {room.index} 扩格落位异常（按落点不足跳过）：{ex.Message}", 0x4D5A_9001 ^ room.index);
+                }
+                finally
+                {
+                    inFallback = false;
+                }
                 return;
             }
 
+            // 真生成失败：Boss 本体不拿 IC 普通怪顶替，标记失败种类后留 null 交 SpawnBoss 换种/有界回退
             MazeSpawnPool.MarkFailedSpawnKind(kind);
+            if (isBossBody)
+            {
+                if (inBossScope)
+                    MazeBossBudget.NotifyBossKindFailed(kind);
+                return;
+            }
+
             inFallback = true;
             try
             {
-                // 房间段位公式与 GenStep_DungeonPopulation.TierFor 一致（层 rank - 爬坡 + 深度插值 + tierOffset）
-                MobRankTier floorRank = map.GetComponent<DungeonMapComponent>()?.Rank
+                MobRankTier floorRank = comp?.Rank
                     ?? (map.Parent as DungeonMapParent)?.rank ?? MobRankTier.F;
                 int ramp = DungeonTunables.RoomTierRampDepth;
                 double depth = Mathf.Clamp01(room.depthFrac);
@@ -953,20 +1163,38 @@ namespace MyModeTest
                 int top = Mathf.Clamp((int)floorRank, 0, 9);
                 MobRankTier tier = (MobRankTier)Mathf.Clamp(raw, 0, top);
 
-                float budgetHint = Mathf.Max(120f, MazeTier.TargetRoomBudget(
-                    (map.Parent as MultiFloorMapParent)?.floor ?? MMTMazeBridge.GeneratingMazeLayer,
-                    MMTMazeBridge.SnapshotEdlTier()) * 2f);
+                float budgetHint;
+                float minionCap = -1f;
+                if (inBossScope)
+                {
+                    // Boss 作用域内补位全是随从：用真实剩余随从池/单只份额上限，不再用旧公式 TargetRoomBudget×2
+                    // 原选中随从在 TryPickCreature 阶段已扣过池但未落地：先退还本次失败 kind 的 CP，随后按补位成功怪重扣
+                    MazeBossBudget.RefundMinionPool(DungeonSpawnResolver.CombatPowerOf(kind));
+                    minionCap = MazeBossBudget.EffectiveMinionCap();
+                    if (minionCap <= 0f)
+                        return; // 随从预算已耗尽，不补超支怪（finally 会复位 inFallback）
+                    budgetHint = minionCap;
+                }
+                else
+                {
+                    int layer = (map.Parent as MultiFloorMapParent)?.floor ?? MMTMazeBridge.GeneratingMazeLayer;
+                    budgetHint = MazeTier.TargetRoomBudgetForMap(layer, MMTMazeBridge.SnapshotEdlTier(), map);
+                }
 
                 Pawn spawned = null;
                 string mode = "IC 怪物";
                 for (int attempt = 0; attempt < 6 && spawned == null; attempt++)
                 {
-                    if (!MazeSpawnPool.TryPickIcFallback(tier, budgetHint, out PawnKindDef icKind) || icKind == null)
+                    if (!MazeSpawnPool.TryPickIcFallback(tier, budgetHint, out PawnKindDef icKind, minionCap, kind)
+                        || icKind == null)
                         break;
+                    if (minionCap >= 0f && !MazeSpawnPool.IsMinionWithinCap(icKind, minionCap))
+                        continue;
                     spawned = TrySpawnDirect(map, room, icKind);
                 }
 
-                if (spawned == null && PawnKindDefOf.Thrumbo != null)
+                if (spawned == null && PawnKindDefOf.Thrumbo != null && PawnKindDefOf.Thrumbo != kind
+                    && (minionCap < 0f || MazeSpawnPool.IsMinionWithinCap(PawnKindDefOf.Thrumbo, minionCap)))
                 {
                     mode = "原版 Thrumbo 保底";
                     spawned = TrySpawnDirect(map, room, PawnKindDefOf.Thrumbo);
@@ -975,6 +1203,8 @@ namespace MyModeTest
                 if (spawned != null)
                 {
                     __result = spawned;
+                    if (minionCap >= 0f)
+                        MazeBossBudget.ConsumeMinionPool(DungeonSpawnResolver.CombatPowerOf(spawned.kindDef));
                     Log.Message($"[MMT] 迷宫房间 {room.index} 的 {(kind != null ? kind.defName : "null")} 生成失败，已回退补入{mode} {spawned.kindDef.defName}（段位 {tier}）。");
                 }
             }
@@ -988,29 +1218,78 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>在房间 rect 内找可站立格直接生成（不回调已打补丁的 SpawnCreatureInRoom，杜绝递归）。</summary>
-        private static Pawn TrySpawnDirect(Map map, DungeonRoom room, PawnKindDef kindDef)
+        private static bool IsModUnspawnable(PawnKindDef kind)
         {
-            IntVec3 cell = IntVec3.Invalid;
+            if (kind == null)
+                return true;
             try
             {
-                if (!CellFinder.TryFindRandomCellInsideWith(room.rect, c => c.Standable(map), out cell))
-                    cell = room.rect.CenterCell;
-                if (!cell.InBounds(map) || !cell.Standable(map))
-                    return null;
+                if (fiUnspawnable == null)
+                {
+                    fiUnspawnable = AccessTools.Field(typeof(GenStep_DungeonPopulation), "unspawnable");
+                    modUnspawnable = fiUnspawnable?.GetValue(null) as HashSet<PawnKindDef>;
+                }
+                return modUnspawnable != null && modUnspawnable.Contains(kind);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
+        private static readonly List<IntVec3> ExpandedCells = new List<IntVec3>();
+
+        private static Pawn TrySpawnInExpandedRect(Map map, CellRect rect, PawnKindDef kindDef, int expandBy)
+        {
+            CellRect grown = rect.ExpandedBy(expandBy);
+            ExpandedCells.Clear();
+            foreach (IntVec3 c in grown)
+            {
+                if (!rect.Contains(c) && c.InBounds(map) && c.Standable(map))
+                    ExpandedCells.Add(c);
+            }
+            for (int attempt = 0; attempt < 3 && ExpandedCells.Count > 0; attempt++)
+            {
+                int idx = Rand.Range(0, ExpandedCells.Count);
+                IntVec3 cell = ExpandedCells[idx];
+                ExpandedCells.RemoveAt(idx);
+                Pawn p = SpawnAtCell(map, cell, kindDef);
+                if (p != null)
+                    return p;
+            }
+            return null;
+        }
+
+        private static Pawn TrySpawnDirect(Map map, DungeonRoom room, PawnKindDef kindDef)
+        {
+            if (CellFinder.TryFindRandomCellInsideWith(room.rect, c => c.InBounds(map) && c.Standable(map), out IntVec3 cell))
+                return SpawnAtCell(map, cell, kindDef);
+            return null;
+        }
+
+        /// <summary>在指定可站立格直接生成 pawn（不回调已打补丁的 SpawnCreatureInRoom，杜绝递归）。
+        /// 仅在确认可站立格后 GeneratePawn 返回 null/抛错或 GenSpawn 抛错时记失败 kind；找不到格子返回 null 不拉黑。</summary>
+        private static Pawn SpawnAtCell(Map map, IntVec3 cell, PawnKindDef kindDef)
+        {
+            try
+            {
+                if (kindDef == null || !cell.InBounds(map) || !cell.Standable(map))
+                    return null;
                 Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(
                     kindDef, DungeonHostility.FactionFor(kindDef), PawnGenerationContext.NonPlayer,
                     forceGenerateNewPawn: true));
                 if (p == null)
+                {
+                    MazeSpawnPool.MarkFailedSpawnKind(kindDef);
                     return null;
+                }
                 GenSpawn.Spawn(p, cell, map);
                 return p;
             }
             catch (Exception ex)
             {
                 MazeSpawnPool.MarkFailedSpawnKind(kindDef);
-                Log.WarningOnce($"[MMT] 兜底生成 {kindDef?.defName} 失败：" + ex.Message, (kindDef?.defName ?? "").GetHashCode());
+                Log.WarningOnce($"[MMT] 兜底生成 {kindDef?.defName} 抛错：" + ex.Message, (kindDef?.defName ?? "").GetHashCode());
                 return null;
             }
         }

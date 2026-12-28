@@ -546,6 +546,11 @@ def validate_collectibles() -> None:
             fail("圣所 SitePart workerClass 错误")
         if "MMT_ExplorationSite" in li_values(sp, "tags"):
             fail("圣所 SitePart 不应挂 MMT_ExplorationSite 标签，避免混入随机扫描池被非寻宝渠道重复刷取")
+        if _t(sp, "disallowsAutomaticDetectionTimerStart") != "true":
+            fail("圣所 SitePart 需 disallowsAutomaticDetectionTimerStart=true 关闭原版自动检测定时袭击")
+        sanctum_bosses = [li.text for li in sp.findall("modExtensions/li/bossPawnKindDefNames/li") if li.text]
+        if "MMT_BossAncientGuardian" in sanctum_bosses:
+            fail("圣所 Boss 白名单仍含未实装的 MMT_BossAncientGuardian")
 
     # ---------- C# 接线静态断言 ----------
     cs_checks = [

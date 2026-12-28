@@ -57,6 +57,14 @@ namespace MyModeTest
         public float enemyGearValueFactor = 0.4f;
         /// <summary>袭击强度位阶缩放：一切袭击威胁点 × EDL 位阶系数（F 0.5 → SSS 2.0，含副本位阶系数）。</summary>
         public bool raidEdlScalingEnabled = true;
+        /// <summary>敌方装备预算动态缩放：敌对 NPC 的 weaponMoney/apparelMoney 按线性公式 factor = Clamp(1 + 点数/步长 × 步进, 1, 上限) 放大（只增不减）。默认步长 1000、步进 0.1 下原版威胁点上限经 SSS 缩放后约 20000 点，实际 factor 上限通常约 ×3.0；副本/迷宫/委托等固定 CP 预算场景由调用方 PushSuppress 抑制。</summary>
+        public bool enemyGearBudgetScalingEnabled = true;
+        /// <summary>装备预算线性间隔点数（每 1 倍该间隔线性累积一档加成，默认 1000，范围 200~10000）。</summary>
+        public float enemyGearBudgetStepPoints = 1000f;
+        /// <summary>装备预算单位间隔加成（默认 0.1 即每 1000 点比例对应 +10%，连续线性，范围 0.02~0.5）。</summary>
+        public float enemyGearBudgetStepFactor = 0.1f;
+        /// <summary>装备预算倍率上限（默认 5，范围 1~20，可在设置面板调整；默认点数曲线下通常到不了上限）。</summary>
+        public float enemyGearBudgetMaxFactor = 5f;
         /// <summary>强化/附魔计入市场价值：每级强化 +lootValuePerLevel，每条附魔按模块价值加成。</summary>
         public bool lootValueBonusEnabled = true;
         /// <summary>每级强化的市场价值加成（0-0.3，默认 0.04：满级 15 ≈ ×1.6）。</summary>
@@ -233,8 +241,8 @@ namespace MyModeTest
         public int dungeonBlueprintMaxEdge = 40;
 
         // —— 统一难度体系（mmt-progression-difficulty-design.md §7.1） ——
-        /// <summary>难度权重·等级占比（0.3-1.0；默认 0.7 = 等级 7 : 财富 3，1.0 = 纯等级，0.3 = 等级 3 : 财富 7）。</summary>
-        public float difficultyLevelWeight = 0.7f;
+        /// <summary>难度权重·等级占比（0.3-1.0；默认 0.5 = 等级 5 : 财富 5，1.0 = 纯等级，0.3 = 等级 3 : 财富 7）。</summary>
+        public float difficultyLevelWeight = 0.5f;
         /// <summary>难度系数总倍率（0.5-2）：整体缩放 EDL（委托/副本/Boss 难度）。</summary>
         public float difficultyFactor = 1f;
 
@@ -444,6 +452,26 @@ namespace MyModeTest
             get { return Instance == null || Instance.raidEdlScalingEnabled; }
         }
 
+        public static bool EnemyGearBudgetScalingEnabled
+        {
+            get { return Instance == null || Instance.enemyGearBudgetScalingEnabled; }
+        }
+
+        public static float EnemyGearBudgetStepPoints
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.enemyGearBudgetStepPoints, 200f, 10000f) : 1000f; }
+        }
+
+        public static float EnemyGearBudgetStepFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.enemyGearBudgetStepFactor, 0.02f, 0.5f) : 0.1f; }
+        }
+
+        public static float EnemyGearBudgetMaxFactor
+        {
+            get { return Instance != null ? Mathf.Clamp(Instance.enemyGearBudgetMaxFactor, 1f, 20f) : 5f; }
+        }
+
         /// <summary>强化/附魔计入市场价值开关（默认开）。</summary>
         public static bool LootValueBonusEnabled
         {
@@ -632,10 +660,10 @@ namespace MyModeTest
 
         // —— 统一难度体系便捷读取 ——
 
-        /// <summary>难度权重·等级占比（0.3-1.0 钳制，默认 0.7）。</summary>
+        /// <summary>难度权重·等级占比（0.3-1.0 钳制，默认 0.5）。</summary>
         public static float DifficultyLevelWeight
         {
-            get { return Instance != null ? Mathf.Clamp(Instance.difficultyLevelWeight, 0.3f, 1f) : 0.7f; }
+            get { return Instance != null ? Mathf.Clamp(Instance.difficultyLevelWeight, 0.3f, 1f) : 0.5f; }
         }
 
         /// <summary>难度系数总倍率（0.5-2 钳制，默认 1）。</summary>
@@ -793,6 +821,10 @@ namespace MyModeTest
             lootRollChanceFactor = 1f;
             enemyGearValueFactor = 0.4f;
             raidEdlScalingEnabled = true;
+            enemyGearBudgetScalingEnabled = true;
+            enemyGearBudgetStepPoints = 1000f;
+            enemyGearBudgetStepFactor = 0.1f;
+            enemyGearBudgetMaxFactor = 5f;
             lootValueBonusEnabled = true;
             lootValuePerLevel = 0.04f;
             lootValueEnchantFactor = 1f;
@@ -835,7 +867,7 @@ namespace MyModeTest
             dungeonFactionBlacklist = "";
             dungeonTurretBlacklist = "";
             dungeonTierCostFactor = 1f;
-            difficultyLevelWeight = 0.7f;
+            difficultyLevelWeight = 0.5f;
             difficultyFactor = 1f;
             defPosHotkeyMode = 2;
             defPosShiftKeyMode = 0;
@@ -897,6 +929,10 @@ namespace MyModeTest
             Scribe_Values.Look(ref lootRollChanceFactor, "lootRollChanceFactor", 1f);
             Scribe_Values.Look(ref enemyGearValueFactor, "enemyGearValueFactor", 0.4f);
             Scribe_Values.Look(ref raidEdlScalingEnabled, "raidEdlScalingEnabled", true);
+            Scribe_Values.Look(ref enemyGearBudgetScalingEnabled, "enemyGearBudgetScalingEnabled", true);
+            Scribe_Values.Look(ref enemyGearBudgetStepPoints, "enemyGearBudgetStepPoints", 1000f);
+            Scribe_Values.Look(ref enemyGearBudgetStepFactor, "enemyGearBudgetStepFactor", 0.1f);
+            Scribe_Values.Look(ref enemyGearBudgetMaxFactor, "enemyGearBudgetMaxFactor", 5f);
             Scribe_Values.Look(ref lootValueBonusEnabled, "lootValueBonusEnabled", true);
             Scribe_Values.Look(ref lootValuePerLevel, "lootValuePerLevel", 0.04f);
             Scribe_Values.Look(ref lootValueEnchantFactor, "lootValueEnchantFactor", 1f);
@@ -935,7 +971,7 @@ namespace MyModeTest
             Scribe_Values.Look(ref dungeonFactionBlacklist, "dungeonFactionBlacklist", "");
             Scribe_Values.Look(ref dungeonTurretBlacklist, "dungeonTurretBlacklist", "");
             Scribe_Values.Look(ref dungeonTierCostFactor, "dungeonTierCostFactor", 1f);
-            Scribe_Values.Look(ref difficultyLevelWeight, "difficultyLevelWeight", 0.7f);
+            Scribe_Values.Look(ref difficultyLevelWeight, "difficultyLevelWeight", 0.5f);
             Scribe_Values.Look(ref difficultyFactor, "difficultyFactor", 1f);
             Scribe_Values.Look(ref defPosHotkeyMode, "defPosHotkeyMode", 2);
             Scribe_Values.Look(ref defPosShiftKeyMode, "defPosShiftKeyMode", 0);

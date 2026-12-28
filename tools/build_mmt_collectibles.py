@@ -420,6 +420,8 @@ def build_sitepart_xml() -> bytes:
     sub(s, "siteTexture", "World/WorldObjects/Sites/MMT_SiteBossLair")
     sub(s, "expandingIconTexture", "World/WorldObjects/Sites/MMT_SiteBossLair")
     sub(s, "wantsThreatPoints", "true")
+    # 关闭原版自动检测定时袭击（TimedDetectionRaids），避免圣所驻留期间刷额外原版袭击
+    sub(s, "disallowsAutomaticDetectionTimerStart", "true")
     # 故意不挂 MMT_ExplorationSite 标签：圣所只能由圣物线索/星盘召唤，不进随机深空扫描与公会委托池
     exts = sub(s, "modExtensions")
     dle = sub(exts, "li", Class="MyModeTest.DungeonLayoutExtension")
@@ -432,7 +434,7 @@ def build_sitepart_xml() -> bytes:
     sub(dle, "bossBudgetFraction", "0.45")
     sub(dle, "bossCountRange", "1~2")
     kinds = sub(dle, "bossPawnKindDefNames")
-    sub(kinds, "li", "MMT_BossAncientGuardian")
+    sub(kinds, "li", "MMT_BossFireElementalLord")
     covers = sub(dle, "coverDefs")
     cv = sub(covers, "li")
     sub(cv, "defName", "Sandbags")

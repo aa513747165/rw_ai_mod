@@ -14,10 +14,12 @@
 - 证据（当时）：`Source/MyModeTest/Core/MMTSettings.cs` 声明 `eliteBreacherEnabled`（含存档 Scribe 与默认值），设置 UI 有勾选框，但全 `Source/` 无任何代码读取该字段。
 - 解决：已按 `docs/mmt-endgame-design.md` §10.5 候选实装——`Source/MyModeTest/Raid/EliteBreacher.cs`（袭击生成注入 + 点数预扣 + 财富名额曲线）+ `MMT_EliteBreacher` PawnKindDef + `BreachCharge.cs` 精英分支（100% 主动、直奔墙体、炸弹消耗语义）。设置项现在有真实效果。
 
-### 1.2 敌人武器预算动态缩放被整体禁用（死功能）
-- 证据：`Source/MyModeTest/Raid/PawnWeaponBudgetPatch.cs:19` `private const bool Enabled = false;`，注释自述"禁用原因：待补充 tick 级缓存以兼容解除袭击上限的 mod"。补丁已注册但 Prefix 第一行直接放行。
-- 影响：设计意图是"威胁点越高敌人武器越贵（×1.0~2.0 平方根曲线）"，禁用后敌人武器档次完全静止在原版 `weaponMoney` 地板。叠加 MMT 把全体枪价抬到 HSK 价位（如原版 AR 355→1450），**中后期敌人相对强度比 MMT 设计预期更低**——同威胁点下敌人只能买得起低价池的枪。
-- 建议：修掉注释所述的缓存兼容问题后启用；或删除该补丁并把"敌人武器档次跟随威胁点"的意图转交其它机制（如按威胁点加权 weaponTags 池）。保留尸体代码 + 禁用常量是最差选项。
+### 1.2 敌人武器预算动态缩放被整体禁用（死功能）——【已解决】
+- 原证据（当时）：`Source/MyModeTest/Raid/PawnWeaponBudgetPatch.cs` `private const bool Enabled = false;` 硬编码禁用；叠加 MMT 枪价抬到 HSK 价位后敌人只能买得起低价池武器。
+- 解决：重写该文件并移除硬编码禁用，改为 `MMTSettings.enemyGearBudgetScalingEnabled`（默认开）。武器与防具统一按线性公式 `factor = clamp(1 + EDL后袭击点 / 步长点数 × 每档加成, 1, 上限)`（默认步长 1000 点、每档 +0.1 即 +10%、配置上限 ×5；滑条范围步长 200~10000、步进 0.02~0.5、上限 1~20，getter 钳制区间与滑条一致）放大 `weaponMoney` 和 `apparelMoney`，覆盖官方与 Mod 敌对派系，Finalizer 恢复共享 kindDef。
+- 作用范围与抑制：只作用于袭击等未被抑制的非 MMT 固定 CP 预算场景；MMT 副本/迷宫/公会委托按各自固定 CP 预算生成装备，由调用方 `EnemyGearBudgetUtil.PushSuppress()`/`PopSuppress()`（try/finally）压栈抑制，`IsSuppressed` 为真时两个 Prefix 直接跳过，防止守卫实际装备市价远超其 CP 预算。
+- 实际上限：点数统一取基地 `DefaultThreatPointsNow`（原版内部已钳 10000 点上限，经 `Patch_RaidThreatScaling` Postfix 乘实时 EDL `threatFactor`，SSS 2.0 时约 20000 点；开关 `raidEdlScalingEnabled` 关闭时回纯原版威胁点）。因此默认参数下实际 factor 常见最高约 `1 + 20×0.1 = 3.0`（×3.0），配置上限 ×5 通常达不到（除非装解除袭击上限 Mod 或调高步进）。点数按 Game+Map+tick 缓存并用 `Rand.PushState/PopState` 隔离随机状态。
+- 解锁机制：原版 `PawnWeaponGenerator.TryGenerateWeaponFor` 只筛 `Price <= randomInRange`（不卡 `weaponMoney.min`），选枪权重含 `Price`。抬预算是按价格线“跳档解锁贵枪”并提高贵枪权重，不是把所有枪等比变贵；`weaponMoney.min` 同步抬高只提高随机预算下限与贵枪权重，不会把便宜枪踢出候选池。
 
 ### 1.3 weaponMoney 补丁残留缺口：4 类单位仍有空手报错窗口——【已解决】
 - 证据（当时）：`docs/temp/pawnkind_weapon_audit.py` 全量交叉核对（原版 PawnKind 继承链 × MMT 改价后武器池）：
@@ -98,7 +100,7 @@
 ### 4.1 敌方火力随财富的缩放机制盘点
 | 机制 | 入口 | 现状 |
 | --- | --- | --- |
-| 武器预算动态缩放 | `PawnWeaponBudgetPatch.cs` | **禁用**（硬伤 1.2） |
+| 武器与防具预算动态缩放 | `PawnWeaponBudgetPatch.cs` | 启用：设置 `enemyGearBudgetScalingEnabled`（默认开，只增不减） |
 | 爆墙炸弹配发 | `BreachCharge.cs` | 启用：财富 10 万起 5% → 100 万封顶 50%；破墙者全概率、其他半价；主动炸建筑每次决策 2%→20% |
 | 能量风暴 | `Storm.cs` | 财富 20 万门槛，持续 1-2 天，每小时点名 1-3 个未防护电子设备 |
 | 探索据点 | `Exploration.cs:218` | 威胁点 = clamp(财富/100, 800, 5000) × 类型系数 0.5/1.0/1.6 → 机械据点最高 8000 点 |
@@ -162,7 +164,7 @@
 | # | 级别 | 条目 | 建议动作 |
 | --- | --- | --- | --- |
 | 1.1 | ~~硬伤~~ | 精英爆破手死设置 | 已解决（EliteBreacher.cs 实装，见 §5 设计文档） |
-| 1.2 | 硬伤 | 敌人预算缩放禁用 | 修缓存兼容后启用，或删除 |
+| 1.2 | ~~硬伤~~ | 敌人预算缩放禁用 | 已解决（武器+防具按袭击点线性缩放 `1+点/步长×步进`，默认步长 1000/步进 0.1/配置上限 ×5；固定 CP 副本/迷宫/委托已 PushSuppress 抑制；原版点数上限经 SSS 后约 2 万点，实际常见最高约 ×3.0；按 Price 跳档解锁贵枪，见 §1.2） |
 | 1.3 | 硬伤 | 4 类单位 weaponMoney 下限 555<600 | 补丁下限抬到 600 |
 | 1.4 | 硬伤 | NPC 武器标签半数死内容 | 补派系/改限定/删除；确认 Lancer 池注入是否有意 |
 | 1.5 | 硬伤 | 奥丁之锤 MV=8 | 提到 40~60，评估敌人手持伤害 |

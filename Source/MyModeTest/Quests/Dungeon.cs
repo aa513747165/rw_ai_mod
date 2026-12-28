@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -197,11 +198,17 @@ namespace MyModeTest
     /// </summary>
     public static class DungeonSiteGen
     {
-        /// <summary>守卫小队预算占比（§2.2，待定项：实测后可调）。</summary>
+        /// <summary>守卫小队预算占非 Boss 份额的相对比例（§2.2，蓝图路径与工事合并为 1.0）。</summary>
         public const float GuardBudgetFraction = 0.7f;
 
-        /// <summary>防御工事预算占比（§2.2）。</summary>
+        /// <summary>防御工事预算占比（非 Boss 份额内部相对比例，§2.2）。</summary>
         public const float FortBudgetFraction = 0.3f;
+
+        /// <summary>副本总预算点上限（原版 10000 威胁点 × SSS 位阶系数 2.0 = 20000 上限）。</summary>
+        public const float MaxSiteThreatPoints = 20000f;
+
+        /// <summary>Boss 名义预算占站点总预算 T 的上限比例（防高 bossBudgetFactor 叠加挤空守卫/工事）。</summary>
+        public const float MaxBossBudgetShareOfT = 0.6f;
 
         /// <summary>据点过期时间（30 天，沿用探索据点规则）。</summary>
         public const int SiteTimeoutTicks = 30 * 60000;
@@ -248,7 +255,8 @@ namespace MyModeTest
         /// </summary>
         public static Faction PickHostFaction(float guardPoints)
         {
-            List<Faction> pool = new List<Faction>();
+            List<Faction> strictPool = new List<Faction>();
+            List<Faction> loosePool = new List<Faction>();
             foreach (Faction f in Find.FactionManager.AllFactions)
             {
                 if (f == null || f.def == null || f == Faction.OfPlayer || f.temporary || f.defeated)
@@ -260,8 +268,12 @@ namespace MyModeTest
                 if (f.def.pawnGroupMakers == null
                     || !f.def.pawnGroupMakers.Any(m => m != null && m.options != null && m.options.Count > 0))
                     continue;
-                pool.Add(f);
+                loosePool.Add(f);
+                if (HasMakerUsableAtBudget(f, guardPoints))
+                    strictPool.Add(f);
             }
+            // 严格预算下无可抽组 maker 时回退到「有非空 options 即可」的宽松池（避免全落空退化成纯机械集群）
+            List<Faction> pool = strictPool.Count > 0 ? strictPool : loosePool;
             if (pool.Count == 0)
                 return null;
             if (lastHostFaction != null && pool.Contains(lastHostFaction) && Rand.Chance(0.6f))
@@ -269,6 +281,131 @@ namespace MyModeTest
             Faction pick = pool.RandomElement();
             lastHostFaction = pick;
             return pick;
+        }
+
+        private static bool HasMakerUsableAtBudget(Faction faction, float guardPoints)
+        {
+            foreach (PawnGroupMaker pgm in faction.def.pawnGroupMakers)
+            {
+                if (!IsNormalCombatMaker(pgm) || !HasValidFighterOption(faction, pgm))
+                    continue;
+                PlanetTile tile = Find.AnyPlayerHomeMap != null ? Find.AnyPlayerHomeMap.Tile : PlanetTile.Invalid;
+                float budget = ComputeMakerBudget(pgm, faction, guardPoints, tile);
+                PawnGroupMakerParms parms = MakeGuardGroupParms(faction, budget, pgm.kindDef, tile);
+                if (CanMakerGenerate(pgm, parms))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>普通战斗抽组 maker：kindDef.Worker 为原版 PawnGroupKindWorker_Normal 且 kindDef 为 Combat/Settlement。</summary>
+        public static bool IsNormalCombatMaker(PawnGroupMaker pgm)
+        {
+            if (pgm == null || pgm.kindDef == null || !(pgm.kindDef.Worker is PawnGroupKindWorker_Normal))
+                return false;
+            return pgm.kindDef == PawnGroupKindDefOf.Combat || pgm.kindDef == PawnGroupKindDefOf.Settlement
+                || pgm.kindDef.defName == "Combat" || pgm.kindDef.defName == "Settlement";
+        }
+
+        /// <summary>maker.options 中至少有一个可选战斗单位（isFighter、权重>0、派系可兼容）。</summary>
+        public static bool HasValidFighterOption(Faction faction, PawnGroupMaker pgm)
+        {
+            if (faction == null || pgm?.options == null)
+                return false;
+            for (int i = 0; i < pgm.options.Count; i++)
+            {
+                PawnGenOption o = pgm.options[i];
+                if (o?.kind != null && o.kind.isFighter && o.selectionWeight > 0f
+                    && o.kind.combatPower > 0f && !float.IsInfinity(o.kind.combatPower)
+                    && BossPool.FactionSupportsKind(faction, o.kind))
+                    return true;
+            }
+            return false;
+        }
+
+        public static PawnGroupMakerParms MakeGuardGroupParms(Faction faction, float points,
+            PawnGroupKindDef groupKind, PlanetTile tile)
+        {
+            return new PawnGroupMakerParms
+            {
+                groupKind = groupKind,
+                tile = tile,
+                faction = faction,
+                points = points,
+                inhabitants = true,
+                generateFightersOnly = true,
+                seed = Rand.Int,
+            };
+        }
+
+        /// <summary>
+        /// 单个 maker 的守卫预算：尊重最小生成点数但严格封顶在 [points, 1.15×points]，再受 maxTotalPoints 约束；
+        /// 取消旧的 500 固定下限，过滤 NaN/Infinity/float.MaxValue 膨胀。
+        /// </summary>
+        public static float ComputeMakerBudget(PawnGroupMaker pgm, Faction faction, float points, PlanetTile tile)
+        {
+            float safePoints = SanitizeBudget(points);
+            PawnGroupMakerParms probe = MakeGuardGroupParms(faction, safePoints, pgm.kindDef, tile);
+            float minPts;
+            try { minPts = pgm.MinPointsToGenerateAnything(faction.def, probe); }
+            catch { minPts = 0f; }
+            if (float.IsNaN(minPts) || float.IsInfinity(minPts) || minPts < 0f)
+                minPts = 0f;
+            float budget = Mathf.Max(safePoints, Mathf.Min(minPts, safePoints * 1.15f));
+            if (pgm.maxTotalPoints > 0f && !float.IsNaN(pgm.maxTotalPoints))
+                budget = Mathf.Min(budget, pgm.maxTotalPoints);
+            return Mathf.Max(0f, budget);
+        }
+
+        public static bool CanMakerGenerate(PawnGroupMaker pgm, PawnGroupMakerParms parms)
+        {
+            try { return pgm.CanGenerateFrom(parms); }
+            catch { return false; }
+        }
+
+        public static float SanitizeBudget(float value)
+        {
+            return float.IsNaN(value) || float.IsInfinity(value) || value < 0f ? 0f : value;
+        }
+
+        /// <summary>
+        /// 站点总预算 T 的三方拆分（守卫 + 工事 + Boss = T，T ≤ MaxSiteThreatPoints）：
+        /// 平滑系数 smoothBbf = 0.5 + 0.5×bossBudgetFactor（消除在已含 threatFactor 的 T 上再重折半的双重低折），
+        /// 份额预算 = T × Clamp(bossBudgetFraction × smoothBbf, 0, MaxBossBudgetShareOfT)；
+        /// 与位阶最低 Boss 预算 bossMinBudget 取大后，整体仍封顶 MaxBossBudgetShareOfT（守卫/工事至少保留 40% nonBoss），
+        /// 差额全部由守卫/工事预算让出（总预算不额外膨胀）。蓝图/AUR 图自带工事不走 BuildPosts，工事份额并入守卫。
+        /// </summary>
+        public static void ComputeBudgetSplit(DungeonLayoutExtension layout, float threatPoints, int snapshotTier,
+            bool usesBlueprint, out float guardBudget, out float fortBudget, out float bossBudget)
+        {
+            float t = Mathf.Min(SanitizeBudget(threatPoints), MaxSiteThreatPoints);
+            MMT_ProgressionTierDef tier = ProgressionProfile.TierByIndex(snapshotTier);
+            float bbf = tier != null ? SanitizeBudget(tier.bossBudgetFactor) : 0f;
+            float frac = layout != null ? layout.bossBudgetFraction : 0f;
+            if (float.IsNaN(frac) || float.IsInfinity(frac))
+                frac = 0f;
+            if (layout != null && layout.HasBossNest && bbf > 0f && t > 0f)
+            {
+                float smoothBbf = 0.5f + 0.5f * bbf;
+                float shareBudget = t * Mathf.Clamp(frac * smoothBbf, 0f, MaxBossBudgetShareOfT);
+                float minBoss = SanitizeBudget(tier.bossMinBudget);
+                bossBudget = Mathf.Min(t * MaxBossBudgetShareOfT, Mathf.Max(shareBudget, minBoss));
+            }
+            else
+            {
+                bossBudget = 0f;
+            }
+            float nonBoss = Mathf.Max(0f, t - bossBudget);
+            if (usesBlueprint)
+            {
+                guardBudget = nonBoss;
+                fortBudget = 0f;
+            }
+            else
+            {
+                guardBudget = nonBoss * GuardBudgetFraction;
+                fortBudget = nonBoss * FortBudgetFraction;
+            }
         }
 
         /// <summary>找非水非占领的据点世界格（距家 6-30 格）。</summary>
@@ -295,11 +432,11 @@ namespace MyModeTest
         }
 
         /// <summary>
-        /// 生成副本据点（扫描仪/任务链共用）：威胁点 = 基础威胁点（财富钳制 × 游戏难度威胁系数）
-        /// × 据点类型系数 × (0.7×段位威胁系数+0.3)
-        /// （mmt-progression-difficulty-design.md §4.1，不再由档位决定）；
+        /// 生成副本据点（扫描仪/任务链共用）：threatPoints = Clamp(BaseThreatPoints(homeMap) × siteThreatFactor, 0, 20000)
+        /// （BaseThreatPoints = DefaultThreatPointsNow 含 RaidThreatScaling 位阶 postfix，SSS 最高 10000×2.0=20000，
+        /// 再乘据点类型系数后统一钳到 MaxSiteThreatPoints=20000，不再由扫描档位决定）；
         /// 档位与段位快照打包进 SitePartParams.randomValue（tier + 快照段位×100）带给 worker（存档安全，
-        /// 旧档 randomValue 1~3 自动按无快照处理）；派系为空时回退机械集群守卫（§2.3）；仍为空则纯奖励点。
+        /// 旧档 randomValue 1~3 自动按无快照处理）；派系为空时按守卫预算回退机械集群守卫（§2.3）；仍为空则纯奖励点。
         /// </summary>
         public static Site GenerateDungeonSite(Map homeMap, SitePartDef partDef, int tier,
             float siteThreatFactor, string label)
@@ -312,8 +449,13 @@ namespace MyModeTest
             if (partDef.defName == BossLairPartDefName)
                 tier = Mathf.Max(tier, BossLairTierFloor);
             int snapshotTier = ProgressionProfile.TierOf(homeMap).tierIndex;
-            float threatPoints = BaseThreatPoints(homeMap) * siteThreatFactor;
-            Faction faction = PickHostFaction(threatPoints * GuardBudgetFraction);
+            float baseThreat = SanitizeBudget(BaseThreatPoints(homeMap));
+            float factor = SanitizeBudget(siteThreatFactor);
+            float threatPoints = Mathf.Min(MaxSiteThreatPoints, Mathf.Max(0f, baseThreat * factor));
+            DungeonLayoutExtension layout = partDef.GetModExtension<DungeonLayoutExtension>();
+            ComputeBudgetSplit(layout, threatPoints, snapshotTier, false,
+                out float guardBudget, out _, out _);
+            Faction faction = PickHostFaction(guardBudget);
             List<SitePartDefWithParams> parts = new List<SitePartDefWithParams>
             {
                 new SitePartDefWithParams(partDef, new SitePartParams
@@ -322,11 +464,12 @@ namespace MyModeTest
                     threatPoints = threatPoints,
                 }),
             };
-            if (faction == null && MechClusterPart != null)
+            if (faction == null && guardBudget > 0f && MechClusterPart != null)
             {
-                // 回退链（§2.3）：敌对派系枚举为空 → 原版机械集群守卫
-                parts.Add(new SitePartDefWithParams(MechClusterPart,
-                    MechClusterPart.Worker.GenerateDefaultParams(threatPoints, tile, null)));
+                // 回退链（§2.3）：敌对派系枚举为空 → 原版机械集群守卫（预算严格用守卫预算，覆盖原版 750 下限）
+                SitePartParams mcp = MechClusterPart.Worker.GenerateDefaultParams(guardBudget, tile, null);
+                mcp.threatPoints = guardBudget;
+                parts.Add(new SitePartDefWithParams(MechClusterPart, mcp));
             }
             return FinalizeSite(parts, tile, faction, label);
         }
@@ -397,17 +540,25 @@ namespace MyModeTest
         /// <summary>从地图读据点档位（parms.randomValue % 100；旧存档/非法值按 I 档处理）。</summary>
         public static int TierOf(Map map, SitePartDef partDef)
         {
-            Site site = map.Parent as Site;
+            Site site = map != null ? map.Parent as Site : null;
             if (site != null)
             {
                 foreach (SitePart p in site.parts)
                 {
                     if (p.def == partDef)
-                    {
-                        int t = p.parms.randomValue % 100;
-                        return t >= 1 && t <= 5 ? t : 1;
-                    }
+                        return TierOf(p);
                 }
+            }
+            return 1;
+        }
+
+        /// <summary>直接按指定 SitePart 读档位（支持同 def 多实例各自读自己的 parms.randomValue）。</summary>
+        public static int TierOf(SitePart part)
+        {
+            if (part != null && part.parms != null)
+            {
+                int t = part.parms.randomValue % 100;
+                return t >= 1 && t <= 5 ? t : 1;
             }
             return 1;
         }
@@ -416,22 +567,23 @@ namespace MyModeTest
         /// 时回退取殖民地当前段位（近似旧行为）。</summary>
         public static int SnapshotTierIndex(Map map, SitePartDef partDef)
         {
-            Site site = map.Parent as Site;
+            Site site = map != null ? map.Parent as Site : null;
             if (site != null)
             {
                 foreach (SitePart p in site.parts)
                 {
                     if (p.def == partDef)
-                    {
-                        int raw = p.parms.randomValue;
-                        if (raw >= 100)
-                        {
-                            return Mathf.Clamp(raw / 100, 0, 8);
-                        }
-                        break;
-                    }
+                        return SnapshotTierIndex(p);
                 }
             }
+            return ProgressionProfile.TierOf(Find.AnyPlayerHomeMap).tierIndex;
+        }
+
+        /// <summary>直接按指定 SitePart 读段位快照（同 def 多实例各自读自己的 randomValue）。</summary>
+        public static int SnapshotTierIndex(SitePart part)
+        {
+            if (part != null && part.parms != null && part.parms.randomValue >= 100)
+                return Mathf.Clamp(part.parms.randomValue / 100, 0, 8);
             return ProgressionProfile.TierOf(Find.AnyPlayerHomeMap).tierIndex;
         }
 
@@ -533,15 +685,86 @@ namespace MyModeTest
     {
         // ==================== 炮塔全库扫描缓存（Def 库运行期不变，只扫一次，§4.4） ====================
 
+        /// <summary>1 威胁点折算 10 银币炮塔市价（与原 MarketValue/10 代理量级一致，但全池统一用真实 BaseMarketValue 记账）。</summary>
+        public const float FortMarketValuePerThreatPoint = 10f;
+
+        private static Map lastClaimMap;
+        private static readonly HashSet<SitePart> claimedParts = new HashSet<SitePart>();
+
         private class TurretCandidate
         {
             public ThingDef def;
             public ModContentPack pack;
-            public float combatPower;
+            public float costMarketValue;
             public bool needsPower;
         }
 
         private static List<TurretCandidate> turretCache;
+
+        /// <summary>含子类的 Comp 存在判定（原版非泛型 HasComp(Type) 只比精确类型，会漏掉 CompInteractable 等子类）。</summary>
+        private static bool HasCompAssignable(ThingDef def, Type compType)
+        {
+            if (def?.comps == null || compType == null)
+                return false;
+            for (int i = 0; i < def.comps.Count; i++)
+            {
+                CompProperties mc = def.comps[i];
+                if (mc?.compClass != null && compType.IsAssignableFrom(mc.compClass))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 可自动开火炮塔判定：排除泡沫炮塔（不计常规敌对火力）、需弹药迫击炮、以及任何子类的
+        /// CompMannable/CompInitiatable/CompCanBeDormant/CompInteractable（含火箭巢 CompInteractableRocketswarmLauncher）。
+        /// </summary>
+        private static bool IsAutoTurretCandidate(ThingDef d)
+        {
+            if (d?.building == null || d.building.turretGunDef == null)
+                return false;
+            if (d.thingClass != null && typeof(Building_TurretFoam).IsAssignableFrom(d.thingClass))
+                return false;
+            if (d.defName == "Turret_FoamTurret")
+                return false;
+            if (TurretGunUtility.NeedsShells(d))
+                return false;
+            if (HasCompAssignable(d, typeof(CompMannable))
+                || HasCompAssignable(d, typeof(CompInitiatable))
+                || HasCompAssignable(d, typeof(CompCanBeDormant))
+                || HasCompAssignable(d, typeof(CompInteractable)))
+                return false;
+            return true;
+        }
+
+        /// <summary>炮塔是否可作宿主自动炮塔挂派系（蓝图盖章用）：排除操炮类建筑，避免迫击炮等被挂成宿主敌对炮塔。</summary>
+        private static bool CanFactionOwnAutoTurret(ThingDef d)
+        {
+            return d?.building?.turretGunDef != null && !HasCompAssignable(d, typeof(CompMannable));
+        }
+
+        private static TechLevel EffectiveTurretTechLevel(ThingDef d)
+        {
+            if (d == null)
+                return TechLevel.Undefined;
+            return d.techLevel != TechLevel.Undefined
+                ? d.techLevel
+                : d.building?.turretGunDef?.techLevel ?? TechLevel.Undefined;
+        }
+
+        private static bool TurretTechAllowed(ThingDef d, TechLevel factionTech)
+        {
+            TechLevel eff = EffectiveTurretTechLevel(d);
+            return factionTech == TechLevel.Undefined || eff == TechLevel.Undefined || (int)eff <= (int)factionTech;
+        }
+
+        private static float TurretMarketCost(ThingDef d)
+        {
+            float mv = d != null ? d.BaseMarketValue : 0f;
+            if (float.IsNaN(mv) || float.IsInfinity(mv))
+                mv = 0f;
+            return Mathf.Max(10f, mv);
+        }
 
         private static List<TurretCandidate> TurretCache
         {
@@ -552,24 +775,15 @@ namespace MyModeTest
                 turretCache = new List<TurretCandidate>();
                 foreach (ThingDef d in DefDatabase<ThingDef>.AllDefsListForReading)
                 {
-                    if (d.building == null || d.building.turretGunDef == null)
+                    if (!IsAutoTurretCandidate(d))
                         continue;
                     if (MMTSettings.DungeonTurretBlacklisted(d.defName))
-                        continue;
-                    if (TurretGunUtility.NeedsShells(d)) // 迫击炮等需弹药/操炮，跳过
-                        continue;
-                    if (d.HasComp(typeof(CompMannable)) || d.HasComp(typeof(CompCanBeDormant)) || d.HasComp(typeof(CompInitiatable)))
-                        continue;
-                    float cp = d.building.combatPower;
-                    if (cp <= 0f)
-                        cp = d.BaseMarketValue / 10f;
-                    if (cp <= 0f)
                         continue;
                     turretCache.Add(new TurretCandidate
                     {
                         def = d,
                         pack = d.modContentPack,
-                        combatPower = cp,
+                        costMarketValue = TurretMarketCost(d),
                         needsPower = d.HasComp(typeof(CompPowerTrader)),
                     });
                 }
@@ -579,49 +793,52 @@ namespace MyModeTest
 
         /// <summary>
         /// 炮塔选取（§4.4 优先级：扫描+预算过滤 → XML 白名单 → null 纯人力哨位）：
-        /// techLevel ≤ 宿主派系、单座 combatPower ≤ 工事预算；同 modContentPack 权重 ×3。
+        /// 有效 techLevel（def 为 Undefined 时取 turretGunDef）≤ 宿主派系 techLevel、单座 BaseMarketValue 造价 ≤ 剩余工事市价预算；
+        /// 同 modContentPack 权重 ×3。候选池与 XML 白名单统一执行科技/造价/安全过滤。
         /// </summary>
-        private static TurretCandidate TryPickTurret(DungeonLayoutExtension layout, Faction faction, float fortBudget)
+        private static TurretCandidate TryPickTurret(DungeonLayoutExtension layout, Faction faction, float budgetLeftMV)
         {
-            if (faction != null)
+            if (float.IsNaN(budgetLeftMV) || float.IsInfinity(budgetLeftMV) || budgetLeftMV <= 0f)
+                return null;
+            TechLevel factionTech = faction?.def != null ? faction.def.techLevel : TechLevel.Undefined;
+            ModContentPack factionPack = faction?.def?.modContentPack;
+            List<Pair<TurretCandidate, float>> valid = new List<Pair<TurretCandidate, float>>();
+            List<TurretCandidate> cache = TurretCache;
+            for (int i = 0; i < cache.Count; i++)
             {
-                int factionTech = (int)faction.def.techLevel;
-                List<Pair<TurretCandidate, float>> valid = new List<Pair<TurretCandidate, float>>();
-                List<TurretCandidate> cache = TurretCache;
-                for (int i = 0; i < cache.Count; i++)
-                {
-                    TurretCandidate c = cache[i];
-                    if ((int)c.def.techLevel > factionTech || c.combatPower > fortBudget)
-                        continue;
-                    float w = (c.pack != null && faction.def.modContentPack == c.pack) ? 3f : 1f;
-                    valid.Add(new Pair<TurretCandidate, float>(c, w));
-                }
-                if (valid.Count > 0)
-                    return valid.RandomElementByWeight(p => p.Second).First;
+                TurretCandidate c = cache[i];
+                if (c.costMarketValue > budgetLeftMV || !TurretTechAllowed(c.def, factionTech))
+                    continue;
+                float w = (c.pack != null && factionPack != null && factionPack == c.pack) ? 3f : 1f;
+                valid.Add(new Pair<TurretCandidate, float>(c, w));
             }
-            // XML 白名单兜底（派系为空无法自适应时）
-            if (!layout.turretDefs.NullOrEmpty())
+            if (valid.Count > 0)
+                return valid.RandomElementByWeight(p => p.Second).First;
+
+            // XML 白名单兜底（候选池为空或都超预算/超科技时）
+            if (layout != null && !layout.turretDefs.NullOrEmpty())
             {
-                List<ThingDef> valid = new List<ThingDef>();
+                List<Pair<TurretCandidate, float>> whitelistValid = new List<Pair<TurretCandidate, float>>();
                 for (int i = 0; i < layout.turretDefs.Count; i++)
                 {
                     if (MMTSettings.DungeonTurretBlacklisted(layout.turretDefs[i]))
                         continue;
                     ThingDef d = DefDatabase<ThingDef>.GetNamedSilentFail(layout.turretDefs[i]);
-                    if (d != null && d.building != null && d.building.turretGunDef != null)
-                        valid.Add(d);
-                }
-                if (valid.Count > 0)
-                {
-                    ThingDef pick = valid.RandomElement();
-                    return new TurretCandidate
+                    if (!IsAutoTurretCandidate(d) || !TurretTechAllowed(d, factionTech))
+                        continue;
+                    float cost = TurretMarketCost(d);
+                    if (cost > budgetLeftMV)
+                        continue;
+                    whitelistValid.Add(new Pair<TurretCandidate, float>(new TurretCandidate
                     {
-                        def = pick,
-                        pack = pick.modContentPack,
-                        combatPower = pick.building.combatPower > 0f ? pick.building.combatPower : 1f,
-                        needsPower = pick.HasComp(typeof(CompPowerTrader)),
-                    };
+                        def = d,
+                        pack = d.modContentPack,
+                        costMarketValue = cost,
+                        needsPower = d.HasComp(typeof(CompPowerTrader)),
+                    }, d.modContentPack != null && d.modContentPack == factionPack ? 3f : 1f));
                 }
+                if (whitelistValid.Count > 0)
+                    return whitelistValid.RandomElementByWeight(p => p.Second).First;
             }
             return null;
         }
@@ -631,197 +848,302 @@ namespace MyModeTest
         public override void PostMapGenerate(Map map)
         {
             base.PostMapGenerate(map);
-            Site site = map.Parent as Site;
+            Site site = map != null ? map.Parent as Site : null;
             if (site == null)
                 return;
-            SitePart part = null;
+            // 跨地图防重刷兜底：即便外部逻辑强制重建同一 Site 的地图，也不重发守卫/Boss/奖励
+            if (!GameComponent_DungeonSpawnState.TryMarkGenerated(site))
+                return;
+
+            EnemyGearBudgetUtil.PushSuppress();
+            try
+            {
+                SitePart part = ClaimPart(map, site);
+                int tier = DungeonRewardGen.TierOf(part);
+                int snapshotTier = DungeonRewardGen.SnapshotTierIndex(part);
+                // 同 Site 多副本 part 平分站点预算：每个 part 只拿自己威胁点 / 副本 part 数，不再各拿一份全额 T
+                float rawT = DungeonSiteGen.SanitizeBudget(part != null && part.parms != null ? part.parms.threatPoints : 0f);
+                int multiCount = Mathf.Max(1, site.parts.Count(p => p.def != null
+                    && p.def.GetModExtension<DungeonLayoutExtension>() != null));
+                float threatPoints = Mathf.Min(rawT, DungeonSiteGen.MaxSiteThreatPoints) / multiCount;
+                DungeonLayoutExtension layout = def.GetModExtension<DungeonLayoutExtension>() ?? new DungeonLayoutExtension();
+                StockpileRewardExtension rewardExt = def.GetModExtension<StockpileRewardExtension>();
+                Faction faction = site.Faction;
+
+                // 1. 先抽蓝图（只依赖 def/tier/map.Size），再按是否蓝图拆分预算 T（守卫 + 工事 + Boss ≤ T，上限 20000）；
+                // 蓝图/AUR 增强蓝图自带工事不走 BuildPosts，工事份额并入守卫。
+                DungeonBlueprint blueprint = DungeonBlueprintStore.PickFor(def, tier, map.Size);
+                DungeonSiteGen.ComputeBudgetSplit(layout, threatPoints, snapshotTier, blueprint != null,
+                    out float guardBudget, out float fortBudget, out float bossBudget);
+
+                // 2. 守卫生成（先抽人不落位，§4.4 材质采样要用其装备）：主守卫预算扣除锚点预留份额，
+                // 蓝图守卫锚点条目在盖章时全量入列（不做位置剔除），故盖章前即可精确预估锚点数量
+                float anchorReserve = Mathf.Min(guardBudget * 0.35f,
+                    CountBlueprintGuardAnchors(blueprint) * GuardAnchorMaxPoints);
+                float mainGuardBudget = Mathf.Max(0f, guardBudget - anchorReserve);
+                List<Pawn> guards = null;
+                if (faction != null && mainGuardBudget > 0f)
+                    guards = GenerateGuards(faction, mainGuardBudget, map);
+
+                // 墙体/掩体材质：守卫装备采样优先（§4.4），回退 XML/默认
+                ThingDef wallDef = layout.ResolveWallDef();
+                ThingDef wallStuff = SampleStuffFromGuards(guards) ?? layout.ResolveWallStuff(wallDef);
+
+                // 3. 布局中心：地图中心附近找可建造区（蓝图为其外接矩形半径）
+                int half = blueprint != null
+                    ? Mathf.Max(blueprint.width, blueprint.height) / 2 + 1
+                    : layout.wallRadiusRange.RandomInRange;
+                IntVec3 center = FindLayoutCenter(map, half);
+
+                List<IntVec3> postCells;
+                bool poweredTurret;
+                List<IntVec3> indoorCells = null;
+                // 蓝图锚点（Boss/守卫）：盖章时记录落点，生成阶段按锚点生成指定生物
+                List<DungeonAnchorPoint> bossAnchors = new List<DungeonAnchorPoint>();
+                List<DungeonAnchorPoint> guardAnchors = new List<DungeonAnchorPoint>();
+                if (blueprint != null && blueprint.UsesExtendedStamp)
+                {
+                    // 城市废墟/导出扩展蓝图：清场铺地形 + 剥离跨层结构与 AUR 原生箱，只取地图，守卫/Boss/奖励仍走下方 MMT 原链路
+                    poweredTurret = StampUrbanRuinsBlueprint(map, blueprint, layout, faction, rewardExt, tier,
+                        out postCells, out center, out half, out indoorCells, bossAnchors, guardAnchors);
+                }
+                else if (blueprint != null)
+                {
+                    // 蓝图路径：逐条落建筑（炮塔挂宿主派系），奖励散布内部空格（无独立库房）
+                    poweredTurret = StampBlueprint(map, blueprint, center, faction, out postCells,
+                        bossAnchors, guardAnchors);
+                    SpawnRewards(map, CellRect.CenteredOn(center, half - 1), rewardExt, tier, snapshotTier);
+                }
+                else
+                {
+                    // 4. 外墙 + 入口
+                    List<IntVec3> entranceCells;
+                    List<IntVec3> innerGateCells;
+                    BuildWalls(map, center, half, wallDef, wallStuff, layout, out entranceCells, out innerGateCells);
+
+                    // 5. 奖励库房（Boss 巢穴：库房偏移，中央留开阔巢位）
+                    IntVec3 vaultCenter = center;
+                    if (layout.HasBossNest)
+                        vaultCenter = center + new IntVec3(layout.vaultRadiusRange.max + 3, 0, 0);
+                    int vaultHalf = layout.vaultRadiusRange.RandomInRange;
+                    CellRect vaultInterior = BuildVault(map, vaultCenter, vaultHalf, wallDef, wallStuff, layout, faction);
+
+                    // 6. 奖励堆 + 装备箱
+                    SpawnRewards(map, vaultInterior, rewardExt, tier, snapshotTier);
+
+                    // 7. 守卫哨位（掩体 + 预算内炮塔）与照明
+                    poweredTurret = BuildPosts(map, center, half, layout, faction, wallStuff,
+                        entranceCells, innerGateCells, fortBudget, out postCells);
+                    BuildLights(map, center, half, layout, faction);
+                }
+
+                // 8. 守卫落位 + lord（敌意全走原版机制）；类人守卫按快照段位掷精英词缀（§5.2）
+                Lord lord = null;
+                if (guards != null && guards.Count > 0)
+                {
+                    lord = LordMaker.MakeNewLord(faction,
+                        new LordJob_SitePawns(faction, center, Rand.RangeInclusive(2500, 5000)), map);
+                    SpawnGuards(map, guards, postCells, center, half, lord, snapshotTier, indoorCells);
+                }
+                // 本据点已入场派系表：守卫锚点/额外派系/Boss 若要引入不同派系，必须对玩家敌对且与本表全部派系互不敌对
+                List<Faction> usedFactions = new List<Faction>();
+                if (faction != null)
+                    usedFactions.Add(faction);
+
+                // 守卫锚点增援：花锚点预留预算（200~400 申请额与实际小队 CP 双重扣减，anchorBudgetLeft 耗尽即停）
+                if (guardAnchors.Count > 0 && anchorReserve > 0f)
+                    SpawnAnchorGuards(map, guardAnchors, faction, ref lord, center, snapshotTier, usedFactions, anchorReserve);
+
+                // 9. Boss 共享同一 bossBudget：先花 Boss 锚点（显式指定优先），再花剩余给随机 Boss 池（不再额外白叠）
+                float bossBudgetLeft = bossBudget;
+                HashSet<PawnKindDef> spawnedBossKinds = new HashSet<PawnKindDef>();
+                if (bossAnchors.Count > 0 && bossBudgetLeft > 0f)
+                    SpawnAnchorBosses(map, bossAnchors, faction, lord, center, snapshotTier, indoorCells,
+                        usedFactions, ref bossBudgetLeft, spawnedBossKinds);
+                TrySpawnBoss(map, layout, faction, center, lord, bossBudgetLeft,
+                    snapshotTier, indoorCells, usedFactions, spawnedBossKinds);
+
+                // 10. 防空图保底：预算本应有怪但最终全图无任何敌对 pawn（PGM 与 options 全失败等），补少量机械守卫
+                bool hasMechCluster = DungeonSiteGen.MechClusterPart != null
+                    && site.parts.Any(p => p.def == DungeonSiteGen.MechClusterPart);
+                if (!hasMechCluster && (guardBudget > 0f || bossBudget > 0f) && !HasAnyHostilePawn(map))
+                    SpawnEmergencyGuards(map, faction, guardBudget, postCells, center, half, snapshotTier, indoorCells);
+
+                // 11. 炮塔供电：原版 GenStep_Power（与任务据点同机制，自动接发电机+电池+电缆）
+                if (poweredTurret)
+                    new GenStep_Power().Generate(map, new GenStepParams());
+            }
+            finally
+            {
+                EnemyGearBudgetUtil.PopSuppress();
+            }
+        }
+
+        /// <summary>同 def 多实例 SitePart 认领：worker 在 Site.PostMapGenerate 内逐 part 顺序调用，按地图重置已认领集合。</summary>
+        private SitePart ClaimPart(Map map, Site site)
+        {
+            if (lastClaimMap != map)
+            {
+                lastClaimMap = map;
+                claimedParts.Clear();
+            }
+            foreach (SitePart p in site.parts)
+            {
+                if (p.def == def && !claimedParts.Contains(p))
+                {
+                    claimedParts.Add(p);
+                    return p;
+                }
+            }
             foreach (SitePart p in site.parts)
             {
                 if (p.def == def)
-                {
-                    part = p;
-                    break;
-                }
+                    return p;
             }
-            int tier = DungeonRewardGen.TierOf(map, def);
-            float threatPoints = part != null ? part.parms.threatPoints : 0f;
-            DungeonLayoutExtension layout = def.GetModExtension<DungeonLayoutExtension>() ?? new DungeonLayoutExtension();
-            StockpileRewardExtension rewardExt = def.GetModExtension<StockpileRewardExtension>();
-            Faction faction = site.Faction;
+            return null;
+        }
 
-            // 1. 守卫生成（先抽人不落位，§4.4 材质采样要用其装备；预算不自设上限——原版威胁点入口已钳 10000）
-            float guardPoints = threatPoints * DungeonSiteGen.GuardBudgetFraction;
-            List<Pawn> guards = null;
-            if (faction != null && guardPoints > 0f)
-                guards = GenerateGuards(faction, guardPoints, map);
-
-            // 2. 墙体/掩体材质：守卫装备采样优先（§4.4），回退 XML/默认
-            ThingDef wallDef = layout.ResolveWallDef();
-            ThingDef wallStuff = SampleStuffFromGuards(guards) ?? layout.ResolveWallStuff(wallDef);
-
-            // 3. 玩家蓝图/AUR 城市废墟布局选用：合并候选后随机抽一张，无则程序化布局兜底
-            DungeonBlueprint blueprint = DungeonBlueprintStore.PickFor(def, tier, map.Size);
-
-            // 4. 布局中心：地图中心附近找可建造区（蓝图为其外接矩形半径）
-            int half = blueprint != null
-                ? Mathf.Max(blueprint.width, blueprint.height) / 2 + 1
-                : layout.wallRadiusRange.RandomInRange;
-            IntVec3 center = FindLayoutCenter(map, half);
-
-            List<IntVec3> postCells;
-            bool poweredTurret;
-            List<IntVec3> indoorCells = null;
-            // 蓝图锚点（Boss/守卫）：盖章时记录落点，生成阶段按锚点生成指定生物
-            List<DungeonAnchorPoint> bossAnchors = new List<DungeonAnchorPoint>();
-            List<DungeonAnchorPoint> guardAnchors = new List<DungeonAnchorPoint>();
-            if (blueprint != null && blueprint.UsesExtendedStamp)
+        private static int CountBlueprintGuardAnchors(DungeonBlueprint bp)
+        {
+            if (bp?.entries == null)
+                return 0;
+            int count = 0;
+            for (int i = 0; i < bp.entries.Count; i++)
             {
-                // 城市废墟/导出扩展蓝图：清场铺地形 + 剥离跨层结构与 AUR 原生箱，只取地图，守卫/Boss/奖励仍走下方 MMT 原链路
-                poweredTurret = StampUrbanRuinsBlueprint(map, blueprint, layout, faction, rewardExt, tier,
-                    out postCells, out center, out half, out indoorCells, bossAnchors, guardAnchors);
+                string defName = bp.entries[i]?.defName;
+                if (defName.NullOrEmpty())
+                    continue;
+                ThingDef bd = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                CompProperties_DungeonAnchor props = bd?.GetCompProperties<CompProperties_DungeonAnchor>();
+                if (props != null && props.kind == DungeonAnchorKind.Guard)
+                    count++;
             }
-            else if (blueprint != null)
-            {
-                // 蓝图路径：逐条落建筑（炮塔挂宿主派系），奖励散布内部空格（无独立库房）
-                poweredTurret = StampBlueprint(map, blueprint, center, faction, out postCells,
-                    bossAnchors, guardAnchors);
-                SpawnRewards(map, CellRect.CenteredOn(center, half - 1), rewardExt, tier);
-            }
-            else
-            {
-                // 5. 外墙 + 入口
-                List<IntVec3> entranceCells;
-                List<IntVec3> innerGateCells;
-                BuildWalls(map, center, half, wallDef, wallStuff, layout, out entranceCells, out innerGateCells);
-
-                // 6. 奖励库房（Boss 巢穴：库房偏移，中央留开阔巢位）
-                IntVec3 vaultCenter = center;
-                if (layout.HasBossNest)
-                    vaultCenter = center + new IntVec3(layout.vaultRadiusRange.max + 3, 0, 0);
-                int vaultHalf = layout.vaultRadiusRange.RandomInRange;
-                CellRect vaultInterior = BuildVault(map, vaultCenter, vaultHalf, wallDef, wallStuff, layout, faction);
-
-                // 7. 奖励堆 + 装备箱
-                SpawnRewards(map, vaultInterior, rewardExt, tier);
-
-                // 8. 守卫哨位（掩体 + 可选炮塔）与照明
-                float fortBudget = threatPoints * DungeonSiteGen.FortBudgetFraction;
-                poweredTurret = BuildPosts(map, center, half, layout, faction, wallStuff,
-                    entranceCells, innerGateCells, fortBudget, out postCells);
-                BuildLights(map, center, half, layout, faction);
-            }
-
-            // 8. 守卫落位 + lord（敌意全走原版机制）；类人守卫按快照段位掷精英词缀（§5.2）
-            int snapshotTier = DungeonRewardGen.SnapshotTierIndex(map, def);
-            Lord lord = null;
-            if (guards != null && guards.Count > 0)
-            {
-                lord = LordMaker.MakeNewLord(faction,
-                    new LordJob_SitePawns(faction, center, Rand.RangeInclusive(2500, 5000)), map);
-                SpawnGuards(map, guards, postCells, center, half, lord, snapshotTier, indoorCells);
-            }
-            // 本据点已入场派系表：守卫锚点/额外派系/Boss 若要引入不同派系，必须对玩家敌对且与本表全部派系互不敌对
-            List<Faction> usedFactions = new List<Faction>();
-            if (faction != null)
-                usedFactions.Add(faction);
-
-            // 守卫锚点增援：按锚点指定派系生成一小队守卫（未指定或与宿主派系敌对时回退宿主派系；宿主派系守卫并入据点 lord，
-            // 其它互不敌对的派系各挂守巢 lord）
-            if (guardAnchors.Count > 0)
-                SpawnAnchorGuards(map, guardAnchors, faction, ref lord, center, snapshotTier, usedFactions);
-
-            // 9. Boss（Boss 池按快照段位预算系数从「XML 白名单 ∪ 原版/Mod 全库扫描」选取，可多只；
-            // 生成后挂 Boss 缩放 Hediff 与精英词缀，见 §5.1/§5.2；抽不出静默退化为大型据点）
-            TrySpawnBoss(map, layout, faction, center, lord, threatPoints, snapshotTier, indoorCells, usedFactions);
-            // Boss 锚点：与随机 Boss 池并存，在锚点位生成指定 Boss（未指定种类的锚点静默跳过）
-            if (bossAnchors.Count > 0)
-                SpawnAnchorBosses(map, bossAnchors, faction, lord, center, snapshotTier, usedFactions);
-
-            // 10. 炮塔供电：原版 GenStep_Power（与任务据点同机制，自动接发电机+电池+电缆）
-            if (poweredTurret)
-                new GenStep_Power().Generate(map, new GenStepParams());
+            return count;
         }
 
         // ==================== 守卫 ====================
 
-        /// <summary>经宿主派系 PawnGroupMaker 抽组守卫（人类/机械/魔物/mod 怪物通用；失败回退按 options 直接生成，兼容其它 mod 敌人）。</summary>
+        /// <summary>
+        /// 经宿主派系普通战斗 PawnGroupMaker 抽组守卫（预算严格在 [points, 1.15×points]，无 500 下限）：
+        /// 先用 CanGenerateFrom 过滤出当前预算可生成组，按 commonality 权重抽取；产空或无可用 maker 时按 options
+        /// 以 CP（PawnGenOption.Cost）严格记账兜底（第 1 只仅在最便宜项 ≤ budget×1.15 时允许兜底一次）。
+        /// </summary>
         private static List<Pawn> GenerateGuards(Faction faction, float points, Map map)
         {
             List<Pawn> pawns = new List<Pawn>();
-            if (faction?.def?.pawnGroupMakers == null)
+            if (faction?.def?.pawnGroupMakers == null || map == null
+                || float.IsNaN(points) || float.IsInfinity(points) || points <= 0f)
                 return pawns;
 
-            List<PawnGroupMaker> withOptions = faction.def.pawnGroupMakers
-                .FindAll(m => m != null && m.options != null && m.options.Count > 0);
-            if (withOptions.Count == 0)
-                return pawns;
-            List<PawnGroupMaker> makers = withOptions.FindAll(m => m.kindDef == PawnGroupKindDefOf.Combat);
-            if (makers.Count == 0)
-                makers = withOptions.FindAll(m => m.kindDef == PawnGroupKindDefOf.Settlement);
-            if (makers.Count == 0)
-                makers = withOptions;
-
-            PawnGroupMaker pgm = makers.RandomElementByWeight(m => Mathf.Max(0.01f, m.commonality));
-            PawnGroupMakerParms parms = new PawnGroupMakerParms
+            List<PawnGroupMaker> normalMakers = new List<PawnGroupMaker>();
+            List<float> budgets = new List<float>();
+            List<Pair<PawnGroupMaker, float>> canGenerate = new List<Pair<PawnGroupMaker, float>>();
+            foreach (PawnGroupMaker m in faction.def.pawnGroupMakers)
             {
-                groupKind = pgm.kindDef,
-                tile = map.Tile,
-                faction = faction,
-                inhabitants = true,
-                generateFightersOnly = true,
-                seed = Rand.Int,
-            };
-            float minPts;
-            try { minPts = pgm.MinPointsToGenerateAnything(faction.def, parms); }
-            catch { minPts = 0f; }
-            float budget = Mathf.Max(points, Mathf.Max(500f, minPts));
-            if (pgm.maxTotalPoints > 0f)
-                budget = Mathf.Min(budget, pgm.maxTotalPoints);
-            parms.points = budget;
+                if (!DungeonSiteGen.IsNormalCombatMaker(m) || !DungeonSiteGen.HasValidFighterOption(faction, m))
+                    continue;
+                float makerBudget = DungeonSiteGen.ComputeMakerBudget(m, faction, points, map.Tile);
+                PawnGroupMakerParms probe = DungeonSiteGen.MakeGuardGroupParms(faction, makerBudget, m.kindDef, map.Tile);
+                normalMakers.Add(m);
+                budgets.Add(makerBudget);
+                if (DungeonSiteGen.CanMakerGenerate(m, probe))
+                    canGenerate.Add(new Pair<PawnGroupMaker, float>(m, makerBudget));
+            }
 
-            try
+            PawnGroupMaker pgm = null;
+            float budget = points;
+            if (canGenerate.Count > 0)
             {
-                foreach (Pawn p in pgm.GeneratePawns(parms, false))
+                Pair<PawnGroupMaker, float> chosen = canGenerate.RandomElementByWeight(p => Mathf.Max(0.01f, p.First.commonality));
+                pgm = chosen.First;
+                budget = chosen.Second;
+            }
+            else if (normalMakers.Count > 0)
+            {
+                pgm = normalMakers[0];
+                budget = budgets[0];
+            }
+
+            if (pgm != null)
+            {
+                PawnGroupMakerParms parms = DungeonSiteGen.MakeGuardGroupParms(faction, budget, pgm.kindDef, map.Tile);
+                try
                 {
-                    if (p != null)
-                        pawns.Add(p);
+                    IEnumerable<Pawn> generated = pgm.GeneratePawns(parms, false);
+                    if (generated != null)
+                    {
+                        foreach (Pawn p in generated)
+                        {
+                            if (p != null)
+                                pawns.Add(p);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("[MMT] 副本守卫组生成异常（派系 " + faction.def.defName + "，改用 PawnKind 直接生成）：" + e.Message);
                 }
             }
-            catch (System.Exception e)
-            {
-                Log.Warning("[MMT] 副本守卫组生成异常（派系 " + faction.def.defName + "，改用 PawnKind 直接生成）：" + e.Message);
-            }
 
-            // 兼容兜底：PawnGroupMaker 因自定义组类型/过滤条件产不出人时，按该组 options 直接掷 PawnKind 生成
-            if (pawns.Count == 0)
+            // 兼容兜底：PawnGroupMaker 产不出人时，按 options 以 CP 严格预算直接掷 PawnKind（防无限循环与超支）
+            if (pawns.Count == 0 && pgm != null)
             {
-                List<PawnGenOption> opts = pgm.options.FindAll(o => o != null && o.kind != null
-                    && BossPool.FactionSupportsKind(faction, o.kind));
+                List<PawnGenOption> opts = pgm.options.FindAll(o => o?.kind != null && o.kind.isFighter
+                    && o.kind.combatPower > 0f && !float.IsInfinity(o.kind.combatPower)
+                    && o.selectionWeight > 0f && BossPool.FactionSupportsKind(faction, o.kind));
                 if (opts.Count > 0)
                 {
+                    float minCost = opts.Min(o => OptionCost(o));
+                    int maxPerKind = Mathf.Min(12, Mathf.Max(2, Mathf.CeilToInt(budget / Mathf.Max(30f, minCost))));
+                    Dictionary<PawnKindDef, int> kindCounts = new Dictionary<PawnKindDef, int>();
                     float spent = 0f;
                     int count = 0;
                     int guard = 0;
-                    while (guard++ < 64 && spent < budget && count < 32)
+                    bool firstFallbackUsed = false;
+                    while (guard++ < 64 && count < 32)
                     {
-                        PawnGenOption opt = opts.RandomElementByWeight(o => Mathf.Max(0.01f, o.selectionWeight));
+                        List<PawnGenOption> affordable = new List<PawnGenOption>();
+                        for (int i = 0; i < opts.Count; i++)
+                        {
+                            PawnGenOption o = opts[i];
+                            kindCounts.TryGetValue(o.kind, out int kc);
+                            if (kc < maxPerKind && spent + OptionCost(o) <= budget)
+                                affordable.Add(o);
+                        }
+                        bool cheapestFallback = false;
+                        if (affordable.Count == 0)
+                        {
+                            // 仅第 1 只且最便宜 option 成本 ≤ budget×1.15 时允许拿一次 cheapest，之后剩余买不起任何 option 立即停
+                            if (count != 0 || firstFallbackUsed || minCost > budget * 1.15f)
+                                break;
+                            PawnGenOption cheapest = opts[0];
+                            for (int i = 1; i < opts.Count; i++)
+                            {
+                                if (OptionCost(opts[i]) < OptionCost(cheapest))
+                                    cheapest = opts[i];
+                            }
+                            affordable.Add(cheapest);
+                            cheapestFallback = true;
+                            firstFallbackUsed = true;
+                        }
+                        PawnGenOption opt = affordable.RandomElementByWeight(o => Mathf.Max(0.01f, o.selectionWeight));
                         PawnKindDef kind = opt.kind;
-                        float cost = Mathf.Max(30f, kind.combatPower);
-                        if (count >= 5 && spent + cost > budget * 1.15f)
+                        float cost = OptionCost(opt);
+                        if (!cheapestFallback && spent + cost > budget)
                             break;
                         try
                         {
                             Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
                                 PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
-                            if (p != null)
-                            {
-                                pawns.Add(p);
-                                spent += cost;
-                                count++;
-                            }
-                            else break;
+                            if (p == null)
+                                break;
+                            pawns.Add(p);
+                            spent += cost;
+                            count++;
+                            kindCounts.TryGetValue(kind, out int kc);
+                            kindCounts[kind] = kc + 1;
                         }
-                        catch (System.Exception e)
+                        catch (Exception e)
                         {
                             Log.Warning("[MMT] 副本守卫 PawnKind 生成跳过（" + kind.defName + "）：" + e.Message);
                             break;
@@ -830,6 +1152,16 @@ namespace MyModeTest
                 }
             }
             return pawns;
+        }
+
+        private static float OptionCost(PawnGenOption o)
+        {
+            float c = o != null ? o.Cost : 0f;
+            if (float.IsNaN(c) || float.IsInfinity(c) || c < 1f)
+                c = o?.kind != null && !float.IsNaN(o.kind.combatPower) ? o.kind.combatPower : 1f;
+            if (float.IsNaN(c) || float.IsInfinity(c) || c < 1f)
+                return 1f;
+            return c;
         }
 
         private static void ShuffleInPlace(List<IntVec3> list)
@@ -890,47 +1222,97 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>守卫锚点小队威胁预算区间（固定，不随据点威胁缩放）。</summary>
+        /// <summary>守卫锚点小队威胁预算申请区间（受锚点总预留预算约束，不随据点威胁额外放大）。</summary>
         public const float GuardAnchorMinPoints = 200f;
         public const float GuardAnchorMaxPoints = 400f;
 
-        /// <summary>Boss 生成（§4.7 池化选取，可多只）：预算 = 据点威胁点 × bossBudgetFraction × 快照段位
-        /// bossBudgetFactor（F 段起均 > 0，低段出低战力"头领怪"，mmt-boss-tier-design §5.4）；生成后按快照段位挂
-        /// Boss 缩放 Hediff 与精英词缀。BossPool 按战力贴合预算从「白名单 ∪ 全库扫描」抽选，抽选战力下限按
-        /// 快照段位档位化（MinCombatPowerForTier：F~D 40 / B~A 110 / S+ 150）；Boss 派系尽量与宿主派系相同，
-        /// 不同时保证对玩家敌对且与宿主/已入场派系互不敌对（兼容则并入守卫 lord，否则挂守巢 lord）。
-        /// 抽中的 Boss 无兼容派系时最多重抽 3 次补位；仍抽不出则静默退化为大型守卫据点。</summary>
-        private static void TrySpawnBoss(Map map, DungeonLayoutExtension layout, Faction faction,
-            IntVec3 center, Lord lord, float threatPoints, int snapshotTier, List<IntVec3> indoorCells = null,
-            List<Faction> usedFactions = null)
+        private static float BossEffectiveCost(PawnKindDef kind)
         {
-            if (!layout.HasBossNest)
+            if (kind == null)
+                return float.PositiveInfinity;
+            float cost = BossPool.EffectiveBossCost(kind);
+            if (float.IsNaN(cost) || float.IsInfinity(cost) || cost < 0f)
+                return float.PositiveInfinity;
+            return cost;
+        }
+
+        /// <summary>
+        /// 随机 Boss 池生成（§4.7 池化选取，可多只）：预算来自 ComputeBudgetSplit 扣除 Boss 锚点已花份额后的
+        /// bossBudgetLeft（总 Boss 预算与守卫/工事合并不超过站点 T），并在消耗时扣减（按 EffectiveBossCost 记账）。
+        /// BossPool 按战力贴合预算从「白名单 ∪ 自动扫描」抽选，抽选战力下限按快照段位档位化（MinCombatPowerForTier）；
+        /// Boss 派系经 ResolveDungeonBossFaction 保证对玩家敌对且与已入场派系互不敌对；生成后按快照段位挂 Boss 缩放与精英词缀。
+        /// 槽位失败补位按「剩余预算 = bossBudgetLeftTotal - spentBossCost」重抽，excludeKinds 累计排除本槽已试与已成功种类，
+        /// 补位前再校验 EffectiveBossCost ≤ remainingBudget；仅初次 PickBosses 的首只 1.5 倍兜底例外。
+        /// </summary>
+        private static void TrySpawnBoss(Map map, DungeonLayoutExtension layout, Faction faction,
+            IntVec3 center, Lord lord, float remainingBossBudget, int snapshotTier,
+            List<IntVec3> indoorCells = null, List<Faction> usedFactions = null,
+            HashSet<PawnKindDef> spawnedKinds = null)
+        {
+            if (layout == null || !layout.HasBossNest)
                 return;
-            float budgetFactor = ProgressionProfile.TierByIndex(snapshotTier).bossBudgetFactor;
-            if (budgetFactor <= 0f)
+            MMT_ProgressionTierDef tierDef = ProgressionProfile.TierByIndex(snapshotTier);
+            float budgetFactor = tierDef != null ? tierDef.bossBudgetFactor : 0f;
+            if (budgetFactor <= 0f || float.IsNaN(budgetFactor))
                 return;
-            float totalBudget = threatPoints * layout.bossBudgetFraction * budgetFactor;
-            List<PawnKindDef> kinds = BossPool.PickBosses(totalBudget,
-                layout.bossCountRange, layout.bossPawnKindDefNames, BossPool.MinCombatPowerForTier(snapshotTier));
+            if (float.IsNaN(remainingBossBudget) || float.IsInfinity(remainingBossBudget) || remainingBossBudget <= 0f)
+                return;
+            if (spawnedKinds == null)
+                spawnedKinds = new HashSet<PawnKindDef>();
+            float minCombatPower = BossPool.MinCombatPowerForTier(snapshotTier);
+            List<PawnKindDef> kinds = BossPool.PickBosses(remainingBossBudget,
+                layout.bossCountRange, layout.bossPawnKindDefNames, minCombatPower, excludeKinds: spawnedKinds);
+            if (kinds == null || kinds.Count == 0)
+                return;
             Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
-            float perBossBudget = totalBudget / Mathf.Max(1, kinds.Count);
+            float bossBudgetLeftTotal = remainingBossBudget;
+            float spentBossCost = 0f;
             for (int i = 0; i < kinds.Count; i++)
             {
-                Pawn boss = SpawnOneBoss(map, kinds[i], faction, lord, nestLords, center, center,
-                    snapshotTier, indoorCells, usedFactions);
-                // 例如类人 Boss 抽到虫巢/机械族宿主且无互不敌对的类人派系时，重抽能落进宿主派系的 Boss 种类补位
+                PawnKindDef firstKind = kinds[i];
+                if (firstKind == null)
+                    continue;
+                float remaining = Mathf.Max(0f, bossBudgetLeftTotal - spentBossCost);
+                float cost = BossEffectiveCost(firstKind);
+                bool allowFirstFallback = (i == 0 && spentBossCost <= 0f);
+                Pawn boss = null;
+                if (cost <= remaining || allowFirstFallback)
+                {
+                    boss = SpawnOneBoss(map, firstKind, faction, lord, nestLords, center, center,
+                        snapshotTier, indoorCells, usedFactions);
+                    if (boss != null)
+                    {
+                        spentBossCost += cost;
+                        spawnedKinds.Add(firstKind);
+                    }
+                }
+                // 例如类人 Boss 抽到虫巢/机械族宿主且无互不敌对的类人派系时，重抽能落进预算且派系兼容的 Boss 补位
+                HashSet<PawnKindDef> tried = new HashSet<PawnKindDef>(spawnedKinds) { firstKind };
                 for (int retry = 0; boss == null && retry < 3; retry++)
                 {
-                    List<PawnKindDef> alt = BossPool.PickBosses(perBossBudget, new IntRange(1, 1),
-                        layout.bossPawnKindDefNames, BossPool.MinCombatPowerForTier(snapshotTier));
+                    remaining = Mathf.Max(0f, bossBudgetLeftTotal - spentBossCost);
+                    if (remaining <= 0f)
+                        break;
+                    List<PawnKindDef> alt = BossPool.PickBosses(remaining, new IntRange(1, 1),
+                        layout.bossPawnKindDefNames, minCombatPower, excludeKinds: tried);
+                    if (alt == null)
+                        continue;
                     for (int j = 0; j < alt.Count; j++)
                     {
-                        if (alt[j] == null || alt[j] == kinds[i])
+                        PawnKindDef altKind = alt[j];
+                        if (altKind == null || !tried.Add(altKind))
                             continue;
-                        boss = SpawnOneBoss(map, alt[j], faction, lord, nestLords, center, center,
+                        float altCost = BossEffectiveCost(altKind);
+                        if (altCost > remaining && spawnedKinds.Count > 0)
+                            continue; // 已有 Boss 在场时严格不超剩余预算；巢穴尚无任何 Boss 时允许首只保底落图（失败的 altKind 已入 tried）
+                        boss = SpawnOneBoss(map, altKind, faction, lord, nestLords, center, center,
                             snapshotTier, indoorCells, usedFactions);
                         if (boss != null)
+                        {
+                            spentBossCost += altCost;
+                            spawnedKinds.Add(altKind);
                             break;
+                        }
                     }
                 }
             }
@@ -1049,33 +1431,48 @@ namespace MyModeTest
             return null;
         }
 
-        /// <summary>Boss 锚点生成：按锚点指定的 PawnKindDef 在锚点位生成 Boss（未指定/解析失败/无兼容派系静默跳过），
-        /// 与随机 Boss 池并存；lord 归属与缩放同 SpawnOneBoss。</summary>
+        /// <summary>Boss 锚点生成：按锚点指定的 PawnKindDef 在锚点位生成 Boss（未指定/解析失败/无兼容派系静默跳过）。
+        /// 从共享 bossBudgetLeft 先扣费（EffectiveBossCost ≤ bossBudgetLeft 才生成），落位传 indoorCells（AUR 室内池只落室内）。</summary>
         private static void SpawnAnchorBosses(Map map, List<DungeonAnchorPoint> anchors, Faction siteFaction,
-            Lord guardLord, IntVec3 center, int snapshotTier, List<Faction> usedFactions = null)
+            Lord guardLord, IntVec3 center, int snapshotTier, List<IntVec3> indoorCells,
+            List<Faction> usedFactions, ref float bossBudgetLeft, HashSet<PawnKindDef> spawnedKinds)
         {
+            if (bossBudgetLeft <= 0f || float.IsNaN(bossBudgetLeft) || float.IsInfinity(bossBudgetLeft))
+                return;
             Dictionary<Faction, Lord> nestLords = new Dictionary<Faction, Lord>();
-            for (int i = 0; i < anchors.Count; i++)
+            for (int i = 0; i < anchors.Count && bossBudgetLeft > 0f; i++)
             {
                 if (anchors[i].Config.NullOrEmpty())
                     continue;
                 PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(anchors[i].Config);
                 if (kind == null)
                     continue;
-                SpawnOneBoss(map, kind, siteFaction, guardLord, nestLords, center, anchors[i].Cell, snapshotTier,
-                    null, usedFactions);
+                float cost = BossEffectiveCost(kind);
+                if (cost > bossBudgetLeft)
+                    continue;
+                Pawn boss = SpawnOneBoss(map, kind, siteFaction, guardLord, nestLords, center, anchors[i].Cell, snapshotTier,
+                    indoorCells, usedFactions);
+                if (boss != null)
+                {
+                    bossBudgetLeft = Mathf.Max(0f, bossBudgetLeft - cost);
+                    if (spawnedKinds != null)
+                        spawnedKinds.Add(kind);
+                }
             }
         }
 
         /// <summary>守卫锚点生成：按锚点指定派系（未指定、世界上无可用实例、或与宿主/已入场派系敌对时回退宿主派系）
-        /// 生成一小队守卫（固定预算 200~400 点），落在锚点旁；宿主派系守卫并入据点守卫 lord（无守卫时补建），
-        /// 其它互不敌对的派系各挂守巢 lord。全部按快照段位掷精英词缀。</summary>
+        /// 生成一小队守卫（单队申请 200~400，受 anchorBudgetTotal 总预留约束并按实际小队 CP 扣减，余额 ≤20 停），落在锚点旁；
+        /// 宿主派系守卫并入据点守卫 lord（无守卫时补建），其它互不敌对的派系各挂守巢 lord。全部按快照段位掷精英词缀。</summary>
         private static void SpawnAnchorGuards(Map map, List<DungeonAnchorPoint> anchors, Faction siteFaction,
-            ref Lord lord, IntVec3 center, int snapshotTier, List<Faction> usedFactions = null)
+            ref Lord lord, IntVec3 center, int snapshotTier, List<Faction> usedFactions, float anchorBudgetTotal)
         {
+            float anchorBudgetLeft = DungeonSiteGen.SanitizeBudget(anchorBudgetTotal);
             Dictionary<Faction, Lord> nestLords = null;
             for (int i = 0; i < anchors.Count; i++)
             {
+                if (anchorBudgetLeft <= 20f)
+                    break;
                 Faction anchorFaction = ResolveAnchorFaction(anchors[i].Config, siteFaction, usedFactions)
                     ?? siteFaction;
                 if (anchorFaction == null)
@@ -1083,10 +1480,17 @@ namespace MyModeTest
                 // 双保险：回退后仍确认与宿主/已入场派系不互殴
                 if (!IsFactionCompatibleWithSite(anchorFaction, siteFaction, usedFactions))
                     continue;
-                List<Pawn> squad = GenerateGuards(anchorFaction,
-                    Rand.Range(GuardAnchorMinPoints, GuardAnchorMaxPoints), map);
-                if (squad.Count == 0)
+                float roll = Rand.Range(GuardAnchorMinPoints, GuardAnchorMaxPoints);
+                List<Pawn> squad = GenerateGuards(anchorFaction, Mathf.Min(roll, anchorBudgetLeft), map);
+                if (squad == null || squad.Count == 0)
                     continue;
+                float squadCost = 0f;
+                for (int s = 0; s < squad.Count; s++)
+                {
+                    if (squad[s]?.kindDef != null)
+                        squadCost += Mathf.Max(0f, squad[s].kindDef.combatPower);
+                }
+                anchorBudgetLeft = Mathf.Max(0f, anchorBudgetLeft - squadCost);
                 if (usedFactions != null && !usedFactions.Contains(anchorFaction))
                     usedFactions.Add(anchorFaction);
                 for (int j = 0; j < squad.Count; j++)
@@ -1122,6 +1526,55 @@ namespace MyModeTest
                     EliteAffixUtil.ApplyEliteGuard(squad[j], snapshotTier);
                 }
             }
+        }
+
+        private static bool HasAnyHostilePawn(Map map)
+        {
+            if (map == null || map.mapPawns == null || map.mapPawns.AllPawnsSpawned == null)
+                return false;
+            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn p = pawns[i];
+                if (p != null && !p.Dead && BossPool.IsHostileToPlayerSafe(p.Faction))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>防空图保底：PGM 与 options 全失败且非 MechCluster 图时，用原版机械族 Scyther 按守卫预算补 1~8 只，避免纯送奖励空图。</summary>
+        private static void SpawnEmergencyGuards(Map map, Faction fallbackFaction, float guardBudget,
+            List<IntVec3> postCells, IntVec3 center, int half, int snapshotTier, List<IntVec3> indoorCells)
+        {
+            Faction mechFaction = Faction.OfMechanoids ?? fallbackFaction;
+            PawnKindDef scyther = PawnKindDefOf.Mech_Scyther
+                ?? DefDatabase<PawnKindDef>.GetNamedSilentFail("Mech_Scyther");
+            if (mechFaction == null || scyther == null || map == null)
+                return;
+            float unitCp = scyther.combatPower > 0f ? scyther.combatPower : 150f;
+            float budget = DungeonSiteGen.SanitizeBudget(guardBudget);
+            int count = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(budget, unitCp) / Mathf.Max(1f, unitCp)), 1, 8);
+            List<Pawn> pawns = new List<Pawn>();
+            for (int i = 0; i < count; i++)
+            {
+                try
+                {
+                    Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(scyther, mechFaction,
+                        PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
+                    if (p != null)
+                        pawns.Add(p);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("[MMT] 副本防空图保底机械守卫生成异常：" + e.Message);
+                    break;
+                }
+            }
+            if (pawns.Count == 0)
+                return;
+            Lord lord = LordMaker.MakeNewLord(mechFaction,
+                new LordJob_SitePawns(mechFaction, center, Rand.RangeInclusive(2500, 5000)), map);
+            SpawnGuards(map, pawns, postCells, center, half, lord, snapshotTier, indoorCells);
         }
 
         private static bool IsFactionCompatibleWithSite(Faction f, Faction siteFaction, List<Faction> usedFactions)
@@ -1351,6 +1804,7 @@ namespace MyModeTest
         {
             postCells = new List<IntVec3>();
             bool poweredTurret = false;
+            float budgetLeftMV = Mathf.Max(0f, DungeonSiteGen.SanitizeBudget(fortBudget)) * FortMarketValuePerThreatPoint;
             int postCount = Mathf.Max(layout.postCountRange.RandomInRange, entranceCells.Count);
             // 哨位锚点：入口内侧哨位优先，其余沿环内侧随机
             List<IntVec3> anchors = new List<IntVec3>(innerGateCells);
@@ -1372,8 +1826,6 @@ namespace MyModeTest
                 if (!tooClose)
                     anchors.Add(anchor);
             }
-            TurretCandidate turret = TryPickTurret(layout, faction, fortBudget);
-            int turretsLeft = turret == null ? 0 : Mathf.Min(anchors.Count, Mathf.FloorToInt(fortBudget / turret.combatPower));
             ThingDef coverDef = layout.ResolveWeighted(layout.coverDefs) ?? ThingDefOf.Sandbags;
             for (int i = 0; i < anchors.Count; i++)
             {
@@ -1390,22 +1842,24 @@ namespace MyModeTest
                     TrySpawnBuilding(map, coverDef, coverStuff, coverCell, Rot4.North, null);
                 }
                 postCells.Add(anchor);
-                // 炮塔放掩体靠内一格（朝向远离中心 = 朝外）
-                if (turretsLeft > 0)
+                // 炮塔放掩体靠内一格（朝向远离中心 = 朝外）；每次按剩余市价预算重抽买得起的炮塔，摆放成功才扣账
+                if (budgetLeftMV < 10f)
+                    break;
+                TurretCandidate turret = TryPickTurret(layout, faction, budgetLeftMV);
+                if (turret == null)
+                    continue;
+                IntVec3 inward = new IntVec3(-System.Math.Sign(outward.x), 0, -System.Math.Sign(outward.z));
+                IntVec3 turretCell = anchor + inward * 2;
+                Rot4 face = outward.x > 0 ? Rot4.East
+                    : outward.x < 0 ? Rot4.West
+                    : outward.z > 0 ? Rot4.North : Rot4.South;
+                if (TrySpawnBuilding(map, turret.def,
+                    turret.def.MadeFromStuff ? GenStuff.DefaultStuffFor(turret.def) : null,
+                    turretCell, face, faction) != null)
                 {
-                    IntVec3 inward = new IntVec3(-System.Math.Sign(outward.x), 0, -System.Math.Sign(outward.z));
-                    IntVec3 turretCell = anchor + inward * 2;
-                    Rot4 face = outward.x > 0 ? Rot4.East
-                        : outward.x < 0 ? Rot4.West
-                        : outward.z > 0 ? Rot4.North : Rot4.South;
-                    if (TrySpawnBuilding(map, turret.def,
-                        turret.def.MadeFromStuff ? GenStuff.DefaultStuffFor(turret.def) : null,
-                        turretCell, face, faction) != null)
-                    {
-                        turretsLeft--;
-                        if (turret.needsPower)
-                            poweredTurret = true;
-                    }
+                    budgetLeftMV = Mathf.Max(0f, budgetLeftMV - turret.costMarketValue);
+                    if (turret.needsPower)
+                        poweredTurret = true;
                 }
             }
             return poweredTurret;
@@ -1483,7 +1937,7 @@ namespace MyModeTest
                         stuff = GenStuff.DefaultStuffFor(bd);
                 }
                 IntVec3 cell = origin + e.offset;
-                bool isTurret = bd.building.turretGunDef != null;
+                bool isTurret = CanFactionOwnAutoTurret(bd);
                 Thing spawned = TrySpawnBuilding(map, bd, stuff, cell, new Rot4(e.rot), isTurret ? faction : null);
                 if (spawned == null)
                     continue;
@@ -1652,7 +2106,7 @@ namespace MyModeTest
                     thing.stackCount = Mathf.Min(bd.stackLimit, e.count);
                 Thing result = GenSpawn.Spawn(thing, cell, map, rot);
                 Thing placed = result != null ? result : thing;
-                bool isTurret = bd.building != null && bd.building.turretGunDef != null;
+                bool isTurret = CanFactionOwnAutoTurret(bd);
                 if (placed.def.CanHaveFaction)
                     placed.SetFaction(isTurret ? faction : null);
 
@@ -1799,7 +2253,7 @@ namespace MyModeTest
 
             // 7. MMT 奖励（优先投在原 AUR 箱子原位的室内格，其次其余室内空格）
             int rewardHalf = Mathf.Max(2, Mathf.Min(half, 70));
-            SpawnRewards(map, CellRect.CenteredOn(center, rewardHalf), rewardExt, tier, rewardDropCells);
+            SpawnRewards(map, CellRect.CenteredOn(center, rewardHalf), rewardExt, tier, -1, rewardDropCells);
 
             Log.Message("[MMT] 城市废墟布局「" + (bp.label ?? bp.name) + "」已生成：成功 " + spawned
                 + " 件，尺寸/重叠跳过 " + skipped + "，室内格池 " + indoorCells.Count
@@ -1842,7 +2296,7 @@ namespace MyModeTest
 
         /// <summary>奖励堆 + 装备箱（§3.1/§3.2）：静态堆全档位，tieredRewards/gearRewards 走共享分档生成。</summary>
         private void SpawnRewards(Map map, CellRect interior, StockpileRewardExtension ext, int tier,
-            List<IntVec3> preferredCells = null)
+            int snapshotTier = -1, List<IntVec3> preferredCells = null)
         {
             if (ext == null)
                 return;
@@ -1880,7 +2334,7 @@ namespace MyModeTest
                 }
             }
             DungeonRewardGen.SpawnTiered(map, ext, tier, c => PickCell(cells, c), fallback,
-                DungeonRewardGen.SnapshotTierIndex(map, def));
+                snapshotTier >= 0 ? snapshotTier : DungeonRewardGen.SnapshotTierIndex(map, def));
             CollectibleLoot.SpawnDungeonBonus(map, tier, cells.Count > 0 ? cells : new List<IntVec3> { fallback });
         }
 

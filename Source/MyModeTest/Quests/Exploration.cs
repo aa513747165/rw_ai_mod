@@ -376,15 +376,27 @@ namespace MyModeTest
         {
             List<FloatMenuOption> options = new List<FloatMenuOption>();
             int colonyTier = ProgressionProfile.TierOf(parent.Map).tierIndex;
-            // 显示口径与实算一致：副本威胁 = 原版威胁点（已含难度系数）× 位阶系数（经 RaidThreatScaling postfix）
+            // 显示口径为相对原版威胁点的总倍率 = 位阶系数（RaidThreatScaling postfix）× 据点类型系数 siteThreatFactor；
+            // 具体据点类型在扫描完成时才随机确定，此处按当前可入池条目的权重加权均值展示典型总倍率
             float threatFactor = ProgressionProfile.RaidThreatFactor(parent.Map);
+            float siteFactorSum = 0f;
+            float siteWeightSum = 0f;
+            foreach (ScanSiteEntry entry in AllSitePool)
+            {
+                if (entry == null || entry.threatFactor <= 0f || !EntryAvailable(entry))
+                    continue;
+                siteFactorSum += entry.threatFactor * entry.weight;
+                siteWeightSum += entry.weight;
+            }
+            float siteThreatFactor = siteWeightSum > 0f ? siteFactorSum / siteWeightSum : 1f;
+            float totalThreatFactor = threatFactor * siteThreatFactor;
             foreach (ScanTier tier in Tiers)
             {
                 ScanTier t = tier;
                 int modules = EffectiveModules(t);
                 float days = EffectiveDays(t);
                 string text = t.label + "（声纳模块×" + modules + "，" + days.ToString("0.#") + " 天"
-                    + "，威胁×" + threatFactor.ToString("0.##") + "）";
+                    + "，威胁×" + totalThreatFactor.ToString("0.##") + "）";
                 string reason = devInstant ? null : TierBlockReason(t);
                 string unlock = UnlockBlockReason(t, colonyTier);
                 if (unlock != null && !devInstant)
@@ -520,7 +532,8 @@ namespace MyModeTest
         }
 
         /// <summary>生成据点：副本类走派系守卫路径，其余走旧版机械集群路径
-        /// （§4.1 威胁 = 基础财富点 × 类型系数 × (0.7×段位威胁系数+0.3)，不再由档位决定）。</summary>
+        /// （§4.1 副本威胁 = Clamp(BaseThreatPoints(homeMap) × siteThreatFactor, 0, MaxSiteThreatPoints=20000)，
+        /// 其中 BaseThreatPoints = DefaultThreatPointsNow 含 RaidThreatScaling 位阶 postfix；扫描档位不再乘威胁系数）。</summary>
         private WorldObject TryGenerateScanTarget(ScanSiteEntry entry, ScanTier tierCfg)
         {
             Map homeMap = parent.Map;
@@ -673,10 +686,10 @@ namespace MyModeTest
                     }
                 };
                 yield return devScan;
-                // 开发者模式：直接生成 Boss 巢穴（锁定 III 档系数；任务链实装前的验收入口）
+                // 开发者模式：直接生成 Boss 巢穴（III 档奖励构成 + 据点威胁系数 ×2.0，验收入口）
                 Command_Action devBoss = new Command_Action();
                 devBoss.defaultLabel = "DEV: 生成 Boss 巢穴";
-                devBoss.defaultDesc = "开发者模式：在附近世界格生成一座远古守卫巢穴（III 档威胁系数 ×2.5、据点系数 ×2.0，30 天过期）。";
+                devBoss.defaultDesc = "开发者模式：在附近世界格生成一座远古守卫巢穴（III 档奖励构成，据点类型威胁系数 ×2.0，总威胁点上限 20000，30 天过期）。";
                 devBoss.icon = parent.def.uiIcon;
                 if (!MMTSettings.BossEncountersEnabled)
                 {
@@ -706,7 +719,7 @@ namespace MyModeTest
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        /// <summary>DEV：生成 Boss 巢穴据点（III 档；rpg 文档 §3.1 据点系数 ×2.0，威胁走 §4.1 EDL 公式）。</summary>
+        /// <summary>DEV：生成 Boss 巢穴据点（tier=3 即 III 档奖励构成；siteThreatFactor=2.0，威胁走 §4.1 公式并钳 20000）。</summary>
         private void DevSpawnBossLair()
         {
             SitePartDef bossLair = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_BossLair");

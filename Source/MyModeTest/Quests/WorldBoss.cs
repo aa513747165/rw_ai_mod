@@ -4,6 +4,7 @@ using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Verse.AI.Group;
 
 namespace MyModeTest
 {
@@ -76,8 +77,9 @@ namespace MyModeTest
         public string berserkAffixDefName;
 
         /// <summary>tierDriven（mmt-boss-tier-design §5.2，通用段位 Boss 用）：阶段特性按 BossRank severity
-        /// 查位阶表——召唤波仅在 bossSummonWave 段触发（SS/SSS），召唤物缺省取 Boss 自身 kind；
-        /// false（世界 Boss）时完全按本 props 的固定参数走，行为与旧版一致。</summary>
+        /// 查位阶表——召唤波仅在 bossSummonWave 段触发（SS/SSS）；召唤物未指定 summonWaveKindDefName 时
+        /// 由代码从 Boss 派系战斗组选非 Boss 限时随从（不再克隆 Boss 自身），池空回退原版小怪；
+        /// false（世界 Boss）时完全按本 props 的固定参数走。</summary>
         public bool tierDriven;
 
         /// <summary>tierDriven 且 SSS 段（位阶表 bossSkillCount ≥ 3）时，P2 从 Boss 技能池追加授予的技能数。</summary>
@@ -94,6 +96,9 @@ namespace MyModeTest
     public class HediffComp_BossPhase : HediffComp
     {
         private const int Interval = 30;
+
+        /// <summary>阶段召唤小怪的存活时长（30000 tick = 0.5 游戏天），到期由召唤时限 Comp 自动消散。</summary>
+        private const int PhaseWaveDurationTicks = 30000;
 
         private bool p1Applied;
         private bool p2Applied;
@@ -179,21 +184,49 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>P2 召唤小怪波：在 Boss 身边刷若干小怪（派系随 Boss）。
-        /// tierDriven 模式缺省取 Boss 自身同族 kind（§5.2：召唤物从 Boss 自身同族或预设低阶 kind 取）。</summary>
+        /// <summary>P2 召唤小怪波：在 Boss 身边刷若干限时小怪（派系随 Boss）。
+        /// 优先用 summonWaveKindDefName 指定的 kind；未指定（通用 MMT_BossPhase tierDriven 默认）时从 Boss 派系
+        /// 战斗组选非 Boss 随从池随机混编，不再取 boss.kindDef 克隆自身；派系池为空回退原版小怪。</summary>
         private void SpawnWave(Pawn boss)
         {
-            PawnKindDef kind = Props.summonWaveKindDefName.NullOrEmpty()
-                ? (Props.tierDriven ? boss.kindDef : null)
-                : DefDatabase<PawnKindDef>.GetNamedSilentFail(Props.summonWaveKindDefName);
-            if (kind == null || boss.Map == null)
+            if (boss == null || boss.Map == null)
             {
                 return;
             }
+            PawnKindDef fixedKind = Props.summonWaveKindDefName.NullOrEmpty()
+                ? null
+                : DefDatabase<PawnKindDef>.GetNamedSilentFail(Props.summonWaveKindDefName);
+            List<PawnKindDef> followerPool = fixedKind == null ? CollectWaveFollowerPool(boss) : null;
+            HediffDef durationDef = MMTSummonUtil.SummonAnimalHediff;
             for (int i = 0; i < Props.summonWaveCount; i++)
             {
-                Pawn add = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, boss.Faction,
-                    PawnGenerationContext.NonPlayer, boss.Map.Tile, mustBeCapableOfViolence: true));
+                PawnKindDef kind = fixedKind != null
+                    ? fixedKind
+                    : followerPool != null && followerPool.Count > 0 ? followerPool.RandomElement() : null;
+                if (kind == null)
+                {
+                    // 派系无可用战斗组时（如 MMT_Monster 魔物派系 pawnGroupMakers 为空）回退原版战斗小怪：
+                    // 机械 Boss 用机械剪刀手，非机械用 Megascarab（CP 低、无武器需求、原版通用怪）
+                    bool mechanoidBoss = boss.RaceProps != null && boss.RaceProps.IsMechanoid;
+                    kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(mechanoidBoss ? "Mech_Scyther" : "Megascarab");
+                }
+                // 兜底防自克隆：任何分支都绝不刷 Boss 自身 kind
+                if (kind == null || kind == boss.kindDef)
+                {
+                    continue;
+                }
+                Pawn add;
+                // 波次刷怪为固定召唤物，压栈抑制敌方装备预算缩放（防高财富局小怪拿超预算装备）
+                EnemyGearBudgetUtil.PushSuppress();
+                try
+                {
+                    add = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, boss.Faction,
+                        PawnGenerationContext.NonPlayer, boss.Map.Tile, mustBeCapableOfViolence: true));
+                }
+                finally
+                {
+                    EnemyGearBudgetUtil.PopSuppress();
+                }
                 if (add == null)
                 {
                     continue;
@@ -208,7 +241,69 @@ namespace MyModeTest
                 {
                     add.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
                 }
+                else if (boss.Faction != null && add.Faction == boss.Faction)
+                {
+                    // 挂入 Boss 所在 Lord，随从才会围绕 Boss 驻守/协防而非各自游荡
+                    Lord lord = boss.GetLord() ?? boss.Map?.lordManager?.LordOf(boss);
+                    lord?.AddPawn(add);
+                }
+                // 挂限时召唤 Hediff（照 SkillSummon.SummonAnimal 用法填 comp.ticksLeft）：
+                // HediffComp_MMTSummonAnimal.CompPostTickInterval 每 tick 扣减，归零后 Pawn.Destroy(Vanish) 消散
+                if (durationDef != null)
+                {
+                    Hediff duration = HediffMaker.MakeHediff(durationDef, add);
+                    HediffComp_MMTSummonAnimal durationComp = duration.TryGetComp<HediffComp_MMTSummonAnimal>();
+                    if (durationComp != null)
+                    {
+                        durationComp.ticksLeft = PhaseWaveDurationTicks;
+                    }
+                    add.health.AddHediff(duration);
+                }
             }
+        }
+
+        /// <summary>从 Boss 派系 pawnGroupMakers 的战斗组收集普通随从候选：CP 20~200、isFighter、非 Boss、
+        /// 非 MMT 两系克隆 Boss、不禁止入任务，且通过 FactionSupportsKind 校验；排除 Boss 自身 kind。</summary>
+        private static List<PawnKindDef> CollectWaveFollowerPool(Pawn boss)
+        {
+            List<PawnKindDef> result = new List<PawnKindDef>();
+            List<PawnGroupMaker> makers = boss.Faction?.def?.pawnGroupMakers;
+            if (makers == null)
+            {
+                return result;
+            }
+            foreach (PawnGroupMaker maker in makers)
+            {
+                if (maker?.options == null || maker.kindDef == null)
+                {
+                    continue;
+                }
+                if (maker.kindDef != PawnGroupKindDefOf.Combat
+                    && !(maker.kindDef.Worker is PawnGroupKindWorker_Normal))
+                {
+                    continue;
+                }
+                foreach (PawnGenOption o in maker.options)
+                {
+                    PawnKindDef k = o?.kind;
+                    if (k == null || k.defName == null || !k.isFighter
+                        || k.combatPower < 20f || k.combatPower > 200f
+                        || k.isBoss || k == boss.kindDef
+                        || k.defName.StartsWith("MMT_MOBoss_")
+                        || k.defName.StartsWith("MMT_SummonBoss_")
+                        || k.RaceProps == null || k.RaceProps.neverIncludeInQuests
+                        || result.Contains(k))
+                    {
+                        continue;
+                    }
+                    if (!BossPool.FactionSupportsKind(boss.Faction, k))
+                    {
+                        continue;
+                    }
+                    result.Add(k);
+                }
+            }
+            return result;
         }
 
         /// <summary>P3 狂暴：挂狂暴词缀并立即置为激活状态。</summary>
@@ -328,61 +423,107 @@ namespace MyModeTest
             {
                 return;
             }
-            Faction faction = BossPool.ResolveBossFaction(kind, null);
-            IntVec3 cell;
-            if (!CellFinder.TryFindRandomSpawnCellForPawnNear(map.Center, map, out cell, 8))
+            // 世界 Boss 与护卫生成期间压栈抑制装备预算缩放，避免高财富局生成超预算装备
+            EnemyGearBudgetUtil.PushSuppress();
+            try
             {
-                cell = map.Center;
-            }
-            Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
-                PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
-            if (boss == null)
-            {
-                return;
-            }
-            GenSpawn.Spawn(boss, cell, map);
-            if (boss.Faction == null)
-            {
-                boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
-            }
-            // 世界 Boss 行缩放（severity 9）+ 固定 3 条词缀 + 阶段 hediff
-            if (EliteAffixUtil.BossRankDef != null)
-            {
-                Hediff rank = HediffMaker.MakeHediff(EliteAffixUtil.BossRankDef, boss);
-                rank.Severity = EliteAffixUtil.WorldBossSeverity;
-                boss.health.AddHediff(rank);
-            }
-            EliteAffixUtil.RollAffixes(boss, 8, 3);
-            HediffDef worldBossDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss");
-            if (worldBossDef != null)
-            {
-                boss.health.AddHediff(HediffMaker.MakeHediff(worldBossDef, boss));
-            }
-            boss.Map?.GetComponent<MMT_MapComponent_BossHud>()?.Register(boss);
-            GameComponent_WorldBoss.Current?.RegisterBoss(boss);
-            // 护卫小怪（火元素四件套的小火元素）
-            PawnKindDef lesser = DefDatabase<PawnKindDef>.GetNamedSilentFail("MMT_FireElementalLesser");
-            if (lesser == null)
-            {
-                return;
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                Pawn add = PawnGenerator.GeneratePawn(new PawnGenerationRequest(lesser, faction,
+                Faction faction = BossPool.ResolveBossFaction(kind, null);
+                IntVec3 cell;
+                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(map.Center, map, out cell, 8))
+                {
+                    cell = map.Center;
+                }
+                Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
                     PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
-                if (add == null)
+                if (boss == null)
+                {
+                    return;
+                }
+                GenSpawn.Spawn(boss, cell, map);
+                if (boss.Faction == null)
+                {
+                    boss.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                }
+                // 世界 Boss 行缩放（severity 9）+ 固定 3 条词缀 + 阶段 hediff
+                if (EliteAffixUtil.BossRankDef != null)
+                {
+                    Hediff rank = HediffMaker.MakeHediff(EliteAffixUtil.BossRankDef, boss);
+                    rank.Severity = EliteAffixUtil.WorldBossSeverity;
+                    boss.health.AddHediff(rank);
+                }
+                // 排除死词条 Tough / Indomitable：BossRank severity 9 的 IncomingDamageFactor 已为 0.2，
+                // 触底 IsekaiStatCapBridge 承伤合并下限（默认 0.2），两条词缀的减伤因子再乘也被钳回 0.2；
+                // 同时 BossKernel 禁止倒地，词缀附带的痛阈偏移（PainShockThreshold）同样零收益，挂上纯属占词缀名额。
+                EliteAffixUtil.RollAffixes(boss, 8, 3,
+                    new HashSet<string> { "MMT_Affix_Tough", "MMT_Affix_Indomitable" });
+                HediffDef worldBossDef = DefDatabase<HediffDef>.GetNamedSilentFail("MMT_WorldBoss");
+                if (worldBossDef != null)
+                {
+                    boss.health.AddHediff(HediffMaker.MakeHediff(worldBossDef, boss));
+                }
+                boss.Map?.GetComponent<MMT_MapComponent_BossHud>()?.Register(boss);
+                GameComponent_WorldBoss.Current?.RegisterBoss(boss);
+                // 护卫小怪（火元素四件套的小火元素）
+                List<Pawn> sitePawns = new List<Pawn> { boss };
+                PawnKindDef lesser = DefDatabase<PawnKindDef>.GetNamedSilentFail("MMT_FireElementalLesser");
+                if (lesser != null)
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Pawn add = PawnGenerator.GeneratePawn(new PawnGenerationRequest(lesser, faction,
+                            PawnGenerationContext.NonPlayer, map.Tile, mustBeCapableOfViolence: true));
+                        if (add == null)
+                        {
+                            continue;
+                        }
+                        IntVec3 addCell;
+                        if (!CellFinder.TryFindRandomSpawnCellForPawnNear(cell, map, out addCell, 6))
+                        {
+                            addCell = cell;
+                        }
+                        GenSpawn.Spawn(add, addCell, map);
+                        if (add.Faction == null)
+                        {
+                            add.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                        }
+                        sitePawns.Add(add);
+                    }
+                }
+                // 给 Boss 与护卫挂 Lord（同派系共享一个 LordJob_SitePawns，不同派系分别建，已有 Lord 则复用）
+                AttachSiteLords(map, cell, sitePawns);
+            }
+            finally
+            {
+                EnemyGearBudgetUtil.PopSuppress();
+            }
+        }
+
+        private static void AttachSiteLords(Map map, IntVec3 center, List<Pawn> pawns)
+        {
+            Dictionary<Faction, Lord> lordsByFaction = new Dictionary<Faction, Lord>();
+            foreach (Pawn pawn in pawns)
+            {
+                if (pawn == null || pawn.Faction == null)
                 {
                     continue;
                 }
-                IntVec3 addCell;
-                if (!CellFinder.TryFindRandomSpawnCellForPawnNear(cell, map, out addCell, 6))
+                Faction f = pawn.Faction;
+                Lord lord = pawn.GetLord() ?? map.lordManager?.LordOf(pawn);
+                if (lord == null)
                 {
-                    addCell = cell;
+                    if (!lordsByFaction.TryGetValue(f, out lord) || lord == null)
+                    {
+                        lord = LordMaker.MakeNewLord(f,
+                            new LordJob_SitePawns(f, center, Rand.RangeInclusive(2500, 5000)), map);
+                        if (lord != null)
+                        {
+                            lordsByFaction[f] = lord;
+                        }
+                    }
                 }
-                GenSpawn.Spawn(add, addCell, map);
-                if (add.Faction == null)
+                if (lord != null && pawn.GetLord() != lord)
                 {
-                    add.mindState?.mentalStateHandler?.TryStartMentalState(MentalStateDefOf.ManhunterPermanent);
+                    lord.AddPawn(pawn);
                 }
             }
         }
@@ -418,10 +559,10 @@ namespace MyModeTest
             rewarded = false;
         }
 
-        /// <summary>事件可触发：Boss 巢穴开关开、无进行中站点、殖民地段位 ≥ SSS（tierIndex 8）。</summary>
+        /// <summary>事件可触发：Boss 巢穴开关开、无进行中存活站点（已 Destroyed 的残留引用不算）、殖民地段位 ≥ SSS（tierIndex 8）。</summary>
         private bool Eligible(Map home)
         {
-            return home != null && MMTSettings.BossEncountersEnabled && site == null
+            return home != null && MMTSettings.BossEncountersEnabled && (site == null || site.Destroyed)
                 && boss == null && ProgressionProfile.TierOf(home).tierIndex >= 8;
         }
 
@@ -445,16 +586,21 @@ namespace MyModeTest
         public bool DevTriggerEvent()
         {
             Map home = Find.AnyPlayerHomeMap;
-            if (home == null || site != null)
+            if (home == null || (site != null && !site.Destroyed))
             {
                 return false;
             }
+            site = null;
             return SpawnSite(home);
         }
 
         /// <summary>实际建站：15~60 格找格、MakeSite、28 天过期、发信。返回是否成功。</summary>
         private bool SpawnSite(Map home)
         {
+            if (site != null && site.Destroyed)
+            {
+                site = null;
+            }
             SitePartDef partDef = DefDatabase<SitePartDef>.GetNamedSilentFail("MMT_SitePart_WorldBoss");
             if (partDef == null || !home.Tile.Valid
                 || !TileFinder.TryFindNewSiteTile(out PlanetTile tile, home.Tile, 15, 60, true,
@@ -471,6 +617,8 @@ namespace MyModeTest
             {
                 return false;
             }
+            // 每次新世界 Boss 必须重置发奖标记，否则第一次发奖后 rewarded=true 会让后续世界 Boss 永不发奖
+            rewarded = false;
             site.customLabel = "世界 Boss 巢穴";
             Find.WorldObjects.Add(site);
             site.GetComponent<TimeoutComp>()?.StartTimeout(SiteTimeoutTicks);
@@ -490,15 +638,22 @@ namespace MyModeTest
             {
                 return;
             }
-            // Boss 死亡结算（顶格奖励，只发一次）
+            // 站点消亡后清理引用（含站点已销毁但 Scribe 引用仍挂着的旧档情况）
+            if (site != null && site.Destroyed)
+            {
+                site = null;
+            }
+            // Boss 死亡结算（顶格奖励，只发一次；GiveReward 内部对 boss.Map==null 有 AnyPlayerHomeMap 兜底）
             if (boss != null && boss.Dead && !rewarded)
             {
                 GiveReward();
             }
-            // 站点消亡后清理引用
-            if (site != null && site.Destroyed)
+            // 清理悬空 Boss 引用，避免站点 28 天超时销毁后 boss 字段仍非空而永久锁死 Eligible：
+            // Boss 已销毁/已丢弃，或站点已不存在（site==null）时不再追踪旧 Boss；
+            // 站点仍存活期间保留存活 Boss 追踪（玩家离开副本地图 Deinit 时 Map 引用仍保留，不误清）。
+            if (boss != null && (boss.Dead || boss.Destroyed || boss.Discarded || site == null))
             {
-                site = null;
+                boss = null;
             }
             // 年度兜底：SSS 段位且冷却结束后自动触发一次
             if (CooledDown && Eligible(Find.AnyPlayerHomeMap))

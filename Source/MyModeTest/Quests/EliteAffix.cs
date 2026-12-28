@@ -493,17 +493,21 @@ namespace MyModeTest
             }
         }
 
-        /// <summary>掷词缀：从可用池（minTierIndex ≤ 段位）按 weight 抽 count 条，同互斥组去重。</summary>
-        public static void RollAffixes(Pawn pawn, int tierIndex, int count)
+        /// <summary>掷词缀：从可用池（minTierIndex ≤ 段位）按 weight 抽 count 条，同互斥组去重；
+        /// excludeDefNames 可选排除指定 defName 词缀（如世界 Boss 排除承伤触底/痛阈无效的减伤词条），不传时行为不变。</summary>
+        public static void RollAffixes(Pawn pawn, int tierIndex, int count, IEnumerable<string> excludeDefNames = null)
         {
             if (pawn == null || count <= 0)
             {
                 return;
             }
+            HashSet<string> excluded = excludeDefNames == null
+                ? null
+                : new HashSet<string>(excludeDefNames);
             List<MMT_EliteAffixDef> pool = new List<MMT_EliteAffixDef>();
             foreach (MMT_EliteAffixDef a in DefDatabase<MMT_EliteAffixDef>.AllDefsListForReading)
             {
-                if (a.minTierIndex <= tierIndex)
+                if (a.minTierIndex <= tierIndex && (excluded == null || !excluded.Contains(a.defName)))
                 {
                     pool.Add(a);
                 }

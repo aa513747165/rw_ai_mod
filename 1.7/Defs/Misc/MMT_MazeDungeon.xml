@@ -77,18 +77,24 @@
     <leftoverIsekaiEliteCostFactor>1.0</leftoverIsekaiEliteCostFactor>
     <!-- 单只剩余预算转化上限：默认 0 = 不限 CP 倍数额度（各项强化自身的次数/条数上限仍在，买满即停不空转） -->
     <leftoverMaxSpendPerPawnFactor>0</leftoverMaxSpendPerPawnFactor>
-    <!-- BOSS 剩余份额预算：守卫占比 0.7 之外的余下 0.3（= 1 - dungeonGuardFraction）作为整层守层 BOSS 预算（不除战斗房数，固定 1 只）。
-         B_boss = BaseThreatPoints × 人数占比 × siteFactor × (1-dungeonGuardFraction) × LayerFactor(N)，下限 bossBudgetMinPoints。
-         bossKindMaxBudget 默认 0 = 本体选种类不按 CP 封顶，完全按 B_boss 袭击点预算贴合选 Boss（Boss 本体 CP 随袭击点与层数上升）；
-         生成失败自动回退纯原 mod SpawnBoss 原生生成逻辑。Boss 没花完/超出的剩余预算走 bossLeftover* 压缩精英转化。 -->
+    <!-- BOSS 剩余份额预算：守卫占比 0.7 之外的余下 0.3（= 1 - dungeonGuardFraction，guardFraction 两侧均夹 [0,1]）作为整层守层 BOSS 预算（不除战斗房数，固定 1 只）。
+         budgetUseDungeonThreatPoints=true（默认）时：B_boss = BaseThreatPoints × 人数占比 × siteFactor × (1-dungeonGuardFraction) × LayerFactor(N)；
+         budgetUseDungeonThreatPoints=false（旧口径）时：B_boss = TargetRoomBudget(N)（已含 LayerFactor × 快照EDL系数）× (1-dungeonGuardFraction)，下限 bossBudgetMinPoints。
+         bossKindMaxBudget 默认 0 = 本体选种类不按 CP 封顶，kindBudget 取 B_boss；bossKindBudgetTolerance 默认 1.0（夹 [1,1.25]）统一本体预算窗口上限 = kindBudget × tolerance。
+         预算内选不出或生成失败时回退有界 SpawnBoss（同样进入预算作用域，Boss 超窗 Postfix 改选预算内、随从 float.MaxValue 改写为剩余池额度，不脱离预算上限）。
+         Boss 没花完的剩余预算走 bossLeftover* 压缩精英转化（借用 Combat 房时原住民已在 PushScope 记入 preexisting 集合，不重复计费/二次压缩）。 -->
     <bossBudgetEnabled>true</bossBudgetEnabled>
     <bossBudgetMinPoints>120</bossBudgetMinPoints>
     <bossKindMaxBudget>0</bossKindMaxBudget>
-    <!-- Boss 随从单只选怪预算 = B_boss × 本比例（默认 0.25，替代原 mod 的 float.MaxValue 无限预算）；设 ≤0 恢复原版不限预算随从。 -->
+    <bossKindBudgetTolerance>1.0</bossKindBudgetTolerance>
+    <!-- Boss 随从选怪上限：单只申请额度 = B_boss × bossMinionBudgetShare（默认 0.25，替代原 mod float.MaxValue）；
+         全体随从共享总池 minionPoolTotal = B_boss × minionTotalShare（默认 0.5，夹 [0,0.8]），按实际选中随从 CP 递减扣减；
+         池耗尽或余额买不起 cap 内候选时 TryPickCreature 返回 false 跳过剩余随从，绝不塞超 cap 贵怪。 -->
     <bossMinionBudgetShare>0.25</bossMinionBudgetShare>
-    <!-- Boss 随从未花选怪配额压缩（默认开）：保持原版随从只数与选怪规则，把随从未花完的选怪预算配额压进随从 MMT_MazeCompression hediff；
-         随从本体 CP 与随从压缩投入均从 B_boss 扣除（压缩池上限 = B_boss − Boss 本体 CP − 随从本体 CP，扣完随从压缩后的余额才转 Boss 本体剩余预算），
-         不再在 B_boss 之外账外叠加额外压缩池；仅作用于预算 BOSS 正常生成（原 mod 回退生成保持纯原生）。 -->
+    <minionTotalShare>0.5</minionTotalShare>
+    <!-- Boss 随从未花选怪配额压缩（默认开）：随从只数由预算池自然约束，未花选怪配额压进新生随从 MMT_MazeCompression hediff；
+         新生随从本体 CP 与随从压缩投入均从 B_boss 扣除（压缩池上限 = B_boss − Boss 本体 CP − 新生随从本体 CP，扣完随从压缩后的余额才转 Boss 本体剩余预算），
+         不在 B_boss 之外账外叠加额外压缩池；有界回退生成的 Boss 同样按此口径结算。 -->
     <bossMinionCompressionEnabled>true</bossMinionCompressionEnabled>
     <bossMinionCompressionBudgetFactor>1.0</bossMinionCompressionBudgetFactor>
     <bossLeftoverUpgradeEnabled>true</bossLeftoverUpgradeEnabled>
