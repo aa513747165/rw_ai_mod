@@ -72,6 +72,8 @@ EDL（有效难度等级） = w × Lv_colony + (1 - w) × Lv_wealth    // w = di
 
 可见 7:3 权重下：压财富依然被等级拉回（32.2 而非 40），咸鱼玩家被财富拉高（37.7 而非 8）——两个方向都保留了反制，这正是双锚的意义。
 
+（2026-12-29 更新：历练等级已改无上限，现行等级锚为 `Lv_edl = SSS_minEDL × CL / SssAnchorLevel`（`SSS_minEDL=127`、`SssAnchorLevel=500`、默认 `w=0.5`），合成公式 `RawEDL = (w × Lv_edl + (1-w) × Lv_wealth) × DifficultyFactor`（`LevelEdlAnchor` 内部不再除 `w`）；`TierOf` 已移除 `CL>=500` 硬锁 SSS 短路，统一按 10 天移动平均 EDL 查表。）
+
 ### 2.4 位阶表（XML 化，全 mod 唯一权威）
 
 新 Def `MMT_ProgressionTierDef`（`1.7/Defs/Misc/MMT_ProgressionTiers.xml`），EDL 查表得段位，三系统全部读这张表：

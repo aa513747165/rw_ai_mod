@@ -76,7 +76,7 @@ MMT 主线 Boss 火元素领主（`MMT_BossFireElementalLord`，PawnKind `combat
    - `LevelEdlAnchor(level) = sssMinEdl / lw * (level / 500)`（内部除了等级权重 `lw`）；
    - `RawEDL = lw * LevelEdlAnchor(ColonyLevel) + (1-lw) * WealthLevel(W)`（外部又乘回 `lw`）。
    结果：`lw` 在等级项中**完全抵消**，实际公式恒为 `sssMinEdl × CL/500 + (1-lw)×WealthLevel`。设置面板“等级权重滑条”改变不了等级项，只缩放财富项，且两项系数之和不为 1。原注释写的是“level=500、零财富、难度系数 1 时 EDL 恰好等于 SSS minEDL 127”——这只在 `lw=1` 时成立。
-   **本文修正口径**：`LevelEdlAnchor(level) = sssMinEdl × level / SssAnchorLevel`（不除以 `lw`），`RawEDL = lw × LevelEdlAnchor + (1-lw) × WealthLevel`。下文算例全部按此修正公式计算（手算可验）。
+   **本文修正口径**：`LevelEdlAnchor(level) = sssMinEdl × level / SssAnchorLevel`（不除以 `lw`），`RawEDL = lw × LevelEdlAnchor + (1-lw) × WealthLevel`。下文算例全部按此修正公式计算（手算可验）。（2026-12-29 起该口径与移除 `TierOf` 的 `CL>=500` 硬锁短路均已落进 `ProgressionProfile.cs`，整数标签 `TierOf` 同样统一走 10 天均值 EDL 查表。）
 2. **`DefaultThreatPointsNow` 全局 Postfix 污染**：`Patch_RaidThreatScaling` 在全局唯一汇聚口乘 `threatFactor`，连带改写了 MO `CompManaCore.StageCapNow()`（用 `StageByThreat` 曲线查威胁点决定魔核上限和 NPC 初始魔核阶段，锚点 `(0,1),(300,3),(1000,6)…(7000,17)`）、IOK 默认 `StageCapFor`、Isekai 人形袭击重判（`RaidRankSystem.AssignRaidPawnRank` 按点数+随机方差定 rank 并重掷六维）以及装备预算和迷宫房间预算。且该 Postfix 与 ERP 的 `StorytellerPointsLimitPatch`（默认优先级 0）无顺序声明：ERP 先钳则 MMT 突破 ERP 上限，MMT 先乘则 ERP 把成长削回上限抹平。
 3. **装备预算与 LootRoll 口径**：未提交新版的 `PawnWeaponBudgetPatch` 把 `weaponMoney.min/max` 同乘 `Clamp(1 + points/1000×0.1, 1, 5)`，到上限 5 处有硬折角，抬高 `min` 可能挤破低价池；`LootRoll.TryRaiderTier` 在 `pawn.Map==null`（生成配装时常见）取主基地实时位阶而非副本快照位阶；精英池未过滤 `hazard`（爆裂/尸爆/荆棘可进 Boss 池）；`ValueDiscounted` 只在加上词条时设 `true`，只强化未附魔的装备按全额市价回流抬财富。
 
@@ -183,7 +183,7 @@ RimWorld `TechLevel` 顺序为 `Neolithic → Medieval → Industrial → Spacer
    EDL             = 10 天移动平均(RawEDL)（无采样窗口时取 RawEDL）
    ```
 
-   修正后与旧代码的差异：消除了 `lw` 抵消 bug，等级权重滑条真正生效。同时用于数值曲线的连续难度坐标 `D(EDL)` **不使用** `ColonyLevel()>=500` 直接锁 SSS 的硬短路（该短路只保留给整数标签 `TierOf` 做 UI/解锁判断）。
+   修正后与旧代码的差异：消除了 `lw` 抵消 bug，等级权重滑条真正生效。同时用于数值曲线的连续难度坐标 `D(EDL)` **不使用** `ColonyLevel()>=500` 直接锁 SSS 的硬短路（2026-12-29 起 `TierOf` 中的该硬短路也已移除，整数标签统一走 EDL 查表）。
 
 2. **`D(EDL)` 分段线性映射**（锚点沿用现有 `minEDL` 九档，便于对照与迁移）：
 
@@ -631,7 +631,7 @@ y(x) = y_i + (y_{i+1} - y_i) × (x - x_i) / (x_{i+1} - x_i)
    - 新增 `MMT_BalanceCurveDef`（`1.7/Defs/Misc/MMT_BalanceCurves.xml`）与 `PchipCurve`（分段线性工具 + PCHIP + 切线连续 `tanh` 尾 + 残差比插值工具）。C# Fallback 与 XML 数值严格一致。
    - 公开 `BalanceCurveApi` 与 `MMTCurveScope`（`[ThreadStatic]` 栈式作用域，`IDisposable` 自动恢复），以及实体快照 Hediff `MMT_CurveBody`。
 2. **EDL 与威胁预算收口**：
-   - 修复 `ProgressionProfile.LevelEdlAnchor` 权重抵消 bug（改为 `sssMinEDL × level / SssAnchorLevel`），新增 `ContinuousEdl` / `D(EDL)` / `BaseVanillaThreatPoints`（旁路 MMT 缩放读原版基准）。
+   - 修复 `ProgressionProfile.LevelEdlAnchor` 权重抵消 bug（改为 `sssMinEDL × level / SssAnchorLevel`，已落地），新增 `ContinuousEdl` / `D(EDL)` / `BaseVanillaThreatPoints`（旁路 MMT 缩放读原版基准，尚未实施）。
    - `Patch_RaidThreatScaling` 从无条件全局 Postfix 改为作用域/旁路受控，显式声明与 ERP 上限补丁的 Harmony 顺序；副本 `BaseThreatPoints` 改为显式 `P_base × BudgetMult(D)` 连续公式，去掉 Boss 预算 `threatFactor × bossBudgetFactor` 双重叠乘与 SSS `cpRange.max=100000`（改为连续延伸有限锚，S+ Boss 预算读 `BossBudgetCurve(D)`）。
    - 副本与委托持久化连续快照 `snapshotTierCoord`（旧档从原 `randomValue` 整数位阶回退插值）；委托实际强度锚在快照 `EDL ±` 小带宽连续抽样，替代在 `0..maxRank` 大范围随机抽段；整数 `rank` 保留给奖励档与解锁标签。
 3. **BossRank、委托、副本与配平器**：按 §3.5/§3.6 落地 `GroupPowerNormalizer`、连续 `ApplyBossRank(Pawn, float powerIndex, ...)`、词缀/技能期望插值、Boss 召唤物曲线缩放、`BossPool` 连续最低 CP/CP 窗口曲线。`GuildQuest` 目标只数/预算由连续预算驱动。

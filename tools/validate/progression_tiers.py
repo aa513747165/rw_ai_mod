@@ -212,6 +212,13 @@ def validate_progression_tiers() -> None:
         if token not in profile:
             fail(f"ProgressionProfile.cs 缺少: {token}")
 
+    anchor_body = re.search(r"public static float LevelEdlAnchor\(float level\)\s*\{(.*?)\n        \}", profile, re.S)
+    if not anchor_body or re.search(r"\blw\b|levelWeight\s*/|/\s*levelWeight", anchor_body.group(1)):
+        fail("LevelEdlAnchor 不应再除等级权重（防 w 在 RawEDL 中抵消）")
+    tier_body = re.search(r"public static MMT_ProgressionTierDef TierOf\(Map homeMap\)\s*\{(.*?)\n        \}", profile, re.S)
+    if not tier_body or "SssAnchorLevel" in tier_body.group(1):
+        fail("TierOf 不应保留 SssAnchorLevel 硬锁 SSS 短路，须统一按 EDL 查表")
+
     print("progression_tiers: OK")
 
 
