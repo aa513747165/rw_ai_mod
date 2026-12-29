@@ -20,6 +20,7 @@
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <designationCategory>MMT_Production</designationCategory>
+    <defaultPlacingRot>North</defaultPlacingRot>
     <rotatable>true</rotatable>
     <tickerType>Never</tickerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
@@ -78,6 +79,7 @@
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <designationCategory>MMT_Production</designationCategory>
+    <defaultPlacingRot>North</defaultPlacingRot>
     <rotatable>true</rotatable>
     <tickerType>Never</tickerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
@@ -142,6 +144,7 @@
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-1)</interactionCellOffset>
     <designationCategory>MMT_Production</designationCategory>
+    <defaultPlacingRot>North</defaultPlacingRot>
     <rotatable>true</rotatable>
     <tickerType>Normal</tickerType>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>

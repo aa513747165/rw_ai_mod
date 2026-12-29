@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- 手动筛子：三方向贴图（木框+筛网，2x2，Graphic_Multi，可旋转） -->
+  <!-- 手动筛子：钢框黄铜连杆筛床，三方向科技风贴图（2x2，Graphic_Multi 可旋转） -->
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_HandSieve</defName>
     <label>手动筛子</label>
-    <description>木制筛架，手工淘洗矿粉以分离矿石。筛出什么全凭运气——常见矿脉的矿石最容易被筛到。</description>
+    <description>手摇黄铜连杆带动钢框筛网淘洗矿粉以分离矿石。筛出什么全凭运气——常见矿脉的矿石最容易被筛到。</description>
     <thingClass>Building_WorkTable</thingClass>
     <graphicData>
       <texPath>Things/Building/Production/MMT_HandSieve/MMT_HandSieve</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <shaderType>Cutout</shaderType>
+      <shaderType>CutoutComplex</shaderType>
       <drawSize>(2,2)</drawSize>
     </graphicData>
     <passability>PassThroughOnly</passability>
@@ -58,7 +58,7 @@
     <building/>
   </ThingDef>
 
-  <!-- 电动筛子：三方向贴图（金属筛箱+振动电机，2x2，Graphic_Multi，可旋转），恒定 250W -->
+  <!-- 电动筛子：弹簧减振金属筛箱+振动电机，三方向科技风贴图（2x2，Graphic_Multi 可旋转），恒定 250W -->
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_ElectricSieve</defName>
     <label>电动筛子</label>
@@ -67,7 +67,7 @@
     <graphicData>
       <texPath>Things/Building/Production/MMT_ElectricSieve/MMT_ElectricSieve</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <shaderType>Cutout</shaderType>
+      <shaderType>CutoutComplex</shaderType>
       <drawSize>(2,2)</drawSize>
     </graphicData>
     <passability>PassThroughOnly</passability>

@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- 手动研磨机：对照 HSK Millstone（磨盘贴图，1x1 石制） -->
+  <!-- 手动研磨机：黄铜双辊手摇磨，1×1 三朝向科技风贴图（Graphic_Multi 可旋转；建造材料沿用石料） -->
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_HandGrinder</defName>
     <label>手动研磨机</label>
-    <description>手推石磨，将岩块慢慢碾成矿粉。无需电力，但效率较低。</description>
+    <description>手摇黄铜曲柄驱动双辊粉碎粗矿石，慢慢碾成矿粉。无需电力，但效率较低。</description>
     <thingClass>Building_WorkTable</thingClass>
     <graphicData>
       <texPath>Things/Building/Production/MMT_HandGrinder/MMT_HandGrinder</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
+      <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
       <drawSize>(1,1)</drawSize>
-      <drawRotated>false</drawRotated>
     </graphicData>
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
@@ -39,6 +38,8 @@
     </statBases>
     <size>(1,1)</size>
     <designationCategory>MMT_Production</designationCategory>
+    <defaultPlacingRot>North</defaultPlacingRot>
+    <rotatable>true</rotatable>
     <recipes>
       <li>MMT_GrindOrePowder_Hand</li>
     </recipes>
@@ -53,18 +54,17 @@
     <building/>
   </ThingDef>
 
-  <!-- 电动研磨机：对照 HSK MillElectric（1x1 金属机身，恒定 300W） -->
+  <!-- 电动研磨机：青蓝电机双辊研磨（1×1 三朝向科技风贴图，Graphic_Multi 可旋转，恒定 300W） -->
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_ElectricGrinder</defName>
     <label>电动研磨机</label>
-    <description>电机驱动的研磨装置，粉碎岩块的效率远超手推磨。需要持续供电。</description>
+    <description>青蓝电机驱动的双辊研磨装置，粉碎粗矿石的效率远超手摇磨。需要持续供电。</description>
     <thingClass>Building_WorkTable</thingClass>
     <graphicData>
       <texPath>Things/Building/Production/MMT_ElectricGrinder/MMT_ElectricGrinder</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
+      <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
       <drawSize>(1,1)</drawSize>
-      <drawRotated>false</drawRotated>
     </graphicData>
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
@@ -96,6 +96,8 @@
     </statBases>
     <size>(1,1)</size>
     <designationCategory>MMT_Production</designationCategory>
+    <defaultPlacingRot>North</defaultPlacingRot>
+    <rotatable>true</rotatable>
     <recipes>
       <li>MMT_GrindOrePowder_Electric</li>
     </recipes>

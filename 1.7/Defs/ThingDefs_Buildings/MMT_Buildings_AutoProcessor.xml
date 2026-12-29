@@ -74,7 +74,7 @@
     </researchPrerequisites>
   </ThingDef>
 
-  <!-- 自动研磨机：RockCrusher 静态帧贴图，内置粗矿石仓（燃料式），每 2500 tick 消耗 25 粗矿石产 25 矿粉。需要持续供电。 -->
+  <!-- 自动研磨机：三朝向科技风重型破碎研磨机组（Graphic_Multi 可旋转），内置粗矿石仓（燃料式），每 2500 tick 消耗 25 粗矿石产 25 矿粉。需要持续供电。 -->
   <ThingDef ParentName="BuildingBase">
     <defName>MMT_AutoGrinder</defName>
     <label>自动研磨机</label>
@@ -82,10 +82,9 @@
     <thingClass>Building</thingClass>
     <graphicData>
       <texPath>Things/Building/Production/MMT_AutoGrinder/MMT_AutoGrinder</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
+      <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
       <drawSize>(2,2)</drawSize>
-      <drawRotated>false</drawRotated>
     </graphicData>
     <passability>Impassable</passability>
     <pathCost>90</pathCost>
@@ -114,6 +113,8 @@
     </statBases>
     <size>(2,2)</size>
     <designationCategory>MMT_Production</designationCategory>
+    <defaultPlacingRot>North</defaultPlacingRot>
+    <rotatable>true</rotatable>
     <tickerType>Normal</tickerType>
     <inspectorTabs>
       <li>MyModeTest.ITab_AutoProcessor</li>
@@ -183,7 +184,7 @@
     <graphicData>
       <texPath>Things/Building/Production/MMT_AutoSieve/MMT_AutoSieve</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <shaderType>Cutout</shaderType>
+      <shaderType>CutoutComplex</shaderType>
       <drawSize>(2,2)</drawSize>
     </graphicData>
     <passability>Impassable</passability>
