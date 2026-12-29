@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- [DR] Milira: Elaina - The Ashen Witch（packageId ElainaSyalisSparkle.ElainaMilira）软兼容：
+       Elaina_Doll（丝羽米莉安）在原 MOD XML 里写了 <butcherProducts Inherit="False" /> 空覆盖，
+       触发原版 ErrorCheckAllDefs 红字 "mech has no butcher products set"。
+       这里替换为非空产物（她由丝线与布料缝成、且 hasCorpse=false，填少量布料仅消除检查，不影响正常玩法）。 -->
+  <Operation Class="PatchOperationReplace" MayRequire="ElainaSyalisSparkle.ElainaMilira">
+    <xpath>Defs/ThingDef[defName="Elaina_Doll"]/butcherProducts</xpath>
+    <value>
+      <butcherProducts>
+        <Cloth>15</Cloth>
+      </butcherProducts>
+    </value>
+  </Operation>
+</Patch>

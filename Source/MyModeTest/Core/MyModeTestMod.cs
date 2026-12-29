@@ -56,6 +56,8 @@ namespace MyModeTest
             GuildBoardQuestBridge.TryPatch(harmony);
             // Magic Storage 工作台管道直连软兼容（未安装时静默跳过）：工作台作为网络节点直接从所连仓储取料并回收产物
             MagicStorageWorkbenchBridge.TryPatch(harmony);
+            // Nice Inventory Tab 物品锁软兼容（未安装时静默跳过）：装备格/背包格加锁按钮并拦 NIT 自有收包/换装指令
+            NiceInventoryTabItemLockCompat.TryPatch(harmony);
             // Isekai 属性安全上限（六维 MaxStatCap 下发与开局钳制）
             IsekaiStatCapBridge.ApplySettings();
         }

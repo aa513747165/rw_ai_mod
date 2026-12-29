@@ -10,15 +10,12 @@ using Verse;
 namespace MyModeTest
 {
     /// <summary>
-    /// 研究窗口纵向滚动补丁。
-    /// 1.7 原版 MainTabWindow_Research.DrawRightRect 的滚动视图 viewRect 高度写死为
-    /// 可见高度（outRect.height - 16），与内容高度无关；窗口总高度又封顶 screenHeight - 35。
-    /// 结果：右侧面板只有横向滚动，researchViewY 较大的研究（MMT 研究页 Y 用到 16）底部永远不可达。
-    /// 本转译器把 viewRect 高度改为 max(原高度, 内容高度 + 20)，
-    /// Widgets.BeginScrollView（内部走 GUI.BeginScrollView 3 参重载）会自动出现纵向滚动条。
-    /// 匹配失败时只打警告、不改 IL，保证其他版本/其他研究界面 Mod 下安全降级。
+    /// 研究窗口纵向滚动补丁（已禁用，不挂 HarmonyPatch，避免 PatchAll 注册）。
+    /// 禁用原因：Puella Magi: Wishes and Causality（3862199656）的 PMResearchLayout.ResizeCanvas
+    /// 转译器硬性要求 IL 序列 Sub 后紧邻 Rect..ctor，匹配不到会直接抛
+    /// InvalidOperationException 红字；本补丁在 Sub 与 Rect..ctor 之间插入指令后会破坏其匹配。
+    /// 注意：禁用后研究页纵向超出屏幕底部的项目（Y 较大者）无法纵向滚动到达。
     /// </summary>
-    [HarmonyPatch(typeof(MainTabWindow_Research), "DrawRightRect")]
     public static class ResearchScrollPatch
     {
         private delegate Vector2 ViewSizeDelegate(MainTabWindow_Research window, ResearchTabDef tab);

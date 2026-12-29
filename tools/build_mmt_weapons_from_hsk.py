@@ -1718,7 +1718,9 @@ def build_vanilla_patch(index: SourceIndex, mapping: dict, only: set[str]) -> di
 
     每把武器一个 PatchOperationSequence：保留原版 ParentName 继承链（补丁阶段无法解析
     本 mod 的抽象基类），替换/追加孪生节点（weaponTags/weaponClasses/thingCategories 保留原版值以免破坏派系刷装表），
-    移除孪生缺少的原版自有节点（recipeMaker/costList/材料成本由 MMT 武器链接管）。
+    移除孪生缺少的原版自有节点（recipeMaker/材料类别由 MMT 武器链接管）；
+    不覆盖 MarketValue、不移除原版 costList：让 MarketValue 回到原版公式（costList 材料价 + WorkToMake*0.0036）
+    动态计算，避免硬编码高价顶破原版/其它 mod 兵种未改动的 weaponMoney 下限（ConfigErrors weaponless 红字）。
     """
     replacements = mapping.get("vanilla_replacements", {})
     vanilla_defs = load_vanilla_weapon_defs(mapping)
@@ -1765,6 +1767,10 @@ def build_vanilla_patch(index: SourceIndex, mapping: dict, only: set[str]) -> di
                 continue
             node = copy.deepcopy(child)
             strip_patch_attributes(node)
+            if tag == "statBases":
+                # 不写死 MarketValue，恢复原版按 costList + WorkToMake 计算市价（防止其它 mod 兵种预算红字）
+                for mv in list(node.findall("MarketValue")):
+                    node.remove(mv)
             if vanilla.find(tag) is not None:
                 op_class, xpath = "PatchOperationReplace", f"{base_xpath}/{tag}"
             else:
@@ -1788,6 +1794,9 @@ def build_vanilla_patch(index: SourceIndex, mapping: dict, only: set[str]) -> di
             ET.SubElement(tags, "li").text = trade_tag
         # 流程结束：移除原版自有但孪生没有的节点
         for tag in PATCH_REMOVE_IF_TWIN_LACKS:
+            # costList 保留原版不删（供原版 MarketValue 公式计算材料成本，且不生成自动配方因 recipeMaker 已置空）
+            if tag == "costList":
+                continue
             conv_node = converted.find(tag)
             if vanilla.find(tag) is None or (conv_node is not None and not is_empty_node(conv_node)):
                 continue
@@ -1806,8 +1815,9 @@ def build_vanilla_patch(index: SourceIndex, mapping: dict, only: set[str]) -> di
         # 生成目标在 1.7/Patches 而非 Defs（DEFS_DIR/../Patches 归一化后落位正确）
         "../Patches/MMT_Patch_VanillaWeapons.xml": serialize_patch(
             root,
-            " 同名替换原版武器（HSK 方案）：保留原版 defName 与 weaponTags/weaponClasses/thingCategories，"
-            "内容由对应 MMT 孪生武器注入，原配方渠道由 MMT 武器链接管。由 build_mmt_weapons_from_hsk.py 的 vanillapatch 批次生成。 ",
+            " 同名替换原版武器（HSK 方案）：保留原版 defName、weaponTags/weaponClasses/thingCategories 与 costList，"
+            "内容由对应 MMT 孪生武器注入（不写死 MarketValue，走原版市价公式）；原配方渠道由 MMT 武器链接管。"
+            "由 build_mmt_weapons_from_hsk.py 的 vanillapatch 批次生成。 ",
         )
     }
 

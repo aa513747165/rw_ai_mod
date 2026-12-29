@@ -82,6 +82,23 @@ def validate_item_lock() -> None:
         if f"MMTSettings.{prop}" not in core and f"MMTSettings.{prop}" not in patch:
             fail(f"物品锁代码未读取设置属性 {prop}")
 
+    compat_cs = ROOT / "Source/MyModeTest/ItemLock/NiceInventoryTabItemLockCompat.cs"
+    compat = _read(compat_cs)
+    for needle in (
+        "NiceInventoryTab.ApparelGridSlot",
+        "NiceInventoryTab.CommandUtility",
+        "NiceInventoryTab.JobDriver_RemoveApparelToInventory",
+        "CommandEquipWeaponPrefix",
+        "CommandMoveWeaponPrefix",
+        "CommandRemoveToInventoryPrefix",
+        "RemoveToInventoryJobBlockPrefix",
+        "MMTItemLock.Toggle",
+    ):
+        if needle not in compat:
+            fail(f"NIT 物品锁兼容桥缺少 {needle}")
+    if "NiceInventoryTabItemLockCompat.TryPatch(harmony);" not in mod:
+        fail("MyModeTestMod 未注册 NiceInventoryTabItemLockCompat.TryPatch")
+
     agents = _read(AGENTS_MD)
     if "`ItemLock/`" not in agents or "`item_lock`" not in agents:
         fail("AGENTS.md 未登记 ItemLock/ 与 item_lock 校验套件")
