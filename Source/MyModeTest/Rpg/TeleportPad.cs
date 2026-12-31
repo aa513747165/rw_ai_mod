@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -434,7 +435,7 @@ namespace MyModeTest
             // 流程结束
         }
 
-        // ---- 回程：由 Designator_RecallTeleport 调用 ----
+        // ---- 回程：由 Designator_RecallTeleport（指令栏「召回传送」按钮调起）调用 ----
 
         /// <summary>回程执行：把 fromMap 上框选的己方人员/物品传回本建筑落点（整框算一次传送）。</summary>
         public void ExecuteRecall(Map fromMap, List<Thing> targets)
@@ -556,7 +557,45 @@ namespace MyModeTest
     }
 
     /// <summary>
-    /// 召回传送 Designator：挂在 Architect 菜单（specialDesignatorClasses，零 Harmony patch），
+    /// 己方人员指令栏「召回传送」按钮：替代原 Architect「MMT 传送」页签入口。
+    /// 在目标地图选中己方人员即可点击按钮进入框选模式，把框内己方人员/物品传回母基地传送台。
+    /// 多选单位时由原版 Command 分组（groupable/groupKey 默认一致）合并为一个按钮。
+    /// </summary>
+    [HarmonyPatch(typeof(Pawn), "GetGizmos")]
+    public static class PawnRecallTeleportGizmoPatch
+    {
+        public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> values, Pawn __instance)
+        {
+            foreach (Gizmo g in values)
+                yield return g;
+
+            Pawn pawn = __instance;
+            if (pawn == null || !pawn.Spawned || pawn.Map == null || pawn.Dead
+                || pawn.Faction != Faction.OfPlayer || pawn.IsPrisoner)
+                yield break;
+
+            Command_Action cmd = new Command_Action();
+            cmd.defaultLabel = "召回传送";
+            cmd.defaultDesc = "在当前地图框选一个范围，将范围内所有己方人员和物品传送回母基地的折跃传送台（整框消耗一次传送次数）。点击后按住左键拖拽框选，右键取消。";
+            cmd.icon = ContentFinder<Texture2D>.Get("UI/Designators/MMT_RecallTeleport", false);
+            if (TeleportPadUtility.FindAvailablePads().Count == 0)
+            {
+                cmd.Disable("没有可用的折跃传送台（需已开启且有剩余传送次数）");
+            }
+            else
+            {
+                cmd.action = delegate
+                {
+                    Find.DesignatorManager.Select(new Designator_RecallTeleport());
+                };
+            }
+            yield return cmd;
+        }
+    }
+
+    /// <summary>
+    /// 召回传送框选 Designator：由己方人员指令栏「召回传送」Command_Action 调起
+    /// （Find.DesignatorManager.Select 直接进入框选模式，不再挂 Architect 菜单），
     /// 在任意己方所在地图拖框选范围，把框内己方人员和物品传回一台可用的母基地传送台。
     /// </summary>
     public class Designator_RecallTeleport : Designator_Cells

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Nivarian Race: MotherShip（packageId local.nivarian.mothership.commander）ConfigErrors 红字软兼容：
+       1) 40 个 NMC_ 研究继承 NivarianResearchProjectBase 且未写 techLevel；Nivarian 1.7 将该基类改为
+          UplinkProjectDef 时基类仍无 techLevel，自动转换后触发 "techLevel is Undefined"。
+          这里补齐 techLevel=Spacer（与 NMC 幽灵装备基类一致；UplinkProjectDef.ConfigErrors 直接转发给内部
+          ResearchProjectDef.Project，因此作用于 XML 节点子元素即可生效，且在 Nivarian 转换标签前执行）。
+       2) 幽灵卫队专属装备 NMC_GhostWeaponBase 显式设 smeltable=true、NMC_GhostArmorBase 继承原版 ApparelBase 的
+          smeltable=true，但作者刻意不给 costList/stuffCategories/smelting 产出（不可交易、支援结束收回的生物绑定装备），
+          触发 "is smeltable but does not give anything for smelting"。置 smeltable=false 消除报错且不开放熔炼刷材料。 -->
+
+  <!-- 注意：补丁执行时 Nivarian 尚未把 ResearchProjectDef 标签转换为 Nivarian.UplinkProjectDef，
+       因此只对 ResearchProjectDef 打补丁；多余的 UplinkProjectDef xpath 匹配 0 节点会报 Patch operation failed 红字。 -->
+  <Operation Class="PatchOperationAdd" MayRequire="local.nivarian.mothership.commander">
+    <xpath>Defs/ResearchProjectDef[starts-with(defName,"NMC_") and not(techLevel)]</xpath>
+    <value>
+      <techLevel>Spacer</techLevel>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd" MayRequire="local.nivarian.mothership.commander">
+    <xpath>Defs/ThingDef[(defName="NMC_PhaseTwinBlade" or defName="NMC_VoidHeavyBlade" or defName="NMC_ShadowLance" or defName="NMC_GhostSuit" or defName="NMC_GhostHelmet") and not(smeltable)]</xpath>
+    <value>
+      <smeltable>false</smeltable>
+    </value>
+  </Operation>
+</Patch>

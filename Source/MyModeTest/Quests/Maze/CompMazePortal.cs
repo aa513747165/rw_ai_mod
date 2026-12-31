@@ -34,6 +34,16 @@ namespace MyModeTest
     /// </summary>
     public class CompMazePortal : ThingComp
     {
+        /// <summary>新开局在初始地图随机生成的赠送传送门：不可拆除、不可重新安装（随档持久化）。
+        /// 玩家研究后自建的传送门此标记为 false，可正常拆除/重新安装。</summary>
+        public bool starterIndestructible;
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            Scribe_Values.Look(ref starterIndestructible, "starterIndestructible", false);
+        }
+
         /// <summary>当前选择器中与本传送门同图、可立即派遣的己方殖民者（用于预勾选，不作为按钮启用门槛）。</summary>
         private List<Pawn> SelectedPawns()
         {

@@ -68,33 +68,26 @@ namespace MyModeTest
                 Log.Warning("[myModeTest] Nice Inventory Tab 已装备列表物品锁补丁失败：" + ex.Message);
             }
 
-            try
+            Type cmdType = AccessTools.TypeByName("NiceInventoryTab.CommandUtility");
+            if (cmdType != null)
             {
-                Type cmdType = AccessTools.TypeByName("NiceInventoryTab.CommandUtility");
-                if (cmdType != null)
-                {
-                    PatchPrefix(harmony, AccessTools.Method(cmdType, "CommandDrop", new Type[] { typeof(Pawn), typeof(Thing) }),
-                        nameof(CommandDropPrefix));
-                    PatchPrefix(harmony, AccessTools.Method(cmdType, "CommandRemoveToInventory"),
-                        nameof(CommandRemoveToInventoryPrefix));
-                    PatchPrefix(harmony, AccessTools.Method(cmdType, "CommandEquipWeaponFromInventory"),
-                        nameof(CommandEquipWeaponPrefix));
-                    PatchPrefix(harmony, AccessTools.Method(cmdType, "CommandMoveWeaponToInventory"),
-                        nameof(CommandMoveWeaponPrefix));
-                }
-
-                Type jobType = AccessTools.TypeByName("NiceInventoryTab.JobDriver_RemoveApparelToInventory");
-                if (jobType != null)
-                {
-                    PatchPrefix(harmony, AccessTools.Method(jobType, "TryMakePreToilReservations"),
-                        nameof(RemoveToInventoryJobBlockPrefix));
-                    PatchPrefix(harmony, AccessTools.Method(jobType, "MoveToInventory"),
-                        nameof(RemoveToInventoryJobBlockPrefix));
-                }
+                SafePatchPrefix(harmony, cmdType, "CommandDrop",
+                    new Type[] { typeof(Pawn), typeof(Thing) }, nameof(CommandDropPrefix));
+                SafePatchPrefix(harmony, cmdType, "CommandRemoveToInventory",
+                    null, nameof(CommandRemoveToInventoryPrefix));
+                SafePatchPrefix(harmony, cmdType, "CommandEquipWeaponFromInventory",
+                    null, nameof(CommandEquipWeaponPrefix));
+                SafePatchPrefix(harmony, cmdType, "CommandMoveWeaponToInventory",
+                    null, nameof(CommandMoveWeaponPrefix));
             }
-            catch (Exception ex)
+
+            Type jobType = AccessTools.TypeByName("NiceInventoryTab.JobDriver_RemoveApparelToInventory");
+            if (jobType != null)
             {
-                Log.Warning("[myModeTest] Nice Inventory Tab 物品锁指令拦截补丁失败：" + ex.Message);
+                SafePatchPrefix(harmony, jobType, "TryMakePreToilReservations",
+                    null, nameof(RemoveToInventoryJobBlockPrefix));
+                SafePatchPrefix(harmony, jobType, "MoveToInventory",
+                    null, nameof(RemoveToInventoryJobBlockPrefix));
             }
         }
 
@@ -108,11 +101,19 @@ namespace MyModeTest
                 postfix: new HarmonyMethod(typeof(NiceInventoryTabItemLockCompat), postfixName));
         }
 
-        private static void PatchPrefix(Harmony harmony, MethodBase method, string prefixName)
+        private static void SafePatchPrefix(Harmony harmony, Type type, string methodName, Type[] argTypes, string prefixName)
         {
-            if (method == null)
-                return;
-            harmony.Patch(method, prefix: new HarmonyMethod(typeof(NiceInventoryTabItemLockCompat), prefixName));
+            try
+            {
+                MethodInfo m = AccessTools.Method(type, methodName, argTypes);
+                if (m == null)
+                    return;
+                harmony.Patch(m, prefix: new HarmonyMethod(typeof(NiceInventoryTabItemLockCompat), prefixName));
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[myModeTest] Nice Inventory Tab 物品锁指令拦截补丁失败（" + methodName + "）：" + ex.Message);
+            }
         }
 
         private enum ButtonPos
@@ -203,24 +204,24 @@ namespace MyModeTest
             return false;
         }
 
-        public static bool CommandDropPrefix(Thing thing)
+        public static bool CommandDropPrefix(Thing t)
         {
-            if (MMTItemLock.IsLocked(thing))
-                return RejectLocked(thing, "不允许放下或脱下。");
+            if (MMTItemLock.IsLocked(t))
+                return RejectLocked(t, "不允许放下或脱下。");
             return true;
         }
 
-        public static bool CommandRemoveToInventoryPrefix(Thing thing)
+        public static bool CommandRemoveToInventoryPrefix(Thing app)
         {
-            if (MMTItemLock.IsLocked(thing))
-                return RejectLocked(thing, "已上锁，不允许脱下收进背包。");
+            if (MMTItemLock.IsLocked(app))
+                return RejectLocked(app, "已上锁，不允许脱下收进背包。");
             return true;
         }
 
-        public static bool CommandEquipWeaponPrefix(Pawn pawn, ThingWithComps weapon)
+        public static bool CommandEquipWeaponPrefix(Pawn pawn, ThingWithComps item)
         {
             ThingWithComps primary = pawn?.equipment?.Primary;
-            if (primary != null && !ReferenceEquals(primary, weapon) && MMTItemLock.IsLocked(primary))
+            if (primary != null && !ReferenceEquals(primary, item) && MMTItemLock.IsLocked(primary))
                 return RejectLocked(primary, "当前主手武器已上锁，不能换装其它主手武器。");
             return true;
         }

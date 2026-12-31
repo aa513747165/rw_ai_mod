@@ -56,8 +56,14 @@ namespace MyModeTest
             GuildBoardQuestBridge.TryPatch(harmony);
             // Magic Storage 工作台管道直连软兼容（未安装时静默跳过）：工作台作为网络节点直接从所连仓储取料并回收产物
             MagicStorageWorkbenchBridge.TryPatch(harmony);
+            // Magic Storage 宇宙工作台"本工作台过滤"开关记忆（随存档保存，重开/读档不重置）
+            MagicStorageFilterPersistCompat.TryPatch(harmony);
             // Nice Inventory Tab 物品锁软兼容（未安装时静默跳过）：装备格/背包格加锁按钮并拦 NIT 自有收包/换装指令
             NiceInventoryTabItemLockCompat.TryPatch(harmony);
+            // MotherShip 自动建造能源塔配置红字豁免（研究 techLevel / 幽灵装备 smeltable 走 XML 补丁，未安装时静默跳过）
+            NMCAutoBuilderConfigFixCompat.TryPatch(harmony);
+            // Waylith 着色器路径叶名兜底冲突修正（防 NMC/Screen.vert.glsl 抢占 NightInvaderArrival/Screen.vert.glsl 解析）
+            ShaderLeafCollisionFixCompat.TryPatch(harmony);
             // Isekai 属性安全上限（六维 MaxStatCap 下发与开局钳制）
             IsekaiStatCapBridge.ApplySettings();
         }
